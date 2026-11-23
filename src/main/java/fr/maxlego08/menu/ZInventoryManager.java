@@ -578,7 +578,7 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         List<Inventory> oldInventories = new ArrayList<>();
 
 
-        var topInventory = CompatibilityUtil.getTopInventory(player);
+        var topInventory = player.getOpenInventory().getTopInventory();
         if (topInventory != null && topInventory.getHolder() instanceof InventoryDefault inventoryDefault) {
             Inventory fromInventory = inventoryDefault.getMenuInventory();
             oldInventories = inventoryDefault.getOldInventories();
@@ -850,14 +850,14 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     }
 
     private boolean isAlreadyOpen(Player player, Inventory inventory) {
-        InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
         return holder instanceof InventoryDefault inventoryDefault && inventoryDefault.getMenuInventory() == inventory;
     }
 
     @Override
     public void updateInventory(Player player) {
         this.plugin.getScheduler().runAtEntity(player, w -> {
-            InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+            InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
             if (holder instanceof InventoryDefault inventoryDefault) {
                 this.openInventory(player, inventoryDefault.getMenuInventory(), inventoryDefault.getPage(), inventoryDefault.getOldInventories());
             }
@@ -867,7 +867,7 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     @Override
     public void updateInventoryCurrentPage(Player player) {
         this.plugin.getScheduler().runAtEntity(player, w -> {
-            InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+            InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
             if (holder instanceof InventoryDefault inventoryDefault) {
                 this.openInventory(player, inventoryDefault.getMenuInventory(), this.paginationManager.getMenuPage(player.getUniqueId()), inventoryDefault.getOldInventories());
             }
@@ -877,7 +877,7 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     @Override
     public void updateInventory(Player player, Plugin plugin) {
         this.plugin.getScheduler().runAtEntity(player, w -> {
-            InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+            InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
             if (holder instanceof InventoryDefault inventoryDefault) {
                 if (inventoryDefault.getMenuInventory().getPlugin() == plugin) {
                     this.openInventory(player, inventoryDefault.getMenuInventory(), inventoryDefault.getPage(), inventoryDefault.getOldInventories());

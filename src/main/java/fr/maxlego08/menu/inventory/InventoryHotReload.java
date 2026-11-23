@@ -7,7 +7,6 @@ import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.utils.CompatibilityUtil;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -595,7 +594,7 @@ public class InventoryHotReload {
 
     private Object getViewedInventory(Player player) {
         try {
-            org.bukkit.inventory.Inventory topInventory = CompatibilityUtil.getTopInventory(player);
+            org.bukkit.inventory.Inventory topInventory = player.getOpenInventory().getTopInventory();
             return topInventory == null ? null : topInventory.getHolder();
         } catch (Exception exception) {
             // Not readable from this thread (Folia)

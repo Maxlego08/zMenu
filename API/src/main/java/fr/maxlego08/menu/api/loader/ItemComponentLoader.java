@@ -93,19 +93,6 @@ public abstract class ItemComponentLoader implements Keyed {
     }
 
     /**
-     * Same as {@link #fromItemStack}, for servers without Paper's data component API: reads the value through
-     * {@link org.bukkit.inventory.meta.ItemMeta} and returns the component that applies it the same way.
-     * Every loader is asked for every item, so null also means the item does not have this setting.
-     *
-     * @param itemStack The item to read.
-     * @return The component, or null when the item does not have this setting or it cannot be expressed.
-     */
-    @Nullable
-    public ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        return null;
-    }
-
-    /**
      * Reads the data component named like this loader ({@code cat/collar} → {@code minecraft:cat/collar}).
      *
      * @return The value, or null when the item has none or the component carries no value.

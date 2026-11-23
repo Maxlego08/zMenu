@@ -6,14 +6,11 @@ import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
 import fr.maxlego08.menu.api.context.MenuItemStackContext;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.ChargedProjectilesComponent;
-import fr.maxlego08.menu.api.itemstack.components.legacy.LegacyChargedProjectilesComponent;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ChargedProjectiles;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.CrossbowMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,9 +31,7 @@ public class ChargedProjectilesItemComponentLoader extends AbstractMenuItemStack
         List<Map<?, ?>> mapList = configuration.getMapList(path);
         List<MenuItemStack> projectiles = this.loadItemStackList(mapList, file);
         if (projectiles.isEmpty()) return null;
-        return MinecraftVersion.isServerAtLeast("1.21.3")
-                ? new ChargedProjectilesComponent(projectiles)
-                : new LegacyChargedProjectilesComponent(projectiles);
+        return new ChargedProjectilesComponent(projectiles);
     }
 
     @Override
@@ -46,13 +41,5 @@ public class ChargedProjectilesItemComponentLoader extends AbstractMenuItemStack
 
         List<MenuItemStack> projectiles = this.convertItemStackList(chargedProjectiles.projectiles());
         return projectiles == null ? null : new ChargedProjectilesComponent(projectiles);
-    }
-
-    @Override
-    public @Nullable ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        if (!(itemStack.getItemMeta() instanceof CrossbowMeta crossbowMeta) || !crossbowMeta.hasChargedProjectiles()) return null;
-
-        List<MenuItemStack> projectiles = this.convertItemStackListFromItemMeta(crossbowMeta.getChargedProjectiles());
-        return projectiles == null ? null : new LegacyChargedProjectilesComponent(projectiles);
     }
 }

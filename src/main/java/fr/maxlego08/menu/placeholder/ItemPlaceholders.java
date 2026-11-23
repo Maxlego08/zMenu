@@ -3,7 +3,6 @@ package fr.maxlego08.menu.placeholder;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.dupe.DupeManager;
 import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
-import fr.maxlego08.menu.api.utils.CompatibilityUtil;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -52,7 +51,7 @@ public class ItemPlaceholders extends ZUtils {
             case "inventory": {
                 try {
                     int slot1 = Integer.parseInt(value);
-                    Inventory topInv = CompatibilityUtil.getTopInventory(player);
+                    Inventory topInv = player.getOpenInventory().getTopInventory();
 
                     if (slot1 >= 0 && slot1 < topInv.getSize()) {
                         return topInv.getItem(slot1);

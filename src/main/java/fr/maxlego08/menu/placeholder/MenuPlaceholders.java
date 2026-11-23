@@ -1,7 +1,6 @@
 package fr.maxlego08.menu.placeholder;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.CompatibilityUtil;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.builder.TimerBuilder;
@@ -76,7 +75,7 @@ public class MenuPlaceholders extends ZUtils {
             if (playeofflinePlayer.isOnline()) {
                 Player player = playeofflinePlayer.getPlayer();
                 if (player == null) return "0";
-                InventoryHolder inventoryHolder = CompatibilityUtil.getTopInventory(player).getHolder();
+                InventoryHolder inventoryHolder = player.getOpenInventory().getTopInventory().getHolder();
                 if (inventoryHolder instanceof InventoryDefault inventoryDefault) {
                     return String.valueOf(inventoryDefault.getOldInventories().size());
                 }

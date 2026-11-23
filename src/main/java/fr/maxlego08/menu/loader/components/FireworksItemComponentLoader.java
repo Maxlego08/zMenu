@@ -4,21 +4,18 @@ import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
 import fr.maxlego08.menu.api.context.MenuItemStackContext;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.FireworksComponent;
-import fr.maxlego08.menu.api.itemstack.components.legacy.LegacyFireworksComponent;
 import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
 import fr.maxlego08.menu.api.utils.resolvable.SimpleResolvable;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableColor;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableFireworkEffect;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableInt;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Fireworks;
 import org.bukkit.FireworkEffect;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.FireworkMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,9 +50,7 @@ public class FireworksItemComponentLoader extends AbstractFireworkItemComponentL
         if (effects.isEmpty() && !flightDuration.isDynamic() && flightDuration.getResolvedValue() != null && flightDuration.getResolvedValue() == 1) {
             return null;
         }
-        return MinecraftVersion.isServerAtLeast("1.21.3")
-                ? new FireworksComponent(flightDuration, effects)
-                : new LegacyFireworksComponent(flightDuration, effects);
+        return new FireworksComponent(flightDuration, effects);
     }
 
     @Override
@@ -71,21 +66,6 @@ public class FireworksItemComponentLoader extends AbstractFireworkItemComponentL
             effects.add(resolvableEffect);
         }
         return new FireworksComponent(ResolvableInt.of(fireworks.flightDuration()), effects);
-    }
-
-    @Override
-    public @Nullable ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        if (!(itemStack.getItemMeta() instanceof FireworkMeta fireworkMeta)) return null;
-        int power = fireworkMeta.getPower();
-        if (!fireworkMeta.hasEffects() && (power == 0 || power == 1)) return null;
-
-        List<ResolvableFireworkEffect> effects = new ArrayList<>(fireworkMeta.getEffectsSize());
-        for (FireworkEffect effect : fireworkMeta.getEffects()) {
-            ResolvableFireworkEffect resolvableEffect = toResolvableFireworkEffect(effect);
-            if (resolvableEffect == null) return null;
-            effects.add(resolvableEffect);
-        }
-        return new LegacyFireworksComponent(ResolvableInt.of(power), effects);
     }
 
     private @Nullable ResolvableFireworkEffect parseFireworkEffect(Map<String, Object> data) {

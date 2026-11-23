@@ -4,19 +4,16 @@ import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
 import fr.maxlego08.menu.api.context.MenuItemStackContext;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.FireworkExplosionComponent;
-import fr.maxlego08.menu.api.itemstack.components.legacy.LegacyFireworkExplosionComponent;
 import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
 import fr.maxlego08.menu.api.utils.resolvable.SimpleResolvable;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableColor;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableFireworkEffect;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.FireworkEffect;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.FireworkEffectMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,9 +75,7 @@ public class FireworkExplosionItemComponentLoader extends AbstractFireworkItemCo
         else if (hasTwinkleObj instanceof String expr) hasTwinkle = ResolvableBoolean.of(expr);
 
         ResolvableFireworkEffect effect = new ResolvableFireworkEffect(shape, color, fadeColor, hasTrail, hasTwinkle);
-        return MinecraftVersion.isServerAtLeast("1.21.3")
-                ? new FireworkExplosionComponent(effect)
-                : new LegacyFireworkExplosionComponent(effect);
+        return new FireworkExplosionComponent(effect);
     }
 
     @Override
@@ -89,14 +84,5 @@ public class FireworkExplosionItemComponentLoader extends AbstractFireworkItemCo
         if (effect == null) return null;
         ResolvableFireworkEffect resolvableEffect = toResolvableFireworkEffect(effect);
         return resolvableEffect == null ? null : new FireworkExplosionComponent(resolvableEffect);
-    }
-
-    @Override
-    public @Nullable ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        if (!(itemStack.getItemMeta() instanceof FireworkEffectMeta fireworkEffectMeta) || !fireworkEffectMeta.hasEffect()) return null;
-        FireworkEffect effect = fireworkEffectMeta.getEffect();
-        if (effect == null) return null;
-        ResolvableFireworkEffect resolvableEffect = toResolvableFireworkEffect(effect);
-        return resolvableEffect == null ? null : new LegacyFireworkExplosionComponent(resolvableEffect);
     }
 }

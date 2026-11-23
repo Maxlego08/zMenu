@@ -185,6 +185,16 @@ Removed, nothing replaces them: `annotations.PaperOnly`, `annotations.SpigotOnly
 
 ## Platform (Paper only)
 
+### Minimum version: Paper 1.21.4
+
+zMenu 1.2.0.0 needs Paper 1.21.4 or newer (`api-version: '1.21.4'`). The code kept for older servers is removed:
+
+| Removed | Use instead |
+|---|---|
+| `api.itemstack.components.legacy.*`, except `LegacyEquippableComponent`, `LegacyProfileComponent`, `LegacyToolComponent` and `LegacyUnbreakableComponent` (still used on 1.21.4 to 1.21.8, before the matching Paper API) | the component of the same name in `api.itemstack.components` |
+| `ItemComponentLoader#fromItemMeta(ItemStack)` | `fromItemStack(ItemStack)`, which reads Paper's data components |
+| `utils.CompatibilityUtil` (`getTopInventory`) | `player.getOpenInventory().getTopInventory()`, `event.getView().getTopInventory()` |
+
 `MenuPlugin#isPaper/isPaperOrFolia/isSpigot`, `PlatformType`, `@PaperOnly` and `@SpigotOnly` are removed, see
 [Removed deprecated API](#removed-deprecated-api).
 

@@ -5,20 +5,16 @@ import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
 import fr.maxlego08.menu.api.context.MenuItemStackContext;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.LoreComponent;
-import fr.maxlego08.menu.api.itemstack.components.legacy.LegacyLoreComponent;
 import fr.maxlego08.menu.api.loader.ItemComponentLoader;
 import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableString;
 import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableComponent;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,9 +47,9 @@ public class LoreItemComponentLoader extends ItemComponentLoader {
             return null;
         }
 
-        return this.metaUpdater instanceof PaperMetaUpdater paperMetaUpdater && MinecraftVersion.isServerAtLeast("1.21.3")
+        return this.metaUpdater instanceof PaperMetaUpdater paperMetaUpdater
                 ? this.loadPaperComponent(lines, paperMetaUpdater)
-                : this.loadLegacyComponent(lines);
+                : null;
     }
 
     private @NotNull List<String> readLore(
@@ -81,10 +77,6 @@ public class LoreItemComponentLoader extends ItemComponentLoader {
         return new LoreComponent(this.mapLore(lines, (s -> ResolvableComponent.auto(s, paperMetaUpdater))));
     }
 
-    private @NotNull LegacyLoreComponent loadLegacyComponent(@NotNull List<String> lines) {
-        return new LegacyLoreComponent(lines.stream().map(ResolvableString::auto).toList());
-    }
-
     @Override
     public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
         ItemLore lore = itemStack.getData(DataComponentTypes.LORE);
@@ -100,25 +92,7 @@ public class LoreItemComponentLoader extends ItemComponentLoader {
             return new LoreComponent(lines);
         }
 
-        return this.toLegacyLore(lore.lines());
-    }
-
-    @Override
-    public @Nullable ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        ItemMeta itemMeta = itemStack.getItemMeta();
-        if (itemMeta == null || !itemMeta.hasLore()) return null;
-        List<Component> lore = itemMeta.lore();
-        return lore == null || lore.isEmpty() ? null : this.toLegacyLore(lore);
-    }
-
-    private @Nullable LegacyLoreComponent toLegacyLore(@NotNull List<Component> lore) {
-        List<ResolvableString> lines = new ArrayList<>(lore.size());
-        for (Component line : lore) {
-            String text = toLegacyText(line);
-            if (text == null) return null;
-            lines.add(ResolvableString.of(text));
-        }
-        return new LegacyLoreComponent(lines);
+        return null;
     }
 
     private <T> List<T> mapLore(List<String> lines, Function<String, T> mapper) {

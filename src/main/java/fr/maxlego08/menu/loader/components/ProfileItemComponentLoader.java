@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.loader.components;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
 import fr.maxlego08.menu.api.context.MenuItemStackContext;
@@ -22,7 +21,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.profile.PlayerTextures;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -100,41 +98,6 @@ public class ProfileItemComponentLoader extends ItemComponentLoader {
                 toResolvableKey(cape),
                 toResolvableKey(elytra),
                 model == null ? null : ResolvableEnum.of(PlayerTextures.SkinModel.class, model)
-        ));
-    }
-
-    @Override
-    public @Nullable ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        if (!(itemStack.getItemMeta() instanceof SkullMeta skullMeta)) return null;
-        PlayerProfile profile = skullMeta.getPlayerProfile();
-        if (profile == null) return null;
-
-        String name = profile.getName();
-        UUID uuid = profile.getId();
-        if (name == null && uuid == null) return null;
-        if (name != null && Resolvable.isExpression(name)) return null;
-
-        List<ResolvableProfileResolvable.ProfilePropertyEntry> properties = new ArrayList<>(profile.getProperties().size());
-        for (ProfileProperty property : profile.getProperties()) {
-            String signature = property.getSignature();
-            if (Resolvable.isExpression(property.getName()) || Resolvable.isExpression(property.getValue()) || (signature != null && Resolvable.isExpression(signature))) {
-                return null;
-            }
-            properties.add(new ResolvableProfileResolvable.ProfilePropertyEntry(
-                    ResolvableString.of(property.getName()),
-                    ResolvableString.of(property.getValue()),
-                    signature == null ? null : ResolvableString.of(signature)
-            ));
-        }
-
-        return new LegacyProfileComponent(new ResolvableProfileResolvable(
-                name == null ? null : ResolvableString.of(name),
-                uuid == null ? null : ResolvableUUID.of(uuid),
-                properties.isEmpty() ? null : properties,
-                null,
-                null,
-                null,
-                null
         ));
     }
 

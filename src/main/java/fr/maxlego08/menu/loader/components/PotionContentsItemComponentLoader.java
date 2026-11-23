@@ -4,7 +4,6 @@ import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
 import fr.maxlego08.menu.api.context.MenuItemStackContext;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.PotionContentsComponent;
-import fr.maxlego08.menu.api.itemstack.components.legacy.LegacyPotionContentsComponent;
 import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableColor;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvablePotionEffect;
@@ -14,7 +13,6 @@ import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableByte;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableString;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.PotionContents;
 import io.papermc.paper.registry.RegistryKey;
@@ -22,7 +20,6 @@ import org.bukkit.Color;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.NotNull;
@@ -55,9 +52,7 @@ public class PotionContentsItemComponentLoader extends AbstractEffectItemCompone
 
         Resolvable<String> customName = ResolvableString.autoOrNull(componentSection.getString("custom-name"));
 
-        return MinecraftVersion.isServerAtLeast("1.21.3")
-                ? new PotionContentsComponent(resolvableBasePotionType, customName, color, customEffects)
-                : new LegacyPotionContentsComponent(resolvableBasePotionType, customName, color, customEffects);
+        return new PotionContentsComponent(resolvableBasePotionType, customName, color, customEffects);
     }
 
     @Override
@@ -80,29 +75,6 @@ public class PotionContentsItemComponentLoader extends AbstractEffectItemCompone
         return new PotionContentsComponent(
                 potion == null ? null : ResolvableRegistry.ofValue(potion, RegistryKey.POTION),
                 customName == null ? null : ResolvableString.of(customName),
-                customColor == null ? null : ResolvableColor.of(customColor),
-                customEffects
-        );
-    }
-
-    @Override
-    public @Nullable ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        if (!(itemStack.getItemMeta() instanceof PotionMeta potionMeta)) return null;
-        if (!potionMeta.hasBasePotionType() && !potionMeta.hasColor() && !potionMeta.hasCustomEffects()) return null;
-
-        PotionType potion = potionMeta.hasBasePotionType() ? potionMeta.getBasePotionType() : null;
-        Color customColor = potionMeta.hasColor() ? potionMeta.getColor() : null;
-
-        List<ResolvablePotionEffect> customEffects = new ArrayList<>();
-        for (PotionEffect effect : potionMeta.getCustomEffects()) {
-            ResolvablePotionEffect resolvableEffect = toResolvablePotionEffect(effect);
-            if (resolvableEffect == null) return null;
-            customEffects.add(resolvableEffect);
-        }
-
-        return new LegacyPotionContentsComponent(
-                potion == null ? null : ResolvableRegistry.ofValue(potion, RegistryKey.POTION),
-                null,
                 customColor == null ? null : ResolvableColor.of(customColor),
                 customEffects
         );

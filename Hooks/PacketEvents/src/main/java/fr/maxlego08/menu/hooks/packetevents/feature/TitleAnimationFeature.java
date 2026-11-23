@@ -8,7 +8,6 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.TitleAnimation;
 import fr.maxlego08.menu.api.engine.BaseInventory;
-import fr.maxlego08.menu.api.utils.CompatibilityUtil;
 import fr.maxlego08.menu.hooks.packetevents.animation.PacketPlayerTitleAnimation;
 import fr.maxlego08.menu.hooks.packetevents.animation.PacketTitleAnimation;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSession;
@@ -48,7 +47,7 @@ public class TitleAnimationFeature {
         if (session.getAnimationContainerId() == containerId) return;
 
         this.runInventoryTask(player, () -> {
-            Inventory topInventory = CompatibilityUtil.getTopInventory(player);
+            Inventory topInventory = player.getOpenInventory().getTopInventory();
             boolean started = false;
             if (topInventory != null && topInventory.getHolder() instanceof BaseInventory baseInventory && baseInventory.getTitleAnimation() != null) {
                 TitleAnimation titleAnimation = baseInventory.getTitleAnimation();
@@ -81,7 +80,7 @@ public class TitleAnimationFeature {
 
     public void onCloseWindow(@NotNull Player player, @NotNull PacketSession session) {
         this.runInventoryTask(player, () -> {
-            Inventory topInventory = CompatibilityUtil.getTopInventory(player);
+            Inventory topInventory = player.getOpenInventory().getTopInventory();
             if (topInventory == null) return;
             if (topInventory.getHolder() instanceof BaseInventory) {
                 session.clearAnimation();
@@ -103,7 +102,7 @@ public class TitleAnimationFeature {
         session.setAnimationWindowId(windowId);
 
         this.runInventoryTask(player, () -> {
-            Inventory topInventory = CompatibilityUtil.getTopInventory(player);
+            Inventory topInventory = player.getOpenInventory().getTopInventory();
             if (topInventory == null) return;
             InventoryHolder holder = topInventory.getHolder();
             if (holder instanceof BaseInventory baseInventory && baseInventory.getPlayerTitleAnimation() instanceof PacketPlayerTitleAnimation playerTitleAnimation) {

@@ -254,7 +254,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
         }
 
         InventoriesPlayer inventoriesPlayer = inventoryDefault.getPlugin().getInventoriesPlayer();
-        InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
 
         if (holder instanceof InventoryDefault inventoryHolder) {
             this.clearPlayerInventoryButtons(player, inventoryHolder);
@@ -336,7 +336,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
 
         MenuPlugin menuPlugin = inventoryDefault.getPlugin();
         menuPlugin.getScheduler().runAtEntityLater(player, task -> {
-            InventoryHolder newHolder = CompatibilityUtil.getTopInventory(player).getHolder();
+            InventoryHolder newHolder = player.getOpenInventory().getTopInventory().getHolder();
             boolean isInNewzMenuInventory = newHolder instanceof InventoryDefault;
             // A null holder is still another inventory (InvUI windows, Bukkit.createInventory(null, ...)), not a zMenu one
             if (!isInNewzMenuInventory) {

@@ -3,8 +3,6 @@ package fr.maxlego08.menu.zcore.utils.toast;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.utils.toast.ToastType;
 import fr.maxlego08.menu.zcore.utils.toast.utils.ColorParser;
-import fr.maxlego08.menu.zcore.utils.toast.versions.ServerVersion;
-import fr.maxlego08.menu.zcore.utils.toast.versions.VersionType;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -48,67 +46,7 @@ class AdvancementHandler {
     }
 
     /**
-     * Creates an advancement for displaying a toast notification for Minecraft versions 1.20.5-1.21.3
-     * Uses components system with integer CustomModelData
-     *
-     * @param icon      The Minecraft item ID to use as the toast icon
-     * @param message   The message to display in the toast
-     * @param style     The advancement frame style (toast type)
-     * @param modelData The custom model data as integer
-     * @return The NamespacedKey of the created advancement
-     */
-    @NotNull
-    private NamespacedKey middleType(String icon, String message, ToastType style, Object modelData, boolean glowing, NamespacedKey advancementKey) {
-        int modelDataInt = 0;
-        if (modelData instanceof Integer) {
-            modelDataInt = (Integer) modelData;
-        } else if (modelData instanceof Float) {
-            modelDataInt = ((Float) modelData).intValue();
-        } else if (modelData instanceof String) {
-            try {
-                modelDataInt = Integer.parseInt(modelData.toString());
-            } catch (NumberFormatException ignored) {
-                // TODO: If parsing fails, modelDataInt remains 0
-            }
-        }
-
-        String json = "{\n" + //
-                " \"criteria\": {\n" + //
-                "   \"trigger\": {\n" + //
-                "     \"trigger\": \"minecraft:impossible\"\n" + //
-                "   }\n" + //
-                " },\n" + //
-                " \"display\": {\n" + //
-                "   \"icon\": {\n" + //
-                "     \"id\": \"minecraft:" + icon + "\",\n" + //
-                "     \"components\": {\n" + //
-                "       \"minecraft:custom_model_data\": " + modelDataInt + //
-                (glowing ? ",\n       \"minecraft:enchantments\": {\n" + //
-                        "         \"levels\": {\n" + //
-                        "           \"minecraft:protection\": 1\n" + //
-                        "         }\n" + //
-                        "       }" : "") + //
-                "\n     },\n" + //
-                "     \"count\": 1\n" + //
-                "   },\n" + //
-                "   \"title\": " + message + ",\n" + //
-                "   \"description\": {\n" + //
-                "     \"text\": \"\"\n" + //
-                "   },\n" + //
-                "   \"background\": \"minecraft:textures/gui/advancements/backgrounds/adventure.png\",\n" + //
-                "   \"frame\": \"" + style.toString().toLowerCase(Locale.ROOT) + "\",\n" + //
-                "   \"announce_to_chat\": false,\n" + //
-                "   \"show_toast\": true,\n" + //
-                "   \"hidden\": true\n" + //
-                " }\n" + //
-                "}";
-
-        Bukkit.getUnsafe().loadAdvancement(advancementKey, json);
-        return advancementKey;
-    }
-
-    /**
-     * Creates an advancement for displaying a toast notification for Minecraft versions 1.21.4+
+     * Creates an advancement for displaying a toast notification.
      * Uses component system with string or float CustomModelData arrays
      *
      * @param icon          The Minecraft item ID to use as the toast icon
@@ -176,8 +114,6 @@ class AdvancementHandler {
      */
     @NotNull
     private NamespacedKey createAdvancement(String icon, String message, ToastType style, Object modelData, String modelDataType, boolean glowing) {
-        String serverVersion = this.plugin.getServer().getVersion();
-
         List<Map<String, Object>> msgList = ColorParser.process(message);
         String json = ColorParser.formatToJsonString(msgList);
         json = json.replace("|", "\n");
@@ -186,25 +122,11 @@ class AdvancementHandler {
         UUID randomUUID = UUID.randomUUID();
         NamespacedKey advancementKey = new NamespacedKey(this.plugin, "anelib_" + randomUUID);
 
-        VersionType versionType = ServerVersion.getVersionType(serverVersion);
-
-        return switch (versionType) {
-            case MIDDLE -> {
-                // 1.20.5 - 1.21.3: Components format with integer CustomModelData
-                if (modelData == null) {
-                    modelData = 0;
-                }
-                yield this.middleType(icon, json, style, modelData, glowing, advancementKey);
-            }
-            default -> {
-                // 1.21.4+: Components format with floats/strings arrays
-                if (modelData == null) {
-                    modelData = "anemys";
-                    modelDataType = "string";
-                }
-                yield this.modernType(icon, json, style, modelData, modelDataType, glowing, advancementKey);
-            }
-        };
+        if (modelData == null) {
+            modelData = "anemys";
+            modelDataType = "string";
+        }
+        return this.modernType(icon, json, style, modelData, modelDataType, glowing, advancementKey);
     }
 
     /**

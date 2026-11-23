@@ -118,37 +118,31 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItemStack>
 
         this.loadAttributes(menuItemStack, configuration, path);
 
-        if (MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse("1.21"))) {
-            this.loadNewItemStacks(menuItemStack, configuration, path, file);
-        }
-        if (MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse("1.20"))) {
-            this.loadTrims(menuItemStack, configuration, path, file);
-        }
+        this.loadNewItemStacks(menuItemStack, configuration, path, file);
+        this.loadTrims(menuItemStack, configuration, path, file);
         this.loadItemModel(configuration, menuItemStack, path, file);
 
         boolean skipFirstCache = configuration.getBoolean(path + "skip-first-cache", false);
 
-        if (MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse("1.20.5"))) { // 1.20.5+
-            ConfigurationSection componentsSection = configuration.getConfigurationSection(path + "components.");
-            if (componentsSection != null) {
-                LegacyComponentKeys.normalize(componentsSection, file);
-                ComponentsManager componentsManager = this.manager.getPlugin().getComponentsManager();
-                for (String componentKey : componentsSection.getKeys(false)) {
-                    ConfigurationSection componentSection = componentsSection.getConfigurationSection(componentKey);
-                    Optional<ItemComponentLoader> optionalItemComponentLoader = componentsManager.getLoader(componentKey);
-                    if (optionalItemComponentLoader.isPresent()) {
-                        try {
-                            ItemComponentLoader itemComponentLoader = optionalItemComponentLoader.get();
-                            ItemComponent itemComponent = itemComponentLoader.load(menuItemStack, file, configuration, path + "components." + componentKey + ".", componentSection);
-                            if (itemComponent != null) {
-                                itemComponent.setParentLoader(itemComponentLoader);
-                                menuItemStack.addItemComponent(itemComponent);
-                            }
-                        } catch (Exception e) {
-                            if (Configuration.enableDebug) {
-                                Logger.info("An error occurred while loading the item component " + componentKey + " for file " + file.getAbsolutePath() + " with path " + path, Logger.LogType.WARNING);
-                                Logger.error(e);
-                            }
+        ConfigurationSection componentsSection = configuration.getConfigurationSection(path + "components.");
+        if (componentsSection != null) {
+            LegacyComponentKeys.normalize(componentsSection, file);
+            ComponentsManager componentsManager = this.manager.getPlugin().getComponentsManager();
+            for (String componentKey : componentsSection.getKeys(false)) {
+                ConfigurationSection componentSection = componentsSection.getConfigurationSection(componentKey);
+                Optional<ItemComponentLoader> optionalItemComponentLoader = componentsManager.getLoader(componentKey);
+                if (optionalItemComponentLoader.isPresent()) {
+                    try {
+                        ItemComponentLoader itemComponentLoader = optionalItemComponentLoader.get();
+                        ItemComponent itemComponent = itemComponentLoader.load(menuItemStack, file, configuration, path + "components." + componentKey + ".", componentSection);
+                        if (itemComponent != null) {
+                            itemComponent.setParentLoader(itemComponentLoader);
+                            menuItemStack.addItemComponent(itemComponent);
+                        }
+                    } catch (Exception e) {
+                        if (Configuration.enableDebug) {
+                            Logger.info("An error occurred while loading the item component " + componentKey + " for file " + file.getAbsolutePath() + " with path " + path, Logger.LogType.WARNING);
+                            Logger.error(e);
                         }
                     }
                 }
@@ -188,11 +182,9 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItemStack>
     }
 
     private void loadItemModel(@NonNull YamlConfiguration configuration, ZMenuItemStack menuItemStack, @NonNull String path, File file) {
-        if (MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse("1.21.4"))) {
-            String itemModel = configuration.getString(path + "item-model");
-            if (itemModel != null) {
-                menuItemStack.setItemModel(itemModel);
-            }
+        String itemModel = configuration.getString(path + "item-model");
+        if (itemModel != null) {
+            menuItemStack.setItemModel(itemModel);
         }
     }
 

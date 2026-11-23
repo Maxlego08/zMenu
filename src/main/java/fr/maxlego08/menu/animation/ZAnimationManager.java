@@ -12,7 +12,6 @@ import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
-import fr.maxlego08.menu.api.utils.CompatibilityUtil;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
@@ -157,7 +156,7 @@ public class ZAnimationManager implements AnimationManager {
      */
     @Nullable
     private InventoryEngine getOpenEngine(@NotNull Player player) {
-        InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
         return holder instanceof InventoryEngine engine ? engine : null;
     }
 }

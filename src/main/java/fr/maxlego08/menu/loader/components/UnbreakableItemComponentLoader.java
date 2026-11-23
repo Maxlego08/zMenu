@@ -12,7 +12,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,12 +38,5 @@ public class UnbreakableItemComponentLoader extends ItemComponentLoader {
     public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
         if (!MinecraftVersion.isServerAtLeast("1.21.5")) return null;
         return itemStack.hasData(DataComponentTypes.UNBREAKABLE) ? new UnbreakableComponent(ResolvableBoolean.of(true)) : null;
-    }
-
-    @Override
-    public @Nullable ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        ItemMeta itemMeta = itemStack.getItemMeta();
-        if (itemMeta == null || !itemMeta.isUnbreakable()) return null;
-        return new LegacyUnbreakableComponent(ResolvableBoolean.of(true));
     }
 }

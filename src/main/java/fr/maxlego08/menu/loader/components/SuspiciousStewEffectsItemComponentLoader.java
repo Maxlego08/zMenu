@@ -4,21 +4,17 @@ import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
 import fr.maxlego08.menu.api.context.MenuItemStackContext;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.SuspiciousStewEffectsComponent;
-import fr.maxlego08.menu.api.itemstack.components.legacy.LegacySuspiciousStewEffectsComponent;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvablePotionEffect;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableByte;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableString;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.SuspiciousStewEffects;
 import io.papermc.paper.potion.SuspiciousEffectEntry;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SuspiciousStewMeta;
-import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,9 +36,7 @@ public class SuspiciousStewEffectsItemComponentLoader extends AbstractEffectItem
         List<Map<?, ?>> effects = configuration.getMapList(path);
         List<ResolvablePotionEffect> resolvablePotionEffects = this.parseResolvablePotionEffects(effects);
         if (resolvablePotionEffects.isEmpty()) return null;
-        return MinecraftVersion.isServerAtLeast("1.21.3")
-                ? new SuspiciousStewEffectsComponent(resolvablePotionEffects)
-                : new LegacySuspiciousStewEffectsComponent(resolvablePotionEffects);
+        return new SuspiciousStewEffectsComponent(resolvablePotionEffects);
     }
 
     @Override
@@ -63,23 +57,5 @@ public class SuspiciousStewEffectsItemComponentLoader extends AbstractEffectItem
             ));
         }
         return new SuspiciousStewEffectsComponent(effects);
-    }
-
-    @Override
-    public @Nullable ItemComponent fromItemMeta(@NotNull ItemStack itemStack) {
-        if (!(itemStack.getItemMeta() instanceof SuspiciousStewMeta stewMeta) || !stewMeta.hasCustomEffects()) return null;
-
-        List<ResolvablePotionEffect> effects = new ArrayList<>();
-        for (PotionEffect effect : stewMeta.getCustomEffects()) {
-            effects.add(new ResolvablePotionEffect(
-                    ResolvableString.of(effect.getType().getKey().toString()),
-                    ResolvableInt.of(effect.getDuration()),
-                    ResolvableByte.of((byte) 0),
-                    ResolvableBoolean.of(false),
-                    ResolvableBoolean.of(true),
-                    ResolvableBoolean.of(true)
-            ));
-        }
-        return new LegacySuspiciousStewEffectsComponent(effects);
     }
 }

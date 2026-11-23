@@ -19,14 +19,8 @@ import java.util.List;
 
 public class AnvilInventoryTypeLoader implements ContainerInventoryTypeLoader<AnvilInventorySetter> {
 
-    private static final String ANVIL_MIN_VERSION = "1.21";
-
     @Override
     public @NonNull AnvilInventorySetter load(@NotNull MenuPlugin menuPlugin, @NotNull Plugin plugin, @NotNull String inventoryName, @NotNull String fileName, int size, @NotNull List<Button> buttons, @NotNull YamlConfiguration configuration, @NotNull String path, File file) {
-        if (!MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse(ANVIL_MIN_VERSION))) {
-            Logger.error("Inventory " + inventoryName + " (" + file.getAbsolutePath() + ") uses type ANVIL, which requires Minecraft " + ANVIL_MIN_VERSION + "+. It will open as a chest and rename-requirements will not run.");
-        }
-
         List<Requirement> renameRequirements;
         try {
             renameRequirements = menuPlugin.getButtonManager().loadRequirements(configuration, "rename-requirements", file);

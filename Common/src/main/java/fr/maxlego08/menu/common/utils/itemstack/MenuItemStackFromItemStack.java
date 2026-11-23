@@ -6,14 +6,12 @@ import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.MenuItemStackConversion;
 import fr.maxlego08.menu.api.loader.ItemComponentLoader;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -31,23 +29,13 @@ public class MenuItemStackFromItemStack {
      * the item: if anything differs, or a setting cannot be converted, the whole item is kept as {@code base64:}.
      */
     public static @NotNull MenuItemStackConversion convert(@NotNull InventoryManager manager, @NotNull ItemStack itemStack) {
-        return convert(manager, itemStack, MinecraftVersion.isServerAtLeast("1.21.3"));
-    }
-
-    /**
-     * @param dataComponents true to read Paper's data components, false to read {@link ItemMeta} as servers
-     *                       before 1.21.3 do.
-     */
-    public static @NotNull MenuItemStackConversion convert(@NotNull InventoryManager manager, @NotNull ItemStack itemStack, boolean dataComponents) {
         ZMenuItemStack menuItemStack = createMenuItemStack(manager, itemStack);
         ComponentsManager componentsManager = manager.getPlugin().getComponentsManager();
 
-        List<String> unsupported = dataComponents
-                ? addDataComponents(componentsManager, itemStack, menuItemStack)
-                : addItemMetaComponents(componentsManager, itemStack, menuItemStack);
+        List<String> unsupported = addDataComponents(componentsManager, itemStack, menuItemStack);
 
         if (unsupported.isEmpty()) {
-            unsupported = differences(itemStack, menuItemStack, dataComponents);
+            unsupported = differences(itemStack, menuItemStack);
         }
 
         if (!unsupported.isEmpty()) {
@@ -92,28 +80,10 @@ public class MenuItemStackFromItemStack {
         return unsupported;
     }
 
-    private static List<String> addItemMetaComponents(ComponentsManager componentsManager, ItemStack itemStack, ZMenuItemStack menuItemStack) {
-        ItemMeta itemMeta = itemStack.getItemMeta();
-        if (itemMeta == null) return List.of();
-
-        for (ItemComponentLoader loader : componentsManager.getLoaders()) {
-            ItemComponent component = loader.fromItemMeta(itemStack);
-            if (component == null) continue;
-            component.setParentLoader(loader);
-            menuItemStack.addItemComponent(component);
-        }
-
-        // Settings with no component before data components
-        if (!itemMeta.getItemFlags().isEmpty()) menuItemStack.setFlags(new ArrayList<>(itemMeta.getItemFlags()));
-        if (itemMeta.isHideTooltip()) menuItemStack.setHideTooltip(true);
-        if (itemMeta.isFireResistant()) menuItemStack.setFireResistant(true);
-        return List.of();
-    }
-
     /**
-     * Builds the menu item and lists what differs from the item: data component names, or {@link ItemMeta} keys.
+     * Builds the menu item and lists the data components that differ from the item.
      */
-    private static List<String> differences(ItemStack expected, ZMenuItemStack menuItemStack, boolean dataComponents) {
+    private static List<String> differences(ItemStack expected, ZMenuItemStack menuItemStack) {
         ItemStack actual;
         try {
             actual = menuItemStack.build((Player) null, false);
@@ -125,29 +95,12 @@ public class MenuItemStackFromItemStack {
         if (expected.isSimilar(actual)) return List.of();
 
         List<String> differences = new ArrayList<>();
-        if (dataComponents) {
-            for (DataComponentType type : RegistryAccess.registryAccess().getRegistry(RegistryKey.DATA_COMPONENT_TYPE)) {
-                boolean same = expected.hasData(type) == actual.hasData(type)
-                        && (!(type instanceof DataComponentType.Valued<?> valued) || Objects.equals(expected.getData(valued), actual.getData(valued)));
-                if (!same) differences.add(componentName(type));
-            }
-            return differences;
+        for (DataComponentType type : RegistryAccess.registryAccess().getRegistry(RegistryKey.DATA_COMPONENT_TYPE)) {
+            boolean same = expected.hasData(type) == actual.hasData(type)
+                    && (!(type instanceof DataComponentType.Valued<?> valued) || Objects.equals(expected.getData(valued), actual.getData(valued)));
+            if (!same) differences.add(componentName(type));
         }
-
-        Map<String, Object> expectedMeta = serializeMeta(expected);
-        Map<String, Object> actualMeta = serializeMeta(actual);
-        Set<String> keys = new HashSet<>(expectedMeta.keySet());
-        keys.addAll(actualMeta.keySet());
-        for (String key : keys) {
-            if (!Objects.equals(expectedMeta.get(key), actualMeta.get(key))) differences.add(key);
-        }
-        differences.sort(null);
         return differences;
-    }
-
-    private static Map<String, Object> serializeMeta(ItemStack itemStack) {
-        ItemMeta itemMeta = itemStack.getItemMeta();
-        return itemMeta == null ? Map.of() : itemMeta.serialize();
     }
 
     private static String componentName(DataComponentType type) {

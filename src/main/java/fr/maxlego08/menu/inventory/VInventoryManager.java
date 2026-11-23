@@ -15,7 +15,6 @@ import fr.maxlego08.menu.api.inventory.ContainerInventory;
 import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
 import fr.maxlego08.menu.api.players.inventory.InventoryPlayer;
 import fr.maxlego08.menu.api.utils.ClearInvType;
-import fr.maxlego08.menu.api.utils.CompatibilityUtil;
 import fr.maxlego08.menu.api.utils.EnumInventory;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
@@ -167,7 +166,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
             return;
         }
 
-        InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
 
         if (holder instanceof VInventory inventory) {
 
@@ -262,15 +261,15 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     @Override
     protected void onInventoryClose(InventoryCloseEvent event, Player player) {
         if (player.isDead()) {
-            if (CompatibilityUtil.getTopInventory(event).getHolder() instanceof InventoryDefault inventoryDefault) {
+            if (event.getView().getTopInventory().getHolder() instanceof InventoryDefault inventoryDefault) {
                 inventoryDefault.stopScheduledTasks();
             }
             return;
         }
-        InventoryHolder holder = CompatibilityUtil.getTopInventory(event).getHolder();
+        InventoryHolder holder = event.getView().getTopInventory().getHolder();
         if (holder instanceof InventoryDefault oldInventoryEngine) {
             this.plugin.getScheduler().runAtEntityLater(player, () -> {
-                InventoryHolder newHolder = CompatibilityUtil.getTopInventory(player).getHolder();
+                InventoryHolder newHolder = player.getOpenInventory().getTopInventory().getHolder();
                 if (newHolder instanceof InventoryDefault newInventoryEngine) {
                     this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventorySwitch(player, oldInventoryEngine, newInventoryEngine));
                     oldInventoryEngine.onInventorySwitch(event, player, newInventoryEngine);
@@ -284,7 +283,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
 
     @Override
     protected void onInventoryDrag(InventoryDragEvent event, Player player) {
-        InventoryHolder holder = CompatibilityUtil.getTopInventory(event).getHolder();
+        InventoryHolder holder = event.getView().getTopInventory().getHolder();
         if (holder instanceof VInventory inventory) {
             event.setCancelled(true);
             if (inventory.isFrozen()) return;
@@ -294,7 +293,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
 
     @Override
     public void onPickUp(EntityPickupItemEvent event, Player player) {
-        InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
         if (holder instanceof InventoryEngine inventoryEngine) {
             if (inventoryEngine.getMenuInventory() instanceof ContainerInventory containerInventory && (containerInventory.shouldCancelItemPickup() || containerInventory.cleanInventory())) {
                 event.setCancelled(true);
@@ -304,7 +303,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
 
     @Override
     protected void onDeath(PlayerDeathEvent event, Player player) {
-        InventoryHolder holder = CompatibilityUtil.getTopInventory(player).getHolder();
+        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
         if (holder instanceof VInventory vInventory) {
             if (vInventory instanceof InventoryDefault inventoryDefault) {
                 if (inventoryDefault.getMenuInventory() instanceof ContainerInventory containerInventory && containerInventory.clearInventory() && containerInventory.getClearInvType() == ClearInvType.DEFAULT) {
@@ -362,7 +361,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     protected void onDamage(EntityDamageEvent event, Player player) {
         if (!Configuration.closeInventoryOnDamage) return;
 
-        if (CompatibilityUtil.getTopInventory(player).getHolder() instanceof VInventory) {
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof VInventory) {
             this.closeGhostInventory(player);
         }
     }
@@ -372,7 +371,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
      */
     private void checkDistance(Player player) {
         if (!Configuration.closeInventoryOnMove) return;
-        if (CompatibilityUtil.getTopInventory(player).getHolder() instanceof VInventory inventory && this.hasMovedTooFar(player, inventory)) {
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof VInventory inventory && this.hasMovedTooFar(player, inventory)) {
             this.closeGhostInventory(player);
         }
     }
@@ -432,7 +431,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     }
 
     private void needClose(Player player, Predicate<VInventory> predicate) {
-        var inventory = CompatibilityUtil.getTopInventory(player);
+        var inventory = player.getOpenInventory().getTopInventory();
         if (inventory != null && inventory.getHolder() != null) {
             InventoryHolder holder = inventory.getHolder();
             if (holder instanceof VInventory vInventory && predicate.test(vInventory)) {
@@ -455,7 +454,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
 
     @Override
     protected void onQuit(PlayerQuitEvent event, Player player) {
-        Inventory topInventory = CompatibilityUtil.getTopInventory(player);
+        Inventory topInventory = player.getOpenInventory().getTopInventory();
         if (topInventory != null && topInventory.getHolder() instanceof VInventory vInventory) {
             vInventory.onPreClose(null, this.plugin, player);
         }

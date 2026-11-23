@@ -411,15 +411,10 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
     }
 
     private void applyVersionSpecificMeta(ItemStack itemStack, ItemMeta itemMeta, Player player, Placeholders placeholders) {
-        if (MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse("1.21"))) {
-            this.buildNewItemStackAPI(itemStack, itemMeta, player, placeholders);
-        }
+        this.buildNewItemStackAPI(itemStack, itemMeta, player, placeholders);
+        this.buildTrimAPI(itemStack, itemMeta, player, placeholders);
 
-        if (MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse("1.20"))) {
-            this.buildTrimAPI(itemStack, itemMeta, player, placeholders);
-        }
-
-        if (this.clearDefaultAttributes && this.attributes.isEmpty() && MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse("1.20.4"))) {
+        if (this.clearDefaultAttributes && this.attributes.isEmpty()) {
             itemMeta.setAttributeModifiers(ArrayListMultimap.create());
         }
     }

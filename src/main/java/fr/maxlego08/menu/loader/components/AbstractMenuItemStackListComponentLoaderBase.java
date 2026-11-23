@@ -72,27 +72,4 @@ public abstract class AbstractMenuItemStackListComponentLoaderBase extends ItemC
         return menuItemStacks;
     }
 
-    /**
-     * Same as {@link #convertItemStack(ItemStack)}, reading the nested item through its {@link org.bukkit.inventory.meta.ItemMeta}.
-     */
-    @Nullable
-    protected MenuItemStack convertItemStackFromItemMeta(@NotNull ItemStack itemStack) {
-        MenuItemStackConversion conversion = MenuItemStackFromItemStack.convert(this.plugin.getInventoryManager(), itemStack, false);
-        return conversion.isReadable() ? conversion.menuItemStack() : null;
-    }
-
-    /**
-     * Same as {@link #convertItemStackList(List)}, reading the nested items through their {@link org.bukkit.inventory.meta.ItemMeta}.
-     */
-    @Nullable
-    protected List<@NotNull MenuItemStack> convertItemStackListFromItemMeta(@NotNull List<ItemStack> itemStacks) {
-        List<MenuItemStack> menuItemStacks = new ArrayList<>(itemStacks.size());
-        for (ItemStack itemStack : itemStacks) {
-            MenuItemStack menuItemStack = this.convertItemStackFromItemMeta(itemStack);
-            if (menuItemStack == null) return null;
-            menuItemStacks.add(menuItemStack);
-        }
-        return menuItemStacks;
-    }
-
 }
