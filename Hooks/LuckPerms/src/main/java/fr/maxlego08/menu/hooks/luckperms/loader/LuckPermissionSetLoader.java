@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.loader.actions;
+package fr.maxlego08.menu.hooks.luckperms.loader;
 
 import fr.maxlego08.menu.api.annotations.AutoActionLoader;
 import fr.maxlego08.menu.api.annotations.RequiresPlugin;

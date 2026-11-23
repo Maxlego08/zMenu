@@ -3,6 +3,7 @@ package fr.maxlego08.menu;
 import dev.faststats.bukkit.BukkitContext;
 import fr.maxlego08.menu.api.*;
 import fr.maxlego08.menu.api.annotations.AutoFontImage;
+import fr.maxlego08.menu.api.annotations.AutoHook;
 import fr.maxlego08.menu.api.annotations.AutoListener;
 import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
 import fr.maxlego08.menu.api.attribute.ApplySpigotAttribute;
@@ -37,6 +38,9 @@ import fr.maxlego08.menu.api.utils.version.VersionFilter;
 import fr.maxlego08.menu.api.website.WebsiteManager;
 import fr.maxlego08.menu.command.VCommandManager;
 import fr.maxlego08.menu.command.commands.CommandMenu;
+import fr.maxlego08.menu.common.hook.HookContext;
+import fr.maxlego08.menu.common.hook.HookPhase;
+import fr.maxlego08.menu.common.hook.PluginHook;
 import fr.maxlego08.menu.common.scheduler.PaperMenuScheduler;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.config.ConfigManager;
@@ -45,17 +49,11 @@ import fr.maxlego08.menu.dupe.PDCDupeManager;
 import fr.maxlego08.menu.enchantment.ZEnchantments;
 import fr.maxlego08.menu.font.EmptyFont;
 import fr.maxlego08.menu.hooks.ComponentMeta;
-import fr.maxlego08.menu.hooks.NexoTagResolverLoader;
-import fr.maxlego08.menu.hooks.bedrock.ZBedrockManager;
-import fr.maxlego08.menu.hooks.bedrock.listener.BedrockReplacementListener;
 import fr.maxlego08.menu.hooks.dialogs.ZDialogManager;
 import fr.maxlego08.menu.hooks.dialogs.canvas.ZCanvasManager;
-import fr.maxlego08.menu.hooks.packetevents.PacketUtils;
-import fr.maxlego08.menu.hooks.packetevents.loader.PacketEventTitleAnimationLoader;
+import fr.maxlego08.menu.api.utils.version.ClientVersionProvider;
 import fr.maxlego08.menu.hooks.paper.PaperProtocolClientVersionProvider;
-import fr.maxlego08.menu.hooks.protocolsupport.ProtocolSupportClientVersionProvider;
 import fr.maxlego08.menu.hooks.text.PaperTextService;
-import fr.maxlego08.menu.hooks.viaversion.ViaVersionClientVersionProvider;
 import fr.maxlego08.menu.inventory.InventoryHotReload;
 import fr.maxlego08.menu.inventory.VInventoryManager;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
@@ -97,6 +95,7 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.ServicesManager;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -161,6 +160,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private ComponentMeta metaUpdater;
     private PacketManager packetManager;
     private InventoryHotReload inventoryHotReload;
+    private final HookContext hookContext = new PluginHookContext();
+    private List<PluginHook> pluginHooks;
 
     public ZMenuPlugin() {
         this(false);
@@ -201,12 +202,31 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
     @Override
     public void onLoad() {
-        if (this.isActive(Plugins.PACKETEVENTS)) {
-            this.safeHook("packetevents", () -> {
-                PacketManager manager = new PacketUtils(this);
-                manager.onLoad();
-                this.packetManager = manager;
-            });
+        this.runHooks(HookPhase.LOAD);
+    }
+
+    private List<PluginHook> getPluginHooks() {
+        if (this.pluginHooks == null) {
+            List<PluginHook> hooks = new ArrayList<>();
+            ClassRegistry<PluginHook, MenuPlugin> registry = ClassRegistry.<PluginHook, MenuPlugin>of(PluginHook.class, hooks::add).tryNoArgsConstructor().errorLogger(Logger::error);
+            VersionFilter.scanAndRegister("fr.maxlego08.menu", this, AutoHook.class, registry);
+            hooks.sort(Comparator.comparingInt(PluginHook::getPriority));
+            this.pluginHooks = hooks;
+        }
+        return this.pluginHooks;
+    }
+
+    private void runHooks(HookPhase phase) {
+        for (PluginHook hook : this.getPluginHooks()) {
+            if (phase == HookPhase.DISABLE) {
+                this.safeDisable(hook.getName(), () -> {
+                    if (hook.isAvailable(phase)) hook.run(phase, this.hookContext);
+                });
+            } else {
+                this.safeHook(hook.getName(), () -> {
+                    if (hook.isAvailable(phase)) hook.run(phase, this.hookContext);
+                });
+            }
         }
     }
 
@@ -232,12 +252,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         Configuration.HAS_BEDROCK_INVENTORY_SUPPORT = this.hasBedrockSupport();
         OfflinePlayerCache.install(this);
 
-        if (this.packetManager != null) {
-            boolean enabled = this.safeHook("packetevents", () -> this.packetManager.onEnable());
-            if (!enabled || !this.packetManager.isReady()) {
-                this.packetManager = null;
-            }
-        }
+        this.runHooks(HookPhase.ENABLE);
 
         fr.traqueur.currencies.CurrenciesAPI.init(this);
 
@@ -287,18 +302,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         // Order matters: translation plugins are asked first because they rewrite the
         // handshake protocol number Paper reads, which would otherwise report the server
         // version for every translated client.
-        if (this.isEnable(Plugins.VIAVERSION)) {
-            this.safeHook("ViaVersion", () -> {
-                Logger.info("ViaVersion detected, loading client version detection");
-                this.clientVersionManager.registerProvider(new ViaVersionClientVersionProvider());
-            });
-        }
-        if (this.isEnable(Plugins.PROTOCOLSUPPORT)) {
-            this.safeHook("ProtocolSupport", () -> {
-                Logger.info("ProtocolSupport detected, loading client version detection");
-                this.clientVersionManager.registerProvider(new ProtocolSupportClientVersionProvider());
-            });
-        }
+        this.runHooks(HookPhase.CLIENT_VERSION);
         this.safeHook("Paper client version", () -> this.clientVersionManager.registerProvider(new PaperProtocolClientVersionProvider()));
         this.addListener(this.clientVersionManager);
         servicesManager.register(ClientVersionManager.class, this.clientVersionManager, this, ServicePriority.Highest);
@@ -333,18 +337,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
             }
         }
 
-        if (this.hasBedrockSupport()) {
-            boolean loaded = this.safeHook("Bedrock", () -> {
-                Logger.info("Geyser or Floodgate detected, loading Bedrock Inventory support");
-                this.bedrockManager = new ZBedrockManager(this);
-                this.addListener(new BedrockReplacementListener(this.bedrockManager, this.inventoryManager));
-                servicesManager.register(BedrockManager.class, this.bedrockManager, this, ServicePriority.Highest);
-            });
-            if (!loaded) {
-                this.bedrockManager = null;
-                Configuration.HAS_BEDROCK_INVENTORY_SUPPORT = false;
-            }
-        }
+        this.runHooks(HookPhase.LATE_ENABLE);
 
         this.registerInventory(EnumInventory.INVENTORY_DEFAULT, new InventoryDefault());
         if (!this.isMockBukkitServer) {
@@ -424,11 +417,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.dataManager.loadDefaultValues();
 
-        if (this.packetManager != null) {
-            this.safeHook("packetevents", () -> {
-                this.packetManager.onPostEnable();
-            });
-        }
+        this.runHooks(HookPhase.POST_ENABLE);
 
         this.logFailedHooks();
 
@@ -487,15 +476,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
      * This method will be called only once, after the plugin has been enabled.
      */
     private void registerHooks() {
-        if (this.isEnable(Plugins.NEXO)) {
-            this.safeHook("Nexo", () -> {
-                new NexoTagResolverLoader(this, this.metaUpdater);
-            });
-        }
-
-        if (this.packetManager != null) {
-            this.safeHook("packetevents animations", () -> this.titleAnimationManager.registerLoader("packet-events", new PacketEventTitleAnimationLoader()));
-        }
+        this.runHooks(HookPhase.REGISTER);
 
         ClassRegistry<FontImage, MenuPlugin> registry = ClassRegistry.<FontImage, MenuPlugin>of(FontImage.class, fontImage1 -> this.fontImage = fontImage1).tryNoArgsConstructor().errorLogger(Logger::error);
 
@@ -593,9 +574,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.safeDisable("metrics", this.context::shutdown);
 
-        if (this.packetManager != null) {
-            this.safeDisable("packetevents", () -> this.packetManager.onDisable());
-        }
+        this.runHooks(HookPhase.DISABLE);
 
         this.preDisable();
 
@@ -923,4 +902,36 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         return this.configFile;
     }
 
+    private final class PluginHookContext implements HookContext {
+
+        @Override
+        public @NotNull MenuPlugin getPlugin() {
+            return ZMenuPlugin.this;
+        }
+
+        @Override
+        public void setPacketManager(@Nullable PacketManager packetManager) {
+            ZMenuPlugin.this.packetManager = packetManager;
+        }
+
+        @Override
+        public void setBedrockManager(@Nullable BedrockManager bedrockManager) {
+            ZMenuPlugin.this.bedrockManager = bedrockManager;
+        }
+
+        @Override
+        public void registerClientVersionProvider(@NotNull ClientVersionProvider provider) {
+            ZMenuPlugin.this.clientVersionManager.registerProvider(provider);
+        }
+
+        @Override
+        public void addListener(@NotNull Listener listener) {
+            ZMenuPlugin.this.addListener(listener);
+        }
+
+        @Override
+        public <T> void registerService(@NotNull Class<T> serviceClass, @NotNull T service) {
+            ZMenuPlugin.this.getServer().getServicesManager().register(serviceClass, service, ZMenuPlugin.this, ServicePriority.Highest);
+        }
+    }
 }

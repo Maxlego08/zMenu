@@ -40,7 +40,6 @@ import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCacheEntry;
 import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
 import fr.maxlego08.menu.common.utils.yaml.YamlParser;
-import fr.maxlego08.menu.hooks.packetevents.loader.PacketEventChangeTitleNameLoader;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
 import fr.maxlego08.menu.inventory.zinv.ZInventory;
@@ -630,7 +629,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         if (this.plugin.getDialogManager() != null) {
             this.registerAction(new DialogLoader(this.plugin, this.plugin.getDialogManager()));
         }
-        this.plugin.getPacketManager().ifPresent(manager -> this.registerAction(new PacketEventChangeTitleNameLoader(manager)));
         if (this.plugin.getBedrockManager() != null) {
             this.registerAction(new BedrockLoader(this.plugin, this.plugin.getBedrockManager()));
         }
