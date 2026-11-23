@@ -23,7 +23,7 @@ import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.loader.MaterialLoader;
 import fr.maxlego08.menu.api.pattern.PatternManager;
 import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
-import fr.maxlego08.menu.api.placeholder.Placeholder;
+import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.sound.SoundService;

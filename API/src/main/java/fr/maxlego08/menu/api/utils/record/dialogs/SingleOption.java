@@ -42,24 +42,6 @@ public final class SingleOption {
         return this.initialValue;
     }
 
-    /**
-     * @return the id as written
-     * @deprecated render {@link #idTemplate()}; its {@code source()} is the id as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull String id() {
-        return this.id.source();
-    }
-
-    /**
-     * @return the display as written
-     * @deprecated render {@link #displayTemplate()}; its {@code source()} is the display as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull String display() {
-        return this.display.source();
-    }
-
     @Override
     public boolean equals(Object other) {
         return this == other || other instanceof SingleOption option && this.initialValue == option.initialValue

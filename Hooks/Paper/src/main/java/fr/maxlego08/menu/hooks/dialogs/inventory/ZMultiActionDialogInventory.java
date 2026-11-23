@@ -4,7 +4,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.engine.InventoryEngine;
 import fr.maxlego08.menu.api.enums.dialog.DialogType;
 import fr.maxlego08.menu.api.inventory.dialog.MultiActionDialogInventory;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
 import io.papermc.paper.dialog.Dialog;
@@ -33,7 +33,7 @@ public class ZMultiActionDialogInventory extends AbstractButtonUtilsInventory im
     public List<ActionButtonRecord> getActionButtons(Player player) {
         List<ActionButtonRecord> actionButtonsParse = new ArrayList<>();
         for (ActionButtonRecord actionButtonRecord : this.actionButtons) {
-            actionButtonsParse.add(actionButtonRecord.parse(player));
+            actionButtonsParse.add(parsePlaceholders(actionButtonRecord, player));
         }
         return actionButtonsParse;
     }
@@ -59,7 +59,7 @@ public class ZMultiActionDialogInventory extends AbstractButtonUtilsInventory im
     }
 
     @Override
-    public Dialog buildDialog(@NotNull Player player, @NotNull PaperMetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public Dialog buildDialog(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
         List<DialogBody> dialogBodiesForPlayer = this.getDialogBodiesForPlayer(player, paperComponent, placeholders);
         List<DialogInput> dialogInputsForPlayer = this.getDialogInputsForPlayer(player, paperComponent, placeholders);
 

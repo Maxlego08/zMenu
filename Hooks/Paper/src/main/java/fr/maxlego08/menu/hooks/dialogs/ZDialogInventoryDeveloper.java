@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.hooks.dialogs;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
 import fr.maxlego08.menu.config.ConfigFieldContext;
 import fr.maxlego08.menu.hooks.dialogs.inventory.ZConfirmationDialogInventory;
@@ -25,7 +25,7 @@ public class ZDialogInventoryDeveloper extends ZConfirmationDialogInventory {
         return this.context;
     }
 
-    private DialogInput buildBooleanInput(String key, ConfigFieldContext.ConfigFieldEntry entry, PaperMetaUpdater componentMeta) {
+    private DialogInput buildBooleanInput(String key, ConfigFieldContext.ConfigFieldEntry entry, MetaUpdater componentMeta) {
         var configOption = entry.configOption();
         boolean initialValue;
         try {
@@ -43,7 +43,7 @@ public class ZDialogInventoryDeveloper extends ZConfirmationDialogInventory {
         );
     }
 
-    private DialogInput buildNumberRangeInput(String key, ConfigFieldContext.ConfigFieldEntry entry, PaperMetaUpdater componentMeta) {
+    private DialogInput buildNumberRangeInput(String key, ConfigFieldContext.ConfigFieldEntry entry, MetaUpdater componentMeta) {
         var configOption = entry.configOption();
         float initialValue;
         try {
@@ -76,7 +76,7 @@ public class ZDialogInventoryDeveloper extends ZConfirmationDialogInventory {
         );
     }
 
-    private DialogInput buildTextInput(String key, ConfigFieldContext.ConfigFieldEntry entry, PaperMetaUpdater componentMeta) {
+    private DialogInput buildTextInput(String key, ConfigFieldContext.ConfigFieldEntry entry, MetaUpdater componentMeta) {
         var configOption = entry.configOption();
         String defaultText;
         try {
@@ -97,7 +97,7 @@ public class ZDialogInventoryDeveloper extends ZConfirmationDialogInventory {
         );
     }
 
-    private DialogInput buildSingleOptionInput(String key, ConfigFieldContext.ConfigFieldEntry entry, PaperMetaUpdater componentMeta) {
+    private DialogInput buildSingleOptionInput(String key, ConfigFieldContext.ConfigFieldEntry entry, MetaUpdater componentMeta) {
         Field field = entry.field();
         var configOption = entry.configOption();
         Class<?> fieldType = field.getType();

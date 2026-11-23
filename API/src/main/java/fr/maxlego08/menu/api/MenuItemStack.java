@@ -238,7 +238,7 @@ public interface MenuItemStack extends MenuItemStackContext, SectionSerializable
 
     /**
      * Sets the display name from a template compiled elsewhere. The item keeps its source as the name written (saved,
-     * and given by {@link #getDisplayName()}); font images are not applied to it. zMenu gives it its item style (not
+     * and given by {@link #getDisplayNameTemplate(String)}); font images are not applied to it. zMenu gives it its item style (not
      * italic unless the text asks for it).
      *
      * @param displayName the name, or null to remove it

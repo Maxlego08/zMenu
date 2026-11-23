@@ -18,7 +18,6 @@ import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import fr.maxlego08.menu.api.utils.version.VersionFilter;
 import fr.maxlego08.menu.hooks.dialogs.canvas.check.CanvasChecker;
@@ -364,7 +363,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     }
 
     private @NotNull Component formatForCheck(@NotNull String text) {
-        return ((PaperMetaUpdater) this.plugin.getMetaUpdater()).getComponent(text);
+        return this.plugin.getMetaUpdater().getComponent(text);
     }
 
     private void reportProblems(@NotNull Map<String, List<String>> found) {

@@ -19,6 +19,7 @@ import fr.maxlego08.menu.api.utils.OpenLink;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.api.utils.TextChange;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
+import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.text.Component;
@@ -442,15 +443,14 @@ public abstract class Button extends PlaceholderButton {
     }
 
     @Contract(pure = true)
-    @SuppressWarnings("deprecation")
     public List<String> buildLore(Player player) {
-        return this.itemStack.getLore();
+        return TextService.sources(this.itemStack.getLoreTemplate(null));
     }
 
     @Contract(pure = true)
-    @SuppressWarnings("deprecation")
     public String buildDisplayName(Player player) {
-        return this.itemStack.getDisplayName();
+        Template name = this.itemStack.getDisplayNameTemplate(null);
+        return name == null ? null : name.source();
     }
 
     /**

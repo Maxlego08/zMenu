@@ -61,24 +61,6 @@ public final class DialogListBackButton {
         return this.width;
     }
 
-    /**
-     * @return the label as written
-     * @deprecated render {@link #labelTemplate()}; its {@code source()} is the label as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull String label() {
-        return this.label.source();
-    }
-
-    /**
-     * @return the tooltip as written
-     * @deprecated render {@link #tooltipTemplate()}; its {@code source()} is the tooltip as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull String tooltip() {
-        return this.tooltip.source();
-    }
-
     @Override
     public boolean equals(Object other) {
         return this == other || other instanceof DialogListBackButton button && this.enabled == button.enabled && this.width == button.width

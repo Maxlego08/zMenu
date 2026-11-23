@@ -4,7 +4,7 @@ import com.google.common.base.Preconditions;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.LoreType;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
@@ -36,7 +36,7 @@ import java.util.List;
  * compiled in a bounded cache. Configured text should be compiled once and rendered with {@link #render} or a
  * template. MiniMessage is only used to turn a component back into text ({@link #getMiniMessage}).</p>
  */
-public class ComponentMeta implements PaperMetaUpdater {
+public class ComponentMeta implements MetaUpdater {
 
     private final List<TagResolver> tagResolvers = new ArrayList<>();
     private MiniMessage miniMessage = MiniMessage.miniMessage();
@@ -145,16 +145,6 @@ public class ComponentMeta implements PaperMetaUpdater {
         if (text != null) {
             this.updateDisplayName(itemMeta, this.formatItemLine(text));
         }
-    }
-
-    @Override
-    public void updateLore(@NonNull ItemMeta itemMeta, @NonNull List<String> lore, Player player) {
-        this.updateLore(itemMeta, lore, LoreType.REPLACE);
-    }
-
-    @Override
-    public void updateLore(@NonNull ItemMeta itemMeta, @NonNull List<String> lore, @Nullable OfflinePlayer offlinePlayer) {
-        this.updateLore(itemMeta, lore, LoreType.REPLACE);
     }
 
     @Override

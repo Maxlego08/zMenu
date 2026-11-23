@@ -293,7 +293,7 @@ public abstract class AbstractDialogInventory implements DialogInventory {
     /**
      * @param placeholders The placeholders of this opening, shared with the footer buttons.
      */
-    protected @NotNull List<DialogBody> getDialogBodiesForPlayer(@NotNull Player player, @NotNull PaperMetaUpdater componentMeta, @NotNull Placeholders placeholders) {
+    protected @NotNull List<DialogBody> getDialogBodiesForPlayer(@NotNull Player player, @NotNull MetaUpdater componentMeta, @NotNull Placeholders placeholders) {
         return this.buildDialogs(
                 player,
                 this.getDialogBodies(player),
@@ -305,7 +305,7 @@ public abstract class AbstractDialogInventory implements DialogInventory {
     /**
      * @param placeholders The placeholders of this opening, shared with the footer buttons.
      */
-    protected @NotNull List<DialogInput> getDialogInputsForPlayer(@NotNull Player player, @NotNull PaperMetaUpdater componentMeta, @NotNull Placeholders placeholders) {
+    protected @NotNull List<DialogInput> getDialogInputsForPlayer(@NotNull Player player, @NotNull MetaUpdater componentMeta, @NotNull Placeholders placeholders) {
         return this.buildDialogs(
                 player,
                 this.getDialogInputs(player),
@@ -317,11 +317,11 @@ public abstract class AbstractDialogInventory implements DialogInventory {
     protected <B extends DialogButton<T>, T> List<T> buildDialogs(
             Player player,
             List<B> buttons,
-            @NotNull PaperMetaUpdater paperMetaUpdater,
+            @NotNull MetaUpdater paperMetaUpdater,
             @NotNull Placeholders placeholders
             ) {
         List<T> results = new ArrayList<>(buttons.size());
-        DialogRenderContext<T, DialogInventory, PaperMetaUpdater, MenuPlugin> context = new DialogRenderContext<>(results, player, this, paperMetaUpdater, placeholders, this.menuPlugin);
+        DialogRenderContext<T, DialogInventory, MetaUpdater, MenuPlugin> context = new DialogRenderContext<>(results, player, this, paperMetaUpdater, placeholders, this.menuPlugin);
         for (B button : buttons) {
             if (button.hasCustomRender()) {
                 button.onRender(context);

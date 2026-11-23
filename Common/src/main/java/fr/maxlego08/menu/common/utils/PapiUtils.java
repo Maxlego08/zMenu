@@ -3,7 +3,7 @@ package fr.maxlego08.menu.common.utils;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.placeholder.Placeholder;
+import fr.maxlego08.menu.common.placeholder.Placeholder;
 import org.bukkit.OfflinePlayer;
 
 import java.util.ArrayList;

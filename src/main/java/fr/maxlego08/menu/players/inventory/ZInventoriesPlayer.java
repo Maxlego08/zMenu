@@ -4,7 +4,6 @@ import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
 import fr.maxlego08.menu.api.players.inventory.InventoryPlayer;
 import fr.maxlego08.menu.api.utils.Message;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.storage.ZStorageManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.text.Component;
@@ -173,7 +172,7 @@ public class ZInventoriesPlayer implements InventoriesPlayer {
             if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
             Logger.error("Unable to load the saved inventory of " + event.getName() + " (" + uniqueId + ")", exception);
             String message = Message.PLAYERS_DATA_LOAD_ERROR.getMessage();
-            Component reason = ((PaperMetaUpdater) this.plugin.getMetaUpdater()).getComponent(message);
+            Component reason = this.plugin.getMetaUpdater().getComponent(message);
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, reason);
         }
     }

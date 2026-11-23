@@ -6,7 +6,6 @@ import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.PacketManager;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.hooks.packetevents.feature.ClickLimiterFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.HiddenInventoryFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.TitleAnimationFeature;
@@ -126,6 +125,6 @@ public class PacketUtils implements PacketManager {
 
     @Override
     public void editInventoryTitleName(@NotNull Player player, @NotNull String title) {
-        this.editInventoryTitleName(player, ((PaperMetaUpdater) this.plugin.getMetaUpdater()).getComponent(title));
+        this.editInventoryTitleName(player, this.plugin.getMetaUpdater().getComponent(title));
     }
 }

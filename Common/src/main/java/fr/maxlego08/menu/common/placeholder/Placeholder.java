@@ -1,5 +1,6 @@
-package fr.maxlego08.menu.api.placeholder;
+package fr.maxlego08.menu.common.placeholder;
 
+import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
 import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
@@ -9,15 +10,9 @@ import org.bukkit.entity.Player;
 import java.util.List;
 
 /**
- * Replaces PlaceholderAPI's placeholders in text, and zMenu's own {@code %zmenu_...%} ones.
- *
- * @deprecated zMenu's text engine asks PlaceholderAPI (with {@code cache-placeholder-api}) and zMenu's own placeholders
- * itself, for the viewer, while it renders: compile the text once and render it with
- * {@code TextService.get().flow()} ({@code format(text, placeholders.values(), player)} for a component,
- * {@code formatText(...)} for a {@code String}), or {@code PaperMetaUpdater#render}. The zMenu PlaceholderAPI
- * expansion is still registered at enable.
+ * Replaces PlaceholderAPI's placeholders in text, and zMenu's own {@code %zmenu_...%} ones. Internal: the text engine
+ * renders text itself; this backs {@code MenuPlugin#parse} and registers the zMenu PlaceholderAPI expansion.
  */
-@Deprecated(since = "1.1.2.2")
 public interface Placeholder {
 
     String setPlaceholders(Player player, String string);
@@ -28,15 +23,11 @@ public interface Placeholder {
 
     List<String> setPlaceholders(OfflinePlayer player, List<String> list);
 
-    /**
-     * @deprecated see {@link Placeholder}.
-     */
-    @Deprecated(since = "1.1.2.2")
     class Api implements Placeholder {
         private final Placeholder localPlaceholder;
 
         public Api() {
-            PlaceholderExpansion expansion = new fr.maxlego08.menu.api.placeholder.DistantPlaceholder(fr.maxlego08.menu.api.placeholder.LocalPlaceholder.getInstance());
+            PlaceholderExpansion expansion = new fr.maxlego08.menu.api.placeholder.DistantPlaceholder(LocalPlaceholder.getInstance());
             expansion.register();
             this.localPlaceholder = new Local();
         }
@@ -67,10 +58,6 @@ public interface Placeholder {
 
     }
 
-    /**
-     * @deprecated see {@link Placeholder}.
-     */
-    @Deprecated(since = "1.1.2.2")
     class Local implements Placeholder {
 
         private static String restorePercent(String string) {
@@ -103,10 +90,6 @@ public interface Placeholder {
 
     }
 
-    /**
-     * @deprecated see {@link Placeholder}.
-     */
-    @Deprecated(since = "1.1.2.2")
     class Placeholders {
 
         private static Placeholder placeholder;

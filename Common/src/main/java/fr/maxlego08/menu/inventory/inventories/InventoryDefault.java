@@ -31,7 +31,7 @@ import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.inventory.VInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -1316,7 +1316,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         }
 
         if (targetPlayer == this.player && button.getItemStack() instanceof MenuItemStack menuItemStack && BUILDS_CONFIGURED_TEXT.get(button.getClass())) {
-            return this.renderMetaUpdates(menuItemStack, (PaperMetaUpdater) this.plugin.getMetaUpdater(), itemStack, itemMeta, refreshLore, refreshName, slot,
+            return this.renderMetaUpdates(menuItemStack, this.plugin.getMetaUpdater(), itemStack, itemMeta, refreshLore, refreshName, slot,
                     placeholders);
         }
 
@@ -1344,7 +1344,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
      *
      * @return whether the item changed and must be set again
      */
-    private boolean renderMetaUpdates(MenuItemStack menuItemStack, PaperMetaUpdater metaUpdater, ItemStack itemStack, ItemMeta itemMeta,
+    private boolean renderMetaUpdates(MenuItemStack menuItemStack, MetaUpdater metaUpdater, ItemStack itemStack, ItemMeta itemMeta,
                                       boolean refreshLore, boolean refreshName, int slot, Placeholders placeholders) {
         Values values = placeholders.values();
         if (!values.remembersRenders()) {

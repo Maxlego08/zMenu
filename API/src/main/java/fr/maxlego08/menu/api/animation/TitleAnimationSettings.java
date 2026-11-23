@@ -1,12 +1,10 @@
 package fr.maxlego08.menu.api.animation;
 
 import fr.maxlego08.menu.api.text.TextService;
-import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -51,19 +49,6 @@ public final class TitleAnimationSettings {
         return this.frames;
     }
 
-    /**
-     * @return the frames as written
-     * @deprecated use {@link #frames()}; each frame's {@code source()} is its text as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull List<@NotNull String> titles() {
-        List<String> titles = new ArrayList<>(this.frames.size());
-        for (Template frame : this.frames.templates()) {
-            titles.add(frame.source());
-        }
-        return titles;
-    }
-
     public int cycles() {
         return this.cycles;
     }
@@ -88,9 +73,8 @@ public final class TitleAnimationSettings {
         return this.itemUpdateInterval;
     }
 
-    @SuppressWarnings("deprecation")
     public void serialize(@NotNull ConfigurationSection section) {
-        section.set("titles", this.titles());
+        section.set("titles", TextService.sources(this.frames));
         if (this.cycles != -1) section.set("cycles", this.cycles);
         if (this.initialDelay != 20) section.set("initial-delay", this.initialDelay);
         if (this.interval != 20) section.set("interval", this.interval);
@@ -100,24 +84,21 @@ public final class TitleAnimationSettings {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public boolean equals(Object other) {
         return this == other || other instanceof TitleAnimationSettings settings && this.cycles == settings.cycles
                 && this.initialDelay == settings.initialDelay && this.interval == settings.interval && this.timeUnit == settings.timeUnit
                 && this.showItemsAfterAnimation == settings.showItemsAfterAnimation && this.itemUpdateInterval == settings.itemUpdateInterval
-                && this.titles().equals(settings.titles());
+                && TextService.sources(this.frames).equals(TextService.sources(settings.frames));
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public int hashCode() {
-        return Objects.hash(this.titles(), this.cycles, this.initialDelay, this.interval, this.timeUnit, this.showItemsAfterAnimation, this.itemUpdateInterval);
+        return Objects.hash(TextService.sources(this.frames), this.cycles, this.initialDelay, this.interval, this.timeUnit, this.showItemsAfterAnimation, this.itemUpdateInterval);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public String toString() {
-        return "TitleAnimationSettings[titles=" + this.titles() + ", cycles=" + this.cycles + ", initialDelay=" + this.initialDelay + ", interval="
+        return "TitleAnimationSettings[titles=" + TextService.sources(this.frames) + ", cycles=" + this.cycles + ", initialDelay=" + this.initialDelay + ", interval="
                 + this.interval + ", timeUnit=" + this.timeUnit + ", showItemsAfterAnimation=" + this.showItemsAfterAnimation
                 + ", itemUpdateInterval=" + this.itemUpdateInterval + "]";
     }

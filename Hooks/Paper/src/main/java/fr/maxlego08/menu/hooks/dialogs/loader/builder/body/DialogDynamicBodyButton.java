@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.button.dialogs.BodyButton;
 import fr.maxlego08.menu.api.context.DialogRenderContext;
 import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.hooks.dialogs.loader.DialogDynamicAbstractLoader;
 import fr.robie.minimessageflow.TextTemplate;
@@ -25,7 +25,7 @@ public class DialogDynamicBodyButton extends BodyButton {
     }
 
     @Override
-    public void onRender(@NonNull DialogRenderContext<DialogBody, DialogInventory, PaperMetaUpdater, MenuPlugin> context) {
+    public void onRender(@NonNull DialogRenderContext<DialogBody, DialogInventory, MetaUpdater, MenuPlugin> context) {
         int startValue = DialogDynamicAbstractLoader.stringToInt(this.start, context.getPlaceholders(), context.getPlayer());
         int endValue = DialogDynamicAbstractLoader.stringToInt(this.end, context.getPlaceholders(), context.getPlayer());
         Placeholders placeholders = context.getPlaceholders();

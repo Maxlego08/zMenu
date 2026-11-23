@@ -2,7 +2,7 @@ package fr.maxlego08.menu.api.animation;
 
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;
 import net.kyori.adventure.text.Component;
@@ -19,7 +19,7 @@ public abstract class PlayerTitleAnimation {
 
     private final MenuPlugin plugin;
     protected final int inventoryId;
-    protected PaperMetaUpdater metaUpdater;
+    protected MetaUpdater metaUpdater;
 
     protected final InventoryType inventoryType;
     protected final int size;
@@ -38,10 +38,7 @@ public abstract class PlayerTitleAnimation {
         this.inventoryId = inventoryId;
         this.inventoryType = type;
         this.size = size;
-        if (!(this.plugin.getMetaUpdater() instanceof PaperMetaUpdater paperMetaUpdater)) {
-            throw new UnsupportedOperationException("Title animations are only supported on Paper servers.");
-        }
-        this.metaUpdater = paperMetaUpdater;
+        this.metaUpdater = this.plugin.getMetaUpdater();
     }
 
     public void start(@NotNull Player player, @NotNull List<ItemStack> inventoryContents) {
@@ -111,7 +108,7 @@ public abstract class PlayerTitleAnimation {
     }
 
     @Contract(pure = true)
-    public @NotNull PaperMetaUpdater getMetaUpdater() {
+    public @NotNull MetaUpdater getMetaUpdater() {
         return this.metaUpdater;
     }
 

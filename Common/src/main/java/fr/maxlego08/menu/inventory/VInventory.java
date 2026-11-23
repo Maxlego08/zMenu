@@ -10,7 +10,7 @@ import fr.maxlego08.menu.api.engine.InventoryResult;
 import fr.maxlego08.menu.api.engine.ItemButton;
 import fr.maxlego08.menu.api.exceptions.InventoryOpenException;
 import fr.maxlego08.menu.api.utils.ClearInvType;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.text.Component;
@@ -130,8 +130,8 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
         this.inventory = this.paperMetaUpdater().createInventory(title, inventoryType, this);
     }
 
-    private @NotNull PaperMetaUpdater paperMetaUpdater() {
-        return (PaperMetaUpdater) this.plugin.getMetaUpdater();
+    private @NotNull MetaUpdater paperMetaUpdater() {
+        return this.plugin.getMetaUpdater();
     }
 
     private void createDefaultInventory() {

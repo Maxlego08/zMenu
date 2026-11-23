@@ -7,7 +7,6 @@ import fr.maxlego08.menu.api.storage.spi.StorageEvent;
 import fr.maxlego08.menu.api.storage.spi.VariableMutation;
 import fr.maxlego08.menu.api.storage.spi.VariableStore;
 import fr.maxlego08.menu.api.utils.Message;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.api.variable.Variable;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableScope;
@@ -770,7 +769,7 @@ public class ZVariableService implements VariableService, Listener {
             if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
             Logger.error("Unable to load the player data of " + event.getName() + " (" + event.getUniqueId() + ")", exception);
             String message = Message.PLAYERS_DATA_LOAD_ERROR.getMessage();
-            Component reason = ((PaperMetaUpdater) this.plugin.getMetaUpdater()).getComponent(message);
+            Component reason = this.plugin.getMetaUpdater().getComponent(message);
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, reason);
             return;
         }

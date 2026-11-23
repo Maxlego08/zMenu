@@ -3,7 +3,7 @@ package fr.maxlego08.menu.api.loader;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.context.MenuItemStackContext;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableNamespacedKey;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableSound;
@@ -123,7 +123,7 @@ public abstract class ItemComponentLoader implements Keyed {
     /**
      * @return The component, kept as is, or null when its MiniMessage text would not read back as the same component.
      */
-    protected static @Nullable ResolvableComponent toResolvableComponent(@NotNull Component component, @NotNull PaperMetaUpdater metaUpdater) {
+    protected static @Nullable ResolvableComponent toResolvableComponent(@NotNull Component component, @NotNull MetaUpdater metaUpdater) {
         String miniMessage = metaUpdater.getMiniMessage(component);
         if (miniMessage == null || isPlaceholderLike(miniMessage)) return null;
         if (!metaUpdater.getComponent(miniMessage).compact().equals(component.compact())) return null;

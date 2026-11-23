@@ -103,7 +103,9 @@ class PlaceholdersTest {
     @DisplayName("parse with one key and value, and lists")
     void oneShotAndLists() {
         Placeholders placeholders = new Placeholders(Map.of("a", "A"));
-        assertEquals("%a%-B", placeholders.parse("%a%-%b%", "b", "B"));
+        Placeholders single = new Placeholders();
+        single.register("b", "B");
+        assertEquals("%a%-B", single.parse("%a%-%b%"));
         assertEquals(java.util.List.of("A", "%b%"), placeholders.parse(java.util.List.of("%a%", "%b%")));
     }
 

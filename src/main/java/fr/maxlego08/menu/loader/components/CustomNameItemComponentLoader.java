@@ -7,7 +7,6 @@ import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.CustomNameComponent;
 import fr.maxlego08.menu.api.loader.ItemComponentLoader;
 import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableComponent;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
@@ -32,21 +31,15 @@ public class CustomNameItemComponentLoader extends ItemComponentLoader {
     public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
         path = this.normalizePath(path);
         String customName = configuration.getString(path);
-        if (this.metaUpdater instanceof PaperMetaUpdater paperMetaUpdater) {
-            ResolvableComponent resolvableComponent = ResolvableComponent.autoOrNull(customName, paperMetaUpdater);
-            return resolvableComponent != null ? new CustomNameComponent(resolvableComponent) : null;
-        }
-        return null;
+        ResolvableComponent resolvableComponent = ResolvableComponent.autoOrNull(customName, this.metaUpdater);
+        return resolvableComponent != null ? new CustomNameComponent(resolvableComponent) : null;
     }
 
     @Override
     public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
         Component customName = itemStack.getData(DataComponentTypes.CUSTOM_NAME);
         if (customName == null) return null;
-        if (this.metaUpdater instanceof PaperMetaUpdater paperMetaUpdater) {
-            ResolvableComponent component = toResolvableComponent(customName, paperMetaUpdater);
-            return component == null ? null : new CustomNameComponent(component);
-        }
-        return null;
+        ResolvableComponent component = toResolvableComponent(customName, this.metaUpdater);
+        return component == null ? null : new CustomNameComponent(component);
     }
 }

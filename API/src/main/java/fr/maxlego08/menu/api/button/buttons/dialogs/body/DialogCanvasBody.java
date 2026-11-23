@@ -5,7 +5,7 @@ import fr.maxlego08.menu.api.context.DialogRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.*;
 import fr.maxlego08.menu.api.enums.dialog.DialogBodyType;
 import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import net.kyori.adventure.text.Component;
@@ -72,7 +72,7 @@ public class DialogCanvasBody extends VanillaDialogBody {
     }
 
     @Override
-    public DialogBody build(@NotNull DialogRenderContext<DialogBody, DialogInventory, PaperMetaUpdater, MenuPlugin> context) {
+    public DialogBody build(@NotNull DialogRenderContext<DialogBody, DialogInventory, MetaUpdater, MenuPlugin> context) {
         MenuPlugin plugin = context.getPlugin();
         Player player = context.getPlayer();
         CanvasManager canvasManager = plugin.getCanvasManager();
@@ -128,7 +128,7 @@ public class DialogCanvasBody extends VanillaDialogBody {
         this.lines = new Lines(pack, base.clone(), overlay.clone());
     }
 
-    private DialogBody buildFallback(@NotNull DialogRenderContext<DialogBody, DialogInventory, PaperMetaUpdater, MenuPlugin> context) {
+    private DialogBody buildFallback(@NotNull DialogRenderContext<DialogBody, DialogInventory, MetaUpdater, MenuPlugin> context) {
         if (this.fallback.isEmpty()) return null;
         Placeholders placeholders = context.getPlaceholders();
         List<Component> lines = new ArrayList<>(this.fallback.size());

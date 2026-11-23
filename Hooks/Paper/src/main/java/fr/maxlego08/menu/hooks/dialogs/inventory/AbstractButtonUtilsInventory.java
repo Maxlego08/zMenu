@@ -4,11 +4,12 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.dialogs.DialogButton;
 import fr.maxlego08.menu.api.engine.InventoryEngine;
 import fr.maxlego08.menu.api.enums.dialog.DialogType;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
+import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -22,7 +23,7 @@ public abstract class AbstractButtonUtilsInventory extends AbstractDialogInvento
         super(plugin, name, fileName, externalTitle, dialogType);
     }
 
-    protected List<ActionButton> createActionButtons(List<DialogInput> inputs, List<ActionButtonRecord> actionButtonRecords, @NotNull PaperMetaUpdater paperComponent, @NotNull Placeholders placeholders, @NotNull Player player, @NotNull InventoryEngine inventoryEngine, @Nullable DialogButton<?> button) {
+    protected List<ActionButton> createActionButtons(List<DialogInput> inputs, List<ActionButtonRecord> actionButtonRecords, @NotNull MetaUpdater paperComponent, @NotNull Placeholders placeholders, @NotNull Player player, @NotNull InventoryEngine inventoryEngine, @Nullable DialogButton<?> button) {
         List<ActionButton> actionButtons = new ArrayList<>();
         for (ActionButtonRecord actionButtonRecord : actionButtonRecords) {
             ActionButton actionButton = this.createActionButton(actionButtonRecord, inputs, paperComponent, placeholders, player, inventoryEngine, button);
@@ -33,13 +34,25 @@ public abstract class AbstractButtonUtilsInventory extends AbstractDialogInvento
         return actionButtons;
     }
 
-    protected ActionButton createActionButton(ActionButtonRecord actionButtonRecord, List<DialogInput> inputs, @NotNull PaperMetaUpdater paperComponent, @NotNull Placeholders placeholders, @NotNull Player player, @NotNull InventoryEngine inventoryEngine, @Nullable DialogButton<?> button) {
+    protected ActionButton createActionButton(ActionButtonRecord actionButtonRecord, List<DialogInput> inputs, @NotNull MetaUpdater paperComponent, @NotNull Placeholders placeholders, @NotNull Player player, @NotNull InventoryEngine inventoryEngine, @Nullable DialogButton<?> button) {
         if (actionButtonRecord == null) {
             return null;
         }
         return ActionButton.create(actionButtonRecord.labelTemplate().render(placeholders.values(), player),
                 actionButtonRecord.tooltipTemplate().render(placeholders.values(), player), actionButtonRecord.width(),
                 actionButtonRecord.action().build(inputs, player, this.menuPlugin, inventoryEngine, button, placeholders));
+    }
+
+    /**
+     * A copy of the button whose label and tooltip, as written, have PlaceholderAPI's placeholders replaced for the player.
+     */
+    protected static @NotNull ActionButtonRecord parsePlaceholders(@NotNull ActionButtonRecord actionButtonRecord, @NotNull Player player) {
+        return actionButtonRecord.withLabel(parsePlaceholder(actionButtonRecord.labelTemplate().source(), player))
+                .withTooltip(parsePlaceholder(actionButtonRecord.tooltipTemplate().source(), player));
+    }
+
+    private static @NotNull String parsePlaceholder(@NotNull String text, @NotNull Player player) {
+        return text.isEmpty() ? "" : PlaceholderAPI.setPlaceholders(player, text);
     }
 
     /**

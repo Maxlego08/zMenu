@@ -6,7 +6,6 @@ import fr.maxlego08.menu.api.context.MenuItemStackContext;
 import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.InstrumentComponent;
 import fr.maxlego08.menu.api.loader.ItemComponentLoader;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableNamespacedKey;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableSound;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableFloat;
@@ -36,16 +35,13 @@ public class InstrumentItemComponentLoader extends ItemComponentLoader {
 
     @Override
     public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
-        if (!(this.plugin.getMetaUpdater() instanceof PaperMetaUpdater paperMetaUpdater))
-            return null;
-
         if (componentSection == null) {
             path = this.normalizePath(path);
             String instrument = configuration.getString(path);
             if (instrument == null) return null;
             return new InstrumentComponent(instrument);
         }
-        ResolvableComponent description = ResolvableComponent.auto(componentSection.getString("description"), paperMetaUpdater);
+        ResolvableComponent description = ResolvableComponent.auto(componentSection.getString("description"), this.plugin.getMetaUpdater());
         ResolvableFloat useDuration = ResolvableFloat.auto(componentSection.getString("use-duration", "0"));
         ResolvableFloat range = ResolvableFloat.auto(componentSection.getString("range", "0"));
 
@@ -62,7 +58,6 @@ public class InstrumentItemComponentLoader extends ItemComponentLoader {
 
     @Override
     public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
-        if (!(this.plugin.getMetaUpdater() instanceof PaperMetaUpdater)) return null;
         MusicInstrument instrument = itemStack.getData(DataComponentTypes.INSTRUMENT);
         if (instrument == null) return null;
         NamespacedKey key = RegistryAccess.registryAccess().getRegistry(RegistryKey.INSTRUMENT).getKey(instrument);

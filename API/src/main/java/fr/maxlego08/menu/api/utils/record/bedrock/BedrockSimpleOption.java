@@ -31,15 +31,6 @@ public final class BedrockSimpleOption {
         return this.initialValue;
     }
 
-    /**
-     * @return the name as written
-     * @deprecated render {@link #optionNameTemplate()}; its {@code source()} is the name as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull String optionName() {
-        return this.optionName.source();
-    }
-
     @Override
     public boolean equals(Object other) {
         return this == other || other instanceof BedrockSimpleOption option && this.initialValue == option.initialValue

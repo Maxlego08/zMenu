@@ -3,16 +3,16 @@ package fr.maxlego08.menu.hooks;
 import com.nexomc.nexo.api.events.NexoItemsLoadedEvent;
 import com.nexomc.nexo.glyphs.GlyphTag;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 public class NexoTagResolverLoader implements Listener {
 
-    private final PaperMetaUpdater paperMetaUpdater;
+    private final MetaUpdater paperMetaUpdater;
     private boolean loaded = false;
 
-    public NexoTagResolverLoader(MenuPlugin zMenuPlugin, PaperMetaUpdater paperMetaUpdater) {
+    public NexoTagResolverLoader(MenuPlugin zMenuPlugin, MetaUpdater paperMetaUpdater) {
         this.paperMetaUpdater = paperMetaUpdater;
         zMenuPlugin.getServer().getPluginManager().registerEvents(this, zMenuPlugin);
     }

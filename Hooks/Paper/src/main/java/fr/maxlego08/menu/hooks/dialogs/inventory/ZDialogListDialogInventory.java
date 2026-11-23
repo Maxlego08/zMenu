@@ -8,7 +8,7 @@ import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
 import fr.maxlego08.menu.api.inventory.dialog.DialogListDialogInventory;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
 import fr.maxlego08.menu.api.utils.record.dialogs.DialogListBackButton;
@@ -97,7 +97,7 @@ public class ZDialogListDialogInventory extends AbstractButtonUtilsInventory imp
 
     @Override
     public @Nullable ActionButtonRecord getExitActionButton(@NotNull Player player) {
-        return this.exitButton != null ? this.exitButton.parse(player) : null;
+        return this.exitButton != null ? parsePlaceholders(this.exitButton, player) : null;
     }
 
     @Override
@@ -106,7 +106,7 @@ public class ZDialogListDialogInventory extends AbstractButtonUtilsInventory imp
     }
 
     @Override
-    public Dialog buildDialog(@NotNull Player player, @NotNull PaperMetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public Dialog buildDialog(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
         List<DialogBody> dialogBodiesForPlayer = this.getDialogBodiesForPlayer(player, paperComponent, placeholders);
         List<DialogInput> dialogInputsForPlayer = this.getDialogInputsForPlayer(player, paperComponent, placeholders);
 
@@ -126,7 +126,7 @@ public class ZDialogListDialogInventory extends AbstractButtonUtilsInventory imp
                 .base(this.createDialogBase(player, dialogBodiesForPlayer, dialogInputsForPlayer, placeholders)));
     }
 
-    private List<Dialog> buildEntries(@NotNull Player player, @NotNull PaperMetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    private List<Dialog> buildEntries(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
         List<Dialog> dialogs = new ArrayList<>(this.entries.size());
         for (DialogListEntry entry : this.entries) {
             Dialog dialog = switch (entry.source()) {
@@ -140,7 +140,7 @@ public class ZDialogListDialogInventory extends AbstractButtonUtilsInventory imp
         return dialogs;
     }
 
-    private @Nullable Dialog buildZMenuEntry(@NotNull String reference, @NotNull Player player, @NotNull PaperMetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    private @Nullable Dialog buildZMenuEntry(@NotNull String reference, @NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
         Optional<DialogInventory> optional = this.menuPlugin.getDialogManager().getDialog(reference);
         if (optional.isEmpty()) {
             this.debug("the dialog " + reference + " does not exist");
@@ -198,7 +198,7 @@ public class ZDialogListDialogInventory extends AbstractButtonUtilsInventory imp
         return success >= requirement.getMinimumRequirements();
     }
 
-    private ActionButton createBackButton(@NotNull Player player, @NotNull PaperMetaUpdater paperComponent, @NotNull Placeholders placeholders) {
+    private ActionButton createBackButton(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull Placeholders placeholders) {
         DialogAction action = this.menuPlugin.getDialogManager().clickAction(player,
                 (viewer, view) -> this.menuPlugin.getDialogManager().openDialog(viewer, this), ClickCallback.UNLIMITED_USES, null);
         Template tooltip = this.backButton.tooltipTemplate();

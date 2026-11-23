@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.button.dialogs.InputButton;
 import fr.maxlego08.menu.api.context.DialogRenderContext;
 import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.robie.minimessageflow.TextTemplate;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
@@ -27,7 +27,7 @@ public class DialogDynamicButton extends InputButton {
     }
 
     @Override
-    public void onRender(@NonNull DialogRenderContext<DialogInput, DialogInventory, PaperMetaUpdater, MenuPlugin> context) {
+    public void onRender(@NonNull DialogRenderContext<DialogInput, DialogInventory, MetaUpdater, MenuPlugin> context) {
         Placeholders placeholders = context.getPlaceholders();
         int startValue = DialogDynamicAbstractLoader.stringToInt(this.start, context.getPlaceholders(), context.getPlayer());
         int endValue = DialogDynamicAbstractLoader.stringToInt(this.end, context.getPlaceholders(), context.getPlayer());

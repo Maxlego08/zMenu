@@ -24,13 +24,4 @@ public abstract class VanillaDialogInput extends InputButton {
     public @NotNull Template getLabelTemplate() {
         return this.labelTemplate;
     }
-
-    /**
-     * @return the label as written
-     * @deprecated render {@link #getLabelTemplate()}; its {@code source()} is the label as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull String getLabel() {
-        return this.label;
-    }
 }

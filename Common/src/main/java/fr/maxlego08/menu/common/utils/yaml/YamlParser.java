@@ -16,8 +16,6 @@ import java.util.*;
 
 public class YamlParser {
 
-    private static final Placeholders PLACEHOLDER_PARSER = new Placeholders();
-
     /**
      * Parse a YamlConfiguration with placeholders replacements.
      * Iterates through the configuration structure recursively.
@@ -164,7 +162,9 @@ public class YamlParser {
 
             String replacementValue = placeholderValue != null ? placeholderValue.toString() : "";
             
-            result = PLACEHOLDER_PARSER.parse(result, key, replacementValue);
+            Placeholders single = new Placeholders();
+            single.register(key, replacementValue);
+            result = single.parse(result);
         }
 
         return result;

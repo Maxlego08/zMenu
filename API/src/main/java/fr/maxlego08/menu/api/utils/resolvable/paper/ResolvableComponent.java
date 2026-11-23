@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.utils.resolvable.paper;
 
 import fr.maxlego08.menu.api.context.BuildContext;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.resolvable.ParsableResolvable;
 import fr.robie.minimessageflow.Template;
@@ -10,35 +10,35 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 public final class ResolvableComponent extends ParsableResolvable<Component> {
-    private final PaperMetaUpdater paperMetaUpdater;
+    private final MetaUpdater paperMetaUpdater;
     /**
      * The expression compiled once, or null for a fixed component.
      */
     private final transient @Nullable Template template;
 
-    private ResolvableComponent(@Nullable Component resolvedValue, @Nullable String expression, @NotNull PaperMetaUpdater paperMetaUpdater) {
+    private ResolvableComponent(@Nullable Component resolvedValue, @Nullable String expression, @NotNull MetaUpdater paperMetaUpdater) {
         super(resolvedValue, expression);
         this.paperMetaUpdater = paperMetaUpdater;
         this.template = expression == null ? null : TextService.get().flow().compile(expression);
     }
 
     @NotNull
-    public static ResolvableComponent ofValue(@NotNull Component value, @NotNull PaperMetaUpdater paperMetaUpdater) {
+    public static ResolvableComponent ofValue(@NotNull Component value, @NotNull MetaUpdater paperMetaUpdater) {
         return new ResolvableComponent(value, null, paperMetaUpdater);
     }
 
     @NotNull
-    public static ResolvableComponent ofExpression(@NotNull String expression, @NotNull PaperMetaUpdater paperMetaUpdater) {
+    public static ResolvableComponent ofExpression(@NotNull String expression, @NotNull MetaUpdater paperMetaUpdater) {
         return new ResolvableComponent(null, expression, paperMetaUpdater);
     }
 
     @NotNull
-    public static ResolvableComponent auto(@NotNull String value, @NotNull PaperMetaUpdater paperMetaUpdater) {
+    public static ResolvableComponent auto(@NotNull String value, @NotNull MetaUpdater paperMetaUpdater) {
         return auto(value, paperMetaUpdater::getComponent, (component, string) -> new ResolvableComponent(component, string, paperMetaUpdater));
     }
 
     @Nullable
-    public static ResolvableComponent autoOrNull(@Nullable String value, @NotNull PaperMetaUpdater paperMetaUpdater) {
+    public static ResolvableComponent autoOrNull(@Nullable String value, @NotNull MetaUpdater paperMetaUpdater) {
         return autoOrNull(value, paperMetaUpdater::getComponent, (component, string) -> new ResolvableComponent(component, string, paperMetaUpdater));
     }
 

@@ -374,19 +374,6 @@ public final class Placeholders {
         this.any = true;
     }
 
-    /**
-     * @return a snapshot of everything visible from this scope, see {@link #flatten()}. Changing it changes no
-     * scope.
-     * @deprecated exposed the internal map, which no longer exists (the values are kept in {@link #values()}).
-     * Use {@link #register(String, String)}, {@link #get(String)}, {@link #flatten()} and
-     * {@link #merge(Placeholders)} instead.
-     */
-    @Deprecated
-    @NotNull
-    public Map<String, String> placeholders() {
-        return this.flatten();
-    }
-
     @NotNull
     public List<String> parse(@NotNull List<String> strings) {
         Preconditions.checkNotNull(strings, "strings cannot be null");
@@ -410,21 +397,6 @@ public final class Placeholders {
     private @Nullable String textValue(@NotNull String key) {
         String value = this.get(key);
         return value != null && value.indexOf('%') >= 0 && this.isRaw(key) ? value.replace('%', '\uF000') : value;
-    }
-
-    /**
-     * Parses {@code string} with one single key/value, without registering it.
-     *
-     * @deprecated prefer registering the key and calling {@link #parse(String)}.
-     */
-    @Deprecated
-    @NotNull
-    public String parse(@NotNull String string, @NotNull String key, @NotNull String value) {
-        Preconditions.checkNotNull(string, "string cannot be null");
-        Preconditions.checkNotNull(key, "key cannot be null");
-        Preconditions.checkNotNull(value, "value cannot be null");
-        if (string.indexOf('%') < 0) return string;
-        return parseInternal(string, k -> k.equals(key) ? value : null);
     }
 
     /** Copies the placeholders registered in {@code placeholders} (that scope only, not its parents) into this scope. */

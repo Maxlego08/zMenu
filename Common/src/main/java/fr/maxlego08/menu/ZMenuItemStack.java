@@ -20,7 +20,7 @@ import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.utils.LoreType;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.OfflinePlayerCache;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;
@@ -439,7 +439,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
      */
     private void applyDisplayNameLore(Player player, Placeholders placeholders, ItemMeta itemMeta, OfflinePlayer offlinePlayer, String locale, FontImage fontImage, boolean useCache) {
         if (offlinePlayer == null) {
-            PaperMetaUpdater metaUpdater = (PaperMetaUpdater) this.inventoryManager.getPlugin().getMetaUpdater();
+            MetaUpdater metaUpdater = this.inventoryManager.getPlugin().getMetaUpdater();
             Template name = this.getDisplayNameTemplate(locale);
             if (name != null) {
                 try {
@@ -753,15 +753,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
     }
 
     /**
-     * @return the lore
-     */
-    @Override
-    @Deprecated(since = "1.1.2.2")
-    public List<String> getLore() {
-        return TextService.sources(this.lore);
-    }
-
-    /**
      * @param lore the lore to set
      */
     public void setLore(List<String> lore) {
@@ -788,15 +779,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
     public void setFlags(List<ItemFlag> flags) {
         this.invalidateCache();
         this.flags = flags;
-    }
-
-    /**
-     * @return the displayName
-     */
-    @Override
-    @Deprecated(since = "1.1.2.2")
-    public String getDisplayName() {
-        return this.getDisplayNameSource();
     }
 
     /**
@@ -1044,14 +1026,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
         this.amountType = amountType;
     }
 
-    @Override
-    @Deprecated(since = "1.1.2.2")
-    public Map<String, String> getTranslatedDisplayName() {
-        Map<String, String> names = new HashMap<>(this.translatedDisplayName.size());
-        this.translatedDisplayName.forEach((locale, name) -> names.put(locale, name.source()));
-        return names;
-    }
-
     public void setTranslatedDisplayName(Map<String, String> translatedDisplayName) {
         this.invalidateCache();
         Map<String, Template> names = new HashMap<>(translatedDisplayName.size());
@@ -1063,28 +1037,11 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
         this.translatedDisplayName = names;
     }
 
-    @Override
-    @Deprecated(since = "1.1.2.2")
-    public Map<String, List<String>> getTranslatedLore() {
-        Map<String, List<String>> lores = new HashMap<>(this.translatedLore.size());
-        this.translatedLore.forEach((locale, lore) -> lores.put(locale, TextService.sources(lore)));
-        return lores;
-    }
-
     public void setTranslatedLore(Map<String, List<String>> translatedLore) {
         this.invalidateCache();
         Map<String, TemplateList> lores = new HashMap<>(translatedLore.size());
         translatedLore.forEach((locale, lore) -> lores.put(locale, TextService.compileItemLines(lore)));
         this.translatedLore = lores;
-    }
-
-    /**
-     * @deprecated use {@link #isStatic()}; true when the item is not static.
-     */
-    @Override
-    @Deprecated(since = "1.1.2.2")
-    public boolean isNeedPlaceholderAPI() {
-        return !this.isStatic();
     }
 
     public ItemStack getCacheItemStack() {

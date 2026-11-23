@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.common.utils;
 
-import fr.maxlego08.menu.api.placeholder.Placeholder;
 import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;

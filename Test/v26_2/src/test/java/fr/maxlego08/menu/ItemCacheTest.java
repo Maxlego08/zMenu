@@ -70,7 +70,7 @@ class ItemCacheTest {
     @DisplayName("Translations make the item dynamic: each player sees their language")
     void translations() throws Exception {
         MenuItemStack item = load("item:\n  material: STONE\n  name: 'Hello'\n  translatedName:\n    - locale: fr_fr\n      name: 'Bonjour'\n");
-        if (!item.getTranslatedDisplayName().isEmpty()) {
+        if (item.getDisplayNameTemplate("fr_fr") != item.getDisplayNameTemplate(null)) {
             assertFalse(item.isStatic());
         }
     }

@@ -40,12 +40,7 @@ Each entry gives:
 Everything deprecated for removal in 1.1.x is gone, and so are the older deprecations (1.1.0.6, 1.1.1.5) and the
 bare `@Deprecated` methods that had a replacement. Each table lists what was removed and what to use instead.
 
-The deprecations added for the new text engine (`since = "1.1.2.2"`, not for removal: the `Placeholder` classes,
-`MenuItemStackContext#getLore/getDisplayName/getTranslated*/isNeedPlaceholderAPI`, `MetaUpdater#updateLore(…List<String>…)`,
-`Placeholders#placeholders()` and `#parse(String, String, String)`, the text accessors of `ActionButtonRecord`,
-`DialogListBackButton`, `SingleOption`, `BedrockSimpleOption`, `VanillaDialogInput#getLabel` and
-`TitleAnimationSettings#titles`) are still there: they go with the text API changes, see
-[Text and placeholders](#text-and-placeholders).
+The deprecations added for the new text engine are listed in [Text and placeholders](#text-and-placeholders).
 
 ### `InventoryManager`
 
@@ -212,7 +207,63 @@ _Nothing yet._
 
 ## Text and placeholders
 
-_Nothing yet._
+### `PaperMetaUpdater` merged into `MetaUpdater`
+
+`MetaUpdater` was the text API for Spigot and `PaperMetaUpdater` added the Component methods. zMenu only runs on
+Paper, so the two are now one interface: `MetaUpdater` holds every method `PaperMetaUpdater` had (`getComponent`,
+`render`, `withTagResolver`, `withValueTag`, `updateDisplayName(ItemMeta, Component)`, `updateLoreComponents`,
+`createInventory(Component, …)`, `getTextService`, `getMiniMessage`…), and `PaperMetaUpdater` is removed.
+
+```java
+// Before
+if (plugin.getMetaUpdater() instanceof PaperMetaUpdater paper) {
+    Component title = paper.getComponent(text);
+}
+
+// After
+Component title = plugin.getMetaUpdater().getComponent(text);
+```
+
+Every signature that took or returned `PaperMetaUpdater` now uses `MetaUpdater`: `DialogRenderContext<…, MetaUpdater, …>`
+in the dialog buttons, `DialogInventory#buildDialog`, `CanvasRenderContext`, `PlayerTitleAnimation#getMetaUpdater`,
+`ResolvableComponent` and `ItemComponentLoader#toResolvableComponent`. Implementations of `MetaUpdater` must implement
+the Component methods; `clearCache()` is no longer a default method.
+
+The deprecated `MetaUpdater#updateLore(ItemMeta, List<String>, Player)` and `(ItemMeta, List<String>, OfflinePlayer)`
+are removed: use `updateLoreComponents` with rendered lines, or `updateLore(ItemMeta, List<String>, LoreType)`.
+
+### Text as written: read it from the compiled template
+
+Configured texts are compiled once into templates. The getters that returned the text as written, deprecated in
+1.1.2.2, are removed; read the source from the template (`Template#source()`, `TextService.sources(TemplateList)`),
+or render the template for a player.
+
+| Removed | Use instead |
+|---|---|
+| `MenuItemStackContext#getDisplayName()` | `getDisplayNameTemplate(null)`, then `.source()` (null when the item has no name) |
+| `MenuItemStackContext#getLore()` | `TextService.sources(getLoreTemplate(null))` |
+| `MenuItemStackContext#getTranslatedDisplayName()`, `getTranslatedLore()` | `getDisplayNameTemplate(locale)` / `getLoreTemplate(locale)` (they fall back to the default text); set translations with `setTranslatedDisplayName` / `setTranslatedLore` |
+| `MenuItemStackContext#isNeedPlaceholderAPI()` | `!isStatic()` |
+| `TitleAnimationSettings#titles()` | `TextService.sources(frames())` |
+| `VanillaDialogInput#getLabel()` | `getLabelTemplate().source()` |
+| `ActionButtonRecord#label()`, `tooltip()` | `labelTemplate().source()`, `tooltipTemplate().source()` |
+| `ActionButtonRecord#parse(Player)` | render `labelTemplate()` / `tooltipTemplate()` for the player |
+| `DialogListBackButton#label()`, `tooltip()` | `labelTemplate().source()`, `tooltipTemplate().source()` |
+| `SingleOption#id()`, `display()` | `idTemplate().source()`, `displayTemplate().source()` |
+| `BedrockSimpleOption#optionName()` | `optionNameTemplate().source()` |
+
+`MenuItemStackContext#getDisplayNameTemplate`, `getLoreTemplate` and `isStatic` are no longer default methods: an
+implementation must provide them.
+
+### Old placeholder API
+
+| Removed | Use instead |
+|---|---|
+| `api.placeholder.Placeholder` and its `Api`, `Local`, `Placeholders` classes | `TextService.get().flow()` (`format`, `formatText`), `MetaUpdater#render`, or `MenuPlugin#parse(…)` |
+| `Placeholders#placeholders()` | `flatten()` |
+| `Placeholders#parse(String, String, String)` | `register(key, value)`, then `parse(String)` |
+
+`LocalPlaceholder`, `DistantPlaceholder` and `AutoPlaceholder` are unchanged.
 
 ## Configuration
 

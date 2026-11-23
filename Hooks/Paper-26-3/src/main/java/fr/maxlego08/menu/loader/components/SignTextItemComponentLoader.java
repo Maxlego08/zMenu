@@ -6,7 +6,6 @@ import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.SignTextComponent;
 import fr.maxlego08.menu.api.loader.ItemComponentLoader;
 import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableDyeColor;
 import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
 import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableComponent;
@@ -39,11 +38,6 @@ public abstract class SignTextItemComponentLoader extends ItemComponentLoader {
     public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
         if (componentSection == null) return null;
 
-        if (!(this.metaUpdater instanceof PaperMetaUpdater paperMetaUpdater)) {
-            Logger.info("The " + this.getComponentName() + " component at " + path + " in " + file.getName() + " needs enable-mini-message-format, it is ignored.", Logger.LogType.WARNING);
-            return null;
-        }
-
         List<String> lines = componentSection.getStringList("messages");
         if (lines.size() > SignTextComponent.LINES) {
             Logger.info("The " + this.getComponentName() + " component at " + path + " in " + file.getName() + " has more than " + SignTextComponent.LINES + " messages, the others are ignored.", Logger.LogType.WARNING);
@@ -52,7 +46,7 @@ public abstract class SignTextItemComponentLoader extends ItemComponentLoader {
 
         List<ResolvableComponent> messages = new ArrayList<>(lines.size());
         for (String line : lines) {
-            messages.add(ResolvableComponent.auto(line, paperMetaUpdater));
+            messages.add(ResolvableComponent.auto(line, this.metaUpdater));
         }
 
         ResolvableDyeColor color = ResolvableDyeColor.autoOrNull(componentSection.get("color"));
@@ -63,14 +57,12 @@ public abstract class SignTextItemComponentLoader extends ItemComponentLoader {
 
     @Override
     public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
-        if (!(this.metaUpdater instanceof PaperMetaUpdater paperMetaUpdater)) return null;
-
         SignText signText = itemStack.getData(this.side == SignTextComponent.Side.FRONT ? DataComponentTypes.SIGN_TEXT_FRONT : DataComponentTypes.SIGN_TEXT_BACK);
         if (signText == null || signText.lines().size() > SignTextComponent.LINES) return null;
 
         List<ResolvableComponent> messages = new ArrayList<>(signText.lines().size());
         for (Component line : signText.lines()) {
-            ResolvableComponent message = toResolvableComponent(line, paperMetaUpdater);
+            ResolvableComponent message = toResolvableComponent(line, this.metaUpdater);
             if (message == null) return null;
             messages.add(message);
         }

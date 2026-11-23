@@ -6,7 +6,6 @@ import fr.maxlego08.menu.api.attribute.AttributeWrapper;
 import fr.maxlego08.menu.api.enums.AmountType;
 import fr.maxlego08.menu.api.enums.MenuItemRarity;
 import fr.maxlego08.menu.api.itemstack.*;
-import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.LoreType;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
@@ -96,29 +95,11 @@ public interface MenuItemStackContext {
     Potion getPotion();
 
     /**
-     * Returns the lore lines attached to this item stack.
-     *
-     * @return the lore lines.
-     * @deprecated the lore as written; render {@link #getLoreTemplate(String)}. Changing the list returned no longer changes the item: use {@code setLore}.
-     */
-    @Deprecated(since = "1.1.2.2")
-    List<String> getLore();
-
-    /**
      * Retrieves the item flags applied to this item stack.
      *
      * @return the list of item flags.
      */
     List<ItemFlag> getFlags();
-
-    /**
-     * Returns the display name configured for the item stack.
-     *
-     * @return the display name.
-     * @deprecated the name as written; render {@link #getDisplayNameTemplate(String)}.
-     */
-    @Deprecated(since = "1.1.2.2")
-    String getDisplayName();
 
     /**
      * Indicates whether the item should appear with a glowing effect.
@@ -185,34 +166,12 @@ public interface MenuItemStackContext {
     String getToolTipStyle();
 
     /**
-     * Retrieves the translated display names available for this item stack.
-     *
-     * @return the map of locale to display name.
-     * @deprecated the names as written; render {@link #getDisplayNameTemplate(String)}. Changing the map returned no longer changes the item: use {@code setTranslatedDisplayName}.
-     */
-    @Deprecated(since = "1.1.2.2")
-    Map<String, String> getTranslatedDisplayName();
-
-    /**
-     * Retrieves the translated lore entries available for this item stack.
-     *
-     * @return the map of locale to lore lines.
-     * @deprecated the lore as written; render {@link #getLoreTemplate(String)}. Changing the map returned no longer changes the item: use {@code setTranslatedLore}.
-     */
-    @Deprecated(since = "1.1.2.2")
-    Map<String, List<String>> getTranslatedLore();
-
-    /**
      * The display name of a locale, compiled: the translated one, or the default one when the locale has none.
      *
      * @param locale the player's locale ({@code Player#getLocale()}), or null for the default name
      * @return the template, not italic unless the text asks for it, or null when the item has no name
      */
-    @SuppressWarnings("deprecation")
-    default @Nullable Template getDisplayNameTemplate(@Nullable String locale) {
-        String name = locale == null ? this.getDisplayName() : this.getTranslatedDisplayName().getOrDefault(locale, this.getDisplayName());
-        return name == null ? null : TextService.compileItemLine(name);
-    }
+    @Nullable Template getDisplayNameTemplate(@Nullable String locale);
 
     /**
      * The lore of a locale, compiled: the translated one, or the default one when the locale has none.
@@ -220,20 +179,7 @@ public interface MenuItemStackContext {
      * @param locale the player's locale ({@code Player#getLocale()}), or null for the default lore
      * @return the templates, one per line, empty without lore
      */
-    @SuppressWarnings("deprecation")
-    default @NotNull TemplateList getLoreTemplate(@Nullable String locale) {
-        List<String> lore = locale == null ? this.getLore() : this.getTranslatedLore().getOrDefault(locale, this.getLore());
-        return TextService.compileItemLines(lore == null ? List.of() : lore);
-    }
-
-    /**
-     * Indicates whether PlaceholderAPI is required for this item stack.
-     *
-     * @return {@code true} if PlaceholderAPI is needed.
-     * @deprecated use {@link #isStatic()}: true when the item is not static.
-     */
-    @Deprecated(since = "1.1.2.2")
-    boolean isNeedPlaceholderAPI();
+    @NotNull TemplateList getLoreTemplate(@Nullable String locale);
 
     /**
      * Whether the built item is the same for every player and every build, so it can be kept and given again: all its
@@ -241,9 +187,7 @@ public interface MenuItemStackContext {
      *
      * @return true when the item never changes
      */
-    default boolean isStatic() {
-        return !this.isNeedPlaceholderAPI();
-    }
+    boolean isStatic();
 
     /**
      * Retrieves the cached item stack when caching is enabled.

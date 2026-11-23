@@ -3,8 +3,6 @@ package fr.maxlego08.menu.api.utils.record.dialogs;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.dialogs.ZDialogAction;
 import fr.robie.minimessageflow.Template;
-import me.clip.placeholderapi.PlaceholderAPI;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -75,38 +73,6 @@ public final class ActionButtonRecord {
      */
     public @NotNull ActionButtonRecord withWidth(int width) {
         return new ActionButtonRecord(this.label, this.tooltip, width, this.action);
-    }
-
-    /**
-     * @return the label as written
-     * @deprecated render {@link #labelTemplate()}; its {@code source()} is the label as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull String label() {
-        return this.label.source();
-    }
-
-    /**
-     * @return the tooltip as written
-     * @deprecated render {@link #tooltipTemplate()}; its {@code source()} is the tooltip as written.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull String tooltip() {
-        return this.tooltip.source();
-    }
-
-    /**
-     * @return a copy whose label and tooltip have PlaceholderAPI's placeholders replaced for the player
-     * @deprecated render {@link #labelTemplate()} and {@link #tooltipTemplate()} for the player instead: they read
-     * PlaceholderAPI and the dialog's own values.
-     */
-    @Deprecated(since = "1.1.2.2")
-    public @NotNull ActionButtonRecord parse(@NotNull Player player) {
-        return new ActionButtonRecord(parsePlaceholder(this.label.source(), player), parsePlaceholder(this.tooltip.source(), player), this.width, this.action);
-    }
-
-    private static String parsePlaceholder(@NotNull String text, @NotNull Player player) {
-        return text.isEmpty() ? "" : PlaceholderAPI.setPlaceholders(player, text);
     }
 
     @Override

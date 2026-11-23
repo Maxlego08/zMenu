@@ -7,7 +7,6 @@ import fr.maxlego08.menu.api.itemstack.ItemComponent;
 import fr.maxlego08.menu.api.itemstack.components.LoreComponent;
 import fr.maxlego08.menu.api.loader.ItemComponentLoader;
 import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableComponent;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
@@ -47,9 +46,7 @@ public class LoreItemComponentLoader extends ItemComponentLoader {
             return null;
         }
 
-        return this.metaUpdater instanceof PaperMetaUpdater paperMetaUpdater
-                ? this.loadPaperComponent(lines, paperMetaUpdater)
-                : null;
+        return this.loadPaperComponent(lines, this.metaUpdater);
     }
 
     private @NotNull List<String> readLore(
@@ -73,7 +70,7 @@ public class LoreItemComponentLoader extends ItemComponentLoader {
         return List.of();
     }
 
-    private @NotNull LoreComponent loadPaperComponent(@NotNull List<String> lines, PaperMetaUpdater paperMetaUpdater) {
+    private @NotNull LoreComponent loadPaperComponent(@NotNull List<String> lines, MetaUpdater paperMetaUpdater) {
         return new LoreComponent(this.mapLore(lines, (s -> ResolvableComponent.auto(s, paperMetaUpdater))));
     }
 
@@ -82,17 +79,13 @@ public class LoreItemComponentLoader extends ItemComponentLoader {
         ItemLore lore = itemStack.getData(DataComponentTypes.LORE);
         if (lore == null) return null;
 
-        if (this.metaUpdater instanceof PaperMetaUpdater paperMetaUpdater) {
-            List<ResolvableComponent> lines = new ArrayList<>(lore.lines().size());
-            for (Component line : lore.lines()) {
-                ResolvableComponent resolvableLine = toResolvableComponent(line, paperMetaUpdater);
-                if (resolvableLine == null) return null;
-                lines.add(resolvableLine);
-            }
-            return new LoreComponent(lines);
+        List<ResolvableComponent> lines = new ArrayList<>(lore.lines().size());
+        for (Component line : lore.lines()) {
+            ResolvableComponent resolvableLine = toResolvableComponent(line, this.metaUpdater);
+            if (resolvableLine == null) return null;
+            lines.add(resolvableLine);
         }
-
-        return null;
+        return new LoreComponent(lines);
     }
 
     private <T> List<T> mapLore(List<String> lines, Function<String, T> mapper) {

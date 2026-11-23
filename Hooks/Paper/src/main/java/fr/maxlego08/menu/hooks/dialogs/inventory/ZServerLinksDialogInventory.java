@@ -4,7 +4,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.engine.InventoryEngine;
 import fr.maxlego08.menu.api.enums.dialog.DialogType;
 import fr.maxlego08.menu.api.inventory.dialog.ServerLinksDialogInventory;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
 import io.papermc.paper.dialog.Dialog;
@@ -34,7 +34,7 @@ public class ZServerLinksDialogInventory extends AbstractButtonUtilsInventory im
 
     @Override
     public ActionButtonRecord getExitActionButton(@NotNull Player player) {
-        return this.actionButton != null ? this.actionButton.parse(player) : null;
+        return this.actionButton != null ? parsePlaceholders(this.actionButton, player) : null;
     }
 
     @Override
@@ -43,7 +43,7 @@ public class ZServerLinksDialogInventory extends AbstractButtonUtilsInventory im
     }
 
     @Override
-    public Dialog buildDialog(@NotNull Player player, @NotNull PaperMetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public Dialog buildDialog(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
         List<DialogBody> dialogBodiesForPlayer = this.getDialogBodiesForPlayer(player, paperComponent, placeholders);
         List<DialogInput> dialogInputsForPlayer = this.getDialogInputsForPlayer(player, paperComponent, placeholders);
 
