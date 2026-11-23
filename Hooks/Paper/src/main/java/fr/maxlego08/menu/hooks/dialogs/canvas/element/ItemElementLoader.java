@@ -56,7 +56,7 @@ public final class ItemElementLoader implements CanvasElementLoader {
             throw ElementSections.error(name, source, "needs a height from 1 to " + PanelElementLoader.MAX_HEIGHT);
         }
 
-        MenuItemStack item = plugin.loadItemStack(configuration, path + ".item", file);
+        MenuItemStack item = plugin.getItemStackService().load(configuration, path + ".item", file);
         ButtonManager buttonManager = plugin.getButtonManager();
         List<Action> actions;
         List<Requirement> clickRequirements;

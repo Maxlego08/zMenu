@@ -45,13 +45,13 @@ class LegacyPlayerDataCopyTest {
         long expiresAt = 4_102_444_800_000L;
         for (int index = 0; index < 1200; index++) {
             int number = index;
-            helper.insert(Tables.PLAYER_DATAS, table -> {
+            helper.insert(LegacyTables.PLAYER_DATAS, table -> {
                 table.uuid("player_id", UUID.randomUUID());
                 table.string("key", "key" + number);
                 table.string("data", String.valueOf(number));
             });
         }
-        helper.insert(Tables.PLAYER_DATAS, table -> {
+        helper.insert(LegacyTables.PLAYER_DATAS, table -> {
             table.uuid("player_id", player);
             table.string("key", "rank");
             table.string("data", "vip");

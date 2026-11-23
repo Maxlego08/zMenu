@@ -10,6 +10,13 @@ import org.jetbrains.annotations.Nullable;
 
 public interface ContainerInventory extends Inventory {
 
+    /**
+     * Returns the number of slots of the inventory.
+     *
+     * @return the number of slots
+     */
+    int size();
+
     // --- Title Animation ---
 
     void setTitleAnimation(TitleAnimation animation);

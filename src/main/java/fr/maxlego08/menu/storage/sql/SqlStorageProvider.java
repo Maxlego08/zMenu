@@ -4,7 +4,6 @@ import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.storage.spi.AnimationStore;
 import fr.maxlego08.menu.api.storage.spi.InventoryLogStore;
 import fr.maxlego08.menu.api.storage.Tables;
-import fr.maxlego08.menu.api.storage.dto.DataDTO;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.SavedInventoryStore;
 import fr.maxlego08.menu.api.storage.spi.SessionStore;
@@ -195,7 +194,7 @@ public final class SqlStorageProvider implements StorageProvider {
      */
     static int copyLegacyPlayerData(RequestHelper requestHelper) {
         if (requestHelper.count(Tables.VARIABLES, table -> table.where("scope", VariableScope.PLAYER.id())) > 0) return 0;
-        if (requestHelper.count(Tables.PLAYER_DATAS, table -> {
+        if (requestHelper.count(LegacyTables.PLAYER_DATAS, table -> {
         }) == 0) return 0;
 
         return requestHelper.inTransaction(helper -> {
@@ -203,7 +202,7 @@ public final class SqlStorageProvider implements StorageProvider {
             int offset = 0;
             while (true) {
                 int pageOffset = offset;
-                List<DataDTO> rows = helper.select(Tables.PLAYER_DATAS, DataDTO.class, table -> {
+                List<DataDTO> rows = helper.select(LegacyTables.PLAYER_DATAS, DataDTO.class, table -> {
                     table.orderBy("`player_id`, `key`");
                     table.limit(LEGACY_COPY_PAGE).offset(pageOffset);
                 });

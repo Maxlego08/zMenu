@@ -16,6 +16,8 @@ import fr.maxlego08.menu.api.loader.PermissibleLoader;
 import fr.maxlego08.menu.api.mechanic.Mechanic;
 import fr.maxlego08.menu.api.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.RegistryType;
+import net.kyori.adventure.key.Keyed;
 import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.rules.Rule;
@@ -54,7 +56,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Names that were accepted before the registries, but that a Paper key cannot hold as they are
  * (upper case, spaces, symbols, accents, a namespace with a space), must still register and still be
- * found by the same name, through the old register methods and through the registries.
+ * found by the same name through the registries.
  */
 class RegistryNameTest {
 
@@ -110,14 +112,17 @@ class RegistryNameTest {
         };
     }
 
+    private <T extends Keyed> void register(RegistryType<T> type, T value) {
+        this.inventoryManager.getRegistries().writable(type).register(addon, value);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"Shop+Buy", "Café Menu", "my.addon!button", "addon:Fancy Thing!", "Addon Plugin:thing", "a:b:c"})
-    @SuppressWarnings("removal")
-    void aButtonRegisteredTheOldWayIsFoundByItsName(String base) {
+    void aButtonIsFoundByItsName(String base) {
         String name = unique(base);
         ButtonLoader loader = buttonLoader(name, new TestButton());
 
-        assertDoesNotThrow(() -> this.buttonManager.register(loader));
+        assertDoesNotThrow(() -> this.register(Registries.BUTTON, loader));
         for (String spelling : spellings(name)) {
             assertSame(loader, this.buttonManager.getLoader(spelling).orElse(null), spelling);
         }
@@ -146,8 +151,7 @@ class RegistryNameTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Shop+Buy", "Café Menu", "my.addon!button", "addon:Fancy Thing!", "Addon Plugin:thing", "a:b:c"})
-    @SuppressWarnings("removal")
-    void anActionRegisteredTheOldWayIsFoundByItsNameAndAliases(String base) {
+    void anActionIsFoundByItsNameAndAliases(String base) {
         String name = unique(base);
         String alias = unique(base + " alias");
         ActionLoader loader = new ActionLoader(name, alias) {
@@ -157,7 +161,7 @@ class RegistryNameTest {
             }
         };
 
-        assertDoesNotThrow(() -> this.buttonManager.registerAction(loader));
+        assertDoesNotThrow(() -> this.inventoryManager.getRegistries().writable(Registries.ACTION).register(addon, loader, loader.aliases()));
         for (String spelling : spellings(name)) {
             assertSame(loader, this.buttonManager.getActionLoader(spelling).orElse(null), spelling);
         }
@@ -166,8 +170,7 @@ class RegistryNameTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Shop+Buy", "Café Menu", "my.addon!button", "addon:Fancy Thing!", "Addon Plugin:thing", "a:b:c"})
-    @SuppressWarnings("removal")
-    void aRequirementRegisteredTheOldWayIsFoundByItsName(String base) {
+    void aRequirementIsFoundByItsName(String base) {
         String name = unique(base);
         PermissibleLoader loader = new PermissibleLoader(name) {
             @Override
@@ -176,7 +179,7 @@ class RegistryNameTest {
             }
         };
 
-        assertDoesNotThrow(() -> this.buttonManager.registerPermissible(loader));
+        assertDoesNotThrow(() -> this.register(Registries.PERMISSIBLE, loader));
         for (String spelling : spellings(name)) {
             assertSame(loader, this.buttonManager.getPermission(spelling).orElse(null), spelling);
         }
@@ -184,8 +187,7 @@ class RegistryNameTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Shop+Buy", "Café Menu", "my.addon!button", "addon:Fancy Thing!", "Addon Plugin:thing", "a:b:c"})
-    @SuppressWarnings("removal")
-    void aMaterialLoaderRegisteredTheOldWayIsFoundByItsName(String base) {
+    void aMaterialLoaderIsFoundByItsName(String base) {
         String name = unique(base);
         MaterialLoader loader = new MaterialLoader(name) {
             @Override
@@ -194,16 +196,15 @@ class RegistryNameTest {
             }
         };
 
-        assertTrue(assertDoesNotThrow(() -> this.inventoryManager.registerMaterialLoader(loader)));
+        assertDoesNotThrow(() -> this.register(Registries.MATERIAL_LOADER, loader));
         for (String spelling : spellings(name)) {
-            assertSame(loader, this.inventoryManager.getMaterialLoader(spelling).orElse(null), spelling);
+            assertSame(loader, this.inventoryManager.getRegistries().registry(Registries.MATERIAL_LOADER).get(ZMenuKeys.parse(spelling)).orElse(null), spelling);
         }
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"Shop+Buy", "Café Menu", "my.addon!button", "addon:Fancy Thing!", "Addon Plugin:thing", "a:b:c"})
-    @SuppressWarnings("removal")
-    void anItemComparisonRegisteredTheOldWayIsFoundByItsName(String base) {
+    void anItemComparisonIsFoundByItsName(String base) {
         String name = unique(base);
         ItemStackSimilar similar = new ItemStackSimilar() {
             @Override
@@ -217,7 +218,7 @@ class RegistryNameTest {
             }
         };
 
-        assertDoesNotThrow(() -> this.inventoryManager.registerItemStackVerification(similar));
+        assertDoesNotThrow(() -> this.register(Registries.ITEM_VERIFICATION, similar));
         for (String spelling : spellings(name)) {
             assertSame(similar, plugin.getItemStackService().getVerification(spelling).orElse(null), spelling);
         }
@@ -225,8 +226,7 @@ class RegistryNameTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Shop+Buy", "Café Menu", "my.addon!button", "addon:Fancy Thing!", "Addon Plugin:thing", "a:b:c"})
-    @SuppressWarnings("removal")
-    void aCommandArgumentTypeRegisteredTheOldWayIsFoundByItsName(String base) {
+    void aCommandArgumentTypeIsFoundByItsName(String base) {
         String name = unique(base);
         CommandArgumentValidator validator = new CommandArgumentValidator() {
             @Override
@@ -245,7 +245,7 @@ class RegistryNameTest {
             }
         };
 
-        assertDoesNotThrow(() -> plugin.getCommandManager().registerArgumentValidator(validator));
+        assertDoesNotThrow(() -> this.register(Registries.COMMAND_ARGUMENT_VALIDATOR, validator));
         for (String spelling : spellings(name)) {
             assertSame(validator, plugin.getCommandManager().getArgumentValidator(spelling).orElse(null), spelling);
         }
@@ -253,8 +253,7 @@ class RegistryNameTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Shop+Buy", "Café Menu", "my.addon!button", "addon:Fancy Thing!", "Addon Plugin:thing", "a:b:c"})
-    @SuppressWarnings("removal")
-    void aMechanicRegisteredTheOldWayIsFoundByItsName(String base) {
+    void aMechanicIsFoundByItsName(String base) {
         String name = unique(base);
         MechanicFactory<?> factory = new MechanicFactory<Mechanic<?>>(plugin, name) {
             @Override
@@ -263,7 +262,7 @@ class RegistryNameTest {
             }
         };
 
-        assertDoesNotThrow(() -> plugin.getItemManager().registerMechanicFactory(factory));
+        assertDoesNotThrow(() -> this.inventoryManager.getRegistries().writable(Registries.MECHANIC).register(addon, factory));
         for (String spelling : spellings(name)) {
             assertSame(factory, plugin.getItemManager().getMechanicFactory(spelling).orElse(null), spelling);
         }

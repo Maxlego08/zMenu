@@ -2,9 +2,6 @@ package fr.maxlego08.menu.players;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
-import fr.maxlego08.menu.api.players.Data;
-import fr.maxlego08.menu.api.players.DataManager;
-import fr.maxlego08.menu.api.players.PlayerData;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.api.utils.OfflinePlayerCache;
 import fr.maxlego08.menu.api.variable.Variable;
@@ -210,10 +207,13 @@ public class ZDataManager implements DataManager {
 
     @Override
     public void convertOldDatas(@NonNull CommandSender sender) {
-        var manager = this.plugin.getStorageManager();
+        var variables = this.plugin.getVariableService();
         try {
             var datas = PlayerDataLoader.loadPlayerData(this.plugin.getDataFolder() + "/players.json");
-            datas.forEach((uuid, playerData) -> playerData.forEach(data -> manager.upsertData(uuid, data)));
+            datas.forEach((uuid, playerData) -> playerData.forEach(data -> {
+                Object value = data.getValue();
+                variables.set(VariableRef.player(uuid, data.getKey()), value == null ? "" : value.toString(), data.getExpiredAt());
+            }));
             Logger.info("Loaded " + datas.size() + " players.", Logger.LogType.SUCCESS);
         } catch (IOException exception) {
             Logger.error(exception);

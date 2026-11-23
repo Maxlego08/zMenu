@@ -1,7 +1,5 @@
 package fr.maxlego08.menu.players;
 
-import fr.maxlego08.menu.api.players.Data;
-import fr.maxlego08.menu.api.players.PlayerData;
 import fr.maxlego08.menu.api.variable.Variable;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableScope;

@@ -11,16 +11,6 @@ public interface ComponentsManager {
     void initializeDefaultComponents(MenuPlugin plugin);
 
     /**
-     * Register a new ItemComponentLoader. A name already taken is logged and the loader is not registered.
-     * @param loader The loader to register
-     * @deprecated register it in {@link fr.maxlego08.menu.api.registry.Registries#ITEM_COMPONENT}:
-     * {@code registries.writable(Registries.ITEM_COMPONENT).register(plugin, loader, loader.aliases())},
-     * which throws on a name already taken.
-     **/
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    void registerComponent(@NotNull ItemComponentLoader loader);
-
-    /**
      * Get an ItemComponentLoader by its name.
      * @param name The name of the loader
      * @return An Optional containing the loader if found, or empty if not found

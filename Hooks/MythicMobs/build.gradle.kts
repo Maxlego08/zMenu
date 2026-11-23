@@ -9,4 +9,5 @@ repositories {
 dependencies {
     compileOnly(projects.common)
     compileOnly(libs.mythicmobs)
+    compileOnly(libs.exp4j)
 }

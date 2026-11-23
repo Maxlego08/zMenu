@@ -89,13 +89,6 @@ public interface MenuItemStackContext {
     String getData();
 
     /**
-     * Returns the custom durability configured for this item stack.
-     *
-     * @return the durability value.
-     */
-    int getDurability();
-
-    /**
      * Retrieves the potion configuration applied to this item stack.
      *
      * @return the potion descriptor, or {@code null} when none is set.

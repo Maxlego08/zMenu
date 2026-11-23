@@ -26,31 +26,9 @@ public interface InventoryEngine extends BaseInventory {
     @NotNull
     List<Button> getButtons();
 
-    /**
-     * @deprecated use buildButton with Placeholders instead
-     * @param button the button to build
-     */
-    @Deprecated
-    void buildButton(@Nullable Button button);
-
     void buildButton(@Nullable Button button, @NotNull Placeholders placeholders);
 
-    /**
-     * @deprecated use displayButton with Placeholders instead
-     * @param button the button to display
-     */
-    @Deprecated
-    void displayButton(@NotNull Button button);
-
     void displayButton(@NotNull Button button, @NotNull Placeholders placeholders);
-
-    /**
-     * @deprecated use displayFinalButton with Placeholders instead
-     * @param button the button to display
-     * @param slots the slots to display the button in
-     */
-    @Deprecated
-    void displayFinalButton(@NotNull Button button, int... slots);
 
     void displayFinalButton(@NotNull Button button, @NotNull Placeholders placeholders, int... slots);
 
@@ -60,15 +38,6 @@ public interface InventoryEngine extends BaseInventory {
 
     @Contract(pure = true)
     int getMaxPage();
-
-    /**
-     * Sets the number of pages of this inventory.
-     *
-     * @param maxPage the number of pages
-     * @deprecated computed by zMenu from the buttons and patterns when the inventory opens.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    void setMaxPage(int maxPage);
 
     void cancel(int slot);
 

@@ -272,16 +272,6 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         this.buttons.forEach(button -> button.onInventoryClick(event, player, this));
     }
 
-    /**
-     * Allows displaying a button
-     *
-     * @param button The button
-     */
-    @Override
-    public void buildButton(Button button) {
-        this.buildButton(button, new Placeholders());
-    }
-
     @Override
     public void buildButton(Button button, @NonNull Placeholders placeholders) {
         if (button == null) {
@@ -338,14 +328,6 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         }
     }
 
-    /**
-     * Allows displaying the button in the inventory
-     */
-    @Override
-    public void displayButton(@NonNull Button button) {
-        this.displayButton(button, new Placeholders());
-    }
-
     @Override
     public void displayButton(@NotNull Button button, @NotNull Placeholders placeholders) {
         final Player targetPlayer = this.getTargetPlayer();
@@ -367,12 +349,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
                 if (button.isPlayerInventory()) {
                     slot = button.getRealSlot(36, this.page);
                 } else {
-                    if (this.inventory instanceof ChestInventory chestInventory) {
-                        slot = button.getRealSlot(chestInventory.size(), this.page);
-                    } else {
-                        //noinspection deprecation
-                        slot = button.getRealSlot(this.inventory.size(), this.page);
-                    }
+                    slot = button.getRealSlot(this.inventorySize(), this.page);
                 }
 
                 this.perfDebug.end();
@@ -384,14 +361,6 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         else runnable.accept(null);
     }
 
-    /**
-     * Allows displaying the button and putting the actions on the clicks
-     */
-    @Override
-    public void displayFinalButton(@NonNull Button button, int... slots) {
-        this.displayFinalButton(button, new Placeholders(), slots);
-    }
-
     @Override
     public void displayFinalButton(@NotNull Button button, @NotNull Placeholders placeholders, int... slots) {
         final Player targetPlayer = this.getTargetPlayer();
@@ -400,7 +369,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         ItemStack itemStack = button.getCustomItemStack(targetPlayer, button.isUseCache(), placeholders);
         this.perfDebug.end();
 
-        int maxSlotSize = button.isPlayerInventory() ? 36 : this.inventory.size();
+        int maxSlotSize = button.isPlayerInventory() ? 36 : this.inventorySize();
 
         if (button.getPlayerHead() != null && itemStack.getItemMeta() instanceof SkullMeta) {
             this.plugin.getScheduler().runAsync(w -> {
@@ -611,7 +580,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         SlotAnimationSettings settings = animation.settings();
         ItemStack[] contents = this.readAnimationSlotItems();
 
-        int size = this.inventory.size();
+        int size = this.inventorySize();
         List<Integer> filledSlots = new ArrayList<>();
         for (int slot = 0; slot < contents.length; slot++) {
             ItemStack itemStack = contents[slot];
@@ -1052,7 +1021,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
      * The slot an animation uses for a slot of the menu, or of the player inventory.
      */
     private int toAnimationSlot(boolean playerInventory, int slot) {
-        return playerInventory ? AnimationSlots.fromPlayer(this.inventory.size(), slot) : slot;
+        return playerInventory ? AnimationSlots.fromPlayer(this.inventorySize(), slot) : slot;
     }
 
     /**
@@ -1060,7 +1029,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
      * displayed under it.
      */
     private ItemStack[] readAnimationSlotItems() {
-        int size = this.inventory.size();
+        int size = this.inventorySize();
         ItemStack[] contents = new ItemStack[AnimationSlots.totalSize(size)];
 
         ItemStack[] menu = this.getInventory().getContents();
@@ -1079,7 +1048,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
      * Reads a slot of the animation space, from whichever inventory it belongs to.
      */
     private ItemStack getAnimationSlotItem(int slot) {
-        int size = this.inventory.size();
+        int size = this.inventorySize();
 
         if (!AnimationSlots.isPlayer(size, slot)) return this.getInventory().getItem(slot);
         return this.player == null ? null : this.player.getInventory().getItem(AnimationSlots.toPlayer(size, slot));
@@ -1089,7 +1058,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
      * Writes to a slot of the animation space, in whichever inventory it belongs to.
      */
     private void setAnimationSlotItem(int slot, ItemStack itemStack) {
-        int size = this.inventory.size();
+        int size = this.inventorySize();
 
         if (!AnimationSlots.isPlayer(size, slot)) {
             this.getInventory().setItem(slot, itemStack);
@@ -1292,14 +1261,13 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         return this.oldInventories == null ? new ArrayList<>() : this.oldInventories;
     }
 
-    @Override
-    public int getMaxPage() {
-        return this.maxPage;
+    private int inventorySize() {
+        return this.inventory instanceof ContainerInventory containerInventory ? containerInventory.size() : 9;
     }
 
     @Override
-    public void setMaxPage(int maxPage) {
-        this.maxPage = maxPage;
+    public int getMaxPage() {
+        return this.maxPage;
     }
 
     @Override

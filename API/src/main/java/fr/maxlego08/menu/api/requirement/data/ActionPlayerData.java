@@ -1,11 +1,8 @@
 package fr.maxlego08.menu.api.requirement.data;
 
-import fr.maxlego08.menu.api.players.Data;
-import fr.maxlego08.menu.api.players.DataManager;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.api.utils.SectionSerializable;
 import fr.maxlego08.menu.api.variable.VariableScope;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -79,30 +76,10 @@ public interface ActionPlayerData extends SectionSerializable {
     }
 
     /**
-     * Converts the action into player data.
-     * <p>
-     * DEPRECATED: Use {@link #toData(OfflinePlayer, Placeholders)} instead.
+     * Runs the action on the variable of its {@link #getScope() scope}, for a player.
      *
-     * @param player The player for whom the data is created.
-     * @return The {@link Data}.
+     * @param player       the player the action runs for
+     * @param placeholders the values the key, the value and the seconds are read with
      */
-    @Deprecated(since = "1.1.0.6")
-    @NotNull
-    Data toData(@Nullable OfflinePlayer player);
-
-    @NotNull
-    Data toData(@Nullable OfflinePlayer player,@NotNull Placeholders placeholders);
-
-    /**
-     * Executes the action when the player clicks.
-     * <p>
-     * DEPRECATED: Use {@link #execute(Player, DataManager, Placeholders)} instead.
-     *
-     * @param player       The player who executes the action.
-     * @param dataManager  The {@link DataManager}.
-     */
-    @Deprecated(since = "1.1.0.6")
-    void execute(@NotNull Player player,@NotNull DataManager dataManager);
-
-    void execute(@NotNull Player player,@NotNull DataManager dataManager,@NotNull Placeholders placeholders);
+    void execute(@NotNull Player player, @NotNull Placeholders placeholders);
 }

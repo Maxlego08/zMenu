@@ -167,21 +167,19 @@ public class InventoryRegistryTest {
     }
 
     @Test
-    @SuppressWarnings("removal")
-    public void deprecatedNameMethodsStillWorkThroughTheKeys() throws IOException {
+    public void namesWrittenByUsersAreFoundThroughTheKeys() throws IOException {
         this.write("Registry_Legacy", menu("Legacy"));
         this.reload();
         Inventory inventory = this.inventoryManager.getInventory(Key.key("zmenu", "registry_legacy")).orElseThrow();
 
         assertEquals("Registry_Legacy", inventory.getFileName());
-        assertSame(inventory, this.inventoryManager.getInventory("registry_legacy").orElseThrow());
-        assertSame(inventory, this.inventoryManager.getInventory("Registry_Legacy").orElseThrow());
-        assertSame(inventory, this.inventoryManager.getInventory(plugin, "registry_legacy").orElseThrow());
-        assertSame(inventory, this.inventoryManager.getInventory("ZMENU", "Registry_Legacy").orElseThrow());
-        assertSame(inventory, this.inventoryManager.findInventory("zMenu:Registry_Legacy").orElseThrow());
-        assertTrue(this.inventoryManager.getInventoryNames().contains("zmenu:registry_legacy"));
+        assertSame(inventory, this.inventoryManager.findInventory("registry_legacy").orElseThrow());
+        assertSame(inventory, this.inventoryManager.findInventory("Registry_Legacy").orElseThrow());
+        assertSame(inventory, this.inventoryManager.findInventory(plugin.getName() + ":registry_legacy").orElseThrow());
+        assertSame(inventory, this.inventoryManager.findInventory("ZMENU:Registry_Legacy").orElseThrow());
+        assertTrue(this.inventoryManager.getInventoryKeys().contains(Key.key("zmenu", "registry_legacy")));
 
-        assertTrue(this.inventoryManager.deleteInventory("Registry_Legacy"));
+        assertTrue(this.inventoryManager.deleteInventory(inventory.key()));
         assertFalse(this.inventoryManager.getInventory(inventory.key()).isPresent());
         assertFalse(this.inventoryManager.deleteInventory(inventory.key()), "nothing left to delete");
     }

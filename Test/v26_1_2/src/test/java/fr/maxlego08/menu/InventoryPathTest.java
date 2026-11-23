@@ -355,7 +355,6 @@ public class InventoryPathTest {
     }
 
     @Test
-    @SuppressWarnings("removal")
     public void onThePluginOfZMenuCanBeWrittenBeforeAPath() throws IOException {
         this.write("paths_shop", menu("Root"));
         this.write("paths_admin/paths_shop", menu("Admin"));
@@ -364,8 +363,8 @@ public class InventoryPathTest {
         assertEquals("Admin", this.title("zMenu:paths_admin/paths_shop"));
         assertEquals("Admin", this.title("ZMENU:Paths_Admin/paths_shop"));
         assertEquals("Root", this.title("zmenu:paths_shop"), "the file name is the inventory of the folder itself, never a fallback");
-        assertEquals("Admin", this.inventoryManager.getInventory("zMenu", "paths_admin/paths_shop").map(Inventory::getName).orElse(null));
-        assertEquals("Admin", this.inventoryManager.getInventory(plugin, "paths_admin/paths_shop").map(Inventory::getName).orElse(null));
+        assertEquals("Admin", this.inventoryManager.findInventory("zMenu:paths_admin/paths_shop").map(Inventory::getName).orElse(null));
+        assertEquals("Admin", this.inventoryManager.findInventory(plugin.getName() + ":paths_admin/paths_shop").map(Inventory::getName).orElse(null));
         assertEquals("paths_admin/paths_shop", ZMenuKeys.inventoryReference(this.find("paths_admin/paths_shop").orElseThrow(), "inventories"));
         assertEquals("paths_shop", ZMenuKeys.inventoryReference(this.find("paths_shop").orElseThrow(), "inventories"));
 
@@ -441,15 +440,14 @@ public class InventoryPathTest {
     }
 
     @Test
-    @SuppressWarnings("removal")
-    public void onOpeningByNameKeepsThePlayerThePageAndTheMessage() throws IOException {
+    public void onOpeningByKeyKeepsThePlayerThePageAndTheMessage() throws IOException {
         this.write("paths_admin/paths_shop", menu("Admin"));
         this.reload(true);
         Inventory admin = this.find("paths_admin/paths_shop").orElseThrow();
         PlayerMock viewer = server.addPlayer();
 
-        assertSame(admin, this.inventoryManager.getInventory("paths_admin/paths_shop").orElseThrow());
-        this.inventoryManager.openInventory(viewer, "paths_admin/paths_shop", 2);
+        assertSame(admin, this.inventoryManager.findInventory("paths_admin/paths_shop").orElseThrow());
+        this.inventoryManager.openInventory(viewer, admin.key(), 2);
         assertSame(admin, opened.getInventory());
         assertSame(viewer, opened.getPlayer());
         assertEquals(2, opened.getPage());
@@ -460,7 +458,7 @@ public class InventoryPathTest {
 
         opened = null;
         while (viewer.nextMessage() != null) ;
-        this.inventoryManager.openInventory(viewer, "paths_shop", 1);
+        this.inventoryManager.openInventory(viewer, ZMenuKeys.inventoryKey("paths_shop"), 1);
         assertNull(opened);
         assertTrue(String.valueOf(viewer.nextMessage()).contains("paths_shop"), "the usual inventory not found message");
     }

@@ -62,6 +62,8 @@ denizen = "1.3.3-SNAPSHOT"
 
 # Testing
 junit-bom = "6.1.3"
+japicmp = "0.26.5"
+zmenu-api-baseline = "1.1.2.1"
 mockbukkit2612 = "4.114.0"
 mockbukkit262 = "4.116.1"
 
@@ -123,6 +125,8 @@ paper-minimessageflow = { group = "com.github.1robie.MiniMessageFlow", name = "p
 junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit-bom" }
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter" }
 junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
+japicmp = { group = "com.github.siom79.japicmp", name = "japicmp", version.ref = "japicmp" }
+zmenu-api-baseline = { group = "fr.maxlego08.menu", name = "zmenu-api", version.ref = "zmenu-api-baseline" }
 mockbukkit2612 = { group = "org.mockbukkit.mockbukkit", name = "mockbukkit-v26.1.2", version.ref = "mockbukkit2612" }
 mockbukkit262 = { group = "org.mockbukkit.mockbukkit", name = "mockbukkit-v26.2", version.ref = "mockbukkit262" }
 

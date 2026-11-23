@@ -5,7 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
-import fr.maxlego08.menu.api.players.Data;
+import fr.maxlego08.menu.players.Data;
 import fr.maxlego08.menu.players.ZData;
 import fr.maxlego08.menu.zcore.ZPlugin;
 

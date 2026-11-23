@@ -51,7 +51,6 @@ import fr.maxlego08.menu.loader.actions.DialogLoader;
 import fr.maxlego08.menu.loader.actions.PlayerCommandAsOPLoader;
 import fr.maxlego08.menu.loader.deluxemenu.InventoryDeluxeMenuLoader;
 import fr.maxlego08.menu.pagination.ZPaginationManager;
-import fr.maxlego08.menu.registry.RegistryOwners;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.requirement.checker.InventoryRequirementChecker;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -116,12 +115,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         this.registries.onRegister(Registries.BUTTON, key -> this.loadWaitingInventories(InventoryRequirementType.BUTTON, key));
     }
 
-    @Override
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public void registerItemStackVerification(ItemStackSimilar itemStackSimilar) {
-        RegistryOwners.registerLegacy(this.registries.writable(Registries.ITEM_VERIFICATION), itemStackSimilar, List.of());
-    }
-
     private void registerAction(ActionLoader loader) {
         this.registries.writable(Registries.ACTION).register(this.plugin, loader, loader.aliases());
     }
@@ -141,7 +134,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         this.loadElement(type, ZMenuKeys.NAMESPACE.equals(key.namespace()) ? key.value() : key.asString());
     }
 
-    @Override
     public void load() {
         this.loadSlotAnimations();
         this.loadButtons();
@@ -416,11 +408,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         return loader.load(configuration, "", file, classz, plugin);
     }
 
-    @Override
-    public Optional<Plugin> getPluginIgnoreCase(String pluginName) {
-        return PluginUtils.getPluginIgnoreCase(pluginName);
-    }
-
     private KeyedRegistry<Inventory> inventoryRegistry() {
         return this.registries.registry(Registries.INVENTORY);
     }
@@ -462,27 +449,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         Set<Key> keys = new HashSet<>(this.inventoryRegistry().keys());
         keys.addAll(this.otherInventories.keySet());
         return Collections.unmodifiableSet(keys);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public Optional<Inventory> getInventory(String name) {
-        return name == null ? Optional.empty() : this.findInventory(name);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public Optional<Inventory> getInventory(Plugin plugin, String name) {
-        return plugin == null || name == null ? Optional.empty() : this.findInventory(plugin.getName() + ":" + name);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public Optional<Inventory> getInventory(String pluginName, String name) {
-        return pluginName == null || name == null ? Optional.empty() : this.findInventory(pluginName + ":" + name);
     }
 
     @Override
@@ -582,15 +548,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     }
 
     @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public boolean deleteInventory(String name) {
-        Optional<Inventory> optional = this.findInventory(name);
-        optional.ifPresent(this::deleteInventory);
-        return optional.isPresent();
-    }
-
-    @Override
     public void deleteInventories(Plugin plugin) {
         if (plugin == this.plugin) {
             this.logReport(this.registries.update(Registries.INVENTORY, ZMenuKeys.NAMESPACE, editor -> editor.previous().keys().forEach(editor::remove)));
@@ -603,17 +560,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
                 this.otherInventories.remove(inventory.key(), inventory);
             }
         }
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public Set<String> getInventoryNames() {
-        Set<String> names = new HashSet<>();
-        for (Key key : this.getInventoryKeys()) {
-            names.add(key.asString());
-        }
-        return Collections.unmodifiableSet(names);
     }
 
     @Override
@@ -661,7 +607,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         this.createInventory(this.plugin, player, EnumInventory.INVENTORY_DEFAULT, page, inventory, oldInventories, cause);
     }
 
-    @Override
     public void loadButtons() {
 
         ButtonManager buttonManager = this.plugin.getButtonManager();
@@ -758,22 +703,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     }
 
     @Override
-    public boolean registerMaterialLoader(MaterialLoader materialLoader) {
-        return RegistryOwners.registerLegacy(this.registries.writable(Registries.MATERIAL_LOADER), materialLoader, List.of());
-    }
-
-    @Override
-    public Optional<MaterialLoader> getMaterialLoader(String key) {
-        Key id = ZMenuKeys.tryParse(key);
-        return id == null ? Optional.empty() : this.registries.registry(Registries.MATERIAL_LOADER).get(id);
-    }
-
-    @Override
-    public Collection<MaterialLoader> getMaterialLoader() {
-        return this.registries.registry(Registries.MATERIAL_LOADER).values();
-    }
-
-    @Override
     public void openInventory(Player player, @NotNull Key key) {
         this.openInventory(player, key, 1);
     }
@@ -797,41 +726,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     }
 
     @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public void openInventory(Player player, Plugin plugin, String inventoryName) {
-        this.openOrTell(player, this.findInventory(plugin.getName() + ":" + inventoryName), inventoryName, plugin.getName(), 1);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public void openInventory(Player player, String pluginName, String inventoryName) {
-        this.openInventory(player, pluginName, inventoryName, 1);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public void openInventory(Player player, String pluginName, String inventoryName, int page) {
-        this.openOrTell(player, this.findInventory(pluginName + ":" + inventoryName), inventoryName, pluginName, page);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public void openInventory(Player player, String inventoryName, int page) {
-        this.openOrTell(player, this.findInventory(inventoryName), inventoryName, this.plugin.getName(), page);
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public void openInventory(Player player, String inventoryName) {
-        this.openInventory(player, inventoryName, 1);
-    }
-
-    @Override
     public void reloadInventory(Inventory inventory) {
 
         if (inventory.getPlugin() != this.plugin) {
@@ -851,11 +745,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
             Logger.error(e);
         }
 
-    }
-
-    @Override
-    public MetaUpdater getMeta() {
-        return this.plugin.getMetaUpdater();
     }
 
     @Override
@@ -901,7 +790,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         return this.fastEventMap.values();
     }
 
-    @Override
     public void sendInventories(CommandSender sender) {
 
         Map<String, List<Inventory>> byPlugin = new LinkedHashMap<>();
@@ -926,7 +814,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         });
     }
 
-    @Override
     public void createNewInventory(CommandSender sender, String fileName, int inventorySize, String inventoryName) {
 
         fileName = fileName.replace(".yml", "");
@@ -999,7 +886,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
         });
     }
 
-    @Override
     public void saveItem(CommandSender sender, ItemStack itemStack, String name, String type) {
 
         File file = new File(this.plugin.getDataFolder(), "save_items.yml");
@@ -1067,68 +953,12 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     }
 
     @Override
-    public List<ClickType> loadClicks(List<String> loadClicks) {
-        return ClickTypeParser.parse(loadClicks);
-    }
-
-
-    @Override
-    public PlatformScheduler getScheduler() {
-        return this.plugin.getScheduler();
-    }
-
-    @Override
-    public Optional<Class<? extends ButtonOption>> getOption(String name) {
-        return this.registries.registry(Registries.BUTTON_OPTION).stream()
-                .<Class<? extends ButtonOption>>map(ButtonOptionType::optionClass)
-                .filter(optionClass -> optionClass.getName().equalsIgnoreCase(name))
-                .findFirst();
-    }
-
-    @Override
-    public void registerOption(Plugin plugin, Class<? extends ButtonOption> buttonOption) {
-        if (this.getOption(buttonOption.getName()).isPresent()) return;
-        RegistryOwners.registerLegacy(this.registries.writable(Registries.BUTTON_OPTION), plugin.getName(), ButtonOptionType.of(plugin, buttonOption), List.of());
-    }
-
-    @Override
-    public void unregisterOptions(Plugin plugin) {
-        this.registries.writable(Registries.BUTTON_OPTION).unregisterAll(plugin);
-    }
-
-    @Override
-    public Map<Plugin, List<Class<? extends ButtonOption>>> getOptions() {
-        Map<Plugin, List<Class<? extends ButtonOption>>> options = new LinkedHashMap<>();
-        for (ButtonOptionType type : this.registries.registry(Registries.BUTTON_OPTION)) {
-            options.computeIfAbsent(type.plugin(), plugin -> new ArrayList<>()).add(type.optionClass());
-        }
-        return options;
-    }
-
-
-    @Override
     public InventoryDefault getFakeInventory() {
         InventoryDefault inventoryDefault = new InventoryDefault();
         inventoryDefault.setPlugin(this.plugin);
         return inventoryDefault;
     }
 
-    @Override
-    public Enchantments getEnchantments() {
-        return this.plugin.getEnchantments();
-    }
-
-    @Override
-    public FontImage getFontImage() {
-        return this.plugin.getFontImage();
-    }
-
-    @Override
-    public YamlConfiguration loadYamlConfiguration(File file) {
-        return YamlParser.loadAndParseFile(file, this.plugin.getGlobalPlaceholders());
-    }
-
-    @Override
     public void loadElement(InventoryRequirementType type, String value) {
 
         Iterator<InventoryLoadRequirement> iterator = this.inventoryLoadRequirements.iterator();
@@ -1153,34 +983,6 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     }
 
     @Override
-    public void registerInventoryOption(Plugin plugin, Class<? extends InventoryOption> inventoryOption) {
-        if (this.getInventoryOption(inventoryOption.getName()).isPresent()) return;
-        RegistryOwners.registerLegacy(this.registries.writable(Registries.INVENTORY_OPTION), plugin.getName(), InventoryOptionType.of(plugin, inventoryOption), List.of());
-    }
-
-    @Override
-    public Map<Plugin, List<Class<? extends InventoryOption>>> getInventoryOptions() {
-        Map<Plugin, List<Class<? extends InventoryOption>>> options = new LinkedHashMap<>();
-        for (InventoryOptionType type : this.registries.registry(Registries.INVENTORY_OPTION)) {
-            options.computeIfAbsent(type.plugin(), plugin -> new ArrayList<>()).add(type.optionClass());
-        }
-        return options;
-    }
-
-    @Override
-    public Optional<Class<? extends InventoryOption>> getInventoryOption(String name) {
-        return this.registries.registry(Registries.INVENTORY_OPTION).stream()
-                .<Class<? extends InventoryOption>>map(InventoryOptionType::optionClass)
-                .filter(optionClass -> optionClass.getName().equalsIgnoreCase(name))
-                .findFirst();
-    }
-
-    @Override
-    public void unregisterInventoryOptions(Plugin plugin) {
-        this.registries.writable(Registries.INVENTORY_OPTION).unregisterAll(plugin);
-    }
-
-    @Override
     public void registerInventoryListener(InventoryListener inventoryListener) {
         this.inventoryListeners.add(inventoryListener);
     }
@@ -1193,10 +995,5 @@ public class ZInventoryManager extends ZUtils implements InventoryManager {
     @Override
     public List<InventoryListener> getInventoryListeners() {
         return this.inventoryListeners;
-    }
-
-    @Override
-    public void sendMessage(CommandSender sender, Message message, Object... args) {
-        message(this.plugin, sender, message, args);
     }
 }

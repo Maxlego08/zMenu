@@ -79,7 +79,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
     private Banner banner;
     private Firework firework;
     private LeatherArmor leatherArmor;
-    private boolean needPlaceholderAPI = false;
     private boolean centerName;
     private boolean centerLore;
     private LoreType loreType = LoreType.REPLACE;
@@ -255,7 +254,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
     }
 
     private boolean computeStatic() {
-        if (this.needPlaceholderAPI || this.targetPlayer != null || this.isDynamicMaterial()) {
+        if (this.targetPlayer != null || this.isDynamicMaterial()) {
             return false;
         }
         if (!this.translatedDisplayName.isEmpty() || !this.translatedLore.isEmpty()) {
@@ -711,18 +710,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
         this.data = TextService.text(data);
     }
 
-    /**
-     * @return the durability
-     */
-    public int getDurability() {
-        int dura = 1;
-        try {
-            dura = Integer.parseInt(source(this.durability));
-        } catch (Exception ignored) {
-        }
-        return dura;
-    }
-
     public String getDura() {
         return source(this.durability);
     }
@@ -1105,24 +1092,8 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
         return !this.isStatic();
     }
 
-    /**
-     * @param needPlaceholderAPI true to never keep the built item, whatever {@link #isStatic()} finds
-     * @deprecated the item finds whether it can be kept ({@link #isStatic()}); kept to force an item to be built each
-     * time.
-     */
-    @Override
-    @Deprecated(since = "1.1.2.2")
-    public void setNeedPlaceholderAPI(boolean needPlaceholderAPI) {
-        this.invalidateCache();
-        this.needPlaceholderAPI = needPlaceholderAPI;
-    }
-
     public ItemStack getCacheItemStack() {
         return this.cacheItemStack;
-    }
-
-    public void setCacheItemStack(ItemStack cacheItemStack) {
-        this.cacheItemStack = cacheItemStack;
     }
 
     public int getMaxStackSize() {

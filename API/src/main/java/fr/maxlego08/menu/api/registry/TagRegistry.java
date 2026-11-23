@@ -6,12 +6,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.Map;
 
-public final class TagRegistry extends Registry<String, Tag<Material>> {
-    private static final TagRegistry INSTANCE = new TagRegistry();
+public final class TagRegistry {
+    private static final Map<String, Tag<Material>> TAGS = new HashMap<>();
 
     private TagRegistry() {
-        // Private constructor to prevent instantiation
     }
 
     static {
@@ -29,12 +30,12 @@ public final class TagRegistry extends Registry<String, Tag<Material>> {
         }
     }
 
-    public static void registerTag(@NotNull String key,@NotNull Tag<Material> tag) {
-        INSTANCE.register(key, tag);
+    public static void registerTag(@NotNull String key, @NotNull Tag<Material> tag) {
+        TAGS.put(key, tag);
     }
 
     @Nullable
     public static Tag<Material> getMaterialTag(@NotNull String key) {
-        return INSTANCE.get(key).orElse(null);
+        return TAGS.get(key);
     }
 }

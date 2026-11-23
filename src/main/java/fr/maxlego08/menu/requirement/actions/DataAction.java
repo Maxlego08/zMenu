@@ -24,7 +24,7 @@ public class DataAction extends Action {
 
     @Override
     protected void execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
-        this.playerData.execute(player, this.plugin.getDataManager(),placeholders);
+        this.playerData.execute(player, placeholders);
     }
 
     @Override

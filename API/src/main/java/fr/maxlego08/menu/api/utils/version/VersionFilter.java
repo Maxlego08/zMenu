@@ -18,10 +18,6 @@ public class VersionFilter {
     }
 
     public static boolean passes(@NotNull Class<?> clazz) {
-        if (clazz.isAnnotationPresent(SpigotOnly.class)) {
-            return false;
-        }
-
         RequiresPlugin requiresPlugin = clazz.getAnnotation(RequiresPlugin.class);
         if (requiresPlugin != null) {
             Plugin plugin = Bukkit.getPluginManager().getPlugin(requiresPlugin.value());

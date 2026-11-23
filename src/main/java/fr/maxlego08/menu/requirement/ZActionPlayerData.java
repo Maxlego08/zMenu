@@ -1,8 +1,7 @@
 package fr.maxlego08.menu.requirement;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.players.Data;
-import fr.maxlego08.menu.api.players.DataManager;
+import fr.maxlego08.menu.players.Data;
 import fr.maxlego08.menu.api.requirement.data.ActionPlayerData;
 import fr.maxlego08.menu.api.requirement.data.ActionPlayerDataType;
 import fr.maxlego08.menu.api.text.TextService;
@@ -105,13 +104,7 @@ public class ZActionPlayerData extends ZUtils implements ActionPlayerData {
         }
     }
 
-    @Override
-    public @NonNull Data toData(OfflinePlayer player) {
-        return this.toData(player, new Placeholders());
-    }
-
-    @Override
-    public @NonNull Data toData(OfflinePlayer player, @NonNull Placeholders placeholders) {
+    private @NonNull Data toData(OfflinePlayer player, @NonNull Placeholders placeholders) {
         long seconds = this.seconds(player, placeholders);
         long expiredAt = seconds == 0 ? 0 : System.currentTimeMillis() + (1000 * seconds);
         String result = this.text(this.valueText, placeholders, player);
@@ -154,17 +147,12 @@ public class ZActionPlayerData extends ZUtils implements ActionPlayerData {
         return "ZActionPlayerData [key=" + this.key.source() + ", type=" + this.type + ", value=" + this.value + ", seconds=" + this.getSeconds() + ", scope=" + this.scope + "]";
     }
 
-    @Override
-    public void execute(@NonNull Player player, @NonNull DataManager dataManager) {
-        this.execute(player, dataManager, new Placeholders());
-    }
-
     /**
      * Runs the action on the variable of its scope. Additions and subtractions are sent to the
      * database as such, so two servers changing the same value at once both count.
      */
     @Override
-    public void execute(@NonNull Player player, @NonNull DataManager dataManager, @NonNull Placeholders placeholders) {
+    public void execute(@NonNull Player player, @NonNull Placeholders placeholders) {
         VariableService variables = this.plugin.getVariableService();
         VariableRef ref = variables.ref(this.scope, player.getUniqueId(), this.text(this.key, placeholders, player));
 

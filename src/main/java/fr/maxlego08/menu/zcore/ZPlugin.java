@@ -6,7 +6,7 @@ import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.exceptions.ListenerNullException;
 import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.placeholder.Placeholder;
-import fr.maxlego08.menu.api.players.Data;
+import fr.maxlego08.menu.players.Data;
 import fr.maxlego08.menu.api.utils.EnumInventory;
 import fr.maxlego08.menu.command.VCommand;
 import fr.maxlego08.menu.command.VCommandManager;

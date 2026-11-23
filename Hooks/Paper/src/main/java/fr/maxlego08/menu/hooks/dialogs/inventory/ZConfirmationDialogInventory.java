@@ -66,20 +66,8 @@ public class ZConfirmationDialogInventory extends AbstractDialogInventory implem
     }
 
     @Override
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    public String getYesText(Player player) {
-        return TextService.get().flow().formatText(this.yesActionButtonRecord.labelTemplate().source(), Placeholder.empty(), player);
-    }
-
-    @Override
     public String getNoText() {
         return this.noActionButtonRecord.labelTemplate().source();
-    }
-
-    @Override
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    public String getNoText(Player player) {
-        return TextService.get().flow().formatText(this.noActionButtonRecord.labelTemplate().source(), Placeholder.empty(), player);
     }
 
     @Override
@@ -88,20 +76,8 @@ public class ZConfirmationDialogInventory extends AbstractDialogInventory implem
     }
 
     @Override
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    public String getYesTooltip(Player player) {
-        return TextService.get().flow().formatText(this.yesActionButtonRecord.tooltipTemplate().source(), Placeholder.empty(), player);
-    }
-
-    @Override
     public String getNoTooltip() {
         return this.noActionButtonRecord.tooltipTemplate().source();
-    }
-
-    @Override
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    public String getNoTooltip(Player player) {
-        return TextService.get().flow().formatText(this.noActionButtonRecord.tooltipTemplate().source(), Placeholder.empty(), player);
     }
 
     @Override

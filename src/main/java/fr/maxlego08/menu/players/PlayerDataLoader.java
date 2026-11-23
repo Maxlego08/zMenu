@@ -3,7 +3,6 @@ package fr.maxlego08.menu.players;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import fr.maxlego08.menu.api.players.Data;
 
 import java.io.FileReader;
 import java.io.IOException;

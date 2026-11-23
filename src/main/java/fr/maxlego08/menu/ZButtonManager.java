@@ -20,7 +20,6 @@ import fr.maxlego08.menu.api.utils.TypedMapAccessor;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.loader.RequirementLoader;
 import fr.maxlego08.menu.loader.ZButtonLoader;
-import fr.maxlego08.menu.registry.RegistryOwners;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import net.kyori.adventure.key.Key;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -43,31 +42,8 @@ public class ZButtonManager extends ZUtils implements ButtonManager {
     }
 
     @Override
-    public void register(@NonNull ButtonLoader button) {
-        RegistryOwners.registerLegacy(this.registries().writable(Registries.BUTTON), button.getPlugin().getName(), button, button.aliases());
-    }
-
-    @Override
-    public void unregister(@NotNull ButtonLoader button) {
-        if (this.registries().registry(Registries.BUTTON).containsValue(button)) {
-            this.registries().writable(Registries.BUTTON).unregister(button.key());
-        }
-    }
-
-    @Override
-    public void unregisters(@NotNull Plugin plugin) {
-        this.registries().writable(Registries.BUTTON).unregisterAll(plugin);
-    }
-
-    @Override
     public @NonNull Collection<ButtonLoader> getLoaders() {
         return this.registries().registry(Registries.BUTTON).values();
-    }
-
-    @Override
-    public @NotNull Collection<ButtonLoader> getLoaders(@NotNull Plugin plugin) {
-        KeyedRegistry<ButtonLoader> registry = this.registries().registry(Registries.BUTTON);
-        return registry.stream().filter(loader -> registry.owner(loader.key()).filter(plugin.getName()::equals).isPresent()).toList();
     }
 
     @Override
@@ -85,20 +61,6 @@ public class ZButtonManager extends ZUtils implements ButtonManager {
     }
 
     @Override
-    public void registerPermissible(@NotNull PermissibleLoader permissibleLoader) {
-        RegistryOwners.registerLegacy(this.registries().writable(Registries.PERMISSIBLE), permissibleLoader, List.of());
-    }
-
-    @Override
-    public @NotNull Map<String, PermissibleLoader> getPermissibles() {
-        Map<String, PermissibleLoader> permissibles = new LinkedHashMap<>();
-        for (PermissibleLoader loader : this.registries().registry(Registries.PERMISSIBLE)) {
-            permissibles.put(loader.getKey().toLowerCase(Locale.ROOT), loader);
-        }
-        return permissibles;
-    }
-
-    @Override
     public @NotNull Optional<PermissibleLoader> getPermission(@NotNull String key) {
         Key id = ZMenuKeys.tryParse(key);
         return id == null ? Optional.empty() : this.registries().registry(Registries.PERMISSIBLE).get(id);
@@ -106,16 +68,6 @@ public class ZButtonManager extends ZUtils implements ButtonManager {
 
     private ZRegistryManager registries() {
         return this.plugin.getInventoryManager().getRegistries();
-    }
-
-    @Override
-    public void registerAction(@NotNull ActionLoader actionLoader) {
-        RegistryOwners.registerLegacy(this.registries().writable(Registries.ACTION), actionLoader, actionLoader.aliases());
-    }
-
-    @Override
-    public void registerRuleLoader(@NotNull RuleLoader ruleLoader) {
-        RegistryOwners.registerLegacy(this.registries().writable(Registries.RULE), ruleLoader, ruleLoader.aliases());
     }
 
     @Override

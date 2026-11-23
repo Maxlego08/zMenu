@@ -10,7 +10,6 @@ import fr.maxlego08.menu.api.loader.ItemComponentLoader;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.utils.version.VersionFilter;
-import fr.maxlego08.menu.registry.RegistryOwners;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
@@ -39,11 +38,6 @@ public class ZComponentsManager implements ComponentsManager {
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + count + " auto component loader(s).");
         }
-    }
-
-    @Override
-    public void registerComponent(@NotNull ItemComponentLoader loader) {
-        RegistryOwners.registerLegacy(this.registries.writable(Registries.ITEM_COMPONENT), loader, loader.aliases());
     }
 
     /**

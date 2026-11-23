@@ -1,0 +1,221 @@
+# Migrating to zMenu 1.2.0.0
+
+zMenu 1.2.0.0 is a major version. It removes everything deprecated in 1.1.x and reorganises the API around
+what zMenu is now: a Paper-only plugin. This page lists every change that breaks code written against
+`fr.maxlego08.menu:zmenu-api` 1.1.x, with what to write instead.
+
+Server owners: menus, commands, dialogs and other YAML files are not affected unless a section below says so.
+See `changelog.md` for the full list of changes.
+
+> [!NOTE]
+> 1.2.0.0 is in development on the `release/1.2.0.0` branch. This page grows with each change.
+
+## How to read this page
+
+Each entry gives:
+
+- **Change**: what was removed, renamed or moved.
+- **Before / After**: the code you wrote, and what to write now.
+- **Why**: one line.
+
+## Requirements
+
+| | 1.1.x | 1.2.0.0 |
+|---|---|---|
+| Server | Paper 1.20.6+ / Folia | Paper 1.21.4+ / Folia |
+| Java | 21 (25 for Paper 26.1+) | 21 (25 for Paper 26.1+), unchanged |
+| API artifact | `fr.maxlego08.menu:zmenu-api:1.1.x` | `fr.maxlego08.menu:zmenu-api:1.2.0.0` |
+
+## API artifact
+
+- **Change**: the `zmenu-api` jar no longer bundles libraries the API does not use: Sarah, paper-dispatch, exp4j and
+  faststats (`fr.maxlego08.menu.hooks.sarah`, `.paperdispatch`, `.exp4j`), and the unrelocated `dev.faststats` and
+  `org.slf4j` classes that leaked into it.
+- **Before / After**: an addon that compiled against these classes through the API jar must depend on the library
+  itself (and shade it). They were never API: zMenu's copies are internal.
+- **Why**: the API jar should hold the API only; the leaked `org.slf4j` classes could clash with the server's.
+
+## Removed deprecated API
+
+Everything deprecated for removal in 1.1.x is gone, and so are the older deprecations (1.1.0.6, 1.1.1.5) and the
+bare `@Deprecated` methods that had a replacement. Each table lists what was removed and what to use instead.
+
+The deprecations added for the new text engine (`since = "1.1.2.2"`, not for removal: the `Placeholder` classes,
+`MenuItemStackContext#getLore/getDisplayName/getTranslated*/isNeedPlaceholderAPI`, `MetaUpdater#updateLore(…List<String>…)`,
+`Placeholders#placeholders()` and `#parse(String, String, String)`, the text accessors of `ActionButtonRecord`,
+`DialogListBackButton`, `SingleOption`, `BedrockSimpleOption`, `VanillaDialogInput#getLabel` and
+`TitleAnimationSettings#titles`) are still there: they go with the text API changes, see
+[Text and placeholders](#text-and-placeholders).
+
+### `InventoryManager`
+
+| Removed | Use instead |
+|---|---|
+| `getInventory(String)`, `getInventory(Plugin, String)`, `getInventory(String, String)` | `getInventory(Key)` with `ZMenuKeys.fileKey(plugin, file)`, or `findInventory(String)` for a name written by a user (`plugin:file` or `file`) |
+| `getInventoryNames()` | `getInventoryKeys()` |
+| `deleteInventory(String)` | `deleteInventory(Key)` |
+| `openInventory(Player, String)`, `(Player, String, int)`, `(Player, Plugin, String)`, `(Player, String, String)`, `(Player, String, String, int)` | `openInventory(Player, Key)` / `openInventory(Player, Key, int)`; it still closes the player's inventory and sends the "inventory not found" message when the key is unknown |
+| `openInventory(Player, Inventory, int, Inventory...)` | `openInventory(Player, Inventory, int, List<Inventory>)` |
+| `registerMaterialLoader`, `getMaterialLoader(String)`, `getMaterialLoader()` | `Registries.MATERIAL_LOADER` (see [Registering](#registering-through-the-registries)) |
+| `registerItemStackVerification`, `getItemStackVerifications()` | `Registries.ITEM_VERIFICATION` |
+| `getItemStackVerification(String)` | `ItemStackService#getVerification(String)` |
+| `registerOption`, `unregisterOptions`, `getOptions`, `getOption` | `Registries.BUTTON_OPTION` (`ButtonOptionType.of(plugin, MyOption.class)`) |
+| `registerInventoryOption`, `unregisterInventoryOptions`, `getInventoryOptions`, `getInventoryOption` | `Registries.INVENTORY_OPTION` (`InventoryOptionType.of(plugin, MyOption.class)`) |
+| `loadItemStack(YamlConfiguration, String, File)`, `loadItemStack(File, String, Map)`, `loadItemStack(File, Map)` | `ItemStackService#load(…)` (`MenuPlugin#getItemStackService()`) |
+| `toMenuItemStack`, `serializeItemStack`, `deserializeItemStack` | `ItemStackService#fromItemStack`, `#serialize`, `#deserialize` |
+| `postProcessSkullItemStack(…)` | `ItemStackService#applyPlayerHead(ItemStack, Button, Player, Placeholders)` |
+| `setPlayerPage`, `getPage`, `getMaxPage(OfflinePlayer)` | `getPaginationManager().setMenuPage(UUID, int, int)`, `getMenuPage(UUID)`, `getMenuMaxPage(UUID)` |
+| `getMeta()`, `getScheduler()`, `getEnchantments()`, `getFontImage()` | the same getters on `MenuPlugin` (`getMetaUpdater()`, `getScheduler()`, …) |
+| `createSoundOption(…)` | `MenuPlugin#getSoundService().create(name, category, pitch, volume)` |
+| `getPluginIgnoreCase(String)` | Bukkit's `PluginManager#getPlugin(String)` |
+| `load()`, `loadButtons()`, `loadClicks(List)`, `loadYamlConfiguration(File)`, `loadElement(…)`, `sendInventories(…)`, `createNewInventory(…)`, `saveItem(…)`, `sendMessage(…)` | none: zMenu's own startup and commands. To read the menus again, call `loadInventories()` |
+
+### `MenuPlugin`
+
+| Removed | Use instead |
+|---|---|
+| `isPaper()`, `isPaperOrFolia()`, `isSpigot()` | nothing: zMenu only runs on Paper (`isFolia()` stays) |
+| `loadItemStack(YamlConfiguration, String, File)` | `getItemStackService().load(configuration, path, file)` |
+| `getDataManager()` | `getVariableService()`, see [Player data](#player-data) |
+
+### Registering through the registries
+
+The register methods of the managers are removed. Register in the matching registry from your `onEnable`:
+
+```java
+// Before
+plugin.getButtonManager().register(new MyButtonLoader(this));
+plugin.getButtonManager().registerAction(new MyActionLoader());
+
+// After
+RegistryManager registries = plugin.getInventoryManager().getRegistries();
+registries.writable(Registries.BUTTON).register(this, loader, loader.aliases());
+registries.writable(Registries.ACTION).register(this, actionLoader, actionLoader.aliases());
+```
+
+| Removed | Registry |
+|---|---|
+| `ButtonManager#register`, `unregister`, `unregisters(Plugin)`, `getLoaders(Plugin)` | `Registries.BUTTON` (`writable(…).unregister(key)`, `unregisterAll(plugin)`, `registry(…).owner(key)`) |
+| `ButtonManager#registerPermissible`, `getPermissibles()` | `Registries.PERMISSIBLE` (`getPermission(String)` stays) |
+| `ButtonManager#registerAction` | `Registries.ACTION` (`getActionLoader(String)` stays) |
+| `ButtonManager#registerRuleLoader` | `Registries.RULE` |
+| `ButtonLoaderRegisterEvent#register(ButtonLoader)` | `Registries.BUTTON`, from your `onEnable`; the event still fires |
+| `ComponentsManager#registerComponent` | `Registries.ITEM_COMPONENT` |
+| `ItemManager#registerMechanicFactory` | `Registries.MECHANIC` |
+| `CommandManager#registerArgumentValidator`, `unregisterArgumentValidator`, `getArgumentValidators()` | `Registries.COMMAND_ARGUMENT_VALIDATOR` (`getArgumentValidator(String)` stays) |
+| `registry.Registry<T, R>`, `registry.RuleLoaderRegistry` | `RegistryType` + `RegistryManager`; rule types are in `Registries.RULE` |
+
+A name already taken now throws `RegistrationException` (the old methods logged a warning and ignored the second
+loader). Names are still read the same way: case, spaces and symbols are accepted.
+
+`TagRegistry` keeps its static `registerTag` and `getMaterialTag`, but no longer extends `Registry`.
+
+### `Inventory` and `InventoryEngine`
+
+The getters that only make sense for an inventory with slots moved to `ContainerInventory` in 1.1.1.5 and are now
+removed from `Inventory`: `size()`, `getType()`, `shouldCancelItemPickup()`, `getFillItemStack()`, `cleanInventory()`,
+`setTitleAnimation(…)`, `getTitleAnimation()`, `getClearInvType()`, `isClickLimiterEnabled()`.
+
+```java
+// Before
+int size = inventory.size();
+
+// After
+if (inventory instanceof ContainerInventory container) {
+    int size = container.size();
+}
+```
+
+`size()` is now declared on `ContainerInventory` (it was on `ChestInventory`), so every container inventory has it.
+Dialog and Bedrock inventories no longer have these methods at all.
+
+| Removed | Use instead |
+|---|---|
+| `DialogInventory#setExitActionButton`, `getExitActionButton()`, `getExitActionButton(Player)` | the same methods on `ServerLinksDialogInventory` |
+| `DialogInventory#getBuild(Player)` and the `ZDialogInventoryBuild` record | the dialog renders its compiled name and external title itself |
+| `ConfirmationDialogInventory#getYesText/getNoText/getYesTooltip/getNoTooltip(Player)` | render `getYesActionButtonRecord().labelTemplate()` (and `tooltipTemplate()`, the `No` record) for the player |
+| `NoticeDialogInventory#getLabel(Player)`, `getLabelTooltip(Player)` | render the action button's compiled label and tooltip |
+| `InventoryEngine#buildButton(Button)`, `displayButton(Button)`, `displayFinalButton(Button, int...)` | the overloads taking `Placeholders` (`new Placeholders()` when you have none) |
+| `InventoryEngine#setMaxPage(int)` | nothing: zMenu computes it when the inventory opens |
+| `BaseInventory#getSpigotInventory()` | `getInventory()` |
+
+### Items
+
+| Removed | Use instead |
+|---|---|
+| `MenuItemStack#getDurability()`, `MenuItemStackContext#getDurability()` | `getDura()` (the text as written) or `parseDura(Player)` |
+| `MenuItemStack#setNeedPlaceholderAPI(boolean)`, `setCacheItemStack(ItemStack)` | nothing: zMenu finds whether an item can be cached (`isStatic()`) and fills the cache itself |
+| `Potion#fromDamage`, `getBrewer`, `setPotionBrewer`, `toDamageValue`, `getNameId` | nothing: pre-1.9 damage values. `Potion#getEffects()` now returns the effects of the potion type (it always failed before) |
+| `Loader#save(…)` | `Loader#serialize(object, section, …)`, then save the configuration yourself |
+
+### Player data
+
+The player data API that `VariableService` replaced in 1.1.2.2 is removed: `api.players.DataManager`, `PlayerData`,
+`Data`, the `storage.dto` records, `MenuPlugin#getDataManager()`, the player data methods of `StorageManager`
+(`upsertData`, `clearData(…)`, `removeData`, `loadPlayers`, `loadInventories`) and `Tables.PLAYER_DATAS` /
+`Tables.PLAYER_INVENTORIES`. `DataManager` is no longer registered as a Bukkit service.
+
+```java
+// Before
+plugin.getDataManager().addData(player.getUniqueId(), data);
+Optional<Data> coins = plugin.getDataManager().getData(player.getUniqueId(), "coins");
+
+// After
+VariableService variables = plugin.getVariableService();
+variables.set(VariableRef.player(player.getUniqueId(), "coins"), "50", 0);
+variables.increment(VariableRef.player(player.getUniqueId(), "coins"), BigDecimal.TEN, null);
+Optional<Variable> coins = variables.getCached(VariableRef.player(player.getUniqueId(), "coins"));
+```
+
+`ActionPlayerData` no longer takes a `DataManager`:
+
+| Removed | Use instead |
+|---|---|
+| `execute(Player, DataManager)`, `execute(Player, DataManager, Placeholders)` | `execute(Player, Placeholders)` |
+| `toData(OfflinePlayer)`, `toData(OfflinePlayer, Placeholders)` | nothing: the action writes its variable through `VariableService` |
+
+### Unused types
+
+Removed, nothing replaces them: `annotations.PaperOnly`, `annotations.SpigotOnly`, `utils.PlatformType`,
+`button.buttons.NoneButton` (extend `Button`), `exceptions.ButtonAlreadyRegisterException`,
+`ItemComponentAlreadyRegisterException`, `ItemCreateException`, `interfaces.ItemComponentLoaderInterface`,
+`interfaces.ReturnConsumer`, `interfaces.StringConsumer` (use `java.util.function`), `utils.ClickAction`,
+`utils.TrimHelper`, `utils.itemstack.ZDamageReductionRecord`, `ZPersistentDataType`, `ZToolRule`,
+`utils.resolvable.bukkit.ResolvablePlayerProfile`, and `EnumInventory.INVENTORY_MARKETPLACE`.
+
+## Platform (Paper only)
+
+`MenuPlugin#isPaper/isPaperOrFolia/isSpigot`, `PlatformType`, `@PaperOnly` and `@SpigotOnly` are removed, see
+[Removed deprecated API](#removed-deprecated-api).
+
+## Third-party types removed from the API
+
+_Nothing yet._
+
+## Package moves and renames
+
+_Nothing yet._
+
+## Registries and registration
+
+_Nothing yet._
+
+## Text and placeholders
+
+_Nothing yet._
+
+## Configuration
+
+_Nothing yet._
+
+## Commands
+
+_Nothing yet._
+
+## Buttons and items
+
+_Nothing yet._
+
+## Storage and variables
+
+_Nothing yet._

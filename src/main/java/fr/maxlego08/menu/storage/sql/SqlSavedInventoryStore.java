@@ -36,12 +36,12 @@ final class SqlSavedInventoryStore implements SavedInventoryStore {
     static int copyLegacyInventories(RequestHelper requestHelper, String serverId) {
         if (requestHelper.count(Tables.SAVED_INVENTORIES, table -> {
         }) > 0) return 0;
-        if (requestHelper.count(Tables.PLAYER_INVENTORIES, table -> {
+        if (requestHelper.count(LegacyTables.PLAYER_INVENTORIES, table -> {
         }) == 0) return 0;
 
         return requestHelper.inTransaction(helper -> {
             Map<String, String> inventories = new HashMap<>();
-            for (Map<String, Object> row : helper.select(Tables.PLAYER_INVENTORIES, table -> {
+            for (Map<String, Object> row : helper.select(LegacyTables.PLAYER_INVENTORIES, table -> {
             })) {
                 String playerId = SqlRows.text(row, "player_id");
                 String inventory = SqlRows.text(row, "inventory");

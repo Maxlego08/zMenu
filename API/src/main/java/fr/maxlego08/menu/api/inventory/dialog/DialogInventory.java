@@ -14,7 +14,6 @@ import fr.maxlego08.menu.api.utils.OpenWithItem;
 import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
-import fr.maxlego08.menu.api.utils.record.dialogs.ZDialogInventoryBuild;
 import io.papermc.paper.dialog.Dialog;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
@@ -69,14 +68,6 @@ public interface DialogInventory extends Inventory {
     List<InputButton> getDialogInputs(Player player);
 
     /**
-     * The dialog's name and external title as text for a player.
-     *
-     * @deprecated the dialog renders its compiled name and external title itself; this text form will be removed.
-     */
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    ZDialogInventoryBuild getBuild(Player player);
-
-    /**
      * The inventory opened instead of this dialog when the player's client is below
      * Minecraft 1.21.6 and therefore cannot render dialogs.
      *
@@ -94,25 +85,6 @@ public interface DialogInventory extends Inventory {
     default void setFallbackInventory(@Nullable DialogFallback fallbackInventory) {
     }
 
-    /**
-     * @deprecated Use {@link ServerLinksDialogInventory#setExitActionButton(ActionButtonRecord)}
-     */
-    @Deprecated(since = "1.1.1.5")
-    void setExitActionButton(ActionButtonRecord actionButtonRecord);
-
-
-    /**
-     * @deprecated Use {@link ServerLinksDialogInventory#getExitActionButton(Player)}
-     */
-    @Deprecated(since = "1.1.1.5")
-    ActionButtonRecord getExitActionButton(@NotNull Player player);
-
-    /**
-     * @deprecated Use {@link ServerLinksDialogInventory#getExitActionButton()}
-     */
-    @Deprecated(since = "1.1.1.5")
-    ActionButtonRecord getExitActionButton();
-
     //TODO getOpenWithItem not implemented but need
     @Override
     default OpenWithItem getOpenWithItem() {
@@ -123,21 +95,6 @@ public interface DialogInventory extends Inventory {
      * Set unUsed méthod of Inventory Interface, don't used in BedrockInventory
      *
      */
-
-    @Override
-    default int size() {
-        return 9;
-    }
-
-    @Override
-    default InventoryType getType() {
-        return null;
-    }
-
-    @Override
-    default boolean shouldCancelItemPickup() {
-        return false;
-    }
 
     @Override
     default Collection<Button> getButtons() {
@@ -181,18 +138,8 @@ public interface DialogInventory extends Inventory {
     default void closeInventory(Player player, InventoryEngine InventoryEngine) {}
 
     @Override
-    default MenuItemStack getFillItemStack() {
-        return null;
-    }
-
-    @Override
     default int getUpdateInterval() {
         return 0;
-    }
-
-    @Override
-    default boolean cleanInventory() {
-        return false;
     }
 
     @Override

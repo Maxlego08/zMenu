@@ -126,17 +126,13 @@ allprojects {
         compileOnly(rootLibs.reflections)
         compileOnly(rootLibs.floodgate)
 
-        implementation(rootLibs.sarah)
         implementation(rootLibs.currenciesapi)
         implementation(rootLibs.folialib)
-        implementation(rootLibs.paperdispatch)
         implementation(rootLibs.minimessageflow) {
             exclude(group = "org.jetbrains")
         }
 
         implementation(rootLibs.xseries)
-        implementation(rootLibs.fastStatsBukkit)
-        implementation(rootLibs.exp4j)
 
         testImplementation(platform(rootLibs.junit.bom))
         testImplementation(rootLibs.junit.jupiter)
@@ -227,6 +223,10 @@ dependencies {
     api(projects.common)
     api(projects.hooks)
     implementation(projects.nms.v121R1)
+    implementation(libs.sarah)
+    implementation(libs.paperdispatch)
+    implementation(libs.fastStatsBukkit)
+    implementation(libs.exp4j)
     // Java-WebSocket pulls slf4j, which the server already provides - exclude it from the shaded jar to
     // avoid duplicate classes (Paper plugin-remap fails otherwise).
     implementation(libs.java.websocket) {

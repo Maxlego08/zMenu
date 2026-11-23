@@ -33,12 +33,6 @@ public class ZNoticeDialogInventory extends AbstractDialogInventory implements N
     }
 
     @Override
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    public String getLabel(Player player) {
-        return TextService.get().flow().formatText(this.actionButtonRecord.labelTemplate().source(), Placeholder.empty(), player);
-    }
-
-    @Override
     public void setLabel(String label) {
         this.actionButtonRecord = this.actionButtonRecord.withLabel(label);
     }
@@ -46,12 +40,6 @@ public class ZNoticeDialogInventory extends AbstractDialogInventory implements N
     @Override
     public String getLabelTooltip() {
         return this.actionButtonRecord.tooltipTemplate().source();
-    }
-
-    @Override
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    public String getLabelTooltip(Player player) {
-        return TextService.get().flow().formatText(this.actionButtonRecord.tooltipTemplate().source(), Placeholder.empty(), player);
     }
 
     @Override

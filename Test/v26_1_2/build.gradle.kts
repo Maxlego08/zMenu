@@ -6,6 +6,7 @@ dependencies {
     testImplementation(project(":Test:Base"))
     testImplementation(project(":"))
     testImplementation(project(":Hooks:Paper-26"))
+    testImplementation(libs.paperdispatch)
     testImplementation(libs.paperApi2612)
     testImplementation(libs.mockbukkit2612)
     testRuntimeOnly(libs.reflections)

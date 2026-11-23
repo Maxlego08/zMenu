@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.InventoryListener;
 import fr.maxlego08.menu.api.animation.TitleAnimation;
 import fr.maxlego08.menu.api.engine.BaseInventory;
 import fr.maxlego08.menu.api.engine.ItemButton;
+import fr.maxlego08.menu.api.inventory.ContainerInventory;
 import fr.maxlego08.menu.api.utils.ClearInvType;
 import fr.maxlego08.menu.hooks.packetevents.feature.ClickLimiterFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.HiddenInventoryFeature;
@@ -53,8 +54,9 @@ public class PacketInventoryBridge implements InventoryListener {
     @Override
     public void onInventoryPreOpen(Player player, BaseInventory baseInventory, int page, Object... objects) {
         Inventory menu = objects.length > 0 && objects[0] instanceof Inventory inventory ? inventory : null;
-        ClearInvType clearInvType = menu != null ? menu.getClearInvType() : baseInventory.getClearInvType();
-        TitleAnimation titleAnimation = menu != null ? menu.getTitleAnimation() : baseInventory.getTitleAnimation();
+        ContainerInventory container = menu instanceof ContainerInventory containerInventory ? containerInventory : null;
+        ClearInvType clearInvType = menu == null ? baseInventory.getClearInvType() : container == null ? null : container.getClearInvType();
+        TitleAnimation titleAnimation = menu == null ? baseInventory.getTitleAnimation() : container == null ? null : container.getTitleAnimation();
         this.hiddenInventoryFeature.onMenuPreOpen(player, clearInvType == ClearInvType.PACKET_EVENT);
         this.titleAnimationFeature.onMenuPreOpen(this.sessions.getOrCreate(player.getUniqueId()), titleAnimation);
     }

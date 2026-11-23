@@ -11,7 +11,6 @@ import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.utils.Loader;
 import fr.maxlego08.menu.command.VCommandManager;
 import fr.maxlego08.menu.loader.CommandLoader;
-import fr.maxlego08.menu.registry.RegistryOwners;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -239,23 +238,6 @@ public class ZCommandManager extends ZUtils implements CommandManager {
         }
 
         return true;
-    }
-
-    @Override
-    public void registerArgumentValidator(CommandArgumentValidator commandArgumentValidator) {
-        RegistryOwners.registerLegacy(this.validators().writable(Registries.COMMAND_ARGUMENT_VALIDATOR), commandArgumentValidator, List.of());
-    }
-
-    @Override
-    public void unregisterArgumentValidator(CommandArgumentValidator commandArgumentValidator) {
-        if (this.validators().registry(Registries.COMMAND_ARGUMENT_VALIDATOR).containsValue(commandArgumentValidator)) {
-            this.validators().writable(Registries.COMMAND_ARGUMENT_VALIDATOR).unregister(commandArgumentValidator.key());
-        }
-    }
-
-    @Override
-    public List<CommandArgumentValidator> getArgumentValidators() {
-        return this.validators().registry(Registries.COMMAND_ARGUMENT_VALIDATOR).values();
     }
 
     @Override

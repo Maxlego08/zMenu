@@ -45,21 +45,6 @@ public interface BedrockInventory<B extends FormBuilder<B, F, R>, F extends Form
      */
 
     @Override
-    default int size() {
-        return 9;
-    }
-
-    @Override
-    default InventoryType getType() {
-        return null;
-    }
-
-    @Override
-    default boolean shouldCancelItemPickup() {
-        return false;
-    }
-
-    @Override
     default Collection<Button> getButtons() {
         return Collections.emptyList();
     }
@@ -101,18 +86,8 @@ public interface BedrockInventory<B extends FormBuilder<B, F, R>, F extends Form
     default void closeInventory(Player player, InventoryEngine InventoryEngine) {}
 
     @Override
-    default MenuItemStack getFillItemStack() {
-        return null;
-    }
-
-    @Override
     default int getUpdateInterval() {
         return 0;
-    }
-
-    @Override
-    default boolean cleanInventory() {
-        return false;
     }
 
     @Override

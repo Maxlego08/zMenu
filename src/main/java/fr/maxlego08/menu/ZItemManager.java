@@ -14,7 +14,6 @@ import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.item.CustomItemData;
 import fr.maxlego08.menu.mechanics.itemjoin.ItemJoinMechanicFactory;
 import fr.maxlego08.menu.mechanics.onclick.OnClickMechanicFactory;
-import fr.maxlego08.menu.registry.RegistryOwners;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
@@ -181,11 +180,6 @@ public class ZItemManager implements ItemManager {
         for (Listener listener: this.mechanicListeners.values()) {
             HandlerList.unregisterAll(listener);
         }
-    }
-
-    @Override
-    public void registerMechanicFactory(MechanicFactory<?> factory) {
-        RegistryOwners.registerLegacy(this.menuPlugin.getInventoryManager().getRegistries().writable(Registries.MECHANIC), factory, List.of());
     }
 
     @Override

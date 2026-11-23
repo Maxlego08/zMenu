@@ -1,12 +1,9 @@
 package fr.maxlego08.menu.hooks.mythicmobs;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.players.Data;
-import fr.maxlego08.menu.api.players.DataManager;
-import fr.maxlego08.menu.api.players.PlayerData;
 import fr.maxlego08.menu.api.requirement.data.ActionPlayerDataType;
 import fr.maxlego08.menu.api.variable.VariableRef;
-import fr.maxlego08.menu.players.ZData;
+import fr.maxlego08.menu.api.variable.VariableService;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.config.MythicLineConfig;
@@ -22,11 +19,9 @@ import org.bukkit.entity.Player;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Locale;
-import java.util.Optional;
 
 public class DataMechanic implements ITargetedEntitySkill {
     private final MenuPlugin plugin;
-    private final DataManager dataManager;
     private ActionPlayerDataType actionPlayerDataType;
     private final PlaceholderString key;
     private final PlaceholderString value;
@@ -35,7 +30,6 @@ public class DataMechanic implements ITargetedEntitySkill {
 
     public DataMechanic(MythicLineConfig config, MenuPlugin plugin) {
         this.plugin = plugin;
-        this.dataManager = plugin.getDataManager();
 
         this.key = config.getPlaceholderString("key", "");
         this.value = config.getPlaceholderString("value", "");
@@ -55,20 +49,21 @@ public class DataMechanic implements ITargetedEntitySkill {
         Entity player = BukkitAdapter.adapt(abstractEntity);
 
         if (player instanceof Player) {
+            VariableService variables = this.plugin.getVariableService();
+            VariableRef ref = VariableRef.player(player.getUniqueId(), this.key.get(abstractEntity));
             switch (this.actionPlayerDataType){
-                case REMOVE -> {
-                    Optional<PlayerData> optional = this.dataManager.getPlayer(player.getUniqueId());
-                    optional.ifPresent(data -> data.removeData(this.key.get(abstractEntity)));
-                }
+                case REMOVE -> variables.delete(ref);
                 case ADD, SUBTRACT -> {
                     String result = this.value.get(abstractEntity);
                     int amount = this.enableMathExpression ? (int) new ExpressionBuilder(result).build().evaluate() : Integer.parseInt(result);
-                    VariableRef ref = VariableRef.player(player.getUniqueId(), this.key.get(abstractEntity));
-                    this.plugin.getVariableService().increment(ref, BigDecimal.valueOf(this.actionPlayerDataType == ActionPlayerDataType.ADD ? amount : -amount),
+                    variables.increment(ref, BigDecimal.valueOf(this.actionPlayerDataType == ActionPlayerDataType.ADD ? amount : -amount),
                             this.seconds == 0 ? null : Duration.ofSeconds(this.seconds));
                 }
                 case SET -> {
-                    this.dataManager.addData(player.getUniqueId(), this.toData(abstractEntity));
+                    long expiredAt = this.seconds == 0 ? 0 : System.currentTimeMillis() + (1000 * this.seconds);
+                    String result = this.value.get(abstractEntity);
+                    String dataValue = this.enableMathExpression ? String.valueOf((int) new ExpressionBuilder(result).build().evaluate()) : result;
+                    variables.set(ref, dataValue, expiredAt);
                 }
             }
 
@@ -76,12 +71,5 @@ public class DataMechanic implements ITargetedEntitySkill {
             return SkillResult.SUCCESS;
         }
         return SkillResult.ERROR;
-    }
-
-    private Data toData(AbstractEntity abstractEntity) {
-        long expiredAt = this.seconds == 0 ? 0 : System.currentTimeMillis() + (1000 * this.seconds);
-        String result = this.value.get(abstractEntity);
-        String dataValue = this.enableMathExpression ? String.valueOf((int) new ExpressionBuilder(result).build().evaluate()) : result;
-        return new ZData(this.key.get(abstractEntity), dataValue, expiredAt);
     }
 }

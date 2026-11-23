@@ -11,7 +11,6 @@ import fr.maxlego08.menu.api.itemstack.ItemStackService;
 import fr.maxlego08.menu.api.font.FontImage;
 import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
 import fr.maxlego08.menu.api.pattern.PatternManager;
-import fr.maxlego08.menu.api.players.DataManager;
 import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
 import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
@@ -150,17 +149,6 @@ public interface MenuPlugin extends Plugin {
     Optional<PacketManager> getPacketManager();
 
     /**
-     * Returns the data manager.
-     * This method returns the data manager, which is used for managing data related to players.
-     * The data manager is used for managing data related to players.
-     *
-     * @return the data manager
-     * @deprecated use {@link #getVariableService()}.
-     */
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    DataManager getDataManager();
-
-    /**
      * Returns the dupe manager.
      * This method returns the dupe manager, which is responsible for managing
      * the duplication detection and protection logic within the plugin.
@@ -229,30 +217,6 @@ public interface MenuPlugin extends Plugin {
     boolean isFolia();
 
     /**
-     * Checks if the plugin is a Paper plugin.
-     * @return true if the plugin is a Paper plugin, false otherwise
-     * @deprecated zMenu only runs on Paper and its forks, so this is always true.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    boolean isPaper();
-
-    /**
-     * Checks if the plugin is a Paper or Folia plugin.
-     * @return true if the plugin is a Paper or Folia plugin, false otherwise
-     * @deprecated zMenu only runs on Paper and its forks, so this is always true.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    boolean isPaperOrFolia();
-
-    /**
-     * Checks if the plugin is a Spigot plugin.
-     * @return true if the plugin is a Spigot plugin, false otherwise
-     * @deprecated zMenu only runs on Paper and its forks, so this is always false.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    boolean isSpigot();
-
-    /**
      * Registers a placeholder that can be used globally in the plugin.
      * This method allows you to register a placeholder that can be used in any menu item stack.
      * The placeholder is specified by the given startWith string, and the biConsumer parameter
@@ -263,22 +227,6 @@ public interface MenuPlugin extends Plugin {
      * @param biConsumer the function that provides the replacement string for the placeholder.
      */
     void registerPlaceholder(String startWith, ReturnBiConsumer<OfflinePlayer, String, String> biConsumer);
-
-    /**
-     * Loads a menu item stack from a YAML configuration and applies global placeholders.
-     * This method loads the item stack using the given configuration and path, and
-     * applies any global placeholders that have been registered.
-     *
-     * @param configuration the YAML configuration containing the item stack settings.
-     * @param path          the path within the configuration to load from.
-     * @param file          the file from which the configuration was loaded, used for logging errors.
-     * @return the loaded menu item stack.
-     * @deprecated use {@link ItemStackService#load(YamlConfiguration, String, File)}.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    default MenuItemStack loadItemStack(YamlConfiguration configuration, String path, File file) {
-        return this.getItemStackService().load(configuration, path, file);
-    }
 
     /**
      * Gets the service that reads, converts and compares the items of zMenu.

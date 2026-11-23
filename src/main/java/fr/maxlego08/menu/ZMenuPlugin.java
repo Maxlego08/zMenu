@@ -24,7 +24,6 @@ import fr.maxlego08.menu.api.loader.MaterialLoader;
 import fr.maxlego08.menu.api.pattern.PatternManager;
 import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.placeholder.Placeholder;
-import fr.maxlego08.menu.api.players.DataManager;
 import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.sound.SoundService;
@@ -68,6 +67,7 @@ import fr.maxlego08.menu.nms.v1_21_R1.network.NMSMenuPacketListener;
 import fr.maxlego08.menu.pattern.ZPatternManager;
 import fr.maxlego08.menu.placeholder.ItemPlaceholders;
 import fr.maxlego08.menu.placeholder.MenuPlaceholders;
+import fr.maxlego08.menu.players.DataManager;
 import fr.maxlego08.menu.players.ZDataManager;
 import fr.maxlego08.menu.players.inventory.ZInventoriesPlayer;
 import fr.maxlego08.menu.registry.ZRuleLoaderRegistry;
@@ -280,7 +280,6 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         servicesManager.register(ButtonManager.class, this.buttonManager, this, ServicePriority.Highest);
         servicesManager.register(CommandManager.class, this.commandManager, this, ServicePriority.Highest);
         servicesManager.register(WebsiteManager.class, this.websiteManager, this, ServicePriority.Highest);
-        servicesManager.register(DataManager.class, this.dataManager, this, ServicePriority.Highest);
         servicesManager.register(InventoriesPlayer.class, this.inventoriesPlayer, this, ServicePriority.Highest);
         servicesManager.register(PatternManager.class, this.patternManager, this, ServicePriority.Highest);
         servicesManager.register(DupeManager.class, this.dupeManager, this, ServicePriority.Highest);
@@ -754,24 +753,6 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     @Override
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public boolean isPaper() {
-        return true;
-    }
-
-    @Override
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public boolean isPaperOrFolia() {
-        return true;
-    }
-
-    @Override
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public boolean isSpigot() {
-        return false;
-    }
-
-    @Override
     public void registerPlaceholder(String startWith, ReturnBiConsumer<OfflinePlayer, String, String> biConsumer) {
         LocalPlaceholder.getInstance().register(startWith, biConsumer);
     }
@@ -824,7 +805,6 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         return this.commandMenu;
     }
 
-    @Override
     public DataManager getDataManager() {
         return this.dataManager;
     }

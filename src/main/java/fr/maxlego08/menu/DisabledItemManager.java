@@ -66,12 +66,6 @@ public class DisabledItemManager implements ItemManager {
     }
 
     @Override
-    @SuppressWarnings("removal")
-    public void registerMechanicFactory(MechanicFactory<?> factory) {
-        this.ignored("Mechanic " + factory.getMechanicId() + " was registered");
-    }
-
-    @Override
     public Optional<MechanicFactory<?>> getMechanicFactory(String mechanicId) {
         return Optional.empty();
     }

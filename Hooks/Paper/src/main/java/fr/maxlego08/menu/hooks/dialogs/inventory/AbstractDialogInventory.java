@@ -16,7 +16,6 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.*;
 import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
-import fr.maxlego08.menu.api.utils.record.dialogs.ZDialogInventoryBuild;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
@@ -161,32 +160,6 @@ public abstract class AbstractDialogInventory implements DialogInventory {
         this.afterAction = afterAction;
     }
 
-    @Override
-    @Deprecated(since = "1.1.2.2", forRemoval = true)
-    public ZDialogInventoryBuild getBuild(Player player) {
-        return new ZDialogInventoryBuild(
-                this.nameText.render(Placeholder.empty(), player),
-                this.externalTitleText.render(Placeholder.empty(), player), this.canCloseWithEscape
-        );
-    }
-
-    @Deprecated
-    @Override
-    public void setExitActionButton(ActionButtonRecord actionButtonRecord) {
-    }
-
-    @Deprecated
-    @Override
-    public ActionButtonRecord getExitActionButton(@NotNull Player player) {
-        return null;
-    }
-
-    @Deprecated
-    @Override
-    public ActionButtonRecord getExitActionButton() {
-        return null;
-    }
-
     public void setOpenRequirement(Requirement openRequirement) {
         this.openRequirement = openRequirement;
     }
@@ -211,17 +184,6 @@ public abstract class AbstractDialogInventory implements DialogInventory {
         return TextService.source(this.targetPlayerName);
     }
 
-    @Override
-    public void setTitleAnimation(TitleAnimation load) {
-        // NotSupported
-    }
-
-    //Not supported by dialogs
-    @Override
-    public TitleAnimation getTitleAnimation() {
-        return null;
-    }
-
     //TODO
     @Override
     public List<Action> getOpenActions() {
@@ -232,16 +194,6 @@ public abstract class AbstractDialogInventory implements DialogInventory {
     @Override
     public List<Action> getCloseActions() {
         return List.of();
-    }
-
-    @Override
-    public ClearInvType getClearInvType() {
-        return null;
-    }
-
-    @Override
-    public boolean isClickLimiterEnabled() {
-        return false;
     }
 
     @Override

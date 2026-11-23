@@ -5,10 +5,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-
 /**
  * Generic loader interface for loading/saving plugin objects out of YAML configuration files.
  *
@@ -47,28 +43,6 @@ public interface Loader<T> {
             return;
         }
         throw new UnsupportedOperationException(object.getClass().getName() + " cannot be serialized");
-    }
-
-    /**
-     * Serializes an object at the given path, then saves the configuration to the file.
-     *
-     * @param object The object to be saved.
-     * @param configuration The YAML configuration to save the object to.
-     * @param path The path within the configuration where the object should be saved, empty for the root.
-     * @param file The file where the configuration is stored.
-     * @param objects Additional parameters that might be needed for saving.
-     * @deprecated Use {@link #serialize} and save the configuration yourself.
-     */
-    @Deprecated
-    default void save(T object, @NotNull YamlConfiguration configuration, @NotNull String path, File file, Object... objects) {
-        String sectionPath = path.endsWith(".") ? path.substring(0, path.length() - 1) : path;
-        ConfigurationSection section = sectionPath.isEmpty() ? configuration : configuration.createSection(sectionPath);
-        this.serialize(object, section, objects);
-        try {
-            configuration.save(file);
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
-        }
     }
 
 }

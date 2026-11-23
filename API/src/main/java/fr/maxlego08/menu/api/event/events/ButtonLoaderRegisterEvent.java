@@ -3,7 +3,6 @@ package fr.maxlego08.menu.api.event.events;
 import fr.maxlego08.menu.api.ButtonManager;
 import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.event.MenuEvent;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
 import fr.maxlego08.menu.api.pattern.PatternManager;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -43,18 +42,5 @@ public class ButtonLoaderRegisterEvent extends MenuEvent {
     @NotNull
     public ButtonManager getButtonManager() {
         return this.buttonManager;
-    }
-
-    /**
-     * Register a ButtonLoader
-     *
-     * @param button the button to register
-     * @deprecated register it in {@link fr.maxlego08.menu.api.registry.Registries#BUTTON} from your
-     * {@code onEnable}; this event is no longer needed to register button types.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    @SuppressWarnings("removal")
-    public void register(@NotNull ButtonLoader button) {
-        this.buttonManager.register(button);
     }
 }

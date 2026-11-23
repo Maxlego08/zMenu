@@ -5,14 +5,11 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.events.PlayerOpenInventoryEvent;
-import fr.maxlego08.menu.api.players.Data;
 import fr.maxlego08.menu.api.players.inventory.InventoryPlayer;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.api.storage.StorageManager;
-import fr.maxlego08.menu.api.storage.dto.DataDTO;
-import fr.maxlego08.menu.api.storage.dto.InventoryDTO;
 import fr.maxlego08.menu.api.storage.spi.InventoryOpenRecord;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.StorageCapability;
@@ -395,70 +392,6 @@ public class ZStorageManager implements StorageManager {
     @Override
     public boolean isEnable() {
         return this.provider != null;
-    }
-
-    /**
-     * Replaces a player data value, through the variables of the player scope.
-     */
-    @Override
-    public void upsertData(@NonNull UUID uuid, @NonNull Data data) {
-        if (!this.isEnable()) return;
-
-        Object value = data.getValue();
-        this.variableService.set(this.playerRef(uuid, data.getKey()), value == null ? "" : value.toString(), data.getExpiredAt());
-    }
-
-    @Override
-    public void clearData() {
-        if (!this.isEnable()) return;
-
-        this.variableService.deleteScope(VariableScope.PLAYER);
-    }
-
-    @Override
-    public void clearData(@NonNull UUID uniqueId) {
-        if (!this.isEnable()) return;
-
-        this.variableService.deleteOwner(VariableScope.PLAYER, uniqueId.toString());
-    }
-
-    @Override
-    public void clearData(@NonNull String key) {
-        if (!this.isEnable()) return;
-
-        this.variableService.deleteName(VariableScope.PLAYER, key);
-    }
-
-    @Override
-    public void removeData(@NonNull UUID uuid, @NonNull String key) {
-        if (!this.isEnable()) return;
-
-        this.variableService.delete(this.playerRef(uuid, key));
-    }
-
-    /**
-     * The player data values in memory: online players and players looked up recently. Player
-     * data is no longer read for every player.
-     */
-    @Override
-    public @NonNull List<DataDTO> loadPlayers() {
-        if (!this.isEnable()) return List.of();
-
-        List<DataDTO> dataList = new ArrayList<>();
-        for (Variable variable : this.variableService.getCachedScope(VariableScope.PLAYER)) {
-            dataList.add(new DataDTO(UUID.fromString(variable.ref().owner()), variable.ref().name(), variable.text(), variable.expiresAt() == 0 ? null : new Date(variable.expiresAt())));
-        }
-        return dataList;
-    }
-
-    @Override
-    public @NonNull List<InventoryDTO> loadInventories() {
-        if (!this.isEnable()) return List.of();
-
-        Map<UUID, String> inventories = this.await(() -> this.provider.savedInventories().loadAll(), Map.of(), "load the saved inventories");
-        List<InventoryDTO> dtos = new ArrayList<>(inventories.size());
-        inventories.forEach((playerId, inventory) -> dtos.add(new InventoryDTO(playerId, inventory)));
-        return dtos;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

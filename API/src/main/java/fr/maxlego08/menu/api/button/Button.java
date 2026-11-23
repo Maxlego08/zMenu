@@ -9,7 +9,6 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.engine.AnvilInventoryEngine;
 import fr.maxlego08.menu.api.engine.InventoryEngine;
 import fr.maxlego08.menu.api.engine.Pagination;
-import fr.maxlego08.menu.api.players.DataManager;
 import fr.maxlego08.menu.api.requirement.*;
 import fr.maxlego08.menu.api.requirement.data.ActionPlayerData;
 import fr.maxlego08.menu.api.requirement.permissible.PermissionPermissible;
@@ -298,11 +297,8 @@ public abstract class Button extends PlaceholderButton {
             player.closeInventory();
         }
 
-        if (!this.datas.isEmpty()) {
-            DataManager dataManager = this.plugin.getDataManager();
-            for (ActionPlayerData actionPlayerData : this.datas) {
-                actionPlayerData.execute(player, dataManager, placeholders);
-            }
+        for (ActionPlayerData actionPlayerData : this.datas) {
+            actionPlayerData.execute(player, placeholders);
         }
 
         if (!this.messages.isEmpty()) {

@@ -54,20 +54,6 @@ public interface Inventory extends Keyed, SectionSerializable {
     }
 
     /**
-     * Returns the size of the inventory.
-     *
-     * @return The size of the inventory. This value is the number of slots in the inventory.
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ChestInventory chestInventory) {
-     *     int size = chestInventory.size();
-     * }
-     * </pre>
-     */
-    @Deprecated(since = "1.1.1.5")
-    int size();
-
-    /**
      * Returns the name of the inventory.
      *
      * @return The name of the inventory. This name is used internally by zMenu and can be used to identify the inventory.
@@ -94,33 +80,6 @@ public interface Inventory extends Keyed, SectionSerializable {
     default @NotNull Template getNameTemplate(@NotNull Player player, InventoryEngine inventoryEngine, Placeholders placeholders) {
         return TextService.get().flow().compile(this.getName(player, inventoryEngine, placeholders));
     }
-
-    /**
-     * Returns the type of the inventory.
-     *
-     * @return The type of the inventory.
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ContainerInventory containerInventory) {
-     *     InventoryType type = containerInventory.getType();
-     * }
-     * </pre>
-     */
-    @Deprecated(since = "1.1.1.5")
-    InventoryType getType();
-
-    /**
-     * Indicates whether the inventory prevents the player from picking up items from the ground.
-     * @return true if item pickup is blocked while this inventory is open, false otherwise.
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ContainerInventory containerInventory) {
-     *     boolean shouldCancel = containerInventory.shouldCancelItemPickup();
-     * }
-     * </pre>
-     */
-    @Deprecated(since = "1.1.1.5")
-    boolean shouldCancelItemPickup();
 
     /**
      * Returns the name of the file associated with the inventory.
@@ -217,20 +176,6 @@ public interface Inventory extends Keyed, SectionSerializable {
     void closeInventory(Player player, InventoryEngine InventoryEngine);
 
     /**
-     * Returns the item stack used to fill empty slots in the inventory.
-     *
-     * @return The fill item stack.
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ContainerInventory containerInventory) {
-     *     MenuItemStack fillItemStack = containerInventory.getFillItemStack();
-     * }
-     * </pre>
-     */
-    @Deprecated(since = "1.1.1.5")
-    MenuItemStack getFillItemStack();
-
-    /**
      * Returns the interval for updating buttons in the inventory.
      *
      * @return The update interval.
@@ -243,20 +188,6 @@ public interface Inventory extends Keyed, SectionSerializable {
      * @return The configuration file.
      */
     File getFile();
-
-    /**
-     * Determines whether the player's inventory should be cleared upon closing the inventory.
-     *
-     * @return True if the player's inventory should be cleaned, false otherwise.
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ContainerInventory containerInventory) {
-     *     boolean shouldClear = containerInventory.clearInventory();
-     * }
-     * </pre>
-     */
-    @Deprecated(since = "1.1.1.5")
-    boolean cleanInventory();
 
     /**
      * Returns the requirement for opening the inventory.
@@ -307,57 +238,9 @@ public interface Inventory extends Keyed, SectionSerializable {
         return TextService.text(this.getTargetPlayerNamePlaceholder());
     }
 
-
-    /**
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ContainerInventory containerInventory) {
-     *     containerInventory.setTitleAnimation(animation);
-     * }
-     * </pre>
-     */
-    @Deprecated(since = "1.1.1.5")
-    void setTitleAnimation(TitleAnimation load);
-
-    /**
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ContainerInventory containerInventory) {
-     *     TitleAnimation animation = containerInventory.getTitleAnimation();
-     * }
-     * </pre>
-     */
-    @Deprecated(since = "1.1.1.5")
-    @Nullable
-    TitleAnimation getTitleAnimation();
-
     List<Action> getOpenActions();
 
     List<Action> getCloseActions();
-
-    /**
-     *
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ContainerInventory containerInventory) {
-     *     ClearInvType clearInvType = containerInventory.getClearInvType();
-     * }
-     * </pre>
-     */
-    @Deprecated
-    ClearInvType getClearInvType();
-
-    /**
-     *
-     * @deprecated Use:
-     * <pre>
-     * if (inventory instanceof ContainerInventory containerInventory) {
-     *     boolean isEnabled = containerInventory.isClickLimiterEnabled();
-     * }
-     * </pre>
-     */
-    @Deprecated(since = "1.1.1.5")
-    boolean isClickLimiterEnabled();
 
     @Nullable
     InventoryReplacement getInventoryReplacement();

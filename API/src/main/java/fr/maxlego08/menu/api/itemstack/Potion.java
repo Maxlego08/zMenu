@@ -5,7 +5,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
-import org.bukkit.potion.PotionBrewer;
 import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionType;
@@ -20,12 +19,6 @@ import java.util.Collection;
  */
 
 public class Potion {
-    private static final int EXTENDED_BIT = 0x40;
-    private static final int POTION_BIT = 0xF;
-    private static final int SPLASH_BIT = 0x4000;
-    private static final int TIER_BIT = 0x20;
-    private static final int TIER_SHIFT = 5;
-    private static PotionBrewer brewer;
     private boolean extended = false;
     private boolean splash = false;
     private boolean arrow = false;
@@ -86,77 +79,6 @@ public class Potion {
         this(type, level, splash);
         this.extended = extended;
         this.arrow = isArrow;
-    }
-
-    /**
-     * Gets the potion from its damage value.
-     *
-     * @param damage the damage value
-     * @return the produced potion
-     * @deprecated potions have no damage value since Minecraft 1.9, and several of the type names it uses no longer exist.
-     */
-    @NotNull
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public static Potion fromDamage(int damage) {
-        PotionType type = switch (damage & POTION_BIT) {
-//            case 0 -> PotionType.WATER;
-            case 1 -> PotionType.valueOf("REGEN");
-            case 2 -> PotionType.valueOf("SPEED");
-            case 3 -> PotionType.FIRE_RESISTANCE;
-            case 4 -> PotionType.POISON;
-            case 5 -> PotionType.valueOf("INSTANT_HEAL");
-            case 6 -> PotionType.NIGHT_VISION;
-            case 8 -> PotionType.WEAKNESS;
-            case 9 -> PotionType.STRENGTH;
-            case 10 -> PotionType.SLOWNESS;
-            case 11 -> PotionType.valueOf("JUMP");
-            case 12 -> PotionType.valueOf("INSTANT_DAMAGE");
-            case 13 -> PotionType.WATER_BREATHING;
-            case 14 -> PotionType.INVISIBILITY;
-            default -> PotionType.WATER;
-        };
-        Potion potion;
-        if (type == PotionType.WATER) {
-            potion = new Potion(PotionType.WATER);
-        } else {
-            int level = (damage & TIER_BIT) >> TIER_SHIFT;
-            level++;
-            potion = new Potion(type, level);
-        }
-        if ((damage & SPLASH_BIT) != 0) {
-            potion = potion.splash();
-        }
-        if ((damage & EXTENDED_BIT) != 0) {
-            potion = potion.extend();
-        }
-        return potion;
-    }
-
-    /**
-     * Returns an instance of {@link PotionBrewer}.
-     *
-     * @return An instance of PotionBrewer
-     * @deprecated zMenu never sets a brewer, so this is always null.
-     */
-    @Contract(pure = true)
-    @Nullable
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public static PotionBrewer getBrewer() {
-        return brewer;
-    }
-
-    /**
-     * Sets the current instance of {@link PotionBrewer}. Generally not to be
-     * used from within a plugin.
-     *
-     * @param other The new PotionBrewer
-     * @deprecated nothing reads the brewer.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public static void setPotionBrewer(@Nullable PotionBrewer other) {
-        if (brewer != null)
-            throw new IllegalArgumentException("brewer can only be set internally");
-        brewer = other;
     }
 
     /**
@@ -234,12 +156,10 @@ public class Potion {
      * would confer upon a {@link LivingEntity}.
      *
      * @return The effects that this potion applies
-     * @see PotionBrewer#getEffectsFromDamage(int)
-     * @see Potion#toDamageValue()
      */
     @NotNull
     public Collection<PotionEffect> getEffects() {
-        return getBrewer().getEffects(this.type, this.level == 2, this.extended);
+        return this.type.getPotionEffects();
     }
 
     /**
@@ -370,19 +290,6 @@ public class Potion {
     }
 
     /**
-     * Converts this potion to a valid potion damage short, usable for potion
-     * item stacks.
-     *
-     * @return The damage value of this potion Non-functional
-     * @deprecated always returns 0: potions have no damage value since Minecraft 1.9.
-     */
-    @Contract(pure = true)
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public short toDamageValue() {
-        return 0;
-    }
-
-    /**
      * Converts this potion to an {@link ItemStack} with the specified amount
      * and a correct damage value.
      *
@@ -404,17 +311,5 @@ public class Potion {
         if (this.color != null) meta.setColor(this.color);
         itemStack.setItemMeta(meta);
         return itemStack;
-    }
-
-    /**
-     * Gets the potion from its name id.
-     *
-     * @return the name id Non-functional
-     * @deprecated always returns 0.
-     */
-    @Contract(pure = true)
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    public int getNameId() {
-        return 0;
     }
 }

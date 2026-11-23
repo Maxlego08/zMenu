@@ -143,20 +143,6 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @Override
-    public void setTitleAnimation(TitleAnimation load) {
-        // Not supported
-    }
-
-    /**
-     * Get the title animation
-     * @return null (not supported)
-     */
-    @Override
-    public TitleAnimation getTitleAnimation() {
-        return null;
-    }
-
-    @Override
     public List<Action> getOpenActions() {
         return this.openActions;
     }
@@ -172,16 +158,6 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
 
     public void setCloseActions(List<Action> closeActions) {
         this.closeActions = closeActions;
-    }
-
-    @Override
-    public ClearInvType getClearInvType() {
-        return null;
-    }
-
-    @Override
-    public boolean isClickLimiterEnabled() {
-        return false;
     }
 
     protected Placeholders createPlaceholders(Player player) {
