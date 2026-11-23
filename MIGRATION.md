@@ -195,7 +195,51 @@ zMenu 1.2.0.0 needs Paper 1.21.4 or newer (`api-version: '1.21.4'`). The code ke
 
 ## Third-party types removed from the API
 
-_Nothing yet._
+The API no longer exposes the libraries zMenu uses internally. The `zmenu-api` jar no longer bundles FoliaLib,
+XSeries or Currencies (`fr.maxlego08.menu.hooks.folialib`, `.xseries`, `.currencies` are gone); an addon that used
+them through zMenu must depend on them itself.
+
+### Scheduler: `MenuScheduler` replaces FoliaLib
+
+`MenuPlugin#getScheduler()` returns `fr.maxlego08.menu.api.scheduler.MenuScheduler` instead of FoliaLib's
+`PlatformScheduler`, and tasks are `MenuTask` instead of `WrappedTask`. The method names are the same (`runNextTick`,
+`runAsync`, `runLater`, `runTimer`, `runAtEntity`, `runAtEntityLater`, `runAtEntityTimer`, `runAtLocationLater`,
+`teleportAsync`…), so most calls only change their imports.
+
+```java
+// Before
+WrappedTask task = plugin.getScheduler().runAtEntityTimer(player, () -> tick(), 1, 1);
+plugin.getScheduler().runNextTick(wrappedTask -> doSomething());
+
+// After
+MenuTask task = plugin.getScheduler().runAtEntityTimer(player, () -> tick(), 1, 1);
+plugin.getScheduler().runNextTick(menuTask -> doSomething());
+```
+
+- `run`, `runNextTick`, `runAsync`, `runAtEntity` and `runAtLocation` return `void` (FoliaLib returned a `CompletableFuture`).
+- The tasks run on Paper's schedulers (global region, entity, region, async) on Paper and on Folia alike. Async tasks
+  use Paper's async scheduler instead of the Bukkit async pool.
+- `PlayerTitleAnimation`: the protected field `wrappedTask` is now `MenuTask task`, and `getWrappedTask()` is `getTask()`.
+
+### Sounds: no XSeries type
+
+| Removed | Use instead |
+|---|---|
+| `SoundOption#getSound()` (returned XSeries' `XSound`) | `getSoundName()` (the sound as written), `getCategoryName()`, `play(Entity)` |
+
+`getSoundName()` and `getCategoryName()` are no longer default methods: an implementation of `SoundOption` must provide them.
+
+### `OpenLink`: Adventure instead of BungeeCord chat
+
+`OpenLink#getAction()` returns Adventure's `net.kyori.adventure.text.event.ClickEvent.Action` instead of BungeeCord's
+`net.md_5.bungee.api.chat.ClickEvent.Action`. The constants have the same names (`OPEN_URL`, `RUN_COMMAND`…), so the
+`action` written in menus is read the same way.
+
+### Currency requirement: no Currencies type
+
+| Removed | Use instead |
+|---|---|
+| `CurrencyPermissible#getCurrency()` (returned the Currencies library's `Currencies`) | `getCurrencyName()`, the currency as written (`VAULT`, `PLAYERPOINTS`…) |
 
 ## Package moves and renames
 

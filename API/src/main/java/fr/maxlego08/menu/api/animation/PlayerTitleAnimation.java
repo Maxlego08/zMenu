@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.animation;
 
-import com.tcoded.folialib.wrapper.task.WrappedTask;
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;
@@ -30,7 +30,7 @@ public abstract class PlayerTitleAnimation {
     protected int currentCycle = 0;
     protected boolean isStarted = false;
 
-    protected WrappedTask wrappedTask;
+    protected MenuTask task;
 
     protected PlayerTitleAnimation(@NotNull MenuPlugin plugin, @NotNull TitleAnimationSettings settings, int inventoryId, InventoryType type, int size) {
         this.plugin = plugin;
@@ -47,7 +47,7 @@ public abstract class PlayerTitleAnimation {
         }
         this.currentCycle = 0;
         this.currentIndex = 0;
-        this.wrappedTask = this.plugin.getScheduler().runAtEntityTimer(player, () -> {
+        this.task = this.plugin.getScheduler().runAtEntityTimer(player, () -> {
             if (this.currentIndex >= this.settings.frames().size()) {
                 this.currentIndex = 0;
                 this.currentCycle++;
@@ -71,8 +71,8 @@ public abstract class PlayerTitleAnimation {
     }
 
     public void stop() {
-        if (this.wrappedTask != null) {
-            this.wrappedTask.cancel();
+        if (this.task != null) {
+            this.task.cancel();
         }
         this.isStarted = false;
         this.currentIndex = 0;
@@ -138,7 +138,7 @@ public abstract class PlayerTitleAnimation {
     }
 
     @Contract(pure = true)
-    public @Nullable WrappedTask getWrappedTask() {
-        return this.wrappedTask;
+    public @Nullable MenuTask getTask() {
+        return this.task;
     }
 }

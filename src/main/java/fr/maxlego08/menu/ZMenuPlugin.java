@@ -1,7 +1,5 @@
 package fr.maxlego08.menu;
 
-import com.tcoded.folialib.FoliaLib;
-import com.tcoded.folialib.impl.PlatformScheduler;
 import dev.faststats.bukkit.BukkitContext;
 import fr.maxlego08.menu.api.*;
 import fr.maxlego08.menu.api.annotations.AutoFontImage;
@@ -26,6 +24,7 @@ import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
 import fr.maxlego08.menu.api.text.TextService;
@@ -38,6 +37,7 @@ import fr.maxlego08.menu.api.utils.version.VersionFilter;
 import fr.maxlego08.menu.api.website.WebsiteManager;
 import fr.maxlego08.menu.command.VCommandManager;
 import fr.maxlego08.menu.command.commands.CommandMenu;
+import fr.maxlego08.menu.common.scheduler.PaperMenuScheduler;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.config.ConfigManager;
 import fr.maxlego08.menu.dupe.DupeListener;
@@ -143,13 +143,12 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private final Set<Feature> enabledFeatures = EnumSet.noneOf(Feature.class);
     private final ItemStackService itemStackService = new ZItemStackService(this);
     private final SoundService soundService = new ZSoundService();
-    private final FoliaLib foliaLib;
     private final ComponentsManager componentsManager;
     private final Map<String, Object> globalPlaceholders = new HashMap<>();
     private final ToastHelper toastHelper;
     private final AttributApplier attributApplier;
     private final File configFile;
-    private final PlatformScheduler scheduler;
+    private final MenuScheduler scheduler;
     private final BukkitContext context = new BukkitContext.Factory(this, "df00d7dc59087d9e248fe7723489b87b").metrics(dev.faststats.Metrics.Factory::create).create();
     private ItemManager itemManager = new DisabledItemManager();
     private ZWebsiteManager websiteManager;
@@ -189,12 +188,11 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.inventoriesPlayer = new ZInventoriesPlayer(this);
         this.patternManager = new ZPatternManager(this);
         this.enchantments = new ZEnchantments();
-        this.foliaLib = new FoliaLib(this);
         this.componentsManager = new ZComponentsManager(this.inventoryManager.getRegistries());
         this.toastHelper = new ToastManager(this);
         this.attributApplier = new ApplySpigotAttribute();
         this.configFile = new File(this.getDataFolder(), "config.yml");
-        this.scheduler = this.foliaLib.getScheduler();
+        this.scheduler = new PaperMenuScheduler(this);
     }
 
     public static ZMenuPlugin getInstance() {
@@ -749,7 +747,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
     @Override
     public boolean isFolia() {
-        return this.foliaLib.isFolia();
+        return this.scheduler.isFolia();
     }
 
     @Override
@@ -810,7 +808,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     @Override
-    public PlatformScheduler getScheduler() {
+    public MenuScheduler getScheduler() {
         return this.scheduler;
     }
 

@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.nms.v1_21_R1.network;
 
-import com.tcoded.folialib.wrapper.task.WrappedTask;
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.scheduler.MenuTask;
 import net.minecraft.network.protocol.Packet;
 import org.bukkit.entity.Player;
 
@@ -20,7 +20,7 @@ public class PacketQueue<T extends Packet<?>> {
     private final Consumer<? super T> fallback;
     private final boolean discard;
     private final boolean directDispatch;
-    private WrappedTask task;
+    private MenuTask task;
 
     private PacketQueue(Builder<T> builder) {
         this.queue          = builder.concurrent ? new ConcurrentLinkedQueue<>() : new LinkedList<>();
@@ -100,12 +100,12 @@ public class PacketQueue<T extends Packet<?>> {
      * Schedules a repeating task that calls {@link #dispatch()} every tick.
      * The queue owns the task lifecycle - call {@link #cancel()} to stop it.
      * <p>
-     * Accepts a scheduler function to keep PacketQueue decoupled from FoliaLib:
+     * Accepts a scheduler function to keep PacketQueue decoupled from the scheduler:
      * <pre>{@code
      * queue.schedule(r -> plugin.getScheduler().runAtEntityTimer(player, r, 1L, 1L));
      * }</pre>
      */
-    public PacketQueue<T> schedule(Function<Runnable, WrappedTask> scheduler) {
+    public PacketQueue<T> schedule(Function<Runnable, MenuTask> scheduler) {
         this.task = scheduler.apply(this::dispatch);
         return this;
     }

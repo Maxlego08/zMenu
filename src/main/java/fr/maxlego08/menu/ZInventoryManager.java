@@ -1,6 +1,5 @@
 package fr.maxlego08.menu;
 
-import com.tcoded.folialib.impl.PlatformScheduler;
 import fr.maxlego08.menu.animation.ZAnimationManager;
 import fr.maxlego08.menu.api.*;
 import fr.maxlego08.menu.api.animation.slot.AnimationManager;

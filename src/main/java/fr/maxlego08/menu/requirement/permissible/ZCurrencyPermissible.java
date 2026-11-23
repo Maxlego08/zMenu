@@ -34,6 +34,10 @@ public class ZCurrencyPermissible extends CurrencyPermissible {
     }
 
     @Override
+    public String getCurrencyName() {
+        return this.currencies == null ? null : this.currencies.name();
+    }
+
     public Currencies getCurrency() {
         return this.currencies;
     }

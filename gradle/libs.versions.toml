@@ -23,7 +23,6 @@ adventure-text-minimessage = "4.26.1"
 # Utilities / Libraries
 sarah = "1.27"
 currenciesapi = "1.0.15"
-folialib = "0.5.1"
 xseries = "13.8.0"
 exp4j = "0.4.8"
 java-websocket = "1.6.0"
@@ -82,7 +81,6 @@ adventure-text-minimessage = { group = "net.kyori", name = "adventure-text-minim
 # Utilities / Libraries
 sarah = { group = "fr.maxlego08.sarah", name = "sarah", version.ref = "sarah" }
 currenciesapi = { group = "fr.traqueur.currencies", name = "currenciesapi", version.ref = "currenciesapi" }
-folialib = { group = "com.tcoded", name = "FoliaLib", version.ref = "folialib" }
 xseries = { group = "com.github.cryptomorin", name = "XSeries", version.ref = "xseries" }
 exp4j = { group = "net.objecthunter", name = "exp4j", version.ref = "exp4j" }
 java-websocket = { group = "org.java-websocket", name = "Java-WebSocket", version.ref = "java-websocket" }

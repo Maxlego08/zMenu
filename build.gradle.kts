@@ -33,7 +33,6 @@ allprojects {
             name = "groupezReleases"
             url = uri("https://repo.groupez.dev/releases")
         }
-        maven(url = "https://repo.tcoded.com/releases")
         maven(url = "https://repo.codemc.io/repository/maven-releases/")
         maven(url = "https://repo.codemc.io/repository/maven-snapshots/")
         maven(url = "https://repo.papermc.io/repository/maven-public/")
@@ -126,13 +125,9 @@ allprojects {
         compileOnly(rootLibs.reflections)
         compileOnly(rootLibs.floodgate)
 
-        implementation(rootLibs.currenciesapi)
-        implementation(rootLibs.folialib)
         implementation(rootLibs.minimessageflow) {
             exclude(group = "org.jetbrains")
         }
-
-        implementation(rootLibs.xseries)
 
         testImplementation(platform(rootLibs.junit.bom))
         testImplementation(rootLibs.junit.jupiter)
@@ -223,6 +218,8 @@ dependencies {
     api(projects.common)
     api(projects.hooks)
     implementation(projects.nms.v121R1)
+    implementation(libs.currenciesapi)
+    implementation(libs.xseries)
     implementation(libs.sarah)
     implementation(libs.paperdispatch)
     implementation(libs.fastStatsBukkit)
@@ -270,7 +267,6 @@ tasks {
         dependsOn(paper263.tasks.jar)
         from(zipTree(paper263.tasks.jar.get().archiveFile.get().asFile))
 
-        relocate("com.tcoded.folialib", "fr.maxlego08.menu.hooks.folialib")
         relocate("fr.traqueur.currencies", "fr.maxlego08.menu.hooks.currencies")
         relocate("com.cryptomorin.xseries", "fr.maxlego08.menu.hooks.xseries")
         relocate("fr.maxlego08.sarah", "fr.maxlego08.menu.hooks.sarah")

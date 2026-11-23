@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.api.sound;
 
-import com.cryptomorin.xseries.XSound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.NotNull;
@@ -13,12 +12,6 @@ import java.util.Map;
  * Allows you to manage a sound
  */
 public interface SoundOption {
-
-    /**
-     * @return sound
-     */
-    @Nullable
-	XSound getSound();
 
     /**
      * @return pitch
@@ -39,21 +32,16 @@ public interface SoundOption {
 
     /**
      * @return the sound as written in the configuration: the custom sound key for a custom sound,
-     * otherwise the name of {@link #getSound()}; null when there is no sound
+     * otherwise the name of the sound; null when there is no sound
      */
     @Nullable
-    default String getSoundName() {
-        XSound sound = this.getSound();
-        return sound == null ? null : sound.name();
-    }
+    String getSoundName();
 
     /**
-     * @return the name of the category the sound plays in
+     * @return the name of the category the sound plays in, {@code MASTER} by default
      */
     @NotNull
-    default String getCategoryName() {
-        return XSound.Category.MASTER.name();
-    }
+    String getCategoryName();
 
     /**
      * Writes this sound with the keys the sound loaders read: {@code sound}, {@code pitch},
@@ -66,7 +54,7 @@ public interface SoundOption {
         if (soundName != null) map.put("sound", soundName);
         if (this.getPitch() != 1f) map.put("pitch", this.getPitch());
         if (this.getVolume() != 1f) map.put("volume", this.getVolume());
-        if (!XSound.Category.MASTER.name().equals(this.getCategoryName())) map.put("sound-category", this.getCategoryName());
+        if (!"MASTER".equals(this.getCategoryName())) map.put("sound-category", this.getCategoryName());
     }
 
     /**

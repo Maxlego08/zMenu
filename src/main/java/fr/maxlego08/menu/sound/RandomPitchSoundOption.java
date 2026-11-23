@@ -37,7 +37,6 @@ public class RandomPitchSoundOption implements SoundOption {
         this.isCustom = isCustom;
     }
 
-    @Override
     public XSound getSound() {
         return this.sound;
     }

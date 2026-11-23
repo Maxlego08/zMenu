@@ -2,7 +2,6 @@ package fr.maxlego08.menu.api.requirement.permissible;
 
 import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.traqueur.currencies.Currencies;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,7 +16,11 @@ public abstract class CurrencyPermissible extends Permissible {
     @Nullable
     public abstract String getAmount();
 
+    /**
+     * @return the currency as written in the configuration, such as {@code VAULT} or {@code PLAYERPOINTS}, or null
+     * when none is set
+     */
     @Nullable
-    public abstract Currencies getCurrency();
+    public abstract String getCurrencyName();
 
 }

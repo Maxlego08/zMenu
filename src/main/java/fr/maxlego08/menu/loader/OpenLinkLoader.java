@@ -5,7 +5,7 @@ import fr.maxlego08.menu.api.exceptions.InventoryException;
 import fr.maxlego08.menu.api.utils.Loader;
 import fr.maxlego08.menu.api.utils.OpenLink;
 import fr.maxlego08.menu.zcore.utils.ZOpenLink;
-import net.md_5.bungee.api.chat.ClickEvent.Action;
+import net.kyori.adventure.text.event.ClickEvent.Action;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
 

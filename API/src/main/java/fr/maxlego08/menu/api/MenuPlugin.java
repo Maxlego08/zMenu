@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.api;
 
-import com.tcoded.folialib.impl.PlatformScheduler;
 import fr.maxlego08.menu.api.attribute.AttributApplier;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.configuration.Feature;
@@ -12,6 +11,7 @@ import fr.maxlego08.menu.api.font.FontImage;
 import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
 import fr.maxlego08.menu.api.pattern.PatternManager;
 import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
+import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
 import fr.maxlego08.menu.api.variable.VariableService;
@@ -40,7 +40,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @return the scheduler.
      */
-    PlatformScheduler getScheduler();
+    MenuScheduler getScheduler();
 
     /**
      * Retrieves the manager responsible for handling inventory-related operations.

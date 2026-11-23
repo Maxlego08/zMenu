@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.utils;
 
-import net.md_5.bungee.api.chat.ClickEvent.Action;
+import net.kyori.adventure.text.event.ClickEvent.Action;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;

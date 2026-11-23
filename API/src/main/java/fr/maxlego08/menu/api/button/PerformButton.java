@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.api.button;
 
-import com.tcoded.folialib.impl.PlatformScheduler;
-import com.tcoded.folialib.wrapper.task.WrappedTask;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.scheduler.MenuScheduler;
+import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -178,11 +178,11 @@ public abstract class PerformButton extends SlotButton {
      * @param plugin    the plugin
      * @param player    the Player for whom the commands are executed
      * @param strings   the list of commands to be executed
-     * @param scheduler the PlatformScheduler used to schedule the command executions
+     * @param scheduler the MenuScheduler used to schedule the command executions
      * @param executor  the CommandSender executing the commands
      */
     @Contract(pure = true)
-    private void execute(@NotNull MenuPlugin plugin, @NotNull Player player, @NotNull List<String> strings, @NotNull PlatformScheduler scheduler, @NotNull Placeholders placeholders, @NotNull CommandSender executor) {
+    private void execute(@NotNull MenuPlugin plugin, @NotNull Player player, @NotNull List<String> strings, @NotNull MenuScheduler scheduler, @NotNull Placeholders placeholders, @NotNull CommandSender executor) {
         if (strings.isEmpty()) {
             return;
         }
@@ -193,7 +193,7 @@ public abstract class PerformButton extends SlotButton {
                 if (executor instanceof Player && Configuration.enablePlayerCommandInChat) {
                     player.chat("/" + command);
                 } else {
-                    Consumer<WrappedTask> task = w -> Bukkit.dispatchCommand(executor, command);
+                    Consumer<MenuTask> task = w -> Bukkit.dispatchCommand(executor, command);
                     if (executor instanceof Entity entity) {
                         scheduler.runAtEntity(entity, task);
                     } else {

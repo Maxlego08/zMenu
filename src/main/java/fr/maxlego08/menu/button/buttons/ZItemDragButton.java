@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.button.buttons;
 
-import com.tcoded.folialib.impl.PlatformScheduler;
 import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
@@ -9,6 +8,7 @@ import fr.maxlego08.menu.api.dupe.DupeManager;
 import fr.maxlego08.menu.api.engine.InventoryEngine;
 import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
 import fr.maxlego08.menu.api.rules.Rule;
+import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.rules.ZRuleContext;
 import org.bukkit.Material;
@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ZItemDragButton extends ItemDragButton {
 
     private final DupeManager dupeManager;
-    private final PlatformScheduler scheduler;
+    private final MenuScheduler scheduler;
     //Check item section
     private boolean enableCheckItem = false;
 

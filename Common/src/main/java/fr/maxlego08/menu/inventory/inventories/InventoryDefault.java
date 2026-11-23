@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.inventory.inventories;
 
-import com.tcoded.folialib.wrapper.task.WrappedTask;
 import fr.maxlego08.menu.animation.compile.AnimationCompiler;
 import fr.maxlego08.menu.animation.compile.AnimationStep;
 import fr.maxlego08.menu.animation.compile.CompiledAnimation;
@@ -30,6 +29,7 @@ import fr.maxlego08.menu.api.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.maxlego08.menu.api.utils.Placeholders;
@@ -65,7 +65,7 @@ import java.util.function.Supplier;
  */
 public class InventoryDefault extends VInventory implements InventoryEngine {
 
-    private final Map<Integer, WrappedTask> timers = new ConcurrentHashMap<>();
+    private final Map<Integer, MenuTask> timers = new ConcurrentHashMap<>();
     private final Map<Integer, RenderedMeta> renderedMetas = new ConcurrentHashMap<>();
     private static final ClassValue<Boolean> BUILDS_CONFIGURED_TEXT = new ClassValue<>() {
         @Override
@@ -75,13 +75,13 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     };
     private final Map<Integer, Button> buttonsByAnimationSlot = new ConcurrentHashMap<>();
     private final Set<Integer> slotsOwnedByAnimation = ConcurrentHashMap.newKeySet();
-    private final Map<Integer, WrappedTask> idleTasksBySlot = new ConcurrentHashMap<>();
+    private final Map<Integer, MenuTask> idleTasksBySlot = new ConcurrentHashMap<>();
     private final Map<Integer, IdleCycle> idleCycleBySlot = new ConcurrentHashMap<>();
     private final Map<Integer, IdleCycle> idleCyclesAwaitingRebuild = new ConcurrentHashMap<>();
     private volatile boolean useSharedIdleTimer;
     private final Set<IdleCycle> sharedIdleCycles = ConcurrentHashMap.newKeySet();
     private final Object sharedIdleLock = new Object();
-    private WrappedTask sharedIdleTimer;
+    private MenuTask sharedIdleTimer;
 
     private volatile RunningAnimation runningAnimation;
     private volatile Placeholders openPlaceholders = new Placeholders();
@@ -152,7 +152,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         this.plugin.getInventoryManager().getPaginationManager().setMenuPage(player.getUniqueId(), page, this.maxPage);
 
         var scheduler = this.plugin.getScheduler();
-        Consumer<WrappedTask> runnable = w -> {
+        Consumer<MenuTask> runnable = w -> {
             Placeholders placeholders = new Placeholders();
             this.openPlaceholders = placeholders;
 
@@ -248,7 +248,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     public void stopScheduledTasks() {
         this.idleCycleBySlot.clear();
         this.idleCyclesAwaitingRebuild.clear();
-        this.idleTasksBySlot.values().forEach(WrappedTask::cancel);
+        this.idleTasksBySlot.values().forEach(MenuTask::cancel);
         this.idleTasksBySlot.clear();
 
         synchronized (this.sharedIdleLock) {
@@ -332,7 +332,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     public void displayButton(@NotNull Button button, @NotNull Placeholders placeholders) {
         final Player targetPlayer = this.getTargetPlayer();
         var scheduler = this.plugin.getScheduler();
-        Consumer<WrappedTask> runnable;
+        Consumer<MenuTask> runnable;
         if (button.hasSpecialRender()) {
 
             runnable = w -> {
@@ -451,7 +451,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
                 if (needRefresh || button.isUpdated()) {
                     long interval = refreshRequirement != null ? refreshRequirement.getUpdateInterval() : this.inventory.getUpdateInterval();
-                    WrappedTask timerTask = this.plugin.getScheduler().runAtEntityTimer(this.player, () -> {
+                    MenuTask timerTask = this.plugin.getScheduler().runAtEntityTimer(this.player, () -> {
                         if (this.isClose()) {
                             this.cancelTimers();
                             return;
@@ -469,7 +469,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
                         }
                     }, interval, interval, TimeUnit.MILLISECONDS);
 
-                    WrappedTask previousTask = this.timers.put(slot, timerTask);
+                    MenuTask previousTask = this.timers.put(slot, timerTask);
                     if (previousTask != null) {
                         previousTask.cancel();
                     }
@@ -673,7 +673,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
         private final AtomicInteger nextStepIndex = new AtomicInteger();
 
-        private volatile WrappedTask timer;
+        private volatile MenuTask timer;
         private final AtomicBoolean stopped = new AtomicBoolean();
         private final ProtectedItemCache protectedItems = new ProtectedItemCache();
 
@@ -854,7 +854,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             return;
         }
 
-        WrappedTask task = this.plugin.getScheduler().runAtEntityLater(this.player, () -> {
+        MenuTask task = this.plugin.getScheduler().runAtEntityLater(this.player, () -> {
             long millisToNextFrame = cycle.showNextFrame();
             if (millisToNextFrame >= 0) this.scheduleIdleFrame(cycle, millisToNextFrame);
         }, toTicks(delayMillis));
@@ -904,7 +904,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
      */
     private void releaseIdleSlot(int slot) {
         IdleCycle owner = this.idleCycleBySlot.remove(slot);
-        WrappedTask task = this.idleTasksBySlot.remove(slot);
+        MenuTask task = this.idleTasksBySlot.remove(slot);
         if (task != null && (owner == null || !this.idleCycleBySlot.containsValue(owner))) task.cancel();
     }
 
@@ -1231,7 +1231,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     @Override
     public void cancel(int slot) {
         this.renderedMetas.remove(slot);
-        WrappedTask task = this.timers.remove(slot);
+        MenuTask task = this.timers.remove(slot);
         if (task != null) {
             task.cancel();
         }
@@ -1242,7 +1242,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     }
 
     private void cancelTimers() {
-        this.timers.values().forEach(WrappedTask::cancel);
+        this.timers.values().forEach(MenuTask::cancel);
         this.timers.clear();
     }
 

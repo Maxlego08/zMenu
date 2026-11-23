@@ -23,9 +23,6 @@ rootProject.extra.properties["sha"]?.let { sha ->
 
 tasks {
     shadowJar {
-        relocate("com.tcoded.folialib", "fr.maxlego08.menu.hooks.folialib")
-        relocate("fr.traqueur.currencies", "fr.maxlego08.menu.hooks.currencies")
-        relocate("com.cryptomorin.xseries", "fr.maxlego08.menu.hooks.xseries")
         relocate("fr.robie.minimessageflow", "fr.maxlego08.menu.hooks.minimessageflow")
 
         destinationDirectory.set(rootProject.extra["apiFolder"] as File)

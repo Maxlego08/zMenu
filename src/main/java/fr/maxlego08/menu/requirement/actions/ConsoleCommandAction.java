@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import com.tcoded.folialib.wrapper.task.WrappedTask;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.engine.InventoryEngine;
+import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
@@ -42,7 +42,7 @@ public class ConsoleCommandAction extends ActionHelper {
         var scheduler = inventory.getPlugin().getScheduler();
         List<String> parsedCommands = render(this.commands, placeholders, player);
 
-        Consumer<WrappedTask> runnable = w -> this.dispatch(parsedCommands);
+        Consumer<MenuTask> runnable = w -> this.dispatch(parsedCommands);
 
         if (inventory.getPlugin().isFolia()) {
             scheduler.runNextTick(runnable);
