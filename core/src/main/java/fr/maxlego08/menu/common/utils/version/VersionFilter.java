@@ -3,26 +3,54 @@ package fr.maxlego08.menu.common.utils.version;
 import fr.maxlego08.menu.api.annotation.*;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
-import fr.maxlego08.menu.common.utils.cache.ReflectionsCache;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.api.version.PluginVersion;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
-import org.reflections.Reflections;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.lang.annotation.Annotation;
+import java.net.URL;
+import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.WeakHashMap;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public class VersionFilter {
+
+    /**
+     * The index written at compile time by zMenu's annotation processor: one {@code <annotation>=<class binary name>}
+     * line per class annotated with an {@code @Auto*} annotation.
+     */
+    public static final String INDEX = "META-INF/zmenu/auto.idx";
+
+    private static final Map<ClassLoader, Map<String, Set<String>>> INDEX_CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
     private VersionFilter() {
     }
 
     public static boolean passes(@NotNull Class<?> clazz) {
+        return passes(clazz, name -> Bukkit.getPluginManager().getPlugin(name));
+    }
+
+    static boolean passes(@NotNull Class<?> clazz, @NotNull Function<String, Plugin> pluginLookup) {
         RequiresPlugin requiresPlugin = clazz.getAnnotation(RequiresPlugin.class);
         if (requiresPlugin != null) {
-            Plugin plugin = Bukkit.getPluginManager().getPlugin(requiresPlugin.value());
+            Plugin plugin = pluginLookup.apply(requiresPlugin.value());
 
             if (plugin == null) return false;
 
@@ -37,19 +65,16 @@ public class VersionFilter {
                         return false;
                     }
                 } catch (Throwable throwable) {
-                    // An unparsable version from a third-party plugin must not abort the whole scan.
                     Logger.info("Could not compare the version of " + requiresPlugin.value() + " for " + clazz.getName() + ", skipping it: " + throwable.getMessage(), Logger.LogType.WARNING);
                     return false;
                 }
             }
         }
 
-        MinecraftVersion serverVersion = MinecraftVersion.getCurrentVersion();
-
         SinceVersion since = clazz.getAnnotation(SinceVersion.class);
         if (since != null) {
             MinecraftVersion minimum = MinecraftVersion.parse(since.value());
-            if (!serverVersion.isAtLeast(minimum)) {
+            if (!MinecraftVersion.getCurrentVersion().isAtLeast(minimum)) {
                 return false;
             }
         }
@@ -57,7 +82,7 @@ public class VersionFilter {
         UntilVersion until = clazz.getAnnotation(UntilVersion.class);
         if (until != null) {
             MinecraftVersion maximum = MinecraftVersion.parse(until.value());
-            return serverVersion.isAtMost(maximum);
+            return MinecraftVersion.getCurrentVersion().isAtMost(maximum);
         }
 
         RequireSupport requireSupport = clazz.getAnnotation(RequireSupport.class);
@@ -69,30 +94,88 @@ public class VersionFilter {
 
     }
 
+    /**
+     * Registers every class of the compile-time index ({@value #INDEX}, every copy visible from the plugin's class
+     * loader) annotated with {@code annotation} whose name starts with {@code packageName}, in class name order,
+     * when it passes {@link #passes(Class)}.
+     */
     public static <T, A extends Annotation, P extends Plugin> int scanAndRegister(
             @NotNull String packageName,
             @NotNull P plugin,
             @NotNull Class<A> annotation,
             @NotNull ClassRegistry<T, P> registry) {
+        return register(plugin.getClass().getClassLoader(), packageName, plugin, annotation, registry, VersionFilter::passes);
+    }
 
-        Reflections reflection = ReflectionsCache.getInstance().getOrCreate(plugin, packageName);
+    static <T, A extends Annotation, P extends Plugin> int register(
+            @NotNull ClassLoader classLoader,
+            @NotNull String packageName,
+            P plugin,
+            @NotNull Class<A> annotation,
+            @NotNull ClassRegistry<T, P> registry,
+            @NotNull Predicate<Class<?>> filter) {
+
         int count = 0;
 
-        for (Class<?> clazz : reflection.getTypesAnnotatedWith(annotation)) {
+        for (String className : indexedClasses(classLoader, annotation.getName(), packageName)) {
             try {
+                Class<?> clazz = Class.forName(className, false, classLoader);
                 if (!registry.getExpectedType().isAssignableFrom(clazz)) continue;
-                if (!passes(clazz)) continue;
+                if (!filter.test(clazz)) continue;
                 if (registry.load(plugin, clazz)) count++;
             } catch (Throwable throwable) {
-                // Throwable, not Exception: a hook whose plugin is missing or broken fails with
-                // NoClassDefFoundError or ExceptionInInitializerError, and one of those must not
-                // stop the remaining classes from being registered.
-                Logger.error("Failed to load class " + clazz.getName() + " for plugin " + plugin.getName() + " with annotation " + annotation.getSimpleName() + " due to: " + throwable + ". The rest of zMenu is unaffected, please report this to the plugin developer (" + plugin.getDescription().getAuthors() + ")");
+                String pluginName = plugin == null ? "zMenu" : plugin.getName();
+                String authors = plugin == null ? "" : String.valueOf(plugin.getDescription().getAuthors());
+                Logger.error("Failed to load class " + className + " for plugin " + pluginName + " with annotation " + annotation.getSimpleName() + " due to: " + throwable + ". The rest of zMenu is unaffected, please report this to the plugin developer (" + authors + ")");
                 if (Configuration.enableDebug) Logger.error(throwable);
             }
         }
 
         return count;
+    }
+
+    /**
+     * The binary names of the indexed classes annotated with {@code annotationName} whose name starts with
+     * {@code packageName}, without duplicates and sorted.
+     */
+    static List<String> indexedClasses(@NotNull ClassLoader classLoader, @NotNull String annotationName, @NotNull String packageName) {
+        Set<String> classes = index(classLoader).getOrDefault(annotationName, Set.of());
+        List<String> result = new ArrayList<>();
+        for (String className : classes) {
+            if (className.startsWith(packageName)) result.add(className);
+        }
+        return result;
+    }
+
+    private static Map<String, Set<String>> index(ClassLoader classLoader) {
+        synchronized (INDEX_CACHE) {
+            return INDEX_CACHE.computeIfAbsent(classLoader, VersionFilter::readIndex);
+        }
+    }
+
+    private static Map<String, Set<String>> readIndex(ClassLoader classLoader) {
+        Map<String, Set<String>> index = new HashMap<>();
+        try {
+            Enumeration<URL> resources = classLoader.getResources(INDEX);
+            while (resources.hasMoreElements()) {
+                URL url = resources.nextElement();
+                URLConnection connection = url.openConnection();
+                connection.setUseCaches(false);
+                try (InputStream stream = connection.getInputStream();
+                     BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        line = line.trim();
+                        int separator = line.indexOf('=');
+                        if (line.isEmpty() || line.startsWith("#") || separator <= 0) continue;
+                        index.computeIfAbsent(line.substring(0, separator).trim(), k -> new TreeSet<>()).add(line.substring(separator + 1).trim());
+                    }
+                }
+            }
+        } catch (IOException exception) {
+            Logger.error("Could not read " + INDEX + ": " + exception.getMessage());
+        }
+        return index;
     }
 
 }

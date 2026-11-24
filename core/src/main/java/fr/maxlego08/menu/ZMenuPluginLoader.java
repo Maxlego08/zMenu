@@ -32,11 +32,6 @@ public class ZMenuPluginLoader implements PluginLoader {
                 null
         ));
 
-        resolver.addDependency(new Dependency(
-                new DefaultArtifact("org.reflections:reflections:0.10.2"),
-                null
-        ));
-
         Set<String> backends = configuredBackends(classpathBuilder.getContext().getDataDirectory().resolve("config.yml"));
         if (backends.contains("REDIS")) {
             resolver.addDependency(new Dependency(

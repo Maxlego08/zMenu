@@ -17,6 +17,7 @@ plugins {
 }
 
 
+include("processor")
 include("API")
 include("core")
 include("Benchmarks")

@@ -121,12 +121,16 @@ allprojects {
     }
 
     dependencies {
-        compileOnly(rootLibs.placeholderapi)
-        compileOnly(rootLibs.reflections)
-        compileOnly(rootLibs.floodgate)
+        if (project.name != "processor") {
+            compileOnly(rootLibs.placeholderapi)
+            compileOnly(rootLibs.floodgate)
 
-        implementation(rootLibs.minimessageflow) {
-            exclude(group = "org.jetbrains")
+            implementation(rootLibs.minimessageflow) {
+                exclude(group = "org.jetbrains")
+            }
+        }
+        if (project.name != "processor" && project.name != "API") {
+            annotationProcessor(project(":processor"))
         }
 
         testImplementation(platform(rootLibs.junit.bom))
@@ -136,7 +140,7 @@ allprojects {
     }
 
     afterEvaluate {
-        if (!plugins.hasPlugin("io.papermc.paperweight.userdev")) {
+        if (project.name != "processor" && !plugins.hasPlugin("io.papermc.paperweight.userdev")) {
             val hasAlreadyPaperDependency = configurations.matching { it.name == "compileOnly" || it.name == "implementation" || it.name == "api" }.flatMap { it.dependencies }.any {
                 dep -> dep.group == "io.papermc.paper"
             }
@@ -231,6 +235,8 @@ tasks {
         val paper263 = project(":Hooks:Paper-26-3")
         dependsOn(paper263.tasks.jar)
         from(zipTree(paper263.tasks.jar.get().archiveFile.get().asFile))
+        filesMatching("META-INF/zmenu/**") { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+        append("META-INF/zmenu/auto.idx")
 
         relocate("fr.traqueur.currencies", "fr.maxlego08.menu.hooks.currencies")
         relocate("com.cryptomorin.xseries", "fr.maxlego08.menu.hooks.xseries")
@@ -266,6 +272,8 @@ tasks {
         val paper263 = project(":Hooks:Paper-26-3")
         dependsOn(paper263.tasks.jar)
         from(zipTree(paper263.tasks.jar.get().archiveFile.get().asFile))
+        filesMatching("META-INF/zmenu/**") { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+        append("META-INF/zmenu/auto.idx")
         archiveBaseName.set("zMenu")
         archiveClassifier.set("dev")
         destinationDirectory.set(layout.buildDirectory.dir("dev-jar"))

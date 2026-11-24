@@ -37,7 +37,6 @@ faststats = "0.30.1"
 
 # Integration Hooks
 placeholderapi = "2.12.3"
-reflections = "0.10.2"
 slimefun4 = "RC-36"
 oraxen = "1.218.0"
 packetevents = "2.13.0"
@@ -93,7 +92,6 @@ fastStatsBukkit = { group = "dev.faststats.metrics", name = "bukkit", version.re
 
 # Integration Hooks
 placeholderapi = { group = "me.clip", name = "placeholderapi", version.ref = "placeholderapi" }
-reflections = { group = "org.reflections", name = "reflections", version.ref = "reflections" }
 slimefun4 = { group = "com.github.Slimefun", name = "Slimefun4", version.ref = "slimefun4" }
 oraxen = { group = "io.th0rgal", name = "oraxen", version.ref = "oraxen" }
 packetevents = { group = "com.github.retrooper", name = "packetevents-spigot", version.ref = "packetevents" }
