@@ -73,6 +73,7 @@ import fr.maxlego08.menu.placeholder.MenuPlaceholders;
 import fr.maxlego08.menu.players.DataManager;
 import fr.maxlego08.menu.players.ZDataManager;
 import fr.maxlego08.menu.players.inventory.ZInventoriesPlayer;
+import fr.maxlego08.menu.registry.DefaultMaterialTags;
 import fr.maxlego08.menu.registry.ZRuleLoaderRegistry;
 import fr.maxlego08.menu.save.MessageLoader;
 import fr.maxlego08.menu.sound.ZSoundService;
@@ -187,7 +188,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.storageManager = new ZStorageManager(this);
         this.buttonManager = new ZButtonManager(this);
         this.inventoryManager = new ZInventoryManager(this);
-        this.titleAnimationManager = new ZTitleAnimationManager();
+        this.titleAnimationManager = new ZTitleAnimationManager(this.inventoryManager.getRegistries());
         this.clientVersionManager = new ZClientVersionManager();
         this.commandManager = new ZCommandManager(this);
         this.messageLoader = new MessageLoader(this);
@@ -267,6 +268,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.addListener(this.storageManager);
 
 
+        DefaultMaterialTags.register(this.inventoryManager.getRegistries().writable(Registries.MATERIAL_TAG), this.getName());
         ZRuleLoaderRegistry.registerDefaultLoaders(this);
         this.componentsManager.initializeDefaultComponents(this);
 

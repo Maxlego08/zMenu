@@ -404,6 +404,13 @@ registries.writable(Registries.ACTION).compose(this, ZMenuKeys.key("message"), l
 When the plugin that replaced or wrapped an entry disables, the previous value comes back instead of the entry being
 removed.
 
+### Moved into registries
+
+| Before | Now |
+|---|---|
+| `TitleAnimationService#registerLoader(String, TitleAnimationLoader)`, `#getLoader(String)` | `Registries.TITLE_ANIMATION`. `TitleAnimationLoader` is `Keyed`: its constructor takes the `Key` menus name it by (`title-animation.plugin`, read with `ZMenuKeys.parse`: `packet-events` is `zmenu:packet_events`). `getFirstLoader()` stays and reads the registry |
+| (new) material tags of the `tag` rule | `Registries.MATERIAL_TAG` holds `api.rule.MaterialTag(Key, Tag<Material>)`; zMenu registers every material `Tag` constant by its field name (`WOOL` is `zmenu:wool`), an addon registers its own with `MaterialTag.of(name, tag)` |
+
 `Registries.SLOT_ANIMATION` no longer refuses registrations once the server has loaded: no registry of zMenu is
 static any more. A registry an addon creates with `RegistryType.createStatic` still refuses changes after
 `ServerLoadEvent`.

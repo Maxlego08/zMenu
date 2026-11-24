@@ -62,7 +62,7 @@ public class PacketEventsHook implements PluginHook {
 
     @Override
     public void onRegister(@NotNull HookContext context) {
-        context.getPlugin().getTitleAnimationManager().registerLoader("packet-events", new PacketEventTitleAnimationLoader());
+        context.getPlugin().getInventoryManager().getRegistries().writable(Registries.TITLE_ANIMATION).register(context.getPlugin(), new PacketEventTitleAnimationLoader());
         PacketEventChangeTitleNameLoader loader = new PacketEventChangeTitleNameLoader(this.packetManager);
         context.getPlugin().getInventoryManager().getRegistries().writable(Registries.ACTION).register(context.getPlugin(), loader, loader.aliases());
     }

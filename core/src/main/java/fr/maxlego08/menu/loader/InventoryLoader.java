@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.loader;
 
 import fr.maxlego08.menu.ZMenuPlugin;
+import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
@@ -330,7 +331,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
             if (pluginName == null) {
                 titleAnimationLoader = titleAnimationManager.getFirstLoader();
             } else {
-                titleAnimationLoader = titleAnimationManager.getLoader(pluginName);
+                titleAnimationLoader = this.plugin.getInventoryManager().getRegistries().registry(Registries.TITLE_ANIMATION).get(ZMenuKeys.parse(pluginName));
             }
             if (titleAnimationLoader.isPresent()) {
                 TitleAnimationLoader animationLoader = titleAnimationLoader.get();

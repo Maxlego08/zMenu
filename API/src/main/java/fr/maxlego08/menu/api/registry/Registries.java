@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.animation.slot.Animation;
 import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonOptionType;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
@@ -18,6 +19,7 @@ import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuOptionType;
 import fr.maxlego08.menu.api.requirement.PermissibleLoader;
+import fr.maxlego08.menu.api.rule.MaterialTag;
 import fr.maxlego08.menu.api.rule.RuleLoader;
 import fr.maxlego08.menu.api.storage.spi.StorageProvider;
 
@@ -110,6 +112,18 @@ public final class Registries {
      * {@code zmenu:memory}, or a backend an addon registers in {@code onLoad}.
      */
     public static final RegistryType<StorageProvider> STORAGE_PROVIDER = RegistryType.createOpen(ZMenuKeys.key("storage_provider"), StorageProvider.class);
+
+    /**
+     * The providers of animated inventory titles, by the {@code title-animation.plugin} of a menu:
+     * {@code packet-events} ({@code zmenu:packet_events}). A menu that names none uses the first one.
+     */
+    public static final RegistryType<TitleAnimationLoader> TITLE_ANIMATION = RegistryType.createOpen(ZMenuKeys.key("title_animation"), TitleAnimationLoader.class);
+
+    /**
+     * The material tags the {@code tag} rule can check, by name: {@code WOOL} ({@code zmenu:wool}),
+     * {@code logs}... zMenu registers every material tag of {@link org.bukkit.Tag}.
+     */
+    public static final RegistryType<MaterialTag> MATERIAL_TAG = RegistryType.createOpen(ZMenuKeys.key("material_tag"), MaterialTag.class);
 
     private Registries() {
     }

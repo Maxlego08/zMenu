@@ -56,6 +56,8 @@ public final class ZRegistryManager implements RegistryManager {
         this.create(Registries.CANVAS_ELEMENT);
         this.create(Registries.DIALOG_ACTION);
         this.create(Registries.STORAGE_PROVIDER);
+        this.create(Registries.TITLE_ANIMATION);
+        this.create(Registries.MATERIAL_TAG);
     }
 
     @Override

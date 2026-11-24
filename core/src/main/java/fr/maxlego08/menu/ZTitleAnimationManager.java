@@ -2,36 +2,20 @@ package fr.maxlego08.menu;
 
 import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
 import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
-import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.registry.RegistryAccess;
+import fr.maxlego08.menu.api.registry.Registries;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
 
 public class ZTitleAnimationManager implements TitleAnimationService {
-    private final Map<String, TitleAnimationLoader> loaders = new LinkedHashMap<>();
+    private final RegistryAccess registries;
 
-    public ZTitleAnimationManager() {
-    }
-
-    @Override
-    public boolean registerLoader(@NotNull String id, @NotNull TitleAnimationLoader loader) {
-        if (this.loaders.containsKey(id)) {
-            return false;
-        }
-        this.loaders.put(id, loader);
-        return true;
-    }
-
-    @Override
-    public Optional<TitleAnimationLoader> getLoader(@NotNull String id) {
-        TitleAnimationLoader loader = this.loaders.get(id);
-        if (loader != null) return Optional.of(loader);
-        return this.loaders.entrySet().stream().filter(entry -> entry.getKey().equalsIgnoreCase(id)).map(Map.Entry::getValue).findFirst();
+    public ZTitleAnimationManager(RegistryAccess registries) {
+        this.registries = registries;
     }
 
     @Override
     public Optional<TitleAnimationLoader> getFirstLoader() {
-        return this.loaders.values().stream().findFirst();
+        return this.registries.registry(Registries.TITLE_ANIMATION).stream().findFirst();
     }
 }
