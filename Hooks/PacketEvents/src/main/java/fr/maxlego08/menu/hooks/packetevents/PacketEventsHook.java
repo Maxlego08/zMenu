@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.hooks.packetevents;
 
-import fr.maxlego08.menu.api.PacketManager;
-import fr.maxlego08.menu.api.annotations.AutoHook;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
+import fr.maxlego08.menu.api.annotation.AutoHook;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
+import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.common.hook.HookContext;
 import fr.maxlego08.menu.common.hook.HookPhase;

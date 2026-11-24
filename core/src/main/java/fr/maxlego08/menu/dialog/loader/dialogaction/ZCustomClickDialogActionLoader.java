@@ -2,9 +2,9 @@ package fr.maxlego08.menu.dialog.loader.dialogaction;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.loader.DialogActionLoader;
+import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.dialogs.ZDialogAction;
+import fr.maxlego08.menu.api.dialog.option.ZDialogAction;
 import fr.maxlego08.menu.dialog.action.ZCustomClickDialogAction;
 import fr.maxlego08.menu.dialog.loader.DialogInventoryTypeLoader;
 import net.kyori.adventure.key.Key;

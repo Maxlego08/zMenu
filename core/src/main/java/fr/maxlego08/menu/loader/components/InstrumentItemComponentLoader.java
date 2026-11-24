@@ -1,16 +1,16 @@
 package fr.maxlego08.menu.loader.components;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.InstrumentComponent;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableNamespacedKey;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableSound;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableFloat;
-import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableComponent;
-import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableMusicInstrument;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.builtin.InstrumentComponent;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableNamespacedKey;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableSound;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableFloat;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableComponent;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableMusicInstrument;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;

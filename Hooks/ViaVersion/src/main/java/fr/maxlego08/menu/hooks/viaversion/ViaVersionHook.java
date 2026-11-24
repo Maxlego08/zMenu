@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.hooks.viaversion;
 
-import fr.maxlego08.menu.api.annotations.AutoHook;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
+import fr.maxlego08.menu.api.annotation.AutoHook;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import fr.maxlego08.menu.common.hook.HookContext;
 import fr.maxlego08.menu.common.hook.HookPhase;
 import fr.maxlego08.menu.common.hook.PluginHook;

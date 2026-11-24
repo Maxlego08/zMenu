@@ -2,10 +2,10 @@ package fr.maxlego08.menu.command.commands.bedrock;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.command.NameSuggestions;
-import fr.maxlego08.menu.api.BedrockManager;
-import fr.maxlego08.menu.api.inventory.bedrock.BedrockInventory;
+import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 public class CommandBedrockOpen extends SubCommand<ZMenuPlugin> {
-    private final BedrockManager bedrockManager;
+    private final BedrockService bedrockManager;
 
     public CommandBedrockOpen(ZMenuPlugin plugin) {
         super(plugin, "open", "o");

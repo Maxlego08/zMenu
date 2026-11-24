@@ -1,40 +1,49 @@
 package fr.maxlego08.menu;
 
 import dev.faststats.bukkit.BukkitContext;
-import fr.maxlego08.menu.api.*;
-import fr.maxlego08.menu.api.annotations.AutoFontImage;
-import fr.maxlego08.menu.api.annotations.AutoHook;
-import fr.maxlego08.menu.api.annotations.AutoListener;
-import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
+import fr.maxlego08.menu.api.annotation.AutoFontImage;
+import fr.maxlego08.menu.api.annotation.AutoHook;
+import fr.maxlego08.menu.api.annotation.AutoListener;
+import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
 import fr.maxlego08.menu.api.attribute.ApplySpigotAttribute;
-import fr.maxlego08.menu.api.attribute.AttributApplier;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.Feature;
 import fr.maxlego08.menu.api.configuration.dialog.ConfigDialogBuilder;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
-import fr.maxlego08.menu.api.dupe.DupeManager;
-import fr.maxlego08.menu.api.enchantment.Enchantments;
-import fr.maxlego08.menu.api.font.FontImage;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
+import fr.maxlego08.menu.api.item.enchantment.Enchantments;
+import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
-import fr.maxlego08.menu.api.itemstack.ItemStackService;
+import fr.maxlego08.menu.api.item.ItemStackService;
+import fr.maxlego08.menu.api.item.MaterialLoader;
+import fr.maxlego08.menu.api.item.attribute.AttributApplier;
+import fr.maxlego08.menu.api.item.component.ItemComponentService;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
-import fr.maxlego08.menu.api.pattern.PatternManager;
-import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.option.EnumInventory;
+import fr.maxlego08.menu.api.packet.PacketManager;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.common.placeholder.Placeholder;
-import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
+import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
+import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.EnumInventory;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.toast.ToastHelper;
-import fr.maxlego08.menu.api.utils.version.ClientVersionManager;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
+import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.toast.ToastHelper;
 import fr.maxlego08.menu.api.utils.version.VersionFilter;
+import fr.maxlego08.menu.api.version.ClientVersionManager;
+import fr.maxlego08.menu.api.version.ClientVersionProvider;
+import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.api.website.WebsiteManager;
 import fr.maxlego08.menu.command.VCommandManager;
 import fr.maxlego08.menu.command.commands.CommandMenu;
@@ -51,7 +60,6 @@ import fr.maxlego08.menu.font.EmptyFont;
 import fr.maxlego08.menu.meta.ComponentMeta;
 import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.dialog.canvas.ZCanvasManager;
-import fr.maxlego08.menu.api.utils.version.ClientVersionProvider;
 import fr.maxlego08.menu.version.PaperProtocolClientVersionProvider;
 import fr.maxlego08.menu.text.PaperTextService;
 import fr.maxlego08.menu.inventory.InventoryHotReload;
@@ -117,7 +125,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
      * The oldest server version zMenu loads its dialog support on.
      * <p>
      * Note this is <b>not</b> the same threshold as
-     * {@link fr.maxlego08.menu.api.utils.version.ClientVersionManager#DIALOG_MINIMUM_VERSION}
+     * {@link fr.maxlego08.menu.api.version.ClientVersionManager#DIALOG_MINIMUM_VERSION}
      * (1.21.6), which is the oldest <i>client</i> able to render a dialog. The server gate is
      * deliberately one patch higher; the consequence is that on a 1.21.6 server dialogs are
      * not loaded at all, so neither dialogs nor their fallbacks exist there.
@@ -127,9 +135,9 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private final boolean isMockBukkitServer;
     private final ICommandManager<ZMenuPlugin> commandManagerLib;
     private final StorageManager storageManager;
-    private final ButtonManager buttonManager;
+    private final ButtonService buttonManager;
     private final ZInventoryManager inventoryManager;
-    private final TitleAnimationManager titleAnimationManager;
+    private final TitleAnimationService titleAnimationManager;
     private final ZClientVersionManager clientVersionManager;
     private final CommandManager commandManager;
     private final MessageLoader messageLoader;
@@ -140,18 +148,18 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private final Set<Feature> enabledFeatures = EnumSet.noneOf(Feature.class);
     private final ItemStackService itemStackService = new ZItemStackService(this);
     private final SoundService soundService = new ZSoundService();
-    private final ComponentsManager componentsManager;
+    private final ItemComponentService componentsManager;
     private final Map<String, Object> globalPlaceholders = new HashMap<>();
     private final ToastHelper toastHelper;
     private final AttributApplier attributApplier;
     private final File configFile;
     private final MenuScheduler scheduler;
     private final BukkitContext context = new BukkitContext.Factory(this, "df00d7dc59087d9e248fe7723489b87b").metrics(dev.faststats.Metrics.Factory::create).create();
-    private ItemManager itemManager = new DisabledItemManager();
+    private CustomItemService itemManager = new DisabledItemManager();
     private ZWebsiteManager websiteManager;
-    private DialogManager dialogManager;
+    private DialogService dialogManager;
     private CanvasManager canvasManager;
-    private BedrockManager bedrockManager;
+    private BedrockService bedrockManager;
     private CommandMenu commandMenu;
     private DupeManager dupeManager;
     private FontImage fontImage = new EmptyFont();
@@ -282,15 +290,15 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         ServicesManager servicesManager = this.getServer().getServicesManager();
         servicesManager.register(TextService.class, TextService.get(), this, ServicePriority.Highest);
-        servicesManager.register(InventoryManager.class, this.inventoryManager, this, ServicePriority.Highest);
-        servicesManager.register(ButtonManager.class, this.buttonManager, this, ServicePriority.Highest);
+        servicesManager.register(MenuService.class, this.inventoryManager, this, ServicePriority.Highest);
+        servicesManager.register(ButtonService.class, this.buttonManager, this, ServicePriority.Highest);
         servicesManager.register(CommandManager.class, this.commandManager, this, ServicePriority.Highest);
         servicesManager.register(WebsiteManager.class, this.websiteManager, this, ServicePriority.Highest);
         servicesManager.register(InventoriesPlayer.class, this.inventoriesPlayer, this, ServicePriority.Highest);
         servicesManager.register(PatternManager.class, this.patternManager, this, ServicePriority.Highest);
         servicesManager.register(DupeManager.class, this.dupeManager, this, ServicePriority.Highest);
         servicesManager.register(Enchantments.class, this.enchantments, this, ServicePriority.Highest);
-        servicesManager.register(TitleAnimationManager.class, this.titleAnimationManager, this, ServicePriority.Highest);
+        servicesManager.register(TitleAnimationService.class, this.titleAnimationManager, this, ServicePriority.Highest);
 
         // Order matters: translation plugins are asked first because they rewrite the
         // handshake protocol number Paper reads, which would otherwise report the server
@@ -309,7 +317,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
                     this.dialogManager = zDialogManager;
                     zDialogManager.enable();
                     this.addListener((ZDialogManager) this.dialogManager);
-                    servicesManager.register(DialogManager.class, this.dialogManager, this, ServicePriority.Highest);
+                    servicesManager.register(DialogService.class, this.dialogManager, this, ServicePriority.Highest);
                     ConfigDialogBuilder configDialogBuilder = new ConfigDialogBuilder("zMenu Config", "zMenu Configuration");
                     configManager.registerConfig(configDialogBuilder, Configuration.class, this);
                 });
@@ -606,9 +614,9 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     /**
      * Returns the class that will manage the loading of the buttons
      *
-     * @return {@link ButtonManager}
+     * @return {@link ButtonService}
      */
-    public ButtonManager getButtonManager() {
+    public ButtonService getButtonManager() {
         return this.buttonManager;
     }
 
@@ -645,7 +653,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
      * @return the DialogManager
      */
     @Override
-    public DialogManager getDialogManager() {
+    public DialogService getDialogManager() {
         return this.dialogManager;
     }
 
@@ -655,7 +663,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     @Override
-    public ItemManager getItemManager() {
+    public CustomItemService getItemManager() {
         return this.itemManager;
     }
 
@@ -665,12 +673,12 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     @Override
-    public TitleAnimationManager getTitleAnimationManager() {
+    public TitleAnimationService getTitleAnimationManager() {
         return this.titleAnimationManager;
     }
 
     @Override
-    public ComponentsManager getComponentsManager() {
+    public ItemComponentService getComponentsManager() {
         return this.componentsManager;
     }
 
@@ -680,7 +688,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
      * @return the BedrockManager
      */
     @Override
-    public BedrockManager getBedrockManager() {
+    public BedrockService getBedrockManager() {
         return this.bedrockManager;
     }
 
@@ -895,7 +903,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         }
 
         @Override
-        public void setBedrockManager(@Nullable BedrockManager bedrockManager) {
+        public void setBedrockManager(@Nullable BedrockService bedrockManager) {
             ZMenuPlugin.this.bedrockManager = bedrockManager;
         }
 

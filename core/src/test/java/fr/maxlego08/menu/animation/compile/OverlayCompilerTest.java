@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.animation.compile;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayMode;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
 import fr.maxlego08.menu.api.animation.slot.TestMenuItemStacks;
@@ -11,6 +10,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationGroup;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.item.AnimationKeyframe;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
+import fr.maxlego08.menu.api.item.MenuItem;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OverlayCompilerTest {
 
     private static final int SIZE = 27;
-    private static final MenuItemStack ITEM = TestMenuItemStacks.named("overlay");
+    private static final MenuItem ITEM = TestMenuItemStacks.named("overlay");
 
     @Test
     void anOverlayNeverHidesAButton() {

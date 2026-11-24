@@ -1,16 +1,16 @@
 package fr.maxlego08.menu.inventory;
 
-import fr.maxlego08.menu.api.InventoryListener;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.animation.PlayerTitleAnimation;
-import fr.maxlego08.menu.api.animation.TitleAnimation;
+import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.engine.BaseInventory;
-import fr.maxlego08.menu.api.engine.InventoryResult;
-import fr.maxlego08.menu.api.engine.ItemButton;
-import fr.maxlego08.menu.api.exceptions.InventoryOpenException;
-import fr.maxlego08.menu.api.utils.ClearInvType;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
+import fr.maxlego08.menu.api.menu.engine.BaseInventory;
+import fr.maxlego08.menu.api.menu.engine.InventoryResult;
+import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.exception.InventoryOpenException;
+import fr.maxlego08.menu.api.menu.MenuListener;
+import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.text.Component;
@@ -175,7 +175,7 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
         ItemButton button = new ItemButton(itemStack, slot, inPlayerInventory, this);
 
         boolean needCancel = false;
-        for (InventoryListener inventoryListener : this.plugin.getInventoryManager().getInventoryListeners()) {
+        for (MenuListener inventoryListener : this.plugin.getInventoryManager().getInventoryListeners()) {
             if (inventoryListener.addItem(this, inPlayerInventory, button, enableAntiDupe)) {
                 needCancel = true;
             }
@@ -214,7 +214,7 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
         button.setDisplayItem(itemStack);
 
         boolean needCancel = false;
-        for (InventoryListener inventoryListener : this.plugin.getInventoryManager().getInventoryListeners()) {
+        for (MenuListener inventoryListener : this.plugin.getInventoryManager().getInventoryListeners()) {
             if (inventoryListener.updateItem(this, inPlayerInventory, button)) {
                 needCancel = true;
             }

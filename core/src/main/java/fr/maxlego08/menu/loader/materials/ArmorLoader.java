@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.loader.materials;
 
-import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
+import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
+import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;

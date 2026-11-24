@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.dialog.canvas.state;
 
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

@@ -1,20 +1,31 @@
 package fr.maxlego08.menu.inventory.zinv;
 
-import fr.maxlego08.menu.api.*;
-import fr.maxlego08.menu.api.animation.TitleAnimation;
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionResult;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.PaginateButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.engine.InventoryResult;
-import fr.maxlego08.menu.api.inventory.ContainerInventory;
-import fr.maxlego08.menu.api.pattern.Pattern;
-import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.engine.InventoryResult;
+import fr.maxlego08.menu.api.menu.type.ContainerInventory;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.MenuOption;
+import fr.maxlego08.menu.api.menu.MenuOptionType;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.OpenWithItem;
+import fr.maxlego08.menu.api.menu.pattern.Pattern;
+import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.api.requirement.*;
+import fr.maxlego08.menu.api.requirement.ConditionalName;
+import fr.maxlego08.menu.api.requirement.Permissible;
+import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.*;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
@@ -47,7 +58,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
     private Map<String, String> translatedNames = new HashMap<>();
     private final transient Map<String, Template> nameTemplates = new java.util.concurrent.ConcurrentHashMap<>();
     private List<Pattern> patterns = new ArrayList<>();
-    private MenuItemStack fillItemStack;
+    private MenuItem fillItemStack;
     private boolean fillItemUseCache = true;
     private int updateInterval;
     private File file;
@@ -102,7 +113,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
     }
 
     @Override
-    public String getName(@NotNull Player player, InventoryEngine inventoryDefault, fr.maxlego08.menu.api.utils.Placeholders placeholders) {
+    public String getName(@NotNull Player player, InventoryEngine inventoryDefault, Placeholders placeholders) {
 
         if (!this.conditionalNames.isEmpty()) {
             ConditionalName selected = null;
@@ -126,7 +137,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
     }
 
     @Override
-    public @NotNull Template getNameTemplate(@NotNull Player player, InventoryEngine inventoryDefault, fr.maxlego08.menu.api.utils.Placeholders placeholders) {
+    public @NotNull Template getNameTemplate(@NotNull Player player, InventoryEngine inventoryDefault, Placeholders placeholders) {
         return this.nameTemplates.computeIfAbsent(this.getName(player, inventoryDefault, placeholders), name -> TextService.get().flow().compile(name));
     }
 
@@ -372,7 +383,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
     }
 
     @Override
-    public MenuItemStack getFillItemStack() {
+    public MenuItem getFillItemStack() {
         return this.fillItemStack;
     }
 
@@ -387,7 +398,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
     }
 
     @Override
-    public void setFillItemStack(MenuItemStack fillItemStack) {
+    public void setFillItemStack(MenuItem fillItemStack) {
         this.fillItemStack = fillItemStack;
     }
 
@@ -617,10 +628,10 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
             index++;
         }
 
-        InventoryManager inventoryManager = Bukkit.getServicesManager().load(InventoryManager.class);
+        MenuService inventoryManager = Bukkit.getServicesManager().load(MenuService.class);
         if (inventoryManager == null) return;
-        for (InventoryOptionType type : inventoryManager.getRegistries().registry(Registries.INVENTORY_OPTION)) {
-            InventoryOption option = type.create();
+        for (MenuOptionType type : inventoryManager.getRegistries().registry(Registries.INVENTORY_OPTION)) {
+            MenuOption option = type.create();
             if (option != null) option.serialize(this, section);
         }
     }

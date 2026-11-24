@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.requirement.permissible;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.permissible.RegexPermissible;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.requirement.type.RegexPermissible;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import org.bukkit.entity.Player;

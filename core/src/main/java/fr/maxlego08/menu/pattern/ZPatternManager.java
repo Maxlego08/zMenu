@@ -2,12 +2,12 @@ package fr.maxlego08.menu.pattern;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.checker.InventoryRequirementType;
+import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.pattern.ActionPattern;
-import fr.maxlego08.menu.api.pattern.Pattern;
-import fr.maxlego08.menu.api.pattern.PatternManager;
-import fr.maxlego08.menu.api.utils.Loader;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
+import fr.maxlego08.menu.api.menu.pattern.Pattern;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.loader.ActionPatternLoader;
 import fr.maxlego08.menu.loader.PatternLoader;
 import fr.maxlego08.menu.zcore.logger.Logger;

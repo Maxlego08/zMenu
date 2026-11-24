@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.breweryx;
 
 import com.dre.brewery.api.BreweryApi;
-import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
+import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
+import fr.maxlego08.menu.api.item.MaterialLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;

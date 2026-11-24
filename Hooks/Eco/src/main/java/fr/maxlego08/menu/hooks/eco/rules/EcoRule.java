@@ -2,7 +2,7 @@ package fr.maxlego08.menu.hooks.eco.rules;
 
 import com.willfp.eco.core.items.CustomItem;
 import com.willfp.eco.core.items.Items;
-import fr.maxlego08.menu.api.rules.AbstractPluginItemRule;
+import fr.maxlego08.menu.api.rule.AbstractPluginItemRule;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

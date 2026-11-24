@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.api.animation.slot.settings;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayMode;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.SectionSerializable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

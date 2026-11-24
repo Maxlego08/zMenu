@@ -1,9 +1,11 @@
 package fr.maxlego08.menu.api.utils.version;
 
-import fr.maxlego08.menu.api.annotations.*;
+import fr.maxlego08.menu.api.annotation.*;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.utils.ReflectionsCache;
+import fr.maxlego08.menu.api.version.MinecraftVersion;
+import fr.maxlego08.menu.api.version.PluginVersion;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;

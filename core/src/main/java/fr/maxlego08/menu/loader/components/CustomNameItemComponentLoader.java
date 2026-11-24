@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.loader.components;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.CustomNameComponent;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableComponent;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.builtin.CustomNameComponent;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableComponent;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.ConfigurationSection;

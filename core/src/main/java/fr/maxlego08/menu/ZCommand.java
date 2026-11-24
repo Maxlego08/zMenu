@@ -1,8 +1,8 @@
 package fr.maxlego08.menu;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.command.Command;
 import fr.maxlego08.menu.api.command.CommandArgument;
-import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;

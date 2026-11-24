@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.placeholder;
 
+import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -7,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class DistantPlaceholder extends PlaceholderExpansion {
 
-    private final fr.maxlego08.menu.api.placeholder.LocalPlaceholder placeholder;
+    private final LocalPlaceholder placeholder;
 
     public DistantPlaceholder(LocalPlaceholder placeholder) {
         super();

@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.loader;
 
-import fr.maxlego08.menu.api.ButtonManager;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
-import fr.maxlego08.menu.api.utils.Loader;
 import fr.maxlego08.menu.requirement.ZRefreshRequirement;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
@@ -27,7 +27,7 @@ public class RefreshRequiementLoader implements Loader<RefreshRequirement> {
     public RefreshRequirement load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
 
         File file = (File) objects[0];
-        ButtonManager buttonManager = this.plugin.getButtonManager();
+        ButtonService buttonManager = this.plugin.getButtonManager();
         List<Permissible> permissibles = buttonManager.loadPermissible((List<Map<String, Object>>) configuration.getList(path + "requirements", configuration.getList(path + "requirement", new ArrayList<>())), path, file);
         List<Permissible> enablePermissibles = buttonManager.loadPermissible((List<Map<String, Object>>) configuration.getList(path + "enable_requirements", configuration.getList(path + "enable-requirements", new ArrayList<>())), path, file);
         boolean task = configuration.getBoolean(path + "task", false);

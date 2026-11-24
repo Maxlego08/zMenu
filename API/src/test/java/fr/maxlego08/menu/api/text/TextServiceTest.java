@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.text;
 
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.robie.minimessageflow.MiniMessageFlow;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;

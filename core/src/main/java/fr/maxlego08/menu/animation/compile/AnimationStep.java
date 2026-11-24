@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.animation.compile;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.sound.SoundOption;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -20,13 +20,13 @@ import org.jetbrains.annotations.Nullable;
  * @param useCache whether the item may be served from its build cache, the {@code use-cache}
  *                 option of the temporary item the step comes from
  */
-public record AnimationStep(long time, int slot, @NotNull StepAction action, @Nullable MenuItemStack item,
+public record AnimationStep(long time, int slot, @NotNull StepAction action, @Nullable MenuItem item,
                             @Nullable SoundOption sound, boolean useCache) {
 
     /**
      * A step whose item uses the build cache, as items do by default.
      */
-    public AnimationStep(long time, int slot, @NotNull StepAction action, @Nullable MenuItemStack item, @Nullable SoundOption sound) {
+    public AnimationStep(long time, int slot, @NotNull StepAction action, @Nullable MenuItem item, @Nullable SoundOption sound) {
         this(time, slot, action, item, sound, true);
     }
 

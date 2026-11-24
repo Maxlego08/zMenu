@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.command.validators;
 
-import fr.maxlego08.menu.api.BedrockManager;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoCommandArgumentValidator;
-import fr.maxlego08.menu.api.annotations.RequireSupport;
+import fr.maxlego08.menu.api.annotation.AutoCommandArgumentValidator;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
 import fr.maxlego08.menu.api.utils.Message;
 
@@ -11,7 +11,7 @@ import fr.maxlego08.menu.api.utils.Message;
 @RequireSupport(RequireSupport.SupportType.BEDROCK_INVENTORY)
 public class BedrockPlayerArgumentValidator implements CommandArgumentValidator {
 
-    private final BedrockManager bedrockManager;
+    private final BedrockService bedrockManager;
     private final Boolean geyserSupport;
 
     public BedrockPlayerArgumentValidator(MenuPlugin plugin) {

@@ -3,6 +3,7 @@ package fr.maxlego08.menu.api.loader;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;

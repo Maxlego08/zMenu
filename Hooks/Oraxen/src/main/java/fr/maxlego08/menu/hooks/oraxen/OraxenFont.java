@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.hooks.oraxen;
 
-import fr.maxlego08.menu.api.annotations.AutoFontImage;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
-import fr.maxlego08.menu.api.font.FontImage;
+import fr.maxlego08.menu.api.annotation.AutoFontImage;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
+import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.utils.Comparison;
 import io.th0rgal.oraxen.OraxenPlugin;
 import org.jspecify.annotations.NonNull;

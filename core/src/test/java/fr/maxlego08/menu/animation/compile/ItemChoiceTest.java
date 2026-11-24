@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.animation.compile;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.AnimationContext;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayMode;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
@@ -12,6 +11,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.item.AnimationKeyframe;
 import fr.maxlego08.menu.api.animation.slot.settings.item.ItemChoice;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
+import fr.maxlego08.menu.api.item.MenuItem;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ItemChoiceTest {
 
     private static final int SIZE = 27;
-    private static final MenuItemStack REDSTONE = TestMenuItemStacks.named("redstone");
-    private static final MenuItemStack EMERALD = TestMenuItemStacks.named("emerald");
+    private static final MenuItem REDSTONE = TestMenuItemStacks.named("redstone");
+    private static final MenuItem EMERALD = TestMenuItemStacks.named("emerald");
 
     @Test
     void aWeightIsAtLeastOne() {
@@ -71,7 +71,7 @@ class ItemChoiceTest {
     void aKeyframeWithChoicesDisplaysOneOfThem() {
         List<AnimationStep> steps = compile(new Random(3), item(100, false));
 
-        MenuItemStack shown = steps.stream()
+        MenuItem shown = steps.stream()
                 .filter(step -> step.action() == StepAction.SET)
                 .findFirst().orElseThrow().item();
 
@@ -82,7 +82,7 @@ class ItemChoiceTest {
     void oneRollForTheItemMeansEverySlotShowsTheSameThing() {
         List<AnimationStep> steps = compile(new Random(3), item(100, false));
 
-        Set<MenuItemStack> shown = new HashSet<>();
+        Set<MenuItem> shown = new HashSet<>();
         steps.stream().filter(step -> step.action() == StepAction.SET).forEach(step -> shown.add(step.item()));
 
         assertEquals(1, shown.size());
@@ -92,7 +92,7 @@ class ItemChoiceTest {
     void aRollPerSlotLetsTheSlotsDifferFromEachOther() {
         List<AnimationStep> steps = compile(new Random(3), item(100, true));
 
-        Set<MenuItemStack> shown = new HashSet<>();
+        Set<MenuItem> shown = new HashSet<>();
         steps.stream().filter(step -> step.action() == StepAction.SET).forEach(step -> shown.add(step.item()));
 
         assertEquals(2, shown.size());

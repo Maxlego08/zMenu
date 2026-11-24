@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.hooks.craftengine;
 
-import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
+import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
+import fr.maxlego08.menu.api.item.MaterialLoader;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
 import org.bukkit.configuration.file.YamlConfiguration;

@@ -3,12 +3,12 @@ package fr.maxlego08.menu.button.loader;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.utils.SwitchCaseButton;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.option.SwitchCaseButton;
 import fr.maxlego08.menu.button.buttons.ZSwitchButton;
 import fr.maxlego08.menu.loader.ZButtonLoader;
 import org.bukkit.configuration.file.YamlConfiguration;

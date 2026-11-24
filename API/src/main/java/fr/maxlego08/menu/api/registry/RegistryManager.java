@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.registry;
 
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
 import fr.maxlego08.menu.api.registry.reload.ReloadValidator;
 import fr.maxlego08.menu.api.registry.reload.ReloadableProvider;
@@ -13,7 +14,7 @@ import java.util.List;
  * Every registry of zMenu. Read them as a {@link RegistryAccess}, and register your own entries
  * with {@link #writable(RegistryType)}.
  *
- * <p>Get it with {@link fr.maxlego08.menu.api.InventoryManager#getRegistries()}. Static registries
+ * <p>Get it with {@link fr.maxlego08.menu.api.menu.MenuService#getRegistries()}. Static registries
  * stop accepting entries once the server has finished loading, so register from your
  * {@code onEnable}.</p>
  */

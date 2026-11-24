@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.loader.actions;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoActionLoader;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.data.ActionPlayerDataType;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.annotation.AutoActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.data.ActionPlayerDataType;
 import fr.maxlego08.menu.api.variable.VariableScope;
 import fr.maxlego08.menu.loader.ActionPlayerDataLoader;
 import fr.maxlego08.menu.requirement.ZActionPlayerData;

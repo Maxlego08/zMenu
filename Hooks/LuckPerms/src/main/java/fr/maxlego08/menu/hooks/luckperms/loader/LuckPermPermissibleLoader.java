@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.hooks.luckperms.loader;
 
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.annotations.AutoPermissibleLoader;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.annotation.AutoPermissibleLoader;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
+import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.hooks.luckperms.ZLuckPermPermissible;
 import org.jspecify.annotations.NonNull;
 
@@ -17,9 +17,9 @@ import java.util.List;
 @RequiresPlugin("LuckPerms")
 public class LuckPermPermissibleLoader extends PermissibleLoader {
 
-    private final ButtonManager buttonManager;
+    private final ButtonService buttonManager;
 
-    public LuckPermPermissibleLoader(ButtonManager buttonManager) {
+    public LuckPermPermissibleLoader(ButtonService buttonManager) {
         super("luckperm");
         this.buttonManager = buttonManager;
     }

@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
-import fr.maxlego08.menu.api.exceptions.DialogException;
+import fr.maxlego08.menu.api.exception.DialogException;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 

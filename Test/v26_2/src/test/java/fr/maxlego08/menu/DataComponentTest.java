@@ -1,9 +1,9 @@
 package fr.maxlego08.menu;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.registry.ZRegistryManager;

@@ -2,8 +2,8 @@ package fr.maxlego08.menu.command.commands.reload;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.command.NameSuggestions;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
@@ -32,18 +32,18 @@ public class CommandMenuReloadInventory extends SubCommand<ZMenuPlugin> {
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         Optional<String> optionalArgument = commandDispatch.getOptionalArgument("menu", String.class);
-        InventoryManager inventoryManager = this.plugin.getInventoryManager();
+        MenuService inventoryManager = this.plugin.getInventoryManager();
 
         if (optionalArgument.isPresent()) {
             String inventoryName = optionalArgument.get();
-            Optional<Inventory> optional = inventoryManager.findInventory(inventoryName);
+            Optional<Menu> optional = inventoryManager.findInventory(inventoryName);
 
             if (optional.isEmpty()) {
                 MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, "%name%", inventoryName);
                 return CommandResultType.SUCCESS;
             }
 
-            Inventory inventory = optional.get();
+            Menu inventory = optional.get();
             this.plugin.getVInventoryManager().close(v -> {
                 InventoryDefault inventoryDefault = (InventoryDefault) v;
                 return !inventoryDefault.isClose() && inventoryDefault.getMenuInventory().equals(inventory);

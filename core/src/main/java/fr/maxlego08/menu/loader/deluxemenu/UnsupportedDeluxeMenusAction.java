@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.ActionResult;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;

@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.loader.components;
 
 import fr.maxlego08.menu.api.utils.ColorUtils;
-import fr.maxlego08.menu.api.utils.resolvable.SimpleResolvable;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableColor;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableFireworkEffect;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.SimpleResolvable;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableColor;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableFireworkEffect;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.jetbrains.annotations.NotNull;

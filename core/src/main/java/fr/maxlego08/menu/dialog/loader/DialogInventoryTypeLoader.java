@@ -2,10 +2,10 @@ package fr.maxlego08.menu.dialog.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.loader.DialogActionLoader;
+import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
+import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
 import fr.maxlego08.menu.dialog.inventory.AbstractDialogInventory;
 import net.kyori.adventure.key.InvalidKeyException;
 import net.kyori.adventure.key.Key;

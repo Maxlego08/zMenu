@@ -1,15 +1,15 @@
 package fr.maxlego08.menu.button.buttons;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.ItemDragButton;
-import fr.maxlego08.menu.api.dupe.DupeManager;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
-import fr.maxlego08.menu.api.rules.Rule;
+import fr.maxlego08.menu.api.button.type.ItemDragButton;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.item.ItemStackSimilar;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.rules.ZRuleContext;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -33,14 +33,14 @@ public class ZItemDragButton extends ItemDragButton {
     //Check item section
     private boolean enableCheckItem = false;
 
-    private MenuItemStack checkItems;
+    private MenuItem checkItems;
     private ItemStackSimilar itemStackSimilar;
 
     private Rule rule;
 
     //Error item section
     private boolean enableErrorItem = false;
-    private MenuItemStack errorItems;
+    private MenuItem errorItems;
     private boolean useErrorItemCache = true;
     private final Map<UUID, Map<Integer, Boolean>> activeTasks = new ConcurrentHashMap<>();
     private int ticks;
@@ -51,13 +51,13 @@ public class ZItemDragButton extends ItemDragButton {
         this.scheduler = plugin.getScheduler();
     }
 
-    public void setCheckItem(MenuItemStack menuItemStack, ItemStackSimilar itemStackSimilar) {
+    public void setCheckItem(MenuItem menuItemStack, ItemStackSimilar itemStackSimilar) {
         this.enableCheckItem = true;
         this.checkItems = menuItemStack;
         this.itemStackSimilar = itemStackSimilar;
     }
 
-    public void setErrorItem(MenuItemStack menuItemStack, int ticks, boolean useCache) {
+    public void setErrorItem(MenuItem menuItemStack, int ticks, boolean useCache) {
         this.enableErrorItem = true;
         this.errorItems = menuItemStack;
         this.ticks = ticks;

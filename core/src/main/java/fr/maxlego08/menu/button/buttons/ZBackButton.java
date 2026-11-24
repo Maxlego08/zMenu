@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.button.buttons;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.button.buttons.BackButton;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.button.type.BackButton;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -16,10 +16,10 @@ import java.util.List;
 
 public class ZBackButton extends BackButton {
 
-    protected final InventoryManager inventoryManager;
-    protected Inventory inventory;
+    protected final MenuService inventoryManager;
+    protected Menu inventory;
 
-    public ZBackButton(InventoryManager inventoryManager) {
+    public ZBackButton(MenuService inventoryManager) {
         super();
         this.inventoryManager = inventoryManager;
     }
@@ -32,9 +32,9 @@ public class ZBackButton extends BackButton {
             return;
         }
 
-        List<Inventory> oldInventories = inventory.getOldInventories();
+        List<Menu> oldInventories = inventory.getOldInventories();
         oldInventories.remove(this.inventory);
-        Inventory toInventory = this.inventory;
+        Menu toInventory = this.inventory;
 
         inventory.getButtons().forEach(button -> button.onBackClick(player, event, inventory, oldInventories, toInventory, slot));
 
@@ -44,7 +44,7 @@ public class ZBackButton extends BackButton {
     @Override
     public void onInventoryOpen(@NonNull Player player, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
 
-        List<Inventory> oldInventories = inventory.getOldInventories();
+        List<Menu> oldInventories = inventory.getOldInventories();
         if (!oldInventories.isEmpty()) {
             this.inventory = oldInventories.getLast();
         }

@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.utils.Loader;
-import fr.maxlego08.menu.api.utils.OpenLink;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.option.OpenLink;
 import fr.maxlego08.menu.zcore.utils.ZOpenLink;
 import net.kyori.adventure.text.event.ClickEvent.Action;
 import org.bukkit.configuration.file.YamlConfiguration;

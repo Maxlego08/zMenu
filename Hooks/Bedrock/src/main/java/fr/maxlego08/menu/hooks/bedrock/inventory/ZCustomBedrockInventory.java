@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.hooks.bedrock.inventory;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.button.buttons.bedrock.inputs.BedrockInputButton;
+import fr.maxlego08.menu.api.bedrock.button.input.BedrockInputButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.enums.bedrock.BedrockType;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.hooks.bedrock.AbstractBedrockInventory;
 import fr.maxlego08.menu.hooks.bedrock.BedrockInputPlaceholders;
 import fr.maxlego08.menu.zcore.logger.Logger;

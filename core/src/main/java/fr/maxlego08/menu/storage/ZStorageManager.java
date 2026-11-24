@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.storage;
 
-import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.event.events.PlayerOpenInventoryEvent;
-import fr.maxlego08.menu.api.players.inventory.InventoryPlayer;
+import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
@@ -400,7 +400,7 @@ public class ZStorageManager implements StorageManager {
         if (!this.isEnable() || !Configuration.enablePlayerOpenInventoryLogs) return;
 
         List<String> previousInventories = new ArrayList<>();
-        for (Inventory oldInventory : event.getOldInventories()) {
+        for (Menu oldInventory : event.getOldInventories()) {
             if (oldInventory != null) previousInventories.add(oldInventory.getFileName());
         }
         this.cache.add(new InventoryOpenRecord(event.getPlayer().getUniqueId(), event.getInventory().getPlugin().getName(),

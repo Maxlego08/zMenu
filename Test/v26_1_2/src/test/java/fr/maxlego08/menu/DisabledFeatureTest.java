@@ -2,7 +2,7 @@ package fr.maxlego08.menu;
 
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Feature;
-import fr.maxlego08.menu.api.mechanic.MechanicFactory;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import org.bukkit.configuration.file.YamlConfiguration;

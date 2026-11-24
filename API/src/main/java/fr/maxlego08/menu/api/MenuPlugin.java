@@ -1,23 +1,31 @@
 package fr.maxlego08.menu.api;
 
-import fr.maxlego08.menu.api.attribute.AttributApplier;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.configuration.Feature;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
-import fr.maxlego08.menu.api.dupe.DupeManager;
-import fr.maxlego08.menu.api.enchantment.Enchantments;
-import fr.maxlego08.menu.api.itemstack.ItemStackService;
-import fr.maxlego08.menu.api.font.FontImage;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
+import fr.maxlego08.menu.api.item.enchantment.Enchantments;
+import fr.maxlego08.menu.api.item.ItemStackService;
+import fr.maxlego08.menu.api.item.attribute.AttributApplier;
+import fr.maxlego08.menu.api.item.component.ItemComponentService;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.packet.PacketManager;
+import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
-import fr.maxlego08.menu.api.pattern.PatternManager;
-import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
+import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
+import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.variable.VariableService;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.toast.ToastHelper;
-import fr.maxlego08.menu.api.utils.version.ClientVersionManager;
+import fr.maxlego08.menu.api.version.ClientVersionManager;
+import fr.maxlego08.menu.api.text.toast.ToastHelper;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -48,7 +56,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @return the inventory manager.
      */
-    InventoryManager getInventoryManager();
+    MenuService getInventoryManager();
 
     /**
      * Retrieves the manager responsible for handling button-related operations.
@@ -56,7 +64,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @return the button manager.
      */
-    ButtonManager getButtonManager();
+    ButtonService getButtonManager();
 
     /**
      * Returns the instance of the pattern manager.
@@ -187,7 +195,7 @@ public interface MenuPlugin extends Plugin {
      */
     CommandManager getCommandManager();
 
-    BedrockManager getBedrockManager();
+    BedrockService getBedrockManager();
 
     /**
      * Returns the storage manager.
@@ -260,7 +268,7 @@ public interface MenuPlugin extends Plugin {
      */
     ToastHelper getToastHelper();
 
-    DialogManager getDialogManager();
+    DialogService getDialogManager();
 
     /**
      * Returns the manager of dialog canvases, which draws images and text at pixel positions inside
@@ -289,7 +297,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @return the item manager
      */
-    ItemManager getItemManager();
+    CustomItemService getItemManager();
 
     /**
      * Tells whether a feature is running. Features are read from {@code config.yml} once when zMenu
@@ -302,9 +310,9 @@ public interface MenuPlugin extends Plugin {
 
     AttributApplier getAttributApplier();
 
-    TitleAnimationManager getTitleAnimationManager();
+    TitleAnimationService getTitleAnimationManager();
 
-    ComponentsManager getComponentsManager();
+    ItemComponentService getComponentsManager();
 
     VInvManager getVInventoryManager();
 

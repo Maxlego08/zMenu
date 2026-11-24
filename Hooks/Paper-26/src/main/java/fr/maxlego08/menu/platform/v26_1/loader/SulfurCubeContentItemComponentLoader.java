@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.platform.v26_1.loader;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.annotations.SinceVersion;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.SinceVersion;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
 import fr.maxlego08.menu.loader.components.AbstractMenuItemStackListComponentLoaderBase;
 import fr.maxlego08.menu.platform.v26_1.component.SulfurCubeContentComponent;
 import org.bukkit.configuration.ConfigurationSection;
@@ -29,7 +29,7 @@ public class SulfurCubeContentItemComponentLoader extends AbstractMenuItemStackL
     public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
         if (componentSection == null) return null;
         Map<String, Object> values = componentSection.getValues(true);
-        MenuItemStack menuItemStack = this.loadItemStack(values, file);
+        MenuItem menuItemStack = this.loadItemStack(values, file);
         return menuItemStack == null ? null : new SulfurCubeContentComponent(menuItemStack);
     }
 
@@ -38,7 +38,7 @@ public class SulfurCubeContentItemComponentLoader extends AbstractMenuItemStackL
         ItemStack absorbedItem = SulfurCubeContentComponent.getAbsorbedItem(itemStack);
         if (absorbedItem == null || absorbedItem.isEmpty()) return null;
 
-        MenuItemStack menuItemStack = this.convertItemStack(absorbedItem);
+        MenuItem menuItemStack = this.convertItemStack(absorbedItem);
         return menuItemStack == null ? null : new SulfurCubeContentComponent(menuItemStack);
     }
 }

@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
 import com.cryptomorin.xseries.XSound;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.enums.ItemVerification;
-import fr.maxlego08.menu.api.enums.PlaceholderAction;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.item.ItemVerification;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.requirement.Permissible;
+import fr.maxlego08.menu.api.requirement.PlaceholderAction;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.sound.SoundOption;
 import fr.maxlego08.menu.common.utils.ZUtils;
@@ -57,7 +57,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
         Logger.info("[DeluxeMenus] " + line, Logger.LogType.WARNING);
     }
 
-    protected List<Action> loadActions(InventoryManager inventoryManager, CommandManager commandManager, Plugin plugin, List<String> commands, File file) {
+    protected List<Action> loadActions(MenuService inventoryManager, CommandManager commandManager, Plugin plugin, List<String> commands, File file) {
         List<Action> actions = new ArrayList<>();
         for (String command : commands) {
             Action action = this.loadAction(inventoryManager, commandManager, plugin, command, file);
@@ -66,7 +66,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
         return actions;
     }
 
-    private Action loadAction(InventoryManager inventoryManager, CommandManager commandManager, Plugin plugin, String command, File file) {
+    private Action loadAction(MenuService inventoryManager, CommandManager commandManager, Plugin plugin, String command, File file) {
         String line = command.trim();
         Matcher tagMatcher = TAG_PATTERN.matcher(line);
         if (!tagMatcher.find()) {
@@ -97,7 +97,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
         return action;
     }
 
-    private Action createAction(InventoryManager inventoryManager, CommandManager commandManager, Plugin plugin, String tag, String value, String command, File file) {
+    private Action createAction(MenuService inventoryManager, CommandManager commandManager, Plugin plugin, String tag, String value, String command, File file) {
         return switch (tag) {
             case "close" -> new CloseAction();
             case "console" -> new ConsoleCommandAction(List.of(value));
@@ -179,7 +179,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
         }
     }
 
-    protected Requirement loadRequirement(InventoryManager inventoryManager, CommandManager commandManager, Plugin plugin, List<Action> actions, ConfigurationSection section, List<ClickType> clickTypes, File file) {
+    protected Requirement loadRequirement(MenuService inventoryManager, CommandManager commandManager, Plugin plugin, List<Action> actions, ConfigurationSection section, List<ClickType> clickTypes, File file) {
         if (section == null) {
             return new ZRequirement(0, new ArrayList<>(), new ArrayList<>(), actions, clickTypes);
         }
@@ -214,7 +214,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
     }
 
 
-    protected List<Permissible> loadPermissibles(InventoryManager inventoryManager, CommandManager commandManager, Plugin plugin, ConfigurationSection configurationSection, Set<Permissible> optional, File file) {
+    protected List<Permissible> loadPermissibles(MenuService inventoryManager, CommandManager commandManager, Plugin plugin, ConfigurationSection configurationSection, Set<Permissible> optional, File file) {
         List<Permissible> permissibles = new ArrayList<>();
 
         for (String key : configurationSection.getKeys(false)) {
@@ -229,7 +229,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
         return permissibles;
     }
 
-    private List<Permissible> loadPermissible(InventoryManager inventoryManager, CommandManager commandManager, Plugin plugin, ConfigurationSection section, File file) {
+    private List<Permissible> loadPermissible(MenuService inventoryManager, CommandManager commandManager, Plugin plugin, ConfigurationSection section, File file) {
         String rawType = section.getString("type");
         List<Action> denyActions = this.loadActions(inventoryManager, commandManager, plugin, section.getStringList("deny_commands"), file);
         List<Action> successActions = this.loadActions(inventoryManager, commandManager, plugin, section.getStringList("success_commands"), file);
@@ -328,7 +328,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
     }
 
 
-    private Permissible loadItemPermissible(InventoryManager inventoryManager, ConfigurationSection section, List<Action> denyActions, List<Action> successActions, boolean negated, File file) {
+    private Permissible loadItemPermissible(MenuService inventoryManager, ConfigurationSection section, List<Action> denyActions, List<Action> successActions, boolean negated, File file) {
         String material = section.getString("material");
         boolean needsMore = section.getBoolean("strict", false) || section.contains("name") || section.contains("lore")
                 || section.contains("data") || section.getBoolean("armor", false) || section.getBoolean("offhand", false)
@@ -339,7 +339,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
         item.put("material", material);
         String modelData = section.getString("model_data", section.getString("modeldata"));
         if (modelData != null) item.put("model-id", modelData);
-        MenuItemStack menuItemStack = inventoryManager.getPlugin().getItemStackService().load(file, item);
+        MenuItem menuItemStack = inventoryManager.getPlugin().getItemStackService().load(file, item);
 
         int amount = section.getInt("amount", 1);
         ItemVerification verification = modelData != null ? ItemVerification.MODELID : ItemVerification.MATERIAL;

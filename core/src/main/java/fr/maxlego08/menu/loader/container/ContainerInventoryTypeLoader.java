@@ -2,7 +2,7 @@ package fr.maxlego08.menu.loader.container;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.inventory.ContainerInventory;
+import fr.maxlego08.menu.api.menu.type.ContainerInventory;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;

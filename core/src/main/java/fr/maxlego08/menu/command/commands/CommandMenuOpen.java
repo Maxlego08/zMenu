@@ -3,10 +3,10 @@ package fr.maxlego08.menu.command.commands;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.command.NameSuggestions;
 import fr.maxlego08.menu.common.enums.Permission;
@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class CommandMenuOpen extends SubCommand<ZMenuPlugin> {
-    private final InventoryManager inventoryManager;
+    private final MenuService inventoryManager;
 
     public CommandMenuOpen(ZMenuPlugin plugin) {
         super(plugin, "open", "o");
@@ -55,7 +55,7 @@ public class CommandMenuOpen extends SubCommand<ZMenuPlugin> {
             return CommandResultType.SUCCESS;
         }
 
-        Optional<Inventory> optionalInventory = this.inventoryManager.findInventory(inventoryName);
+        Optional<Menu> optionalInventory = this.inventoryManager.findInventory(inventoryName);
         if (optionalInventory.isEmpty()) {
             MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, "%name%", inventoryName);
             return CommandResultType.SUCCESS;

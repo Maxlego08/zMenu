@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.dialog.loader;
 
-import fr.maxlego08.menu.api.enums.dialog.DialogType;
+import fr.maxlego08.menu.api.dialog.DialogType;
 
 import java.util.EnumMap;
 import java.util.Map;

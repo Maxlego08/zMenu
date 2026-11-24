@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.element;
-
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.dialog.ZDialogManager;
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
@@ -9,10 +9,9 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.configuration.ConfigurationSection;
@@ -54,7 +53,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     private final String name;
     private final PositionValue x;
     private final PositionValue y;
-    private final MenuItemStack item;
+    private final MenuItem item;
     private final PackValue glyph;
     private final Integer height;
     private final boolean showAmount;
@@ -63,7 +62,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     private final boolean refresh;
     private final ClickValue click;
 
-    public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @NotNull MenuItemStack item, @NotNull PackValue glyph,
+    public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @NotNull MenuItem item, @NotNull PackValue glyph,
                        @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
                        @Nullable ClickValue click) {
         this.name = name;

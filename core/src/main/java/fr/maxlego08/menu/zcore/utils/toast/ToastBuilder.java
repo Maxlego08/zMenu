@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.zcore.utils.toast;
 
-import fr.maxlego08.menu.api.utils.toast.ToastType;
+import fr.maxlego08.menu.api.text.toast.ToastType;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;

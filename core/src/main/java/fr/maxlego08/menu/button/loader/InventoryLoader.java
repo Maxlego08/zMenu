@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.button.loader;
 
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.button.buttons.ZInventoryButton;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
@@ -16,7 +16,7 @@ import java.util.List;
 @AutoButtonLoader
 public class InventoryLoader extends ButtonLoader {
 
-    private final InventoryManager manager;
+    private final MenuService manager;
     private final CommandManager commandManager;
 
     public InventoryLoader(MenuPlugin plugin) {

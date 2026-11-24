@@ -3,7 +3,7 @@ package fr.maxlego08.menu.dialog.canvas.element;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
-import fr.maxlego08.menu.api.exceptions.DialogException;
+import fr.maxlego08.menu.api.exception.DialogException;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;

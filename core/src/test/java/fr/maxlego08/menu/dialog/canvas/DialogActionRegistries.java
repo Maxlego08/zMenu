@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.dialog.canvas;
 
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.loader.DialogActionLoader;
+import fr.maxlego08.menu.api.dialog.DialogActionLoader;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
@@ -29,7 +29,7 @@ public final class DialogActionRegistries {
     }
 
     public static MenuPlugin plugin(RegistryManager registries) {
-        InventoryManager inventoryManager = (InventoryManager) Proxy.newProxyInstance(InventoryManager.class.getClassLoader(), new Class<?>[]{InventoryManager.class},
+        MenuService inventoryManager = (MenuService) Proxy.newProxyInstance(MenuService.class.getClassLoader(), new Class<?>[]{MenuService.class},
                 (instance, method, arguments) -> method.getName().equals("getRegistries") ? registries : null);
         return (MenuPlugin) Proxy.newProxyInstance(MenuPlugin.class.getClassLoader(), new Class<?>[]{MenuPlugin.class},
                 (instance, method, arguments) -> method.getName().equals("getInventoryManager") ? inventoryManager : null);

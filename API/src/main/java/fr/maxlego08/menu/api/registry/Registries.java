@@ -1,25 +1,30 @@
 package fr.maxlego08.menu.api.registry;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryOptionType;
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.animation.slot.Animation;
+import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonOptionType;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
+import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
-import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
-import fr.maxlego08.menu.api.loader.*;
-import fr.maxlego08.menu.api.loader.animation.slot.SlotAnimationLoader;
-import fr.maxlego08.menu.api.mechanic.MechanicFactory;
-import fr.maxlego08.menu.api.rules.loader.RuleLoader;
+import fr.maxlego08.menu.api.item.ItemStackSimilar;
+import fr.maxlego08.menu.api.item.MaterialLoader;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuOptionType;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
+import fr.maxlego08.menu.api.rule.RuleLoader;
 import fr.maxlego08.menu.api.storage.spi.StorageProvider;
 
 public final class Registries {
     public static final RegistryType<SlotAnimationLoader> SLOT_ANIMATION = RegistryType.createStatic(ZMenuKeys.key("slot_animation"), SlotAnimationLoader.class);
 
-    public static final RegistryType<Inventory> INVENTORY = RegistryType.createReloadable(ZMenuKeys.key("inventory"), Inventory.class);
+    public static final RegistryType<Menu> INVENTORY = RegistryType.createReloadable(ZMenuKeys.key("inventory"), Menu.class);
 
     public static final RegistryType<Animation> ANIMATION = RegistryType.createReloadable(ZMenuKeys.key("animation"), Animation.class);
 
@@ -79,7 +84,7 @@ public final class Registries {
     /**
      * The options added to every inventory, such as zMenuPlus's conditional names.
      */
-    public static final RegistryType<InventoryOptionType> INVENTORY_OPTION = RegistryType.createOpen(ZMenuKeys.key("inventory_option"), InventoryOptionType.class);
+    public static final RegistryType<MenuOptionType> INVENTORY_OPTION = RegistryType.createOpen(ZMenuKeys.key("inventory_option"), MenuOptionType.class);
 
     /**
      * The sources of the images a dialog canvas can draw, by the prefix of a glyph reference:

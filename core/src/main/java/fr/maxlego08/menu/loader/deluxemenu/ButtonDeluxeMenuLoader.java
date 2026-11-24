@@ -2,20 +2,20 @@ package fr.maxlego08.menu.loader.deluxemenu;
 
 import com.cryptomorin.xseries.XSound;
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
+import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.event.events.ButtonLoadEvent;
-import fr.maxlego08.menu.api.exceptions.InventoryButtonException;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.event.ButtonLoadEvent;
+import fr.maxlego08.menu.api.exception.InventoryButtonException;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.requirement.permissible.PermissionPermissible;
-import fr.maxlego08.menu.api.utils.Loader;
+import fr.maxlego08.menu.api.requirement.type.PermissionPermissible;
 import fr.maxlego08.menu.loader.MenuItemStackLoader;
 import fr.maxlego08.menu.requirement.permissible.ZPermissionPermissible;
 import fr.maxlego08.menu.sound.ZSoundOption;
@@ -80,14 +80,14 @@ public class ButtonDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Lo
         String buttonName = (String) objects[0];
         DefaultButtonValue defaultButtonValue = objects.length == 2 ? (DefaultButtonValue) objects[1] : new DefaultButtonValue(this.inventorySize, new HashMap<>(), this.file);
 
-        ButtonManager buttonManager = this.plugin.getButtonManager();
+        ButtonService buttonManager = this.plugin.getButtonManager();
         Optional<ButtonLoader> optional = buttonManager.getLoader(buttonType);
 
         if (optional.isEmpty()) {
             throw new InventoryButtonException("Impossible to find the type " + buttonType + " for the button " + path + " in inventory " + this.file.getAbsolutePath());
         }
 
-        Loader<MenuItemStack> itemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
+        Loader<MenuItem> itemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
 
         ButtonLoader loader = optional.get();
         Button button = loader.load(configuration, path, defaultButtonValue);
@@ -130,12 +130,12 @@ public class ButtonDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Lo
         button.setPage(page);
 
         String playerHead = this.translateItem(configuration, path, buttonName);
-        MenuItemStack itemStack = itemStackLoader.load(configuration, path, this.file);
+        MenuItem itemStack = itemStackLoader.load(configuration, path, this.file);
         button.setItemStack(itemStack);
         button.setButtonName(buttonName);
         if (playerHead != null) button.setPlayerHead(playerHead);
 
-        InventoryManager inventoryManager = this.plugin.getInventoryManager();
+        MenuService inventoryManager = this.plugin.getInventoryManager();
         button.setClickRequirements(this.loadClickRequirements(configuration, path, inventoryManager));
 
         ConfigurationSection viewRequirementSection = configuration.getConfigurationSection(path + "view_requirement");
@@ -176,7 +176,7 @@ public class ButtonDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Lo
         return button;
     }
 
-    private List<Requirement> loadClickRequirements(YamlConfiguration configuration, String path, InventoryManager inventoryManager) {
+    private List<Requirement> loadClickRequirements(YamlConfiguration configuration, String path, MenuService inventoryManager) {
         List<Requirement> requirements = new ArrayList<>();
 
         List<String> clickCommands = configuration.getStringList(path + "click_commands");

@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.animation.compile;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.animation.slot.*;
 import fr.maxlego08.menu.api.animation.slot.order.SequentialSlotAnimation;
@@ -10,6 +9,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.AnimationAnchor;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationGroup;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.sound.SoundOption;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class CustomAnimationTest {
 
-    private static final MenuItemStack ITEM = TestMenuItemStacks.named("flash");
+    private static final MenuItem ITEM = TestMenuItemStacks.named("flash");
 
     @Test
     void anAnimationOverridingNothingIsStillUsable() {

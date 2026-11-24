@@ -2,10 +2,10 @@ package fr.maxlego08.menu.meta;
 
 import com.google.common.base.Preconditions;
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.text.LoreType;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.LoreType;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;

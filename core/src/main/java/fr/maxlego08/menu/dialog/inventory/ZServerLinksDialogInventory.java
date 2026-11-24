@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.dialog.inventory;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.enums.dialog.DialogType;
-import fr.maxlego08.menu.api.inventory.dialog.ServerLinksDialogInventory;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.dialog.DialogType;
+import fr.maxlego08.menu.api.dialog.inventory.ServerLinksDialogInventory;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;

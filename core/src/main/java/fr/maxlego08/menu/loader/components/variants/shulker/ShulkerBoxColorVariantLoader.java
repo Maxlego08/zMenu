@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.loader.components.variants.shulker;
 
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.annotations.SinceVersion;
-import fr.maxlego08.menu.api.itemstack.components.variants.shulker.ShulkerColorComponent;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.SinceVersion;
+import fr.maxlego08.menu.api.item.component.builtin.variant.shulker.ShulkerColorComponent;
 import fr.maxlego08.menu.loader.components.variants.base.DyeColorLoader;
 
 @AutoComponentLoader

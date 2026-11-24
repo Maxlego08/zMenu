@@ -1,12 +1,12 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.ComponentsManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.ItemComponentService;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.utils.version.VersionFilter;
@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-public class ZComponentsManager implements ComponentsManager {
+public class ZComponentsManager implements ItemComponentService {
 
     private final ZRegistryManager registries;
 

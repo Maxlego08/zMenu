@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.config;
 
 import fr.maxlego08.menu.api.configuration.annotation.ConfigOption;
-import fr.maxlego08.menu.api.enums.dialog.DialogInputType;
+import fr.maxlego08.menu.api.dialog.DialogInputType;
 
 import java.lang.reflect.Field;
 import java.util.Collections;

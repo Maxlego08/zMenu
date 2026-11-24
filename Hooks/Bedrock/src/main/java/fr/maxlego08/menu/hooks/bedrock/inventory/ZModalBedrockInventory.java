@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.hooks.bedrock.inventory;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.button.buttons.bedrock.components.BasicBedrockComponentButton;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.enums.bedrock.BedrockType;
+import fr.maxlego08.menu.api.bedrock.button.component.BasicBedrockComponentButton;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.bedrock.BedrockType;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.ModalForm;
 import org.geysermc.cumulus.response.ModalFormResponse;

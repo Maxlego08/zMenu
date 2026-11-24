@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.widget;
-
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.dialog.ZDialogManager;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
@@ -8,9 +9,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.ClickEvent;

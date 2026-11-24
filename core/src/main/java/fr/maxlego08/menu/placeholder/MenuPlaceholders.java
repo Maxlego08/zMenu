@@ -1,6 +1,8 @@
 package fr.maxlego08.menu.placeholder;
 
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.builder.TimerBuilder;
@@ -18,7 +20,7 @@ import java.time.ZoneId;
 public class MenuPlaceholders extends ZUtils {
 
     public void register(MenuPlugin plugin) {
-        fr.maxlego08.menu.api.placeholder.LocalPlaceholder placeholder = fr.maxlego08.menu.api.placeholder.LocalPlaceholder.getInstance();
+        LocalPlaceholder placeholder = LocalPlaceholder.getInstance();
 
         var inventoryManager = plugin.getInventoryManager();
         var paginationManager = inventoryManager.getPaginationManager();

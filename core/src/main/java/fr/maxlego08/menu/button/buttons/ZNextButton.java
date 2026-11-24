@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.button.buttons;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.button.buttons.NextButton;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.button.type.NextButton;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -12,9 +12,9 @@ import org.jspecify.annotations.NonNull;
 
 public class ZNextButton extends NextButton {
 
-    private final InventoryManager inventoryManager;
+    private final MenuService inventoryManager;
 
-    public ZNextButton(InventoryManager inventoryManager) {
+    public ZNextButton(MenuService inventoryManager) {
         super();
         this.inventoryManager = inventoryManager;
     }
@@ -28,7 +28,7 @@ public class ZNextButton extends NextButton {
     public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull InventoryEngine inventory, int slot, @NonNull Placeholders placeholders) {
         super.onClick(player, event, inventory, slot, placeholders);
         if (inventory.getPage() != inventory.getMaxPage()) {
-            Inventory toInventory = inventory.getMenuInventory();
+            Menu toInventory = inventory.getMenuInventory();
             this.inventoryManager.openInventory(player, toInventory, event.isLeftClick() ? inventory.getPage() + 1 : inventory.getMaxPage(), inventory.getOldInventories());
         }
     }

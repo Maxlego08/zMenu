@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.animation.compile;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayMode;
 import fr.maxlego08.menu.api.animation.slot.TestMenuItemStacks;
 import fr.maxlego08.menu.api.animation.slot.order.SequentialSlotAnimation;
@@ -10,6 +9,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationGroup;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.item.AnimationKeyframe;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
+import fr.maxlego08.menu.api.item.MenuItem;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TemporaryItemCompilerTest {
 
     private static final int SIZE = 27;
-    private static final MenuItemStack ITEM = TestMenuItemStacks.named("redstone");
+    private static final MenuItem ITEM = TestMenuItemStacks.named("redstone");
 
     @Test
     void aTemporaryItemAppearsAndIsRemovedAtItsAnchors() {
@@ -51,7 +51,7 @@ class TemporaryItemCompilerTest {
     @Test
     void theItemOnTopDecidesTheCacheSetting() {
         TemporaryItem cachedItem = temporary(List.of(20), AnimationAnchor.at(20), AnimationAnchor.at(80), true);
-        MenuItemStack other = TestMenuItemStacks.named("emerald");
+        MenuItem other = TestMenuItemStacks.named("emerald");
         TemporaryItem uncachedItem = new TemporaryItem("top", List.of(20), List.of(
                 new AnimationKeyframe(AnimationAnchor.at(40), other, null),
                 new AnimationKeyframe(AnimationAnchor.at(60), null, null)), 100, false, 0, false);
@@ -159,7 +159,7 @@ class TemporaryItemCompilerTest {
 
     @Test
     void twoItemsOnTheSameSlotAreResolvedByDeclarationOrder() {
-        MenuItemStack second = TestMenuItemStacks.named("second");
+        MenuItem second = TestMenuItemStacks.named("second");
 
         List<AnimationStep> steps = compileWith(List.of(), Map.of(),
                 temporary(List.of(20), AnimationAnchor.at(0), AnimationAnchor.at(300)),
@@ -176,7 +176,7 @@ class TemporaryItemCompilerTest {
 
     @Test
     void anItemRemovedUnderAnotherOneChangesNothingOnScreen() {
-        MenuItemStack second = TestMenuItemStacks.named("second");
+        MenuItem second = TestMenuItemStacks.named("second");
 
         List<AnimationStep> steps = compileWith(List.of(), Map.of(),
                 temporary(List.of(20), AnimationAnchor.at(0), AnimationAnchor.at(100)),

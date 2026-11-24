@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableNamespacedKey;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvablePotionEffect;
-import fr.maxlego08.menu.api.utils.resolvable.lang.*;
-import fr.maxlego08.menu.api.utils.resolvable.paper.PaperResolvableConsumeEffect;
-import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableRegistryKeySet;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableNamespacedKey;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvablePotionEffect;
+import fr.maxlego08.menu.api.resolvable.lang.*;
+import fr.maxlego08.menu.api.resolvable.paper.PaperResolvableConsumeEffect;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableRegistryKeySet;
 import fr.maxlego08.menu.common.enums.ConsumeEffectType;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
@@ -114,7 +114,7 @@ public abstract class AbstractEffectItemComponentLoader extends AbstractColorIte
             Object idObj = potionEffectMap.get("id");
             if (!(idObj instanceof String idString)) return null;
 
-            fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableString typeId = ResolvableString.auto(idString);
+            fr.maxlego08.menu.api.resolvable.lang.ResolvableString typeId = ResolvableString.auto(idString);
             ResolvableInt duration = ResolvableInt.of(potionEffectMap, "duration", 1);
             ResolvableBoolean amplified = ResolvableBoolean.of(potionEffectMap, "amplified", false);
 

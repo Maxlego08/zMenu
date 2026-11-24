@@ -1,7 +1,11 @@
 package fr.maxlego08.menu.meta;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.attribute.*;
+import fr.maxlego08.menu.api.attribute.AttributeUtil;
+import fr.maxlego08.menu.api.item.attribute.AttributApplier;
+import fr.maxlego08.menu.api.item.attribute.AttributeEntry;
+import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
+import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemAttributeModifiers;
 import org.bukkit.attribute.AttributeModifier;
@@ -14,7 +18,7 @@ import java.util.List;
 public class ApplyPaperAttribute implements AttributApplier {
 
     @Override
-    public void applyAttributesModern(@NotNull ItemStack itemStack, @NotNull List<fr.maxlego08.menu.api.attribute.AttributeWrapper> attributes, @NotNull MenuPlugin plugin, AttributeMergeStrategy strategy) {
+    public void applyAttributesModern(@NotNull ItemStack itemStack, @NotNull List<AttributeWrapper> attributes, @NotNull MenuPlugin plugin, AttributeMergeStrategy strategy) {
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.itemAttributes();
 
         // Get existing modifiers

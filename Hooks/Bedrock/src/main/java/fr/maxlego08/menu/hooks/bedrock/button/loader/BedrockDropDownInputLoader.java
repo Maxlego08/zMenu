@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.hooks.bedrock.button.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
-import fr.maxlego08.menu.api.annotations.RequireSupport;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.button.buttons.bedrock.inputs.BedrockDropDownInput;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.utils.record.bedrock.BedrockSimpleOption;
+import fr.maxlego08.menu.api.bedrock.button.input.BedrockDropDownInput;
+import fr.maxlego08.menu.api.bedrock.option.BedrockSimpleOption;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
 

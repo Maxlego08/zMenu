@@ -1,7 +1,7 @@
 package fr.maxlego08.menu;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.command.CommandArgument;
-import fr.maxlego08.menu.api.requirement.Action;
 
 import java.util.List;
 import java.util.Optional;

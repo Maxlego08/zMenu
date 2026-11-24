@@ -1,15 +1,15 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.annotations.SinceVersion;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.BlockAttacksComponent;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
-import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableNamespacedKey;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableFloat;
-import fr.maxlego08.menu.api.utils.resolvable.paper.*;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.SinceVersion;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.builtin.BlockAttacksComponent;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableNamespacedKey;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableFloat;
+import fr.maxlego08.menu.api.resolvable.paper.*;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BlocksAttacks;
 import io.papermc.paper.datacomponent.item.blocksattacks.DamageReduction;
@@ -48,7 +48,7 @@ public final class BlockAttacksItemComponentLoader extends ItemComponentLoader {
         ResolvableFloat disableCooldownScale = this.asResolvableFloat(componentSection, "disable-cooldown-scale");
         ResolvableNamespacedKey blockSound = this.asResolvableKey(componentSection, "block-sound");
         ResolvableNamespacedKey disableSound = this.asResolvableKey(componentSection, "disable-sound");
-        TagKeyResolvable<DamageType> bypassedBy = fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableRegistryKey.tagKeyOrNull(RegistryKey.DAMAGE_TYPE, componentSection.getString("bypassed-by"));
+        TagKeyResolvable<DamageType> bypassedBy = fr.maxlego08.menu.api.resolvable.paper.ResolvableRegistryKey.tagKeyOrNull(RegistryKey.DAMAGE_TYPE, componentSection.getString("bypassed-by"));
 
         ResolvableItemDamageFunction itemDamage = null;
         ConfigurationSection itemDamageSection = componentSection.getConfigurationSection("item-damage");

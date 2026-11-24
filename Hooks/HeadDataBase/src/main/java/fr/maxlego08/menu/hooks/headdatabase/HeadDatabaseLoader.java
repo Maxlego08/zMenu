@@ -1,10 +1,9 @@
 package fr.maxlego08.menu.hooks.headdatabase;
-
+import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
-import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
+import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import me.arcaniax.hdb.api.HeadDatabaseAPI;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;

@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.hooks.bedrock.loader.inventory;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.button.buttons.bedrock.components.BedrockComponentButton;
+import fr.maxlego08.menu.api.bedrock.button.component.BedrockComponentButton;
 import fr.maxlego08.menu.hooks.bedrock.inventory.ZSimpleBedrockInventory;
 import fr.maxlego08.menu.hooks.bedrock.loader.AbstractBedrockInventoryTypeLoader;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockInventoryTypeLoader;

@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -13,9 +13,9 @@ import java.util.Map;
 
 public class ItemGiveAction extends ActionHelper {
 
-    private final MenuItemStack menuItemStack;
+    private final MenuItem menuItemStack;
 
-    public ItemGiveAction(MenuItemStack menuItemStack) {
+    public ItemGiveAction(MenuItem menuItemStack) {
         this.menuItemStack = menuItemStack;
     }
 

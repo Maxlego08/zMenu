@@ -2,7 +2,7 @@ package fr.maxlego08.menu.dialog.canvas.element;
 
 import fr.maxlego08.menu.api.dialog.canvas.CanvasValue;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
-import fr.maxlego08.menu.api.exceptions.DialogException;
+import fr.maxlego08.menu.api.exception.DialogException;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.junit.jupiter.api.Test;

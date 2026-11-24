@@ -8,7 +8,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;

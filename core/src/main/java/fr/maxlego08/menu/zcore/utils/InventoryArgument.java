@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.zcore.utils;
 
 import fr.maxlego08.menu.api.command.CommandManager;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.robie.minimessageflow.TextTemplate;
 import org.bukkit.entity.Player;

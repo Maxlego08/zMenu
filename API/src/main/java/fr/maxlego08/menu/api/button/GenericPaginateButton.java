@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.pagination.PaginationManager;
+import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 

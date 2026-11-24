@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.zcore.utils.toast;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.toast.ToastType;
+import fr.maxlego08.menu.api.text.toast.ToastType;
 import fr.maxlego08.menu.zcore.utils.toast.utils.ColorParser;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;

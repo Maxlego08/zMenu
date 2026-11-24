@@ -1,7 +1,7 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.loader.MenuItemStackLoader;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -40,7 +40,7 @@ class ItemCacheTest {
         MockBukkit.unmock();
     }
 
-    private static MenuItemStack load(String yaml) throws Exception {
+    private static MenuItem load(String yaml) throws Exception {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.loadFromString(yaml);
         return new MenuItemStackLoader(plugin.getInventoryManager()).load(configuration, "item.", new File("item-cache-test.yml"));
@@ -49,7 +49,7 @@ class ItemCacheTest {
     @Test
     @DisplayName("Static item: kept, the same built item is given again")
     void staticItem() throws Exception {
-        MenuItemStack item = load("item:\n  material: DIAMOND\n  name: '<green>Sale: 50%'\n  lore:\n    - '&7No placeholder'\n");
+        MenuItem item = load("item:\n  material: DIAMOND\n  name: '<green>Sale: 50%'\n  lore:\n    - '&7No placeholder'\n");
         PlayerMock player = server.addPlayer();
         assertTrue(item.isStatic());
         ItemStack first = item.build(player);
@@ -69,7 +69,7 @@ class ItemCacheTest {
     @Test
     @DisplayName("Translations make the item dynamic: each player sees their language")
     void translations() throws Exception {
-        MenuItemStack item = load("item:\n  material: STONE\n  name: 'Hello'\n  translatedName:\n    - locale: fr_fr\n      name: 'Bonjour'\n");
+        MenuItem item = load("item:\n  material: STONE\n  name: 'Hello'\n  translatedName:\n    - locale: fr_fr\n      name: 'Bonjour'\n");
         if (item.getDisplayNameTemplate("fr_fr") != item.getDisplayNameTemplate(null)) {
             assertFalse(item.isStatic());
         }
@@ -84,7 +84,7 @@ class ItemCacheTest {
     @Test
     @DisplayName("When the text engine changes (tags added late, as Nexo's glyphs), the kept item is built again")
     void engineChange() throws Exception {
-        MenuItemStack item = load("item:\n  material: STONE\n  name: '<gold>Fixed'\n");
+        MenuItem item = load("item:\n  material: STONE\n  name: '<gold>Fixed'\n");
         PlayerMock player = server.addPlayer();
         assertTrue(item.isStatic());
         ItemStack before = item.build(player);
@@ -100,7 +100,7 @@ class ItemCacheTest {
     @Test
     @DisplayName("Changing the item drops the kept build")
     void setterClearsCache() throws Exception {
-        MenuItemStack item = load("item:\n  material: DIAMOND\n  name: 'Fixed'\n");
+        MenuItem item = load("item:\n  material: DIAMOND\n  name: 'Fixed'\n");
         PlayerMock player = server.addPlayer();
         ItemStack before = item.build(player);
         item.setDisplayName("Other");

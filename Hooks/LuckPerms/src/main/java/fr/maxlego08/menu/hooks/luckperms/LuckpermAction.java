@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.luckperms;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.text.Placeholders;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.model.user.User;

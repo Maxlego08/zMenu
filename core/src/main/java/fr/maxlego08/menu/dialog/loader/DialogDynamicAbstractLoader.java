@@ -2,10 +2,10 @@ package fr.maxlego08.menu.dialog.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.utils.Loader;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.robie.minimessageflow.TextTemplate;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;

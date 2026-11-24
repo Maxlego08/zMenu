@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
-import fr.maxlego08.menu.api.loader.DialogActionLoader;
-import fr.maxlego08.menu.api.utils.dialogs.ZDialogAction;
+import fr.maxlego08.menu.api.dialog.option.ZDialogAction;
 import fr.maxlego08.menu.dialog.loader.DialogInventoryTypeLoader;
 import fr.maxlego08.menu.dialog.loader.dialogaction.ZCustomClickDialogActionLoader;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;

@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.hooks.bedrock.button;
 
-import fr.maxlego08.menu.api.button.buttons.bedrock.inputs.BedrockInputButton;
-import fr.maxlego08.menu.api.context.BedrockRenderContext;
+import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
+import fr.maxlego08.menu.api.bedrock.button.input.BedrockInputButton;
 import org.geysermc.cumulus.component.Component;
 import org.jetbrains.annotations.NotNull;
 

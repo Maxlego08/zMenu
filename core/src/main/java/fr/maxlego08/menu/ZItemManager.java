@@ -1,13 +1,13 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.ItemManager;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.event.events.ZMenuItemsLoad;
-import fr.maxlego08.menu.api.mechanic.MechanicFactory;
-import fr.maxlego08.menu.api.mechanic.MechanicListener;
+import fr.maxlego08.menu.api.event.ZMenuItemsLoad;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
@@ -36,7 +36,7 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Stream;
 
-public class ZItemManager implements ItemManager {
+public class ZItemManager implements CustomItemService {
     private final NamespacedKey itemIdKey;
     private final NamespacedKey ownerKey;
     private final MenuPlugin menuPlugin;
@@ -94,7 +94,7 @@ public class ZItemManager implements ItemManager {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         for (String itemId : config.getKeys(false)) {
             String path = itemId + ".";
-            MenuItemStack menuItemStack = this.menuPlugin.getItemStackService().load(config, path, file);
+            MenuItem menuItemStack = this.menuPlugin.getItemStackService().load(config, path, file);
             if (menuItemStack != null) {
                 Set<String> mechanicIds = new HashSet<>();
 
@@ -200,7 +200,7 @@ public class ZItemManager implements ItemManager {
         }
 
         CustomItemData itemData = this.customItems.get(itemId);
-        MenuItemStack menuItemStack = itemData.menuItemStack();
+        MenuItem menuItemStack = itemData.menuItemStack();
         ItemStack itemStack = menuItemStack.build(player).clone();
         ItemMeta itemMeta = itemStack.getItemMeta();
         if (itemMeta != null) {
@@ -254,7 +254,7 @@ public class ZItemManager implements ItemManager {
             CustomItemData itemData = this.customItems.get(itemId);
             if (itemData == null || itemData.skipItemUpdate()) continue;
 
-            MenuItemStack menuItemStack = itemData.menuItemStack();
+            MenuItem menuItemStack = itemData.menuItemStack();
             String ownerUuid = meta.getPersistentDataContainer().get(this.ownerKey, PersistentDataType.STRING);
             Player owner;
             if (itemData.saveOwnerInPDC()){

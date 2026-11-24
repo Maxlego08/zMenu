@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.engine.ItemButton;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -18,11 +18,11 @@ public class SetItemAction extends ActionHelper {
     private final List<Integer> slots;
     private final boolean inPlayerInventory;
 
-    private final MenuItemStack menuItemStack;
+    private final MenuItem menuItemStack;
 
     private final boolean dupeProtection;
 
-    public SetItemAction(@NotNull List<Integer> slots, boolean inPlayerInventory, MenuItemStack menuItemStack, boolean dupeProtection) {
+    public SetItemAction(@NotNull List<Integer> slots, boolean inPlayerInventory, MenuItem menuItemStack, boolean dupeProtection) {
         this.slots = slots;
         this.inPlayerInventory = inPlayerInventory;
         this.menuItemStack = menuItemStack;

@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.command;
 
-import fr.maxlego08.menu.api.Inventory;
+import fr.maxlego08.menu.api.menu.Menu;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -70,7 +70,7 @@ public interface CommandManager {
      * @param inventory The inventory for which to retrieve the command.
      * @return An optional containing the associated command, or empty if not found.
      */
-    Optional<Command> getCommand(Inventory inventory);
+    Optional<Command> getCommand(Menu inventory);
 
     /**
      * Registers a key-value pair for the arguments of a command associated with a player.

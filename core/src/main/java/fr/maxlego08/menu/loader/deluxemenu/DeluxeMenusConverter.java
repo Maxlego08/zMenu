@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.inventory.zinv.ZInventory;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -81,7 +81,7 @@ public class DeluxeMenusConverter {
         InventoryDeluxeMenuLoader loader = new InventoryDeluxeMenuLoader(this.plugin);
         YamlConfiguration converted = new YamlConfiguration();
         try {
-            Inventory inventory = loader.load(configuration, "", source, ZInventory.class, this.plugin);
+            Menu inventory = loader.load(configuration, "", source, ZInventory.class, this.plugin);
             inventory.serialize(converted);
         } catch (InventoryException | UnsupportedOperationException exception) {
             return Result.failure(name, loader.getWarnings(), exception.getMessage());

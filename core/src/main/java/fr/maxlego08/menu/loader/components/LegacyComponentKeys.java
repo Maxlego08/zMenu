@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.utils.SectionSerializable;
+import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
 

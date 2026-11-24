@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.configuration.annotation;
 
-import fr.maxlego08.menu.api.enums.dialog.DialogInputType;
+import fr.maxlego08.menu.api.dialog.DialogInputType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

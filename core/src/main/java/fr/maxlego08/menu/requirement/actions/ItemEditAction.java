@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.context.ZBuildContext;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import fr.maxlego08.menu.placeholder.ItemPlaceholders;
 import org.bukkit.entity.Player;
@@ -15,10 +15,10 @@ import java.util.Map;
 
 public class ItemEditAction extends ActionHelper {
 
-    private final MenuItemStack menuItemStack;
+    private final MenuItem menuItemStack;
     private final String slot;
 
-    public ItemEditAction(MenuItemStack menuItemStack, String slot) {
+    public ItemEditAction(MenuItem menuItemStack, String slot) {
         this.menuItemStack = menuItemStack;
         this.slot = slot;
     }

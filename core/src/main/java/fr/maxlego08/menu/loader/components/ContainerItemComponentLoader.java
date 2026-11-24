@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.ResolvableContainerSlot;
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.ContainerComponent;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableInt;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.builtin.ContainerComponent;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableContainerSlot;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemContainerContents;
 import org.bukkit.configuration.ConfigurationSection;
@@ -38,7 +38,7 @@ public class ContainerItemComponentLoader extends AbstractMenuItemStackListCompo
         for (var rawMap : mapList){
             @SuppressWarnings("unchecked")
             Map<String, Object> itemMap = (Map<String, Object>) rawMap;
-            MenuItemStack menuItemStack = this.loadItemStack(itemMap, file);
+            MenuItem menuItemStack = this.loadItemStack(itemMap, file);
             if (menuItemStack != null) {
                 ResolvableInt slotResolvable;
                 if (itemMap.containsKey("slot")) {
@@ -65,7 +65,7 @@ public class ContainerItemComponentLoader extends AbstractMenuItemStackListCompo
             ItemStack item = items.get(slot);
             if (item.isEmpty()) continue;
 
-            MenuItemStack menuItemStack = this.convertItemStack(item);
+            MenuItem menuItemStack = this.convertItemStack(item);
             if (menuItemStack == null) return null;
             contents.add(new ResolvableContainerSlot(menuItemStack, ResolvableInt.of(slot)));
         }

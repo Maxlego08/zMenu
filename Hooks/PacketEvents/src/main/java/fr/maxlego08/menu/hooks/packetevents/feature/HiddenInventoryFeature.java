@@ -6,7 +6,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSession;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSessionStore;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;

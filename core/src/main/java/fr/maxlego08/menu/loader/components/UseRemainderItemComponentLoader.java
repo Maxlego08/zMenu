@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.annotations.SinceVersion;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.UseRemainderComponent;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.SinceVersion;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.builtin.UseRemainderComponent;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.UseRemainder;
 import org.bukkit.configuration.ConfigurationSection;
@@ -30,7 +30,7 @@ public class UseRemainderItemComponentLoader extends AbstractMenuItemStackListCo
     public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
         if (componentSection == null) return null;
         Map<String, Object> values = componentSection.getValues(true);
-        MenuItemStack menuItemStack = this.loadItemStack(values, file);
+        MenuItem menuItemStack = this.loadItemStack(values, file);
         return menuItemStack == null ? null : new UseRemainderComponent(menuItemStack);
     }
 
@@ -38,7 +38,7 @@ public class UseRemainderItemComponentLoader extends AbstractMenuItemStackListCo
     public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
         UseRemainder useRemainder = itemStack.getData(DataComponentTypes.USE_REMAINDER);
         if (useRemainder == null) return null;
-        MenuItemStack menuItemStack = this.convertItemStack(useRemainder.transformInto());
+        MenuItem menuItemStack = this.convertItemStack(useRemainder.transformInto());
         return menuItemStack == null ? null : new UseRemainderComponent(menuItemStack);
     }
 }

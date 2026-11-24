@@ -1,14 +1,14 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.context.ZBuildContext;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.enums.ItemVerification;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableInt;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.item.ItemVerification;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -22,15 +22,15 @@ import java.util.Map;
 public class TakeItemAction extends Action {
 
     private final ItemVerification itemVerification;
-    private final MenuItemStack menuItemStack;
+    private final MenuItem menuItemStack;
     private final boolean useCache;
     private final ResolvableInt amount;
 
-    public TakeItemAction(MenuItemStack menuItemStack, boolean useCache, int amount, ItemVerification itemVerification) {
+    public TakeItemAction(MenuItem menuItemStack, boolean useCache, int amount, ItemVerification itemVerification) {
         this(menuItemStack, useCache, ResolvableInt.of(amount), itemVerification);
     }
 
-    public TakeItemAction(MenuItemStack menuItemStack, boolean useCache, ResolvableInt amount, ItemVerification itemVerification) {
+    public TakeItemAction(MenuItem menuItemStack, boolean useCache, ResolvableInt amount, ItemVerification itemVerification) {
         this.menuItemStack = menuItemStack;
         this.useCache = useCache;
         this.amount = amount;

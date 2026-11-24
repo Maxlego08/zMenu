@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.check;
 
-import fr.maxlego08.menu.api.button.buttons.dialogs.body.DialogCanvasBody;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;

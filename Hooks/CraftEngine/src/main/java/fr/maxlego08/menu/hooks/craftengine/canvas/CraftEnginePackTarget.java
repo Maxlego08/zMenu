@@ -2,8 +2,8 @@ package fr.maxlego08.menu.hooks.craftengine.canvas;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.annotations.AutoCanvasPackTarget;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
+import fr.maxlego08.menu.api.annotation.AutoCanvasPackTarget;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GeneratedPack;

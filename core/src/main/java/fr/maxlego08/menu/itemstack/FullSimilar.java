@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.itemstack;
 
-import fr.maxlego08.menu.api.annotations.AutoItemStackSimilar;
-import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
+import fr.maxlego08.menu.api.annotation.AutoItemStackSimilar;
+import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NonNull;
 

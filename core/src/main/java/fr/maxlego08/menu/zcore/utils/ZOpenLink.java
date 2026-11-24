@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.zcore.utils;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.OpenLink;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.option.OpenLink;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.MiniMessageFlow;

@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.command.CommandManager;
+import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.utils.Loader;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
 import fr.maxlego08.menu.inventory.zinv.ZInventory;
 import fr.maxlego08.menu.loader.container.EmptyContainerInventoryTypeLoader;
@@ -23,7 +23,7 @@ import java.io.File;
 import java.lang.reflect.Constructor;
 import java.util.*;
 
-public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Loader<Inventory> {
+public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Loader<Menu> {
 
     private final ZMenuPlugin plugin;
 
@@ -33,7 +33,7 @@ public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements
     }
 
     @Override
-    public Inventory load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
+    public Menu load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
 
         File file = (File) objects[0];
         String name = this.loadTitle(configuration);
@@ -138,7 +138,7 @@ public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements
         inventory.setFile(file);
         inventory.setTargetPlayerNamePlaceholder("%player_name%");
 
-        InventoryManager inventoryManager = this.plugin.getInventoryManager();
+        MenuService inventoryManager = this.plugin.getInventoryManager();
         CommandManager commandManager = this.plugin.getCommandManager();
         inventory.setOpenActions(this.loadActions(inventoryManager, commandManager, this.plugin, configuration.getStringList("open_commands"), file));
         inventory.setCloseActions(this.loadActions(inventoryManager, commandManager, this.plugin, configuration.getStringList("close_commands"), file));

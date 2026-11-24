@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.hooks.slimefun.rules;
 
-import fr.maxlego08.menu.api.rules.AbstractPluginItemRule;
+import fr.maxlego08.menu.api.rule.AbstractPluginItemRule;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

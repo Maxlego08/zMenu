@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.dupe;
 
-import fr.maxlego08.menu.api.dupe.DupeManager;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;

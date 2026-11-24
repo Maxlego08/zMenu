@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.loader.components.variants.salmon;
 
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.annotations.SinceVersion;
-import fr.maxlego08.menu.api.itemstack.components.variants.salmon.SalmonSizeComponent;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.SinceVersion;
+import fr.maxlego08.menu.api.item.component.builtin.variant.salmon.SalmonSizeComponent;
 import fr.maxlego08.menu.loader.components.variants.base.EnumVariantLoader;
 import org.bukkit.entity.Salmon;
 

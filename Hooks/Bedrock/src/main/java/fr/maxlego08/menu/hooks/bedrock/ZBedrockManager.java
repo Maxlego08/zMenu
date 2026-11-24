@@ -1,25 +1,25 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
-import fr.maxlego08.menu.api.BedrockManager;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionResult;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
+import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.ActionResult;
-import fr.maxlego08.menu.api.event.events.PlayerOpenInventoryEvent;
-import fr.maxlego08.menu.api.exceptions.DialogException;
-import fr.maxlego08.menu.api.exceptions.DialogFileNotFound;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.inventory.bedrock.BedrockInventory;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.exception.DialogException;
+import fr.maxlego08.menu.api.exception.DialogFileNotFound;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.Loader;
 import fr.maxlego08.menu.api.utils.Message;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockLoader;
 import fr.maxlego08.menu.hooks.bedrock.loader.builder.BedrockBuilderManager;
 import fr.maxlego08.menu.common.utils.PluginUtils;
@@ -42,9 +42,9 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Stream;
 
-public class ZBedrockManager extends BedrockBuilderManager implements BedrockManager {
+public class ZBedrockManager extends BedrockBuilderManager implements BedrockService {
     private final MenuPlugin menuPlugin;
-    private final InventoryManager inventoryManager;
+    private final MenuService inventoryManager;
     private final Map<String, List<BedrockInventory<?,?,?>>> bedrockInventory = new HashMap<>();
     private final Map<UUID, BedrockInventory<?,?,?>> activeBedrockInventory = new HashMap<>();
     private final MetaUpdater metaUpdater;
@@ -205,7 +205,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockMan
     }
 
     @Override
-    public void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory, List<Inventory> oldInventories) {
+    public void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory, List<Menu> oldInventories) {
         if (!this.isBedrockPlayer(player)){
             this.menuPlugin.getMetaUpdater().sendMessage(player, Message.BEDROCK_OPEN_ERROR_NOT_BEDROCK_PLAYER.getMessage());
             return;
@@ -307,7 +307,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockMan
     }
 
     /**
-     * @return the name a bedrock inventory is referenced by, without its plugin, see {@link ZMenuKeys#inventoryReference(Inventory, String)}
+     * @return the name a bedrock inventory is referenced by, without its plugin, see {@link ZMenuKeys#inventoryReference(Menu, String)}
      */
     private static String reference(BedrockInventory<?, ?, ?> inventory) {
         return ZMenuKeys.inventoryReference(inventory, "bedrock");

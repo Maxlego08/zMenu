@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.pagination;
 
-import fr.maxlego08.menu.api.pagination.PaginationManager;
-import fr.maxlego08.menu.api.pagination.PaginationState;
+import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
+import fr.maxlego08.menu.api.menu.pagination.PaginationState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

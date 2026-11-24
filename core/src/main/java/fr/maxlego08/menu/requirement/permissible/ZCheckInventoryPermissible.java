@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.requirement.permissible;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.engine.ItemButton;
-import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.item.ItemStackSimilar;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -19,13 +19,13 @@ import java.util.Map;
 
 public class ZCheckInventoryPermissible extends Permissible {
     private final int slot;
-    private final MenuItemStack menuItemStack;
+    private final MenuItem menuItemStack;
     private final boolean requirePlayerItem;
     private final ItemStackSimilar itemStackSimilar;
     private final boolean isInPlayerInventory;
     private final boolean inSpigotInventory;
 
-    public ZCheckInventoryPermissible(int slot, @Nullable MenuItemStack menuItemStack, boolean requirePlayerItem, boolean isInPlayerInventory, List<Action> denyActions, List<Action> successActions, ItemStackSimilar itemStackSimilar, boolean inSpigotInventory) {
+    public ZCheckInventoryPermissible(int slot, @Nullable MenuItem menuItemStack, boolean requirePlayerItem, boolean isInPlayerInventory, List<Action> denyActions, List<Action> successActions, ItemStackSimilar itemStackSimilar, boolean inSpigotInventory) {
         super(denyActions, successActions);
         this.slot = slot;
         this.menuItemStack = menuItemStack;

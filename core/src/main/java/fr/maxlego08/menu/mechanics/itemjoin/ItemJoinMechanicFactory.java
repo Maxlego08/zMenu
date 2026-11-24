@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.mechanics.itemjoin;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.mechanic.MechanicFactory;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;

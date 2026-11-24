@@ -1,14 +1,14 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.command.Command;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
 import fr.maxlego08.menu.api.command.CommandManager;
+import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.api.utils.Loader;
 import fr.maxlego08.menu.command.VCommandManager;
 import fr.maxlego08.menu.loader.CommandLoader;
 import fr.maxlego08.menu.registry.ZRegistryManager;
@@ -175,7 +175,7 @@ public class ZCommandManager extends ZUtils implements CommandManager {
     }
 
     @Override
-    public Optional<Command> getCommand(Inventory inventory) {
+    public Optional<Command> getCommand(Menu inventory) {
         for (Command command : this.getCommands(inventory.getPlugin())) {
             if (command.inventory().equals(inventory)) {
                 return Optional.of(command);

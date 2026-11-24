@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.loader.actions;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoActionLoader;
-import fr.maxlego08.menu.api.enums.ItemVerification;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableInt;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.annotation.AutoActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.item.ItemVerification;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.requirement.actions.TakeItemAction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +26,7 @@ public class TakeItemLoader extends ActionLoader {
 
     @Override
     public @Nullable Action load(@NotNull String path, @NotNull TypedMapAccessor accessor, @NotNull File file) {
-        MenuItemStack menuItemStack;
+        MenuItem menuItemStack;
         if (accessor.contains("item")) {
             menuItemStack = this.menuPlugin.getItemStackService().load(file, (Map<String, Object>) accessor.getObject("item"));
         } else {

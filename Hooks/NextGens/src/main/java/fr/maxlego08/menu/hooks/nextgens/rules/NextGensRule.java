@@ -2,7 +2,7 @@ package fr.maxlego08.menu.hooks.nextgens.rules;
 
 import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.generators.Generator;
-import fr.maxlego08.menu.api.rules.AbstractPluginItemRule;
+import fr.maxlego08.menu.api.rule.AbstractPluginItemRule;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

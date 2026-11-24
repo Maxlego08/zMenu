@@ -2,9 +2,8 @@ package fr.maxlego08.menu.loader.container;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import fr.maxlego08.menu.inventory.setter.AnvilInventorySetter;
 import fr.maxlego08.menu.inventory.zinv.ZAnvilInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;

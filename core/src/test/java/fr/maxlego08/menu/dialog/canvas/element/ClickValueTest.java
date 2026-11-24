@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.exceptions.DialogException;
+import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.dialog.action.ZStaticOpenUrlDialogAction;
 import fr.maxlego08.menu.dialog.canvas.DialogActionRegistries;
 import org.bukkit.configuration.ConfigurationSection;

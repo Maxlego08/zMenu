@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.mechanics.onclick;
 
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.common.utils.ClickTypeParser;
-import fr.maxlego08.menu.api.mechanic.Mechanic;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.item.custom.mechanic.Mechanic;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;

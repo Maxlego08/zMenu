@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.loader.actions;
 
 import com.cryptomorin.xseries.XSound;
-import fr.maxlego08.menu.api.annotations.AutoActionLoader;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.annotation.AutoActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.sound.SoundOption;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
 import fr.maxlego08.menu.requirement.actions.SoundAction;
 import fr.maxlego08.menu.sound.ZSoundOption;
 import org.jspecify.annotations.NonNull;

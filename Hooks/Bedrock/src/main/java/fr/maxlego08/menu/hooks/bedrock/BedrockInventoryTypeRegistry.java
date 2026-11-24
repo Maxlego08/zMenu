@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
-import fr.maxlego08.menu.api.enums.bedrock.BedrockType;
+import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockInventoryTypeLoader;
 import fr.maxlego08.menu.hooks.bedrock.loader.inventory.CustomBedrockInventoryTypeLoader;
 import fr.maxlego08.menu.hooks.bedrock.loader.inventory.ModalBedrockInventoryTypeLoader;

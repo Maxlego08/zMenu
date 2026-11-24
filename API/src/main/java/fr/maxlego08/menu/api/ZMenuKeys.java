@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.api;
 
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.menu.Menu;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -98,7 +99,7 @@ public final class ZMenuKeys {
      * @param folderName the folder of zMenu it is loaded from, {@code dialogs} or {@code bedrock}
      * @return the reference
      */
-    public static @NotNull String inventoryReference(@NotNull Inventory inventory, @NotNull String folderName) {
+    public static @NotNull String inventoryReference(@NotNull Menu inventory, @NotNull String folderName) {
         File file = inventory.getFile();
         String path = Configuration.enableInventoryPaths && file != null && PLUGIN_NAME.equals(inventory.getPlugin().getName())
                 ? inventoryPath(new File(inventory.getPlugin().getDataFolder(), folderName), file) : null;

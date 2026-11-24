@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.hooks.nexo.rules;
 
 import com.nexomc.nexo.api.NexoItems;
-import fr.maxlego08.menu.api.rules.AbstractPluginItemRule;
+import fr.maxlego08.menu.api.rule.AbstractPluginItemRule;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

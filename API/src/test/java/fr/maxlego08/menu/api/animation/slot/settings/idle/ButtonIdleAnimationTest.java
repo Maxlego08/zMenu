@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.animation.slot.settings.idle;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.TestMenuItemStacks;
+import fr.maxlego08.menu.api.item.MenuItem;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ButtonIdleAnimationTest {
 
-    private static final MenuItemStack FIRST = TestMenuItemStacks.named("first");
-    private static final MenuItemStack SECOND = TestMenuItemStacks.named("second");
+    private static final MenuItem FIRST = TestMenuItemStacks.named("first");
+    private static final MenuItem SECOND = TestMenuItemStacks.named("second");
 
     @Test
     void aLoopingCycleNeverEnds() {
@@ -56,7 +56,7 @@ class ButtonIdleAnimationTest {
         ButtonIdleAnimation animation = ButtonIdleAnimation.of(List.of(FIRST, SECOND), 200, true, true);
         Random random = new Random(4);
 
-        Set<MenuItemStack> seen = new HashSet<>();
+        Set<MenuItem> seen = new HashSet<>();
         for (int turn = 0; turn < 50; turn++) {
             seen.add(animation.item(0, random));
         }

@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.utils;
 
-import fr.maxlego08.menu.api.enums.MessageType;
+import fr.maxlego08.menu.api.text.MessageType;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NonNull;
 

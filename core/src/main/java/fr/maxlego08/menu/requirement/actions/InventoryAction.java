@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.Message;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.zcore.utils.InventoryArgument;
@@ -21,14 +21,14 @@ import java.util.Optional;
 
 public class InventoryAction extends ActionHelper {
 
-    private final InventoryManager inventoryManager;
+    private final MenuService inventoryManager;
     private final TextTemplate inventory;
     private final String plugin;
     private final InventoryArgument inventoryArgument;
     private String stringPage;
     private int intPage;
 
-    public InventoryAction(InventoryManager inventoryManager, CommandManager commandManager, String inventory, String plugin, String page, List<String> arguments) {
+    public InventoryAction(MenuService inventoryManager, CommandManager commandManager, String inventory, String plugin, String page, List<String> arguments) {
         this.inventoryManager = inventoryManager;
         this.inventory = TextService.text(inventory);
         this.plugin = plugin;
@@ -56,11 +56,11 @@ public class InventoryAction extends ActionHelper {
 
         inventory.getPlugin().getScheduler().runAtEntity(player, w -> {
 
-            Inventory fromInventory = inventory.getMenuInventory();
-            List<Inventory> oldInventories = inventory.getOldInventories();
+            Menu fromInventory = inventory.getMenuInventory();
+            List<Menu> oldInventories = inventory.getOldInventories();
 
             String inventoryName = TextService.render(this.inventory, placeholders, player);
-            Optional<Inventory> optional = this.plugin == null ? this.inventoryManager.findInventory(inventoryName) : this.inventoryManager.findInventory(this.plugin + ":" + inventoryName);
+            Optional<Menu> optional = this.plugin == null ? this.inventoryManager.findInventory(inventoryName) : this.inventoryManager.findInventory(this.plugin + ":" + inventoryName);
             if (optional.isPresent()) {
 
                 int page = this.stringPage == null ? this.intPage : this.getInt(this.papi(placeholders.parse(this.stringPage), player));

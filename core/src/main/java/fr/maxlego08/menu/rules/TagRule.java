@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.rules;
 
-import fr.maxlego08.menu.api.rules.ItemRuleContext;
-import fr.maxlego08.menu.api.rules.Rule;
+import fr.maxlego08.menu.api.rule.ItemRuleContext;
+import fr.maxlego08.menu.api.rule.Rule;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.jetbrains.annotations.NotNull;

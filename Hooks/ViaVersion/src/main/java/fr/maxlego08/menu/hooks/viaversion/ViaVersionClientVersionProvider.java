@@ -2,8 +2,8 @@ package fr.maxlego08.menu.hooks.viaversion;
 
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import fr.maxlego08.menu.api.utils.version.ClientVersionProvider;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
+import fr.maxlego08.menu.api.version.ClientVersionProvider;
+import fr.maxlego08.menu.api.version.MinecraftVersion;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 

@@ -1,7 +1,6 @@
 package fr.maxlego08.menu.api.text;
 
-import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.robie.minimessageflow.*;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.format.Style;

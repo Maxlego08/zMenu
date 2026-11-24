@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.serialization;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.context.ZBuildContext;
-import fr.maxlego08.menu.api.itemstack.components.ToolComponent;
-import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableToolRule;
-import fr.maxlego08.menu.api.utils.resolvable.paper.TagKeySetResolvable;
-import fr.maxlego08.menu.api.utils.resolvable.paper.TypedKeySetResolvable;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.component.builtin.ToolComponent;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableToolRule;
+import fr.maxlego08.menu.api.resolvable.paper.TagKeySetResolvable;
+import fr.maxlego08.menu.api.resolvable.paper.TypedKeySetResolvable;
 import fr.maxlego08.menu.loader.MenuItemStackLoader;
 import fr.maxlego08.menu.test.serialization.ObjectGraphComparator;
 import io.papermc.paper.datacomponent.DataComponentTypes;
@@ -46,7 +46,7 @@ class ToolComponentTest {
         MockBukkit.unmock();
     }
 
-    private MenuItemStack load(String toolYaml) throws Exception {
+    private MenuItem load(String toolYaml) throws Exception {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.loadFromString("item:\n  material: DIAMOND_PICKAXE\n  skip-first-cache: true\n  components:\n    tool:\n      " + toolYaml.replace("\n", "\n      "));
         return new MenuItemStackLoader(plugin.getInventoryManager()).load(configuration, "item.", this.directory.resolve("item.yml").toFile());
@@ -128,7 +128,7 @@ class ToolComponentTest {
 
     @Test
     void theBuiltItemHasTheRulesInOrder() throws Exception {
-        MenuItemStack item = this.load("""
+        MenuItem item = this.load("""
                 rules:
                   - blocks: "minecraft:obsidian"
                     speed: 2.5

@@ -1,15 +1,15 @@
 package fr.maxlego08.menu.loader.permissible;
 
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoPermissibleLoader;
-import fr.maxlego08.menu.api.itemstack.ItemStackService;
-import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.annotation.AutoPermissibleLoader;
+import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.item.ItemStackService;
+import fr.maxlego08.menu.api.item.ItemStackSimilar;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.itemstack.FullSimilar;
 import fr.maxlego08.menu.requirement.permissible.ZCheckInventoryPermissible;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +22,7 @@ import java.util.Map;
 @AutoPermissibleLoader
 public class CheckInventoryLoader extends PermissibleLoader {
     private final ItemStackService itemStackService;
-    private final ButtonManager buttonManager;
+    private final ButtonService buttonManager;
 
     public CheckInventoryLoader(MenuPlugin plugin) {
         super("check-inventory");
@@ -34,7 +34,7 @@ public class CheckInventoryLoader extends PermissibleLoader {
     public @Nullable Permissible load(@NotNull String path, @NotNull TypedMapAccessor accessor, @NotNull File file) {
         int slot = accessor.getInt("slot", -1);
         if (slot == -1) return null;
-        MenuItemStack menuItemStack;
+        MenuItem menuItemStack;
         if (accessor.getObject("item") instanceof Map) {
             menuItemStack = this.itemStackService.load(file,(Map<String, Object>) accessor.getObject("item"));
         } else {

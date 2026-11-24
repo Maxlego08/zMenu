@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.common.placeholder;
 
-import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;

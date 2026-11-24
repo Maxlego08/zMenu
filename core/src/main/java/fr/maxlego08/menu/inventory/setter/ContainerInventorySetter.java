@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.inventory.setter;
 
-import fr.maxlego08.menu.api.MenuItemStack;
-import fr.maxlego08.menu.api.inventory.ContainerInventory;
-import fr.maxlego08.menu.api.pattern.Pattern;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.menu.type.ContainerInventory;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.OpenWithItem;
+import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.ClearInvType;
-import fr.maxlego08.menu.api.utils.OpenWithItem;
 import net.kyori.adventure.key.Key;
 import org.bukkit.event.inventory.InventoryType;
 
@@ -21,7 +21,7 @@ public interface ContainerInventorySetter extends ContainerInventory {
 
     void setCancelItemPickup(boolean ItemPickupDisabled);
 
-    void setFillItemStack(MenuItemStack fillItemStack);
+    void setFillItemStack(MenuItem fillItemStack);
 
     void setFillItemUseCache(boolean fillItemUseCache);
 

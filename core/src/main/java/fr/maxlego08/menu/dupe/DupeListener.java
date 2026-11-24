@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.dupe;
 
-import fr.maxlego08.menu.api.dupe.DupeItem;
-import fr.maxlego08.menu.api.dupe.DupeManager;
+import fr.maxlego08.menu.api.item.dupe.DupeItem;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;

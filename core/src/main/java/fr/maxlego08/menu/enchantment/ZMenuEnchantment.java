@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.enchantment;
 
-import fr.maxlego08.menu.api.enchantment.MenuEnchantment;
+import fr.maxlego08.menu.api.item.enchantment.MenuEnchantment;
 import org.bukkit.enchantments.Enchantment;
 import org.jetbrains.annotations.NotNull;
 

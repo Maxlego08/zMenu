@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.animation.compile;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.AnimationContext;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
 import fr.maxlego08.menu.api.animation.slot.settings.AnimationAnchor;
@@ -9,6 +8,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationGroup;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.item.AnimationKeyframe;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.sound.SoundOption;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -241,9 +241,9 @@ public final class AnimationCompiler {
         keyframesBySlot.forEach((slot, keyframes) -> {
             keyframes.sort(Comparator.comparingLong(SlotKeyframe::time));
 
-            TreeMap<Integer, MenuItemStack> shown = new TreeMap<>();
+            TreeMap<Integer, MenuItem> shown = new TreeMap<>();
             Map<Integer, Boolean> shownUseCache = new TreeMap<>();
-            MenuItemStack displayed = null;
+            MenuItem displayed = null;
             long coverStart = 0;
             Long reveal = revealTimes.get(slot);
 
@@ -261,7 +261,7 @@ public final class AnimationCompiler {
                 if (index + 1 < keyframes.size() && keyframes.get(index + 1).time() == keyframe.time()) continue;
 
                 Integer topOwner = shown.isEmpty() ? null : shown.lastKey();
-                MenuItemStack top = topOwner == null ? null : shown.get(topOwner);
+                MenuItem top = topOwner == null ? null : shown.get(topOwner);
                 if (top == displayed) continue;
 
                 if (top != null) {
@@ -304,7 +304,7 @@ public final class AnimationCompiler {
      * A keyframe of one temporary item, applied to one slot. {@code owner} is the position of the
      * item in the configuration, which decides who wins when two of them cover the same slot.
      */
-    private record SlotKeyframe(long time, int owner, MenuItemStack item, SoundOption sound, boolean useCache) {
+    private record SlotKeyframe(long time, int owner, MenuItem item, SoundOption sound, boolean useCache) {
     }
 
     /**
@@ -318,7 +318,7 @@ public final class AnimationCompiler {
         for (AnimationKeyframe keyframe : temporaryItem.frames()) {
             if (!keyframe.isRemoval() && !context.roll(keyframe.chance())) continue;
 
-            MenuItemStack item = keyframe.choices().isEmpty() ? keyframe.item() : context.pick(keyframe.choices());
+            MenuItem item = keyframe.choices().isEmpty() ? keyframe.item() : context.pick(keyframe.choices());
             frames.add(new ResolvedKeyframe(timing.resolve(keyframe.at()), item, keyframe.sound()));
         }
         if (frames.isEmpty()) return frames;
@@ -332,7 +332,7 @@ public final class AnimationCompiler {
         return frames;
     }
 
-    private record ResolvedKeyframe(long time, MenuItemStack item, SoundOption sound) {
+    private record ResolvedKeyframe(long time, MenuItem item, SoundOption sound) {
     }
 
     /**

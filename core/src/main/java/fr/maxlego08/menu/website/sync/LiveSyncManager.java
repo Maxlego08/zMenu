@@ -6,10 +6,10 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
@@ -1093,7 +1093,7 @@ public class LiveSyncManager extends ZUtils {
     private void reloadOnMainThread(String fileName, String subPath, File target, File backup, String hash, String openFor) {
         String label = subPath.isEmpty() ? fileName : subPath + "/" + fileName;
         this.plugin.getScheduler().runNextTick(w -> {
-            InventoryManager inventoryManager = this.plugin.getInventoryManager();
+            MenuService inventoryManager = this.plugin.getInventoryManager();
             YamlFileCache.invalidateCache(target.toPath());
 
             boolean applied;
@@ -1101,9 +1101,9 @@ public class LiveSyncManager extends ZUtils {
                 // zMenu's registry is keyed by bare file name (no path), so resolve by the actual TARGET
                 // file - a bare-name lookup could return a same-named inventory from another folder and
                 // reload the wrong file.
-                Optional<Inventory> existing = this.findInventoryByFile(inventoryManager, target);
+                Optional<Menu> existing = this.findInventoryByFile(inventoryManager, target);
                 if (existing.isPresent()) {
-                    Inventory inventory = existing.get();
+                    Menu inventory = existing.get();
                     this.plugin.getVInventoryManager().close(v -> {
                         InventoryDefault inventoryDefault = (InventoryDefault) v;
                         return !inventoryDefault.isClose() && inventoryDefault.getMenuInventory().equals(inventory);
@@ -1150,7 +1150,7 @@ public class LiveSyncManager extends ZUtils {
      * @param label            The human-readable path/name, for logging.
      * @param playerName       The exact name of the player to open it for.
      */
-    private void openForPlayer(InventoryManager inventoryManager, File target, String label, String playerName) {
+    private void openForPlayer(MenuService inventoryManager, File target, String label, String playerName) {
         Player player = Bukkit.getPlayerExact(playerName);
         if (player == null || !player.isOnline()) {
             this.warning("Could not open '" + label + "': " + playerName + " is not online.");
@@ -1158,13 +1158,13 @@ public class LiveSyncManager extends ZUtils {
             return;
         }
 
-        Optional<Inventory> optional = this.findInventoryByFile(inventoryManager, target);
+        Optional<Menu> optional = this.findInventoryByFile(inventoryManager, target);
         if (optional.isEmpty()) {
             this.warning("Could not open '" + label + "' for " + player.getName() + ": the inventory is not loaded.");
             return;
         }
 
-        Inventory inventory = optional.get();
+        Menu inventory = optional.get();
         // Folia: anything touching a player must run on that player's region thread (the reload itself
         // runs on the global one).
         this.plugin.getScheduler().runAtEntity(player, w -> {
@@ -1185,9 +1185,9 @@ public class LiveSyncManager extends ZUtils {
      * Find the loaded inventory whose backing file is exactly {@code target} (canonical comparison),
      * regardless of its name - zMenu indexes by bare file name, which is ambiguous across subfolders.
      */
-    private Optional<Inventory> findInventoryByFile(InventoryManager inventoryManager, File target) {
+    private Optional<Menu> findInventoryByFile(MenuService inventoryManager, File target) {
         File canonicalTarget = this.canonical(target);
-        for (Inventory inventory : inventoryManager.getInventories()) {
+        for (Menu inventory : inventoryManager.getInventories()) {
             File file = inventory.getFile();
             if (file != null && this.canonical(file).equals(canonicalTarget)) {
                 return Optional.of(inventory);
@@ -1203,14 +1203,14 @@ public class LiveSyncManager extends ZUtils {
      * @param target           The target file.
      * @param backup           The backup file.
      */
-    private void rollback(InventoryManager inventoryManager, File target, File backup) {
+    private void rollback(MenuService inventoryManager, File target, File backup) {
         try {
             if (!backup.exists()) {
                 return;
             }
             Files.copy(backup.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
             YamlFileCache.invalidateCache(target.toPath());
-            Optional<Inventory> old = this.findInventoryByFile(inventoryManager, target);
+            Optional<Menu> old = this.findInventoryByFile(inventoryManager, target);
             if (old.isPresent()) {
                 inventoryManager.reloadInventory(old.get());
             } else {

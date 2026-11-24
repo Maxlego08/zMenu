@@ -1,14 +1,14 @@
 package fr.maxlego08.menu.dialog.canvas.widget;
 
-import fr.maxlego08.menu.api.ButtonManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.dialog.canvas.element.ConditionalElement;
 import fr.maxlego08.menu.dialog.canvas.element.ElementSections;
@@ -317,7 +317,7 @@ public final class WidgetLoaders {
             }
             String path = section.getCurrentPath();
             File file = new File(source);
-            ButtonManager buttonManager = plugin.getButtonManager();
+            ButtonService buttonManager = plugin.getButtonManager();
             List<Action> actions;
             List<Requirement> clickRequirements;
             try {

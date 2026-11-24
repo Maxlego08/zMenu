@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.button.buttons;
 
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.SwitchButton;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
+import fr.maxlego08.menu.api.button.type.SwitchButton;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.option.SwitchCaseButton;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.Placeholder;
-import fr.maxlego08.menu.api.utils.SwitchCaseButton;
 import fr.robie.minimessageflow.TextTemplate;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;

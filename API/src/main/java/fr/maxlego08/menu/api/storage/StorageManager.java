@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.storage;
 
-import fr.maxlego08.menu.api.players.inventory.InventoryPlayer;
+import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

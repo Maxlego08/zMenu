@@ -1,14 +1,14 @@
 package fr.maxlego08.menu.loader.permissible;
 
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.annotations.AutoPermissibleLoader;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.annotation.AutoPermissibleLoader;
+import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.enums.ItemSource;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.item.ItemSource;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.maxlego08.menu.api.rules.Rule;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
+import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.registry.ZRuleLoaderRegistry;
 import fr.maxlego08.menu.requirement.permissible.ZRulePermissible;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -24,9 +24,9 @@ import java.util.stream.Collectors;
 @AutoPermissibleLoader
 public class RulePermissibleLoader extends PermissibleLoader {
 
-    private final ButtonManager buttonManager;
+    private final ButtonService buttonManager;
 
-    public RulePermissibleLoader(ButtonManager buttonManager) {
+    public RulePermissibleLoader(ButtonService buttonManager) {
         super("item-rule");
         this.buttonManager = buttonManager;
     }

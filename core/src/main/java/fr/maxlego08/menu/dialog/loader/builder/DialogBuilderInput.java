@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.dialog.loader.builder;
 
-import fr.maxlego08.menu.api.button.dialogs.InputButton;
-import fr.maxlego08.menu.api.enums.dialog.DialogInputType;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.dialog.button.InputButton;
+import fr.maxlego08.menu.api.dialog.DialogInputType;
+import fr.maxlego08.menu.api.text.Placeholders;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;

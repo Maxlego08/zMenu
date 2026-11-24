@@ -3,10 +3,10 @@ package fr.maxlego08.menu.inventory;
 import com.sun.nio.file.ExtendedWatchEventModifier;
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -132,7 +132,7 @@ public class InventoryHotReload {
 
         // The inventories loaded at startup or by /zm reload are already up to date
         this.handledVersions.clear();
-        for (Inventory inventory : this.plugin.getInventoryManager().getInventories(this.plugin)) {
+        for (Menu inventory : this.plugin.getInventoryManager().getInventories(this.plugin)) {
             File file = inventory.getFile();
             if (file == null) continue;
             Path path = normalize(file.toPath());
@@ -465,7 +465,7 @@ public class InventoryHotReload {
         }
         this.handledVersions.put(normalized, version);
 
-        Optional<Inventory> optional = this.findInventoryByFile(path);
+        Optional<Menu> optional = this.findInventoryByFile(path);
         Logger.info(PREFIX + "Change detected on " + fileName + ", " + (optional.isPresent() ? "reloading" : "loading") + " the inventory...", Logger.LogType.INFO);
 
         // Do not unload a working inventory because of a YAML error, the file is probably being edited
@@ -476,7 +476,7 @@ public class InventoryHotReload {
             return;
         }
 
-        InventoryManager inventoryManager = this.plugin.getInventoryManager();
+        MenuService inventoryManager = this.plugin.getInventoryManager();
         YamlFileCache.invalidateCache(path);
         optional.ifPresent(inventory -> YamlFileCache.invalidateCache(inventory.getFile().toPath()));
         // A previous version of the file may be waiting for a load requirement, it must not be loaded later
@@ -485,7 +485,7 @@ public class InventoryHotReload {
         }
 
         long start = System.currentTimeMillis();
-        Inventory newInventory;
+        Menu newInventory;
         try {
             // The new version is loaded before removing the old one, so the old one stays loaded if it fails
             newInventory = inventoryManager.loadInventory(this.plugin, path.toFile());
@@ -505,7 +505,7 @@ public class InventoryHotReload {
         }
 
         if (optional.isPresent()) {
-            Inventory oldInventory = optional.get();
+            Menu oldInventory = optional.get();
             inventoryManager.deleteInventory(oldInventory);
             if (newInventory != null) {
                 int viewers = this.reopenInventory(oldInventory, newInventory);
@@ -526,7 +526,7 @@ public class InventoryHotReload {
      */
     private void removeDeletedInventories(Path path) {
         Path target = normalize(path);
-        InventoryManager inventoryManager = this.plugin.getInventoryManager();
+        MenuService inventoryManager = this.plugin.getInventoryManager();
 
         this.handledVersions.keySet().removeIf(handledPath -> handledPath.startsWith(target) && !Files.exists(handledPath));
         if (inventoryManager instanceof ZInventoryManager zInventoryManager) {
@@ -534,8 +534,8 @@ public class InventoryHotReload {
         }
 
         int removed = 0;
-        List<Inventory> inventories = new ArrayList<>(inventoryManager.getInventories(this.plugin));
-        for (Inventory inventory : inventories) {
+        List<Menu> inventories = new ArrayList<>(inventoryManager.getInventories(this.plugin));
+        for (Menu inventory : inventories) {
             File file = inventory.getFile();
             if (file == null || file.exists()) continue;
 
@@ -560,8 +560,8 @@ public class InventoryHotReload {
      *
      * @return the number of players viewing the old inventory
      */
-    private int reopenInventory(Inventory oldInventory, Inventory newInventory) {
-        InventoryManager inventoryManager = this.plugin.getInventoryManager();
+    private int reopenInventory(Menu oldInventory, Menu newInventory) {
+        MenuService inventoryManager = this.plugin.getInventoryManager();
         int viewers = 0;
         for (Player player : Bukkit.getOnlinePlayers()) {
             // On Folia the open inventory of a player can only be read from its own thread, the count is only for the log
@@ -573,7 +573,7 @@ public class InventoryHotReload {
                     return;
                 }
 
-                List<Inventory> oldInventories = inventoryDefault.getOldInventories();
+                List<Menu> oldInventories = inventoryDefault.getOldInventories();
                 if (oldInventories.contains(oldInventory)) {
                     try {
                         oldInventories.replaceAll(inventory -> inventory.equals(oldInventory) ? newInventory : inventory);
@@ -583,7 +583,7 @@ public class InventoryHotReload {
 
                 if (!oldInventory.equals(inventoryDefault.getMenuInventory())) return;
 
-                List<Inventory> previousInventories = new ArrayList<>(oldInventories);
+                List<Menu> previousInventories = new ArrayList<>(oldInventories);
                 previousInventories.replaceAll(inventory -> inventory.equals(oldInventory) ? newInventory : inventory);
                 debug("Reopening " + newInventory.getFileName() + " for " + player.getName() + " on page " + inventoryDefault.getPage());
                 inventoryManager.openInventory(player, newInventory, Math.max(1, inventoryDefault.getPage()), previousInventories);
@@ -602,7 +602,7 @@ public class InventoryHotReload {
         }
     }
 
-    private void closeInventory(Inventory inventory) {
+    private void closeInventory(Menu inventory) {
         this.plugin.getVInventoryManager().close(v -> v instanceof InventoryDefault inventoryDefault && !inventoryDefault.isClose() && inventory.equals(inventoryDefault.getMenuInventory()));
     }
 
@@ -610,9 +610,9 @@ public class InventoryHotReload {
      * Find the zMenu inventory loaded from this file. Inventories are indexed by file name, which is
      * ambiguous across subfolders, so the comparison is done on the path.
      */
-    private Optional<Inventory> findInventoryByFile(Path path) {
+    private Optional<Menu> findInventoryByFile(Path path) {
         Path target = normalize(path);
-        for (Inventory inventory : this.plugin.getInventoryManager().getInventories(this.plugin)) {
+        for (Menu inventory : this.plugin.getInventoryManager().getInventories(this.plugin)) {
             File file = inventory.getFile();
             if (file != null && normalize(file.toPath()).equals(target)) {
                 return Optional.of(inventory);

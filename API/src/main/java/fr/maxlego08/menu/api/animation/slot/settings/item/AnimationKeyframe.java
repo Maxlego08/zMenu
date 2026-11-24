@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.animation.slot.settings.item;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.settings.AnimationAnchor;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.sound.SoundOption;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -21,13 +21,13 @@ import java.util.List;
  * @param choices the items to pick from, one of which is displayed; when it is not empty it is used
  *                instead of {@code item}
  */
-public record AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItemStack item, @Nullable SoundOption sound, float chance, @NotNull List<ItemChoice> choices) {
+public record AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItem item, @Nullable SoundOption sound, float chance, @NotNull List<ItemChoice> choices) {
 
-    public AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItemStack item, @Nullable SoundOption sound, float chance) {
+    public AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItem item, @Nullable SoundOption sound, float chance) {
         this(at, item, sound, chance, List.of());
     }
 
-    public AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItemStack item, @Nullable SoundOption sound) {
+    public AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItem item, @Nullable SoundOption sound) {
         this(at, item, sound, 100, List.of());
     }
 

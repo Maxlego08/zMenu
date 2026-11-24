@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.command.commands.dialogs;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.DialogManager;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.dialogs.body.DialogCanvasBody;
-import fr.maxlego08.menu.api.button.dialogs.BodyButton;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
+import fr.maxlego08.menu.api.dialog.button.BodyButton;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.GeneratedPack;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
@@ -49,7 +49,7 @@ public class CommandDialogCanvas extends SubCommand<ZMenuPlugin> {
         int dialogs = 0;
         int canvases = 0;
         int staticCanvases = 0;
-        DialogManager dialogManager = this.plugin.getDialogManager();
+        DialogService dialogManager = this.plugin.getDialogManager();
         if (dialogManager != null) {
             for (DialogInventory dialog : dialogManager.getDialogs()) {
                 int before = canvases;

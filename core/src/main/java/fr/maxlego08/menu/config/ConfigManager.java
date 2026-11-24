@@ -8,8 +8,9 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.annotation.ConfigOption;
 import fr.maxlego08.menu.api.configuration.annotation.ConfigUpdate;
 import fr.maxlego08.menu.api.configuration.dialog.ConfigDialogBuilder;
-import fr.maxlego08.menu.api.enums.dialog.DialogInputType;
-import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
+import fr.maxlego08.menu.api.dialog.DialogInputType;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
 import fr.maxlego08.menu.meta.ComponentMeta;
 import fr.maxlego08.menu.dialog.ZDialogInventoryDeveloper;
 import fr.maxlego08.menu.dialog.action.ZConfigManagerCustomDialogAction;
@@ -190,7 +191,7 @@ public class ConfigManager implements ConfigManagerInt {
                     player,
                     this.paperComponent,
                     this.menuPlugin.getInventoryManager().getFakeInventory(),
-                    new fr.maxlego08.menu.api.utils.Placeholders()
+                    new Placeholders()
             );
 
             if (dialog != null) {

@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.loader.actions;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
-import fr.maxlego08.menu.api.DialogManager;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.requirement.actions.DialogAction;
 import org.jspecify.annotations.NonNull;
 
@@ -13,9 +13,9 @@ import java.util.List;
 
 public class DialogLoader extends ActionLoader {
     private final ZMenuPlugin plugin;
-    private final DialogManager dialogManager;
+    private final DialogService dialogManager;
 
-    public DialogLoader(ZMenuPlugin plugin, DialogManager dialogManager) {
+    public DialogLoader(ZMenuPlugin plugin, DialogService dialogManager) {
         super("dialog");
         this.plugin = plugin;
         this.dialogManager = dialogManager;

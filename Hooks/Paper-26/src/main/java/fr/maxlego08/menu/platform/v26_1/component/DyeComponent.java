@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.platform.v26_1.component;
 
-import fr.maxlego08.menu.api.context.BuildContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableEnum;
+import fr.maxlego08.menu.api.item.BuildContext;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.DyeColor;
 import org.bukkit.entity.Player;

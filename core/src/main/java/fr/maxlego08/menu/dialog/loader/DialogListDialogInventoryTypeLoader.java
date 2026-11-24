@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.dialog.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
-import fr.maxlego08.menu.api.utils.record.dialogs.DialogListBackButton;
-import fr.maxlego08.menu.api.utils.record.dialogs.DialogListEntry;
+import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
+import fr.maxlego08.menu.api.dialog.option.DialogListBackButton;
+import fr.maxlego08.menu.api.dialog.option.DialogListEntry;
 import fr.maxlego08.menu.dialog.inventory.ZDialogListDialogInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.NamespacedKey;

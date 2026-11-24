@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.loader.actions;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoActionLoader;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.annotation.AutoActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.requirement.actions.SetItemAction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +34,7 @@ public class SetItemActionLoader extends ActionLoader {
             slots = Collections.singletonList(slot);
         }
         boolean inPlayerInventory = accessor.getBoolean("in-player-inventory", false);
-        MenuItemStack menuItemStack;
+        MenuItem menuItemStack;
         if (accessor.contains("item")) {
             menuItemStack = this.menuPlugin.getItemStackService().load(file, (java.util.Map<String, Object>) accessor.getObject("item"));
         } else {

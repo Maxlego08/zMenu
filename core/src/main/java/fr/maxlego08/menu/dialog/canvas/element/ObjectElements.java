@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
+import fr.maxlego08.menu.api.version.MinecraftVersion;
 import org.jetbrains.annotations.NotNull;
 
 /**

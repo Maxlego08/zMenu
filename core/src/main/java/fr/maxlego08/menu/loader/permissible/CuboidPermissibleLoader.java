@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.loader.permissible;
 
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.annotations.AutoPermissibleLoader;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.annotation.AutoPermissibleLoader;
+import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
-import fr.maxlego08.menu.api.utils.cuboid.Cuboid;
-import fr.maxlego08.menu.api.utils.cuboid.Region;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
+import fr.maxlego08.menu.api.menu.region.Cuboid;
+import fr.maxlego08.menu.api.menu.region.Region;
 import fr.maxlego08.menu.requirement.permissible.ZCuboidPermissible;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -20,9 +20,9 @@ import java.util.List;
 @AutoPermissibleLoader
 public class CuboidPermissibleLoader extends PermissibleLoader {
 
-    private final ButtonManager buttonManager;
+    private final ButtonService buttonManager;
 
-    public CuboidPermissibleLoader(ButtonManager buttonManager) {
+    public CuboidPermissibleLoader(ButtonService buttonManager) {
         super("cuboid");
         this.buttonManager = buttonManager;
     }

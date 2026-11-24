@@ -1,14 +1,14 @@
 package fr.maxlego08.menu.platform.v26_3.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.platform.v26_3.component.SignTextComponent;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableDyeColor;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
-import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableComponent;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableDyeColor;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableComponent;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.SignText;

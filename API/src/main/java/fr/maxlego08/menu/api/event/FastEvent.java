@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.api.event;
 
-import fr.maxlego08.menu.api.event.events.ButtonLoadEvent;
-import fr.maxlego08.menu.api.event.events.InventoryLoadEvent;
-import fr.maxlego08.menu.api.event.events.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.event.ButtonLoadEvent;
+import fr.maxlego08.menu.api.event.InventoryLoadEvent;
+import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
 import org.jetbrains.annotations.NotNull;
 
 /**

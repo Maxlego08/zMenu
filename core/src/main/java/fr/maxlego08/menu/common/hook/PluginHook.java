@@ -3,8 +3,8 @@ package fr.maxlego08.menu.common.hook;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * An integration with another plugin, found by its {@link fr.maxlego08.menu.api.annotations.AutoHook} annotation
- * (with {@link fr.maxlego08.menu.api.annotations.RequiresPlugin} for the plugin it needs) and run by zMenu at each
+ * An integration with another plugin, found by its {@link fr.maxlego08.menu.api.annotation.AutoHook} annotation
+ * (with {@link fr.maxlego08.menu.api.annotation.RequiresPlugin} for the plugin it needs) and run by zMenu at each
  * {@link HookPhase}.
  * A phase is only run when {@link #isAvailable(HookPhase)} is true; a failing phase is logged and the hook skipped
  * for that phase.

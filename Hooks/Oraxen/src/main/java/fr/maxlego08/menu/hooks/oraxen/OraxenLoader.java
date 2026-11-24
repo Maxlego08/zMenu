@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.hooks.oraxen;
 
-import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
+import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
+import fr.maxlego08.menu.api.item.MaterialLoader;
 import io.th0rgal.oraxen.api.OraxenItems;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;

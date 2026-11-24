@@ -1,22 +1,22 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.ButtonManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.pattern.ActionPattern;
+import fr.maxlego08.menu.api.button.ButtonLoader;
+import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.api.requirement.Permissible;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.rules.loader.RuleLoader;
-import fr.maxlego08.menu.api.utils.Loader;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.rule.RuleLoader;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.loader.RequirementLoader;
 import fr.maxlego08.menu.loader.ZButtonLoader;
@@ -33,7 +33,7 @@ import org.jspecify.annotations.NonNull;
 import java.io.File;
 import java.util.*;
 
-public class ZButtonManager extends ZUtils implements ButtonManager {
+public class ZButtonManager extends ZUtils implements ButtonService {
 
     private final ZMenuPlugin plugin;
 

@@ -1,15 +1,15 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.animation.slot.Animation;
 import fr.maxlego08.menu.api.animation.slot.AnimationManager;
+import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
 import fr.maxlego08.menu.api.animation.slot.order.SpiralSlotAnimation;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationGroup;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
-import fr.maxlego08.menu.api.event.events.InventoryLoadEvent;
-import fr.maxlego08.menu.api.loader.animation.slot.SlotAnimationLoader;
+import fr.maxlego08.menu.api.event.InventoryLoadEvent;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.api.registry.Registries;
@@ -35,7 +35,7 @@ public class InventoryRegistryTest {
     private static ZMenuPlugin plugin;
     private static final List<String> loaded = new ArrayList<>();
 
-    private InventoryManager inventoryManager;
+    private MenuService inventoryManager;
     private final List<File> created = new ArrayList<>();
 
     @BeforeAll
@@ -84,8 +84,8 @@ public class InventoryRegistryTest {
         this.inventoryManager.loadInventories();
     }
 
-    private ReloadableRegistry<Inventory> registry() {
-        return (ReloadableRegistry<Inventory>) this.inventoryManager.getRegistries().registry(Registries.INVENTORY);
+    private ReloadableRegistry<Menu> registry() {
+        return (ReloadableRegistry<Menu>) this.inventoryManager.getRegistries().registry(Registries.INVENTORY);
     }
 
     @Test
@@ -93,7 +93,7 @@ public class InventoryRegistryTest {
         this.write("registry_a", menu("A1"));
         this.write("registry_b", menu("B1"));
         this.reload();
-        Inventory firstA = this.inventoryManager.findInventory("registry_a").orElseThrow();
+        Menu firstA = this.inventoryManager.findInventory("registry_a").orElseThrow();
 
         this.write("registry_a", "size: [\n");
         this.write("registry_b", menu("B2"));
@@ -170,7 +170,7 @@ public class InventoryRegistryTest {
     public void namesWrittenByUsersAreFoundThroughTheKeys() throws IOException {
         this.write("Registry_Legacy", menu("Legacy"));
         this.reload();
-        Inventory inventory = this.inventoryManager.getInventory(Key.key("zmenu", "registry_legacy")).orElseThrow();
+        Menu inventory = this.inventoryManager.getInventory(Key.key("zmenu", "registry_legacy")).orElseThrow();
 
         assertEquals("Registry_Legacy", inventory.getFileName());
         assertSame(inventory, this.inventoryManager.findInventory("registry_legacy").orElseThrow());
@@ -189,7 +189,7 @@ public class InventoryRegistryTest {
         this.write("registry_single", menu("S1"));
         this.reload();
         long generation = this.registry().generation();
-        Inventory first = this.inventoryManager.findInventory("registry_single").orElseThrow();
+        Menu first = this.inventoryManager.findInventory("registry_single").orElseThrow();
 
         this.write("registry_single", menu("S2"));
         YamlFileCache.clearCache();
@@ -200,7 +200,7 @@ public class InventoryRegistryTest {
 
         this.write("registry_single", "size: [\n");
         YamlFileCache.clearCache();
-        Inventory second = this.inventoryManager.findInventory("registry_single").orElseThrow();
+        Menu second = this.inventoryManager.findInventory("registry_single").orElseThrow();
         this.inventoryManager.reloadInventory(second);
         assertSame(second, this.inventoryManager.findInventory("registry_single").orElseThrow(), "a broken single reload keeps the menu");
 

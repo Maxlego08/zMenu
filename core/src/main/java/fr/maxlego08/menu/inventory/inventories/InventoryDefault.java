@@ -4,9 +4,8 @@ import fr.maxlego08.menu.animation.compile.AnimationCompiler;
 import fr.maxlego08.menu.animation.compile.AnimationStep;
 import fr.maxlego08.menu.animation.compile.CompiledAnimation;
 import fr.maxlego08.menu.animation.compile.StepAction;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.animation.slot.*;
 import fr.maxlego08.menu.api.animation.slot.settings.AnimationVariant;
 import fr.maxlego08.menu.api.animation.slot.settings.ButtonAnimationSettings;
@@ -16,23 +15,24 @@ import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.IdleFrame;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.engine.InventoryResult;
-import fr.maxlego08.menu.api.engine.ItemButton;
-import fr.maxlego08.menu.api.engine.OpenCause;
-import fr.maxlego08.menu.api.event.events.AnimationEndEvent;
-import fr.maxlego08.menu.api.event.events.AnimationStartEvent;
-import fr.maxlego08.menu.api.exceptions.InventoryOpenException;
-import fr.maxlego08.menu.api.inventory.ChestInventory;
-import fr.maxlego08.menu.api.inventory.ContainerInventory;
-import fr.maxlego08.menu.api.pattern.Pattern;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.engine.InventoryResult;
+import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.engine.OpenCause;
+import fr.maxlego08.menu.api.event.AnimationEndEvent;
+import fr.maxlego08.menu.api.event.AnimationStartEvent;
+import fr.maxlego08.menu.api.exception.InventoryOpenException;
+import fr.maxlego08.menu.api.menu.type.ChestInventory;
+import fr.maxlego08.menu.api.menu.type.ContainerInventory;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.inventory.VInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
@@ -86,8 +86,8 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     private volatile RunningAnimation runningAnimation;
     private volatile Placeholders openPlaceholders = new Placeholders();
     private PerformanceDebug perfDebug;
-    private Inventory inventory;
-    private List<Inventory> oldInventories = new ArrayList<>();
+    private Menu inventory;
+    private List<Menu> oldInventories = new ArrayList<>();
     private List<Button> buttons = Collections.emptyList();
     private int maxPage = 1;
     private boolean openAsync = false;
@@ -97,7 +97,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     @Override
     public InventoryResult openInventory(MenuPlugin main, Player player, int page, Object... args) throws InventoryOpenException {
 
-        this.inventory = (Inventory) args[0];
+        this.inventory = (Menu) args[0];
         this.perfDebug = PerformanceDebug.create("inventory:" + this.inventory.getFileName());
 
         this.perfDebug.start("openInventory.permissionCheck");
@@ -189,7 +189,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
                 // Display fill items
                 this.perfDebug.start("openInventory.fillItems");
-                MenuItemStack fillItemStack = containerInventory.getFillItemStack();
+                MenuItem fillItemStack = containerInventory.getFillItemStack();
                 if (fillItemStack != null) {
                     ItemStack builtItem = fillItemStack.build(player, containerInventory.isFillItemUseCache());
                     if (builtItem != null) {
@@ -1142,7 +1142,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
                 this.slotsOwnedByAnimation.remove(slot);
             }
             case SET -> {
-                MenuItemStack itemStack = step.item();
+                MenuItem itemStack = step.item();
                 if (itemStack != null && slotAsDrawn) {
                     ItemStack built = itemStack.build(this.getTargetPlayer(), step.useCache(), this.openPlaceholders);
                     ItemStack protectedItem = running != null
@@ -1252,12 +1252,12 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     }
 
     @Override
-    public Inventory getMenuInventory() {
+    public Menu getMenuInventory() {
         return this.inventory;
     }
 
     @Override
-    public @NonNull List<Inventory> getOldInventories() {
+    public @NonNull List<Menu> getOldInventories() {
         return this.oldInventories == null ? new ArrayList<>() : this.oldInventories;
     }
 
@@ -1315,7 +1315,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             return false;
         }
 
-        if (targetPlayer == this.player && button.getItemStack() instanceof MenuItemStack menuItemStack && BUILDS_CONFIGURED_TEXT.get(button.getClass())) {
+        if (targetPlayer == this.player && button.getItemStack() instanceof MenuItem menuItemStack && BUILDS_CONFIGURED_TEXT.get(button.getClass())) {
             return this.renderMetaUpdates(menuItemStack, this.plugin.getMetaUpdater(), itemStack, itemMeta, refreshLore, refreshName, slot,
                     placeholders);
         }
@@ -1344,7 +1344,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
      *
      * @return whether the item changed and must be set again
      */
-    private boolean renderMetaUpdates(MenuItemStack menuItemStack, MetaUpdater metaUpdater, ItemStack itemStack, ItemMeta itemMeta,
+    private boolean renderMetaUpdates(MenuItem menuItemStack, MetaUpdater metaUpdater, ItemStack itemStack, ItemMeta itemMeta,
                                       boolean refreshLore, boolean refreshName, int slot, Placeholders placeholders) {
         Values values = placeholders.values();
         if (!values.remembersRenders()) {
@@ -1411,12 +1411,12 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         }
     }
 
-    private List<Inventory> extractOldInventories(Object[] args) {
+    private List<Menu> extractOldInventories(Object[] args) {
         if (args.length < 2 || !(args[1] instanceof List<?> inventories)) {
             return new ArrayList<>();
         }
         @SuppressWarnings("unchecked")
-        List<Inventory> castedInventories = (List<Inventory>) inventories;
+        List<Menu> castedInventories = (List<Menu>) inventories;
         return new ArrayList<>(castedInventories);
     }
 

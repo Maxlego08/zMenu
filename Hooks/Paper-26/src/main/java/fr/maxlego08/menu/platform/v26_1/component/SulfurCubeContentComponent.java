@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.platform.v26_1.component;
 
-import fr.maxlego08.menu.api.MenuItemStack;
-import fr.maxlego08.menu.api.context.BuildContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
+import fr.maxlego08.menu.api.item.BuildContext;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItem;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.SulfurCubeContent;
 import org.bukkit.entity.Player;
@@ -12,13 +12,13 @@ import org.jetbrains.annotations.Nullable;
 
 public class SulfurCubeContentComponent extends ItemComponent {
 
-    private final @NotNull MenuItemStack menuItemStack;
+    private final @NotNull MenuItem menuItemStack;
 
-    public SulfurCubeContentComponent(@NotNull MenuItemStack menuItemStack) {
+    public SulfurCubeContentComponent(@NotNull MenuItem menuItemStack) {
         this.menuItemStack = menuItemStack;
     }
 
-    public @NotNull MenuItemStack getMenuItemStack() {
+    public @NotNull MenuItem getMenuItemStack() {
         return this.menuItemStack;
     }
 

@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.animation.compile;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayMode;
 import fr.maxlego08.menu.api.animation.slot.TestMenuItemStacks;
 import fr.maxlego08.menu.api.animation.slot.TestSounds;
@@ -10,6 +9,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationGroup;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.item.AnimationKeyframe;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
+import fr.maxlego08.menu.api.item.MenuItem;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class KeyframeCompilerTest {
 
     private static final int SIZE = 27;
-    private static final MenuItemStack WHITE = TestMenuItemStacks.named("white");
-    private static final MenuItemStack RED = TestMenuItemStacks.named("red");
+    private static final MenuItem WHITE = TestMenuItemStacks.named("white");
+    private static final MenuItem RED = TestMenuItemStacks.named("red");
 
     @Test
     void everyKeyframeChangesTheDisplayedItem() {
@@ -122,7 +122,7 @@ class KeyframeCompilerTest {
         assertNull(stepOn(steps, 0, 22).sound());
     }
 
-    private static AnimationKeyframe frame(AnimationAnchor at, MenuItemStack item) {
+    private static AnimationKeyframe frame(AnimationAnchor at, MenuItem item) {
         return new AnimationKeyframe(at, item, null);
     }
 

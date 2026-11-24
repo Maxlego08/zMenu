@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.dialog.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.button.buttons.dialogs.inputs.VanillaDialogInput;
-import fr.maxlego08.menu.api.button.dialogs.InputButton;
-import fr.maxlego08.menu.api.context.DialogRenderContext;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
+import fr.maxlego08.menu.api.dialog.button.input.VanillaDialogInput;
+import fr.maxlego08.menu.api.dialog.button.InputButton;
+import fr.maxlego08.menu.api.dialog.DialogRenderContext;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.robie.minimessageflow.TextTemplate;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import org.jspecify.annotations.NonNull;

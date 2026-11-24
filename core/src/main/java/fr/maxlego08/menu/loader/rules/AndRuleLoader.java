@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.loader.rules;
 
-import fr.maxlego08.menu.api.annotations.AutoRuleLoader;
-import fr.maxlego08.menu.api.rules.Rule;
+import fr.maxlego08.menu.api.annotation.AutoRuleLoader;
+import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.rules.AndRule;
 import org.jetbrains.annotations.NotNull;
 

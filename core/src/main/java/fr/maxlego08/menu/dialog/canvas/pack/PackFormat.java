@@ -2,7 +2,7 @@ package fr.maxlego08.menu.dialog.canvas.pack;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
+import fr.maxlego08.menu.api.version.MinecraftVersion;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;

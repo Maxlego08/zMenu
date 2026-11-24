@@ -1,16 +1,16 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.annotations.SinceVersion;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.ConsumableComponent;
-import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableNamespacedKey;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableEnum;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableFloat;
-import fr.maxlego08.menu.api.utils.resolvable.paper.PaperResolvableConsumeEffect;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.SinceVersion;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.builtin.ConsumableComponent;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableNamespacedKey;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableFloat;
+import fr.maxlego08.menu.api.resolvable.paper.PaperResolvableConsumeEffect;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.consumable.ConsumeEffect;

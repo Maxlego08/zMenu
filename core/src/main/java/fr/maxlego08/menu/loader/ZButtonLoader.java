@@ -2,32 +2,32 @@ package fr.maxlego08.menu.loader;
 
 import com.cryptomorin.xseries.XSound;
 import fr.maxlego08.menu.ZMenuItemStack;
-import fr.maxlego08.menu.api.ButtonManager;
 import fr.maxlego08.menu.api.button.ButtonOptionType;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonOption;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.enums.PlaceholderAction;
-import fr.maxlego08.menu.api.event.events.ButtonLoadEvent;
-import fr.maxlego08.menu.api.exceptions.InventoryButtonException;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.pattern.ActionPattern;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.event.ButtonLoadEvent;
+import fr.maxlego08.menu.api.exception.InventoryButtonException;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.option.OpenLink;
+import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
+import fr.maxlego08.menu.api.requirement.PlaceholderAction;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.requirement.data.ActionPlayerData;
-import fr.maxlego08.menu.api.requirement.permissible.PermissionPermissible;
-import fr.maxlego08.menu.api.requirement.permissible.PlaceholderPermissible;
-import fr.maxlego08.menu.api.utils.Loader;
-import fr.maxlego08.menu.api.utils.OpenLink;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.data.ActionPlayerData;
+import fr.maxlego08.menu.api.requirement.type.PermissionPermissible;
+import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCacheEntry;
@@ -129,14 +129,14 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
             return patternButton;
         }
 
-        ButtonManager buttonManager = this.plugin.getButtonManager();
+        ButtonService buttonManager = this.plugin.getButtonManager();
         Optional<ButtonLoader> optional = buttonManager.getLoader(buttonType);
 
         if (optional.isEmpty()) {
             throw new InventoryButtonException("Impossible to find the type " + buttonType + " for the button " + path + " in inventory " + this.file.getAbsolutePath());
         }
 
-        Loader<MenuItemStack> itemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
+        Loader<MenuItem> itemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
 
         ButtonLoader loader = optional.get();
         Button button = loader.load(configuration, path, defaultButtonValue);
@@ -394,7 +394,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
 
         button.setActions(actions);
 
-        InventoryManager inventoryManager = this.plugin.getInventoryManager();
+        MenuService inventoryManager = this.plugin.getInventoryManager();
 
         List<ButtonOption> buttonOptions = new ArrayList<>();
         for (ButtonOptionType type : inventoryManager.getRegistries().registry(Registries.BUTTON_OPTION)) {

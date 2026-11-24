@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.requirement.checker;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.InventoryManager;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.checker.InventoryLoadRequirement;
 import fr.maxlego08.menu.api.checker.InventoryRequirementType;
-import fr.maxlego08.menu.api.pattern.PatternManager;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -16,8 +16,8 @@ import java.util.Map;
 public abstract class ConfigurationChecker extends ZUtils {
 
     protected final ZMenuPlugin plugin;
-    protected final InventoryManager inventoryManager;
-    protected final ButtonManager buttonManager;
+    protected final MenuService inventoryManager;
+    protected final ButtonService buttonManager;
     protected final PatternManager patternManager;
 
     public ConfigurationChecker(ZMenuPlugin plugin) {

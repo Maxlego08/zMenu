@@ -1,32 +1,37 @@
 package fr.maxlego08.menu;
 
 import com.google.common.collect.ArrayListMultimap;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.attribute.AttributeMergeStrategy;
 import fr.maxlego08.menu.api.attribute.AttributeUtil;
-import fr.maxlego08.menu.api.attribute.AttributeWrapper;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.context.BuildContext;
 import fr.maxlego08.menu.api.context.ZBuildContext;
-import fr.maxlego08.menu.api.enchantment.Enchantments;
-import fr.maxlego08.menu.api.enums.AmountType;
-import fr.maxlego08.menu.api.enums.MenuItemRarity;
-import fr.maxlego08.menu.api.font.FontImage;
-import fr.maxlego08.menu.api.itemstack.*;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
+import fr.maxlego08.menu.api.item.enchantment.Enchantments;
+import fr.maxlego08.menu.api.text.font.FontImage;
+import fr.maxlego08.menu.api.item.AmountType;
+import fr.maxlego08.menu.api.item.BuildContext;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MaterialLoader;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemRarity;
+import fr.maxlego08.menu.api.item.StaticCheck;
+import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
+import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
+import fr.maxlego08.menu.api.item.meta.Banner;
+import fr.maxlego08.menu.api.item.meta.Firework;
+import fr.maxlego08.menu.api.item.meta.LeatherArmor;
+import fr.maxlego08.menu.api.item.meta.Potion;
+import fr.maxlego08.menu.api.item.meta.TrimConfiguration;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.api.utils.LoreType;
+import fr.maxlego08.menu.api.text.LoreType;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.OfflinePlayerCache;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableInt;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -48,9 +53,9 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 
-public class ZMenuItemStack extends ZUtils implements MenuItemStack {
+public class ZMenuItemStack extends ZUtils implements MenuItem {
 
-    private final InventoryManager inventoryManager;
+    private final MenuService inventoryManager;
     private final String filePath;
     private final String path;
     private final List<ItemComponent> itemComponents = new ArrayList<>();
@@ -62,7 +67,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
     private @Nullable TextTemplate data;
     private String tooltipStyle;
     private @Nullable TextTemplate durability;
-    private fr.maxlego08.menu.api.itemstack.Potion potion;
+    private Potion potion;
     private TemplateList lore = TemplateList.of(List.of());
     private List<ItemFlag> flags = new ArrayList<>();
     private @Nullable Template displayName;
@@ -108,20 +113,20 @@ public class ZMenuItemStack extends ZUtils implements MenuItemStack {
     private transient volatile int staticRevision = Integer.MIN_VALUE;
     private transient volatile boolean staticValue;
 
-    public ZMenuItemStack(InventoryManager inventoryManager, String filePath, String path) {
+    public ZMenuItemStack(MenuService inventoryManager, String filePath, String path) {
         this.inventoryManager = inventoryManager;
         this.filePath = filePath;
         this.path = path;
     }
 
-    public static ZMenuItemStack fromItemStack(InventoryManager manager, ItemStack itemStack) {
+    public static ZMenuItemStack fromItemStack(MenuService manager, ItemStack itemStack) {
         return MenuItemStackFromItemStack.fromItemStack(manager, itemStack);
     }
 
     /**
      * @return the inventoryManager
      */
-    public @NonNull InventoryManager getInventoryManager() {
+    public @NonNull MenuService getInventoryManager() {
         return this.inventoryManager;
     }
 

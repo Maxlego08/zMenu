@@ -2,9 +2,9 @@ package fr.maxlego08.menu.command.commands;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
@@ -34,7 +34,7 @@ public class CommandMenuOpenMainMenu extends SubCommand<ZMenuPlugin> {
 
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
-        InventoryManager inventoryManager = commandDispatch.getPlugin().getInventoryManager();
+        MenuService inventoryManager = commandDispatch.getPlugin().getInventoryManager();
 
         Player player;
         Optional<PlayerSelectorArgumentResolver> optionalPlayerSelector = commandDispatch.getOptionalArgument("player", PlayerSelectorArgumentResolver.class);
@@ -60,7 +60,7 @@ public class CommandMenuOpenMainMenu extends SubCommand<ZMenuPlugin> {
 
         String mainMenu = Configuration.mainMenu;
 
-        Optional<Inventory> optional = inventoryManager.findInventory(mainMenu);
+        Optional<Menu> optional = inventoryManager.findInventory(mainMenu);
 
         if (optional.isEmpty()) {
             MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, "%name%", mainMenu);

@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.api.command;
 
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.SectionSerializable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents a command that opens an {@link fr.maxlego08.menu.api.Inventory}.
+ * Represents a command that opens an {@link fr.maxlego08.menu.api.menu.Menu}.
  */
 public interface Command extends SectionSerializable {
 

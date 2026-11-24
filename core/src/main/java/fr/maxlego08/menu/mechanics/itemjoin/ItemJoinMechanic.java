@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.mechanics.itemjoin;
 
-import fr.maxlego08.menu.api.mechanic.Mechanic;
+import fr.maxlego08.menu.api.item.custom.mechanic.Mechanic;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.Collections;

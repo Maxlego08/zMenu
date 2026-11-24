@@ -1,32 +1,32 @@
 package fr.maxlego08.menu.dialog;
 
-import fr.maxlego08.menu.api.DialogManager;
-import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.ConfigManagerInt;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.dialog.DialogActionLoader;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.event.events.PlayerOpenInventoryEvent;
-import fr.maxlego08.menu.api.exceptions.DialogException;
-import fr.maxlego08.menu.api.exceptions.DialogFileNotFound;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
-import fr.maxlego08.menu.api.inventory.dialog.DialogListDialogInventory;
-import fr.maxlego08.menu.api.loader.DialogActionLoader;
+import fr.maxlego08.menu.api.dialog.option.DialogFallback;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.exception.DialogException;
+import fr.maxlego08.menu.api.exception.DialogFileNotFound;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.dialog.inventory.DialogListDialogInventory;
+import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.DialogFallback;
-import fr.maxlego08.menu.api.utils.Loader;
 import fr.maxlego08.menu.api.utils.Message;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.record.dialogs.DialogListEntry;
-import fr.maxlego08.menu.api.utils.version.ClientVersionManager;
+import fr.maxlego08.menu.api.dialog.option.DialogListEntry;
+import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.PluginUtils;
 import fr.maxlego08.menu.dialog.canvas.state.CanvasStateActions;
@@ -69,7 +69,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
-public class ZDialogManager implements DialogManager, Listener {
+public class ZDialogManager implements DialogService, Listener {
     private final MenuPlugin menuPlugin;
     private final ConfigManagerInt configManager;
 
@@ -268,7 +268,7 @@ public class ZDialogManager implements DialogManager, Listener {
     }
 
     @Override
-    public void openDialog(Player player, DialogInventory dialogInventory, List<Inventory> oldInventories) {
+    public void openDialog(Player player, DialogInventory dialogInventory, List<Menu> oldInventories) {
         if (!this.menuPlugin.getClientVersionManager().supportsDialogs(player)) {
             if (!this.checkRequirement(dialogInventory.getOpenRequirement(), player)) return;
             this.openFallbackInventory(player, dialogInventory, oldInventories);
@@ -326,7 +326,7 @@ public class ZDialogManager implements DialogManager, Listener {
      * client cannot render dialogs. Sends a message when no usable fallback exists, so the
      * player is never left with nothing happening.
      */
-    private void openFallbackInventory(Player player, DialogInventory dialogInventory, List<Inventory> oldInventories) {
+    private void openFallbackInventory(Player player, DialogInventory dialogInventory, List<Menu> oldInventories) {
         DialogFallback fallback = dialogInventory.getFallbackInventory();
 
         if (fallback == null || !fallback.isValid()) {
@@ -334,7 +334,7 @@ public class ZDialogManager implements DialogManager, Listener {
             return;
         }
 
-        Optional<Inventory> optional = this.menuPlugin.getInventoryManager().findInventory(fallback.plugin() + ":" + fallback.inventoryName());
+        Optional<Menu> optional = this.menuPlugin.getInventoryManager().findInventory(fallback.plugin() + ":" + fallback.inventoryName());
         if (optional.isEmpty()) {
             MessageUtils.message(this.menuPlugin, player, Message.INVENTORY_NOT_FOUND, "%name%", dialogInventory.getFileName(), "%toName%", fallback.inventoryName(), "%plugin%", fallback.plugin());
             return;
@@ -430,7 +430,7 @@ public class ZDialogManager implements DialogManager, Listener {
     }
 
     /**
-     * @return the name a dialog is referenced by, without its plugin, see {@link ZMenuKeys#inventoryReference(Inventory, String)}
+     * @return the name a dialog is referenced by, without its plugin, see {@link ZMenuKeys#inventoryReference(Menu, String)}
      */
     public static @NotNull String reference(@NotNull DialogInventory dialog) {
         return ZMenuKeys.inventoryReference(dialog, "dialogs");

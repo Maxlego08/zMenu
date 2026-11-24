@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.mechanics.onclick;
 
-import fr.maxlego08.menu.api.ItemManager;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.mechanic.MechanicListener;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.ActionResult;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionResult;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.mechanics.onclick.OnClickMechanic.ClickTarget;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class OnClickMechanicListener extends MechanicListener {
 
     private final OnClickMechanicFactory factory;
-    private final ItemManager itemManager;
+    private final CustomItemService itemManager;
     private final MenuPlugin plugin;
     private final Map<String, Map<UUID, Long>> cooldowns = new ConcurrentHashMap<>();
 

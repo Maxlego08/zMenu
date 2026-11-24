@@ -1,15 +1,15 @@
 package fr.maxlego08.menu.itemstack;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.itemstack.ItemStackService;
-import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
-import fr.maxlego08.menu.api.itemstack.MenuItemStackConversion;
+import fr.maxlego08.menu.api.item.ItemStackService;
+import fr.maxlego08.menu.api.item.ItemStackSimilar;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemStackConversion;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.utils.OfflinePlayerCache;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.common.utils.PlayerUtil;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
@@ -38,12 +38,12 @@ public class ZItemStackService extends ZUtils implements ItemStackService {
     }
 
     @Override
-    public MenuItemStack load(YamlConfiguration configuration, String path, File file) {
+    public MenuItem load(YamlConfiguration configuration, String path, File file) {
         return new MenuItemStackLoader(this.plugin.getInventoryManager()).load(configuration, path, file);
     }
 
     @Override
-    public MenuItemStack load(File file, Map<String, Object> map) {
+    public MenuItem load(File file, Map<String, Object> map) {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.createSection("item", map);
         return this.load(configuration, "item.", file);

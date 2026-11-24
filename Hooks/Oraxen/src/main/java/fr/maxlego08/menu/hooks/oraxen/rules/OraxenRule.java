@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.hooks.oraxen.rules;
 
-import fr.maxlego08.menu.api.rules.AbstractPluginItemRule;
+import fr.maxlego08.menu.api.rule.AbstractPluginItemRule;
 import io.th0rgal.oraxen.api.OraxenItems;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

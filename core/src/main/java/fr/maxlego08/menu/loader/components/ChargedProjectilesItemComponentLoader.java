@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.ChargedProjectilesComponent;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.builtin.ChargedProjectilesComponent;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ChargedProjectiles;
 import org.bukkit.configuration.ConfigurationSection;
@@ -29,7 +29,7 @@ public class ChargedProjectilesItemComponentLoader extends AbstractMenuItemStack
     public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
         path = this.normalizePath(path);
         List<Map<?, ?>> mapList = configuration.getMapList(path);
-        List<MenuItemStack> projectiles = this.loadItemStackList(mapList, file);
+        List<MenuItem> projectiles = this.loadItemStackList(mapList, file);
         if (projectiles.isEmpty()) return null;
         return new ChargedProjectilesComponent(projectiles);
     }
@@ -39,7 +39,7 @@ public class ChargedProjectilesItemComponentLoader extends AbstractMenuItemStack
         ChargedProjectiles chargedProjectiles = itemStack.getData(DataComponentTypes.CHARGED_PROJECTILES);
         if (chargedProjectiles == null || chargedProjectiles.projectiles().isEmpty()) return null;
 
-        List<MenuItemStack> projectiles = this.convertItemStackList(chargedProjectiles.projectiles());
+        List<MenuItem> projectiles = this.convertItemStackList(chargedProjectiles.projectiles());
         return projectiles == null ? null : new ChargedProjectilesComponent(projectiles);
     }
 }

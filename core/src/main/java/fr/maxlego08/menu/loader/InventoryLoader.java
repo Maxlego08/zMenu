@@ -1,24 +1,30 @@
 package fr.maxlego08.menu.loader;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.*;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.api.animation.TitleAnimation;
-import fr.maxlego08.menu.api.animation.TitleAnimationLoader;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.exceptions.InventorySizeException;
-import fr.maxlego08.menu.api.exceptions.InventoryTypeException;
-import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
-import fr.maxlego08.menu.api.pattern.ActionPattern;
-import fr.maxlego08.menu.api.pattern.Pattern;
-import fr.maxlego08.menu.api.pattern.PatternManager;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.exception.InventorySizeException;
+import fr.maxlego08.menu.api.exception.InventoryTypeException;
+import fr.maxlego08.menu.api.item.ItemStackSimilar;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuOption;
+import fr.maxlego08.menu.api.menu.MenuOptionType;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.OpenWithItem;
+import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
+import fr.maxlego08.menu.api.menu.pattern.Pattern;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.ClearInvType;
-import fr.maxlego08.menu.api.utils.InventoryReplacement;
-import fr.maxlego08.menu.api.utils.Loader;
-import fr.maxlego08.menu.api.utils.OpenWithItem;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
 import fr.maxlego08.menu.inventory.zinv.ZInventory;
@@ -37,7 +43,7 @@ import java.io.File;
 import java.lang.reflect.Constructor;
 import java.util.*;
 
-public class InventoryLoader extends ZUtils implements Loader<Inventory> {
+public class InventoryLoader extends ZUtils implements Loader<Menu> {
 
     private final ZMenuPlugin plugin;
 
@@ -47,7 +53,7 @@ public class InventoryLoader extends ZUtils implements Loader<Inventory> {
     }
 
     @Override
-    public Inventory load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
+    public Menu load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
 
         File file = (File) objects[0];
         var nameObject = configuration.get("name", configuration.get("title"));
@@ -93,7 +99,7 @@ public class InventoryLoader extends ZUtils implements Loader<Inventory> {
 
         List<ActionPattern> actionPatterns = this.loadActionPatterns(configuration);
 
-        Loader<MenuItemStack> menuItemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
+        Loader<MenuItem> menuItemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
 
         ConfigurationSection section = configuration.getConfigurationSection("items.");
 
@@ -182,14 +188,14 @@ public class InventoryLoader extends ZUtils implements Loader<Inventory> {
 
         inventory.setTranslatedNames(MenuItemStackLoader.getTranslatedName(configuration, path));
 
-        List<fr.maxlego08.menu.api.InventoryOption> inventoryOptions = new ArrayList<>();
-        for (InventoryOptionType type : this.plugin.getInventoryManager().getRegistries().registry(Registries.INVENTORY_OPTION)) {
-            InventoryOption instance = type.create();
+        List<MenuOption> inventoryOptions = new ArrayList<>();
+        for (MenuOptionType type : this.plugin.getInventoryManager().getRegistries().registry(Registries.INVENTORY_OPTION)) {
+            MenuOption instance = type.create();
             if (instance != null) {
                 inventoryOptions.add(instance);
             }
         }
-        for (InventoryOption inventoryOption : inventoryOptions) {
+        for (MenuOption inventoryOption : inventoryOptions) {
             inventoryOption.loadInventory(inventory, file, configuration, this.plugin.getInventoryManager(), this.plugin.getButtonManager());
         }
 
@@ -210,7 +216,7 @@ public class InventoryLoader extends ZUtils implements Loader<Inventory> {
      * @param inventory           the inventory to assign the fill item to
      * @param menuItemStackLoader the loader to use to load the fill item
      */
-    private void loadFillItem(YamlConfiguration configuration, ContainerInventorySetter inventory, Loader<MenuItemStack> menuItemStackLoader, File file) {
+    private void loadFillItem(YamlConfiguration configuration, ContainerInventorySetter inventory, Loader<MenuItem> menuItemStackLoader, File file) {
         try {
             String loadString = configuration.contains("fillItem") ? "fillItem" : configuration.contains("fill-item") ? "fill-item" : null;
             if (loadString != null) {
@@ -260,7 +266,7 @@ public class InventoryLoader extends ZUtils implements Loader<Inventory> {
      *     <li>actions: a list of actions that must be performed when the player opens the inventory with the given item in hand</li>
      *     <li>type: the type of verification to use when checking if the item in the player's hand matches the item specified in the configuration.
      *          The default type is "full", which uses the {@link FullSimilar} class to verify the item stack.
-     *          Other types can be specified by adding a class that implements {@link ItemStackSimilar} to the {@link InventoryManager}.</li>
+     *          Other types can be specified by adding a class that implements {@link ItemStackSimilar} to the {@link MenuService}.</li>
      * </ul>
      * <p>
      * If any exception is thrown while loading the openWithItem section, it is caught and ignored.
@@ -270,11 +276,11 @@ public class InventoryLoader extends ZUtils implements Loader<Inventory> {
      * @param file                the file that the configuration was loaded from
      * @param menuItemStackLoader the loader to use to load the item stack from the configuration
      */
-    private void loadOpenWithItem(YamlConfiguration configuration, ContainerInventorySetter inventory, File file, Loader<MenuItemStack> menuItemStackLoader) {
+    private void loadOpenWithItem(YamlConfiguration configuration, ContainerInventorySetter inventory, File file, Loader<MenuItem> menuItemStackLoader) {
         try {
             String loadString = configuration.contains("openWithItem") ? "openWithItem" : configuration.contains("open-with-item") ? "open-with-item" : null;
             if (loadString != null) {
-                MenuItemStack loadedItem = menuItemStackLoader.load(configuration, loadString + ".item.", file);
+                MenuItem loadedItem = menuItemStackLoader.load(configuration, loadString + ".item.", file);
 
                 List<String> actionStrings = configuration.getStringList(loadString + ".actions");
                 List<Action> actions = new ArrayList<>(actionStrings.size());
@@ -320,7 +326,7 @@ public class InventoryLoader extends ZUtils implements Loader<Inventory> {
             String titleAnimationPath = "title-animation.";
             String pluginName = configuration.getString(titleAnimationPath + "plugin");
             Optional<TitleAnimationLoader> titleAnimationLoader;
-            TitleAnimationManager titleAnimationManager = this.plugin.getTitleAnimationManager();
+            TitleAnimationService titleAnimationManager = this.plugin.getTitleAnimationManager();
             if (pluginName == null) {
                 titleAnimationLoader = titleAnimationManager.getFirstLoader();
             } else {

@@ -1,14 +1,13 @@
 package fr.maxlego08.menu.dialog.canvas.widget;
-
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.dialog.ZDialogManager;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;

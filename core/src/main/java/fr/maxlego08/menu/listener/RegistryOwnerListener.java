@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.listener;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoListener;
+import fr.maxlego08.menu.api.annotation.AutoListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;

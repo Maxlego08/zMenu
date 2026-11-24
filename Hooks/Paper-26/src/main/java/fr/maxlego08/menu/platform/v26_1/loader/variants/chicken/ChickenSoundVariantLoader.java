@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.platform.v26_1.loader.variants.chicken;
 
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.annotations.SinceVersion;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.SinceVersion;
 import fr.maxlego08.menu.loader.components.variants.base.RegistryVariantLoader;
 import fr.maxlego08.menu.platform.v26_1.component.variants.chicken.ChickenSoundVariantComponent;
 import io.papermc.paper.registry.RegistryKey;

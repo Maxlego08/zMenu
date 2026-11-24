@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.loader.actions;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.BedrockManager;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.requirement.actions.BedrockAction;
 
 import java.io.File;
@@ -12,9 +12,9 @@ import java.util.List;
 
 public class BedrockLoader extends ActionLoader {
     private final ZMenuPlugin plugin;
-    private final BedrockManager bedrockManager;
+    private final BedrockService bedrockManager;
 
-    public BedrockLoader(ZMenuPlugin plugin, BedrockManager bedrockManager) {
+    public BedrockLoader(ZMenuPlugin plugin, BedrockService bedrockManager) {
         super("bedrock");
         this.plugin = plugin;
         this.bedrockManager = bedrockManager;

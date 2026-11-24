@@ -1,24 +1,23 @@
 package fr.maxlego08.menu.dialog.canvas;
-
+import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.dialog.ZDialogManager;
-import fr.maxlego08.menu.api.BedrockManager;
-import fr.maxlego08.menu.api.DialogManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.annotations.AutoCanvasPackTarget;
-import fr.maxlego08.menu.api.annotations.AutoGlyphProvider;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.annotation.AutoCanvasPackTarget;
+import fr.maxlego08.menu.api.annotation.AutoGlyphProvider;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.dialogs.body.DialogCanvasBody;
-import fr.maxlego08.menu.api.button.dialogs.BodyButton;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
+import fr.maxlego08.menu.api.dialog.button.BodyButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.*;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
-import fr.maxlego08.menu.api.loader.ActionLoader;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
 import fr.maxlego08.menu.api.utils.version.VersionFilter;
 import fr.maxlego08.menu.dialog.canvas.check.CanvasChecker;
 import fr.maxlego08.menu.dialog.canvas.element.*;
@@ -352,7 +351,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     private @NotNull Map<String, List<DialogCanvasBody>> canvasBodies() {
         Map<String, List<DialogCanvasBody>> bodies = new LinkedHashMap<>();
-        DialogManager dialogManager = this.plugin.getDialogManager();
+        DialogService dialogManager = this.plugin.getDialogManager();
         if (dialogManager == null) return bodies;
         for (DialogInventory dialog : dialogManager.getDialogs()) {
             List<DialogCanvasBody> canvases = new ArrayList<>();
@@ -431,7 +430,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     @Override
     public boolean isBedrockPlayer(@NotNull Player player) {
-        BedrockManager bedrockManager = this.plugin.getBedrockManager();
+        BedrockService bedrockManager = this.plugin.getBedrockManager();
         if (bedrockManager == null) return false;
         try {
             return bedrockManager.isBedrockPlayer(player);
@@ -479,7 +478,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     @Override
     public void reopen(@NotNull Player player, @NotNull String dialog) {
-        DialogManager dialogManager = this.plugin.getDialogManager();
+        DialogService dialogManager = this.plugin.getDialogManager();
         if (dialogManager == null) return;
         dialogManager.getDialog(dialog).ifPresent(inventory -> this.plugin.getScheduler().runAtEntity(player, task -> {
             this.stateService.markReopen(player.getUniqueId(), ZDialogManager.reference(inventory));

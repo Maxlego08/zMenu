@@ -2,9 +2,9 @@ package fr.maxlego08.menu.loader.animations;
 
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.animation.slot.SlotAnimation;
+import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
 import fr.maxlego08.menu.api.animation.slot.order.VerticalSnakeSlotAnimation;
-import fr.maxlego08.menu.api.annotations.AutoSlotAnimationLoader;
-import fr.maxlego08.menu.api.loader.animation.slot.SlotAnimationLoader;
+import fr.maxlego08.menu.api.annotation.AutoSlotAnimationLoader;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;

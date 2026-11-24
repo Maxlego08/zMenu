@@ -3,7 +3,7 @@ package fr.maxlego08.menu.save;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.enums.MessageType;
+import fr.maxlego08.menu.api.text.MessageType;
 import fr.maxlego08.menu.api.utils.Message;
 import org.bukkit.configuration.file.YamlConfiguration;
 

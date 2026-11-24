@@ -3,7 +3,7 @@ package fr.maxlego08.menu.hooks.nexo;
 import com.nexomc.nexo.api.events.NexoItemsLoadedEvent;
 import com.nexomc.nexo.glyphs.GlyphTag;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
+import fr.maxlego08.menu.api.text.MetaUpdater;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 

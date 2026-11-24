@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.button;
 
 import fr.maxlego08.menu.api.animation.slot.settings.ButtonAnimationSettings;
-import fr.maxlego08.menu.api.button.buttons.ItemDragButton;
+import fr.maxlego08.menu.api.button.type.ItemDragButton;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

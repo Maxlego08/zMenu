@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.hooks.craftengine.rules;
 
-import fr.maxlego08.menu.api.rules.AbstractPluginItemRule;
+import fr.maxlego08.menu.api.rule.AbstractPluginItemRule;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
 import org.bukkit.inventory.ItemStack;

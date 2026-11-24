@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.hooks.mythicmobs;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoListener;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
+import fr.maxlego08.menu.api.annotation.AutoListener;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import io.lumine.mythic.bukkit.events.MythicMechanicLoadEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;

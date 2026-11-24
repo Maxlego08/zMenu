@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.platform.v26_3.component;
 
-import fr.maxlego08.menu.api.context.BuildContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableDyeColor;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableBoolean;
-import fr.maxlego08.menu.api.utils.resolvable.paper.ResolvableComponent;
+import fr.maxlego08.menu.api.item.BuildContext;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableDyeColor;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableComponent;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.SignText;
 import net.kyori.adventure.text.Component;

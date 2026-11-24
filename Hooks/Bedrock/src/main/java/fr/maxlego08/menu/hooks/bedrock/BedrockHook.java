@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
-import fr.maxlego08.menu.api.BedrockManager;
-import fr.maxlego08.menu.api.annotations.AutoHook;
+import fr.maxlego08.menu.api.annotation.AutoHook;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.common.hook.HookContext;
@@ -40,10 +40,10 @@ public class BedrockHook implements PluginHook {
         try {
             Logger.info("Geyser or Floodgate detected, loading Bedrock Inventory support");
             MenuPlugin plugin = context.getPlugin();
-            BedrockManager bedrockManager = new ZBedrockManager(plugin);
+            BedrockService bedrockManager = new ZBedrockManager(plugin);
             context.setBedrockManager(bedrockManager);
             context.addListener(new BedrockReplacementListener(bedrockManager, plugin.getInventoryManager()));
-            context.registerService(BedrockManager.class, bedrockManager);
+            context.registerService(BedrockService.class, bedrockManager);
             loaded = true;
         } finally {
             if (!loaded) {

@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.dialog.action;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.button.dialogs.DialogButton;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
+import fr.maxlego08.menu.api.dialog.button.DialogButton;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.dialogs.ZDialogAction;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.dialog.option.ZDialogAction;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.input.*;
 import org.bukkit.entity.Player;

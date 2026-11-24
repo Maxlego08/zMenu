@@ -2,8 +2,8 @@ package fr.maxlego08.menu.serialization;
 
 import fr.maxlego08.menu.ZComponentsManager;
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.MenuItemStack;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
 import fr.maxlego08.menu.loader.MenuItemStackLoader;
 import fr.maxlego08.menu.test.serialization.ObjectGraphComparator;
 import fr.maxlego08.menu.test.serialization.SerializationRoundTrip;
@@ -57,7 +57,7 @@ class ItemComponentSerializationTest {
 
         for (String name : items.getKeys(false)) {
             String path = "items." + name + ".";
-            MenuItemStack original;
+            MenuItem original;
             try {
                 original = loader.load(components, path, componentsFile);
             } catch (LinkageError error) {
@@ -72,7 +72,7 @@ class ItemComponentSerializationTest {
             try {
                 File file = this.directory.resolve(name + ".yml").toFile();
                 YamlConfiguration reread = SerializationRoundTrip.writeAndReread(original, "item", file);
-                MenuItemStack reloaded = loader.load(reread, "item.", file);
+                MenuItem reloaded = loader.load(reread, "item.", file);
                 new ObjectGraphComparator().ignoreField("ZMenuItemStack.filePath").ignoreField("ZMenuItemStack.path")
                         .compare(original, reloaded)
                         .forEach(difference -> failures.add(name + ": " + difference + "\n  serialized as: " + reread.saveToString().replace("\n", "\n  ")));

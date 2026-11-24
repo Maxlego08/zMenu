@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.dialog.inventory;
 
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

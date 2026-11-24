@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.BundleContentsComponent;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.builtin.BundleContentsComponent;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BundleContents;
 import org.bukkit.configuration.ConfigurationSection;
@@ -30,7 +30,7 @@ public class BundleContentsItemComponentLoader extends AbstractMenuItemStackList
         path = this.normalizePath(path);
 
         List<Map<?, ?>> mapList = configuration.getMapList(path);
-        List<MenuItemStack> contents = this.loadItemStackList(mapList, file);
+        List<MenuItem> contents = this.loadItemStackList(mapList, file);
         if (contents.isEmpty()) return null;
         return new BundleContentsComponent(contents);
     }
@@ -40,7 +40,7 @@ public class BundleContentsItemComponentLoader extends AbstractMenuItemStackList
         BundleContents bundleContents = itemStack.getData(DataComponentTypes.BUNDLE_CONTENTS);
         if (bundleContents == null || bundleContents.contents().isEmpty()) return null;
 
-        List<MenuItemStack> contents = this.convertItemStackList(bundleContents.contents());
+        List<MenuItem> contents = this.convertItemStackList(bundleContents.contents());
         return contents == null ? null : new BundleContentsComponent(contents);
     }
 }

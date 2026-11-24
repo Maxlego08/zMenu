@@ -2,9 +2,9 @@ package fr.maxlego08.menu;
 
 import fr.maxlego08.menu.players.Data;
 import fr.maxlego08.menu.players.PlayerData;
-import fr.maxlego08.menu.api.requirement.data.ActionPlayerDataType;
+import fr.maxlego08.menu.api.action.data.ActionPlayerDataType;
 import fr.maxlego08.menu.api.storage.spi.VariableMutation;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.variable.Variable;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableScope;

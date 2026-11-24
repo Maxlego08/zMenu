@@ -1,12 +1,11 @@
 package fr.maxlego08.menu.hooks.bedrock.loader;
-
-import fr.maxlego08.menu.api.InventoryOption;
+import fr.maxlego08.menu.api.menu.MenuOption;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.enums.bedrock.BedrockType;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.bedrock.BedrockType;
+import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.Loader;
 import fr.maxlego08.menu.hooks.bedrock.AbstractBedrockInventory;
 import fr.maxlego08.menu.hooks.bedrock.BedrockInventoryTypeRegistry;
 import fr.maxlego08.menu.hooks.bedrock.ZBedrockManager;
@@ -69,8 +68,8 @@ public class BedrockLoader implements Loader<AbstractBedrockInventory<?,?,?>> {
         bedrockInventory.setFile(file);
         bedrockInventory.setTargetPlayerNamePlaceholder(configuration.getString(path + "target-player-name-placeholder", configuration.getString(path + "target_player_name_placeholder", "%player_name%")));
 
-        List<InventoryOption> inventoryOptions = this.menuPlugin.getInventoryManager().getRegistries().registry(Registries.INVENTORY_OPTION).stream().map(type -> this.createInstance(type.plugin(), type.optionClass())).filter(Objects::nonNull).toList();
-        for (InventoryOption inventoryOption : inventoryOptions) {
+        List<MenuOption> inventoryOptions = this.menuPlugin.getInventoryManager().getRegistries().registry(Registries.INVENTORY_OPTION).stream().map(type -> this.createInstance(type.plugin(), type.optionClass())).filter(Objects::nonNull).toList();
+        for (MenuOption inventoryOption : inventoryOptions) {
             inventoryOption.loadInventory(bedrockInventory, file, configuration, this.menuPlugin.getInventoryManager(), this.menuPlugin.getButtonManager());
         }
         return bedrockInventory;
@@ -79,9 +78,9 @@ public class BedrockLoader implements Loader<AbstractBedrockInventory<?,?,?>> {
     /**
      * Loads InventoryOption
      */
-    private InventoryOption createInstance(Plugin plugin, Class<? extends InventoryOption> aClass) {
+    private MenuOption createInstance(Plugin plugin, Class<? extends MenuOption> aClass) {
         try {
-            Constructor<? extends InventoryOption> constructor = aClass.getConstructor(Plugin.class);
+            Constructor<? extends MenuOption> constructor = aClass.getConstructor(Plugin.class);
             return constructor.newInstance(plugin);
         } catch (NoSuchMethodException ignored) {
             try {

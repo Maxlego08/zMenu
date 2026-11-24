@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.requirement.permissible;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.enums.ItemSource;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.permissible.RulePermissible;
-import fr.maxlego08.menu.api.rules.Rule;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.item.ItemSource;
+import fr.maxlego08.menu.api.requirement.type.RulePermissible;
+import fr.maxlego08.menu.api.rule.Rule;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.rules.ZRuleContext;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;

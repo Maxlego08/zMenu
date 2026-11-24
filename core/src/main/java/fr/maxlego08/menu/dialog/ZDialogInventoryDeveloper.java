@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.dialog;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
 import fr.maxlego08.menu.config.ConfigFieldContext;
 import fr.maxlego08.menu.dialog.inventory.ZConfirmationDialogInventory;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;

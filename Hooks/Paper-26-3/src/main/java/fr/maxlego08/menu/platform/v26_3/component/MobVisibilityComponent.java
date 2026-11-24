@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.platform.v26_3.component;
 
-import fr.maxlego08.menu.api.context.BuildContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.utils.resolvable.Resolvable;
-import fr.maxlego08.menu.api.utils.resolvable.lang.ResolvableFloat;
+import fr.maxlego08.menu.api.item.BuildContext;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableFloat;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.MobVisibility;
 import io.papermc.paper.registry.set.RegistryKeySet;

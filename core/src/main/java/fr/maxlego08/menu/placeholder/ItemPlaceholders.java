@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.placeholder;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.dupe.DupeManager;
-import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
+import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;

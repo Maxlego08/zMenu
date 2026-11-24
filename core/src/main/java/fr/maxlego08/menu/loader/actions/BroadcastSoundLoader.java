@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.loader.actions;
 
-import fr.maxlego08.menu.api.annotations.AutoActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.annotation.AutoActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.requirement.actions.BroadcastSoundAction;
 import org.jspecify.annotations.NonNull;
 

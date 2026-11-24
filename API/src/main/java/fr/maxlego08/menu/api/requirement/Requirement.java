@@ -1,10 +1,11 @@
 package fr.maxlego08.menu.api.requirement;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.SectionSerializable;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -43,7 +44,7 @@ public interface Requirement extends SectionSerializable {
      * @return List of deny actions.
      */
     @NotNull
-    List<fr.maxlego08.menu.api.requirement.Action> getDenyActions();
+    List<Action> getDenyActions();
 
     /**
      * Gets the list of actions performed if the player has permission.

@@ -1,23 +1,27 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.animation.slot.settings.ButtonAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.engine.AnvilInventoryEngine;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.engine.Pagination;
-import fr.maxlego08.menu.api.requirement.*;
-import fr.maxlego08.menu.api.requirement.data.ActionPlayerData;
-import fr.maxlego08.menu.api.requirement.permissible.PermissionPermissible;
-import fr.maxlego08.menu.api.requirement.permissible.PlaceholderPermissible;
+import fr.maxlego08.menu.api.menu.engine.AnvilInventoryEngine;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.engine.Pagination;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.option.OpenLink;
+import fr.maxlego08.menu.api.menu.option.TextChange;
+import fr.maxlego08.menu.api.requirement.Permissible;
+import fr.maxlego08.menu.api.requirement.RefreshRequirement;
+import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.action.data.ActionPlayerData;
+import fr.maxlego08.menu.api.requirement.type.PermissionPermissible;
+import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.api.sound.SoundOption;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.OpenLink;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.TextChange;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
@@ -45,7 +49,7 @@ public abstract class Button extends PlaceholderButton {
 
     private MenuPlugin plugin;
     private String buttonName;
-    private MenuItemStack itemStack;
+    private MenuItem itemStack;
     private boolean isPermanent = false;
     private boolean closeInventory = false;
     private boolean useCache = true;
@@ -86,7 +90,7 @@ public abstract class Button extends PlaceholderButton {
 
     @Contract(pure = true)
     @Nullable
-    public MenuItemStack getItemStack() {
+    public MenuItem getItemStack() {
         return this.itemStack;
     }
 
@@ -94,7 +98,7 @@ public abstract class Button extends PlaceholderButton {
      * @param itemStack the itemStack to set
      */
     @Contract("_ -> this")
-    public Button setItemStack(@Nullable MenuItemStack itemStack) {
+    public Button setItemStack(@Nullable MenuItem itemStack) {
         this.itemStack = itemStack;
         return this;
     }
@@ -463,7 +467,7 @@ public abstract class Button extends PlaceholderButton {
      * @param toInventory    the to inventory
      * @param slot           the slot
      */
-    public void onBackClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, @NotNull List<Inventory> oldInventories, @NotNull Inventory toInventory, int slot) {
+    public void onBackClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, @NotNull List<Menu> oldInventories, @NotNull Menu toInventory, int slot) {
     }
 
     @Contract(pure = true)

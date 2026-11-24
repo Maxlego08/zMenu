@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.dialog.canvas.widget;
 
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
-import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.dialog.canvas.element.ElementSections;
 import fr.maxlego08.menu.dialog.canvas.element.VisibleCondition;
 import fr.maxlego08.menu.dialog.canvas.state.CanvasStateActions;

@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.loader.components.variants.base;
 
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.utils.resolvable.bukkit.ResolvableDyeColor;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableDyeColor;
 import fr.maxlego08.menu.loader.components.AbstractColorItemComponentLoader;
 import org.bukkit.DyeColor;
 import org.bukkit.configuration.ConfigurationSection;

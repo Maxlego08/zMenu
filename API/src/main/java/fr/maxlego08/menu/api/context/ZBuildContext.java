@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.api.context;
 
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.item.BuildContext;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Contract;

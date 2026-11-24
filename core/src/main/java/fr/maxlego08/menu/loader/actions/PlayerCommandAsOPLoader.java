@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.loader.actions;
 
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.requirement.actions.PlayerCommandAsOPAction;
 import org.jspecify.annotations.NonNull;
 

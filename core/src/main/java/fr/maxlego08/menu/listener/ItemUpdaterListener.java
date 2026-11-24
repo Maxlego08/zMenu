@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.listener;
 
-import fr.maxlego08.menu.api.ItemManager;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 public class ItemUpdaterListener extends ListenerAdapter{
-    private final ItemManager itemManager;
+    private final CustomItemService itemManager;
 
-    public ItemUpdaterListener(ItemManager itemManager) {
+    public ItemUpdaterListener(CustomItemService itemManager) {
         this.itemManager = itemManager;
     }
 

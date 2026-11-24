@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.hooks.mythicmobs;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.requirement.data.ActionPlayerDataType;
+import fr.maxlego08.menu.api.action.data.ActionPlayerDataType;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableService;
 import fr.maxlego08.menu.zcore.logger.Logger;

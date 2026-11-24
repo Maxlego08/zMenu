@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.annotations.AutoComponentLoader;
-import fr.maxlego08.menu.api.annotations.SinceVersion;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.itemstack.components.DeathProtectionComponent;
-import fr.maxlego08.menu.api.utils.resolvable.paper.PaperResolvableConsumeEffect;
-import fr.maxlego08.menu.api.utils.resolvable.paper.PaperResolvableDeathProtection;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.annotation.SinceVersion;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.builtin.DeathProtectionComponent;
+import fr.maxlego08.menu.api.resolvable.paper.PaperResolvableConsumeEffect;
+import fr.maxlego08.menu.api.resolvable.paper.PaperResolvableDeathProtection;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.DeathProtection;
 import io.papermc.paper.datacomponent.item.consumable.ConsumeEffect;

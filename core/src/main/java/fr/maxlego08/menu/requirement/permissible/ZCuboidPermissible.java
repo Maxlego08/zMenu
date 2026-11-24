@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.requirement.permissible;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.permissible.CuboidPermissible;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.cuboid.Cuboid;
-import fr.maxlego08.menu.api.utils.cuboid.Region;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.requirement.type.CuboidPermissible;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.menu.region.Cuboid;
+import fr.maxlego08.menu.api.menu.region.Region;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
 

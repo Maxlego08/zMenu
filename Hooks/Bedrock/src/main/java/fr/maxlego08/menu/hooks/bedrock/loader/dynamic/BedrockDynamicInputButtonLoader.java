@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.hooks.bedrock.loader.dynamic;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
-import fr.maxlego08.menu.api.annotations.RequireSupport;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.bedrock.inputs.BedrockInputButton;
+import fr.maxlego08.menu.api.bedrock.button.input.BedrockInputButton;
 import fr.maxlego08.menu.hooks.bedrock.button.buttons.BedrockDynamicInputButton;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockDynamicAbstractLoader;
 import org.jetbrains.annotations.NotNull;

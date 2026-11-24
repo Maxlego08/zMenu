@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.dialog.loader.input;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
-import fr.maxlego08.menu.api.annotations.RequireSupport;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.button.buttons.dialogs.inputs.DialogSingleOptionInput;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.utils.record.dialogs.SingleOption;
+import fr.maxlego08.menu.api.dialog.button.input.DialogSingleOptionInput;
+import fr.maxlego08.menu.api.dialog.option.SingleOption;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
 

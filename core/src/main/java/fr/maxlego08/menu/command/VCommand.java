@@ -3,9 +3,9 @@ package fr.maxlego08.menu.command;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.zcore.utils.commands.Arguments;
@@ -545,7 +545,7 @@ public abstract class VCommand extends Arguments {
         });
     }
 
-    protected Optional<Inventory> findInventory(String inventoryName, InventoryManager inventoryManager){
+    protected Optional<Menu> findInventory(String inventoryName, MenuService inventoryManager){
         return inventoryManager.findInventory(inventoryName);
     }
 

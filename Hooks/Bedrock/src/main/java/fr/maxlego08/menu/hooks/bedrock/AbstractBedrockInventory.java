@@ -2,19 +2,19 @@ package fr.maxlego08.menu.hooks.bedrock;
 
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.animation.TitleAnimation;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
+import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.enums.bedrock.BedrockType;
-import fr.maxlego08.menu.api.inventory.bedrock.BedrockInventory;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.bedrock.BedrockType;
+import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
+import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.ClearInvType;
-import fr.maxlego08.menu.api.utils.InventoryReplacement;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.util.FormBuilder;
@@ -177,7 +177,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
             List<T> buttons,
             Player player,
             Placeholders placeholders,
-            java.util.function.BiConsumer<T, fr.maxlego08.menu.api.context.BedrockRenderContext<C>> renderLogic) {
+            java.util.function.BiConsumer<T, BedrockRenderContext<C>> renderLogic) {
         return this.renderButtons(buttons, player, placeholders, null, renderLogic);
     }
 
@@ -186,9 +186,9 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
             Player player,
             Placeholders placeholders,
             List<T> expandedButtons,
-            java.util.function.BiConsumer<T, fr.maxlego08.menu.api.context.BedrockRenderContext<C>> renderLogic) {
+            java.util.function.BiConsumer<T, BedrockRenderContext<C>> renderLogic) {
         List<C> result = new ArrayList<>();
-        fr.maxlego08.menu.api.context.BedrockRenderContext<C> context = new fr.maxlego08.menu.api.context.BedrockRenderContext<>(result, player, this, this.menuPlugin.getMetaUpdater(), placeholders, this.menuPlugin);
+        BedrockRenderContext<C> context = new BedrockRenderContext<>(result, player, this, this.menuPlugin.getMetaUpdater(), placeholders, this.menuPlugin);
 
         for (T button : buttons) {
             int beforeSize = result.size();

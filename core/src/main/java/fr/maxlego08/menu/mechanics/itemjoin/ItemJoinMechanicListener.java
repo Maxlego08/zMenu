@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.mechanics.itemjoin;
 
-import fr.maxlego08.menu.api.ItemManager;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.mechanic.MechanicListener;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import org.bukkit.Material;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ItemJoinMechanicListener extends MechanicListener {
     private final ItemJoinMechanicFactory itemJoinMechanicFactory;
-    private final ItemManager itemManager;
+    private final CustomItemService itemManager;
     private final MenuPlugin plugin;
     private final Map<UUID, Set<String>> visitedWorlds = new ConcurrentHashMap<>();
 

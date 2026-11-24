@@ -1,13 +1,14 @@
 package fr.maxlego08.menu.animation.compile;
 
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayMode;
 import fr.maxlego08.menu.api.animation.slot.CustomAnimation;
 import fr.maxlego08.menu.api.animation.slot.order.SequentialSlotAnimation;
 import fr.maxlego08.menu.api.animation.slot.settings.AnimationSeed;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationGroup;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
@@ -65,8 +66,8 @@ class AnimationActionsTest {
     private static final class TestAction extends Action {
         @Override
         protected void execute(org.bukkit.entity.Player player, fr.maxlego08.menu.api.button.Button button,
-                               fr.maxlego08.menu.api.engine.InventoryEngine inventory,
-                               fr.maxlego08.menu.api.utils.Placeholders placeholders) {
+                               fr.maxlego08.menu.api.menu.engine.InventoryEngine inventory,
+                               Placeholders placeholders) {
         }
     }
 

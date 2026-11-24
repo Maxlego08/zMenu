@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.dialog.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
+import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
 import fr.maxlego08.menu.dialog.inventory.ZConfirmationDialogInventory;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;

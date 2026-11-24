@@ -1,14 +1,14 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.TitleAnimationManager;
-import fr.maxlego08.menu.api.animation.TitleAnimationLoader;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public class ZTitleAnimationManager implements TitleAnimationManager {
+public class ZTitleAnimationManager implements TitleAnimationService {
     private final Map<String, TitleAnimationLoader> loaders = new LinkedHashMap<>();
 
     public ZTitleAnimationManager() {

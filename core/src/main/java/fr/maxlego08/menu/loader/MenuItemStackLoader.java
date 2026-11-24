@@ -1,23 +1,23 @@
 package fr.maxlego08.menu.loader;
 
 import fr.maxlego08.menu.ZMenuItemStack;
-import fr.maxlego08.menu.api.ComponentsManager;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.MenuItemStack;
-import fr.maxlego08.menu.api.attribute.AttributeMergeStrategy;
-import fr.maxlego08.menu.api.attribute.AttributeWrapper;
+import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.context.ZBuildContext;
-import fr.maxlego08.menu.api.enchantment.Enchantments;
-import fr.maxlego08.menu.api.enchantment.MenuEnchantment;
-import fr.maxlego08.menu.api.enums.AmountType;
-import fr.maxlego08.menu.api.enums.MenuItemRarity;
-import fr.maxlego08.menu.api.exceptions.ItemEnchantException;
-import fr.maxlego08.menu.api.itemstack.*;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
-import fr.maxlego08.menu.api.utils.Loader;
-import fr.maxlego08.menu.api.utils.LoreType;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
+import fr.maxlego08.menu.api.item.enchantment.Enchantments;
+import fr.maxlego08.menu.api.item.enchantment.MenuEnchantment;
+import fr.maxlego08.menu.api.exception.ItemEnchantException;
+import fr.maxlego08.menu.api.item.AmountType;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemRarity;
+import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
+import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.ItemComponentService;
+import fr.maxlego08.menu.api.item.meta.*;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.LoreType;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.loader.components.LegacyComponentKeys;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -38,14 +38,14 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("deprecation")
-public class MenuItemStackLoader extends ZUtils implements Loader<MenuItemStack> {
+public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
 
-    private final InventoryManager manager;
+    private final MenuService manager;
 
     /**
      * @param manager the inventory manager
      */
-    public MenuItemStackLoader(InventoryManager manager) {
+    public MenuItemStackLoader(MenuService manager) {
         super();
         this.manager = manager;
     }
@@ -53,7 +53,7 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItemStack>
     /**
      * Load ItemStack
      */
-    public MenuItemStack load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) {
+    public MenuItem load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) {
         if (!path.isEmpty() && !path.endsWith("."))
             path = path + ".";
 
@@ -127,7 +127,7 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItemStack>
         ConfigurationSection componentsSection = configuration.getConfigurationSection(path + "components.");
         if (componentsSection != null) {
             LegacyComponentKeys.normalize(componentsSection, file);
-            ComponentsManager componentsManager = this.manager.getPlugin().getComponentsManager();
+            ItemComponentService componentsManager = this.manager.getPlugin().getComponentsManager();
             for (String componentKey : componentsSection.getKeys(false)) {
                 ConfigurationSection componentSection = componentsSection.getConfigurationSection(componentKey);
                 Optional<ItemComponentLoader> optionalItemComponentLoader = componentsManager.getLoader(componentKey);
@@ -331,7 +331,7 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItemStack>
             boolean extended = configuration.getBoolean(path + "extended", false);
             boolean arrow = configuration.getBoolean(path + "arrow", false);
 
-            fr.maxlego08.menu.api.itemstack.Potion potion = new Potion(type, level, splash, extended, arrow);
+            Potion potion = new Potion(type, level, splash, extended, arrow);
             potion.setColor(potionColor);
             menuItemStack.setPotion(potion);
         }

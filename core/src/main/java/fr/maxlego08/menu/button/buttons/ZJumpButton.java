@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.button.buttons;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -13,9 +13,9 @@ import java.util.ArrayList;
 
 public class ZJumpButton extends ZNextButton {
     private final int page;
-    private final InventoryManager inventoryManager;
+    private final MenuService inventoryManager;
 
-    public ZJumpButton(InventoryManager inventoryManager, int page) {
+    public ZJumpButton(MenuService inventoryManager, int page) {
         super(inventoryManager);
         this.inventoryManager = inventoryManager;
         this.page = page;
@@ -31,7 +31,7 @@ public class ZJumpButton extends ZNextButton {
     public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull InventoryEngine inventory, int slot, @NonNull Placeholders placeholders) {
         super.onClick(player, event, inventory, slot, placeholders);
 
-        Inventory toInventory = inventory.getMenuInventory();
+        Menu toInventory = inventory.getMenuInventory();
         this.inventoryManager.openInventory(player, toInventory, this.page, new ArrayList<>());
     }
 

@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.itemstack.MenuItemStackConversion;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemStackConversion;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
 import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
 import fr.maxlego08.menu.loader.MenuItemStackLoader;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -25,15 +25,15 @@ public abstract class AbstractMenuItemStackListComponentLoaderBase extends ItemC
     }
 
     @NotNull
-    protected List<@NotNull MenuItemStack> loadItemStackList(@NotNull List<Map<?,?>> rawList, @NotNull File file) {
-        List<MenuItemStack> itemStacks = new ArrayList<>();
+    protected List<@NotNull MenuItem> loadItemStackList(@NotNull List<Map<?,?>> rawList, @NotNull File file) {
+        List<MenuItem> itemStacks = new ArrayList<>();
         MenuItemStackLoader menuItemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
         for (var rawMap : rawList) {
             @SuppressWarnings("unchecked")
             Map<String, Object> itemMap = (Map<String, Object>) rawMap;
             YamlConfiguration yamlConfiguration = new YamlConfiguration();
             yamlConfiguration.createSection("item", itemMap);
-            MenuItemStack menuItemStack = menuItemStackLoader.load(yamlConfiguration, "item.", file);
+            MenuItem menuItemStack = menuItemStackLoader.load(yamlConfiguration, "item.", file);
             if (menuItemStack != null) {
                 itemStacks.add(menuItemStack);
             }
@@ -42,7 +42,7 @@ public abstract class AbstractMenuItemStackListComponentLoaderBase extends ItemC
     }
 
     @Nullable
-    protected MenuItemStack loadItemStack(@NotNull Map<String, Object> itemMap, @NotNull File file) {
+    protected MenuItem loadItemStack(@NotNull Map<String, Object> itemMap, @NotNull File file) {
         MenuItemStackLoader menuItemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
         YamlConfiguration yamlConfiguration = new YamlConfiguration();
         yamlConfiguration.createSection("item", itemMap);
@@ -53,7 +53,7 @@ public abstract class AbstractMenuItemStackListComponentLoaderBase extends ItemC
      * @return The menu item of a nested item, or null when it cannot be written without {@code base64:}.
      */
     @Nullable
-    protected MenuItemStack convertItemStack(@NotNull ItemStack itemStack) {
+    protected MenuItem convertItemStack(@NotNull ItemStack itemStack) {
         MenuItemStackConversion conversion = MenuItemStackFromItemStack.convert(this.plugin.getInventoryManager(), itemStack);
         return conversion.isReadable() ? conversion.menuItemStack() : null;
     }
@@ -62,10 +62,10 @@ public abstract class AbstractMenuItemStackListComponentLoaderBase extends ItemC
      * @return The menu items of nested items, or null when one of them cannot be written without {@code base64:}.
      */
     @Nullable
-    protected List<@NotNull MenuItemStack> convertItemStackList(@NotNull List<ItemStack> itemStacks) {
-        List<MenuItemStack> menuItemStacks = new ArrayList<>(itemStacks.size());
+    protected List<@NotNull MenuItem> convertItemStackList(@NotNull List<ItemStack> itemStacks) {
+        List<MenuItem> menuItemStacks = new ArrayList<>(itemStacks.size());
         for (ItemStack itemStack : itemStacks) {
-            MenuItemStack menuItemStack = this.convertItemStack(itemStack);
+            MenuItem menuItemStack = this.convertItemStack(itemStack);
             if (menuItemStack == null) return null;
             menuItemStacks.add(menuItemStack);
         }

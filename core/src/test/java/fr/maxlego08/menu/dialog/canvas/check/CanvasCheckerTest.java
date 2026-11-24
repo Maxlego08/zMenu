@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.check;
 
 import com.google.gson.JsonArray;
-import fr.maxlego08.menu.api.button.buttons.dialogs.body.DialogCanvasBody;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.*;
 import fr.maxlego08.menu.dialog.canvas.element.ImageElement;
 import fr.maxlego08.menu.dialog.canvas.element.PackValue;

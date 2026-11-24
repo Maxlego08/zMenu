@@ -2,14 +2,14 @@ package fr.maxlego08.menu;
 
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.InventoryButton;
+import fr.maxlego08.menu.api.button.type.InventoryButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.event.events.PlayerOpenInventoryEvent;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.animation.slot.AnimationHistory;
 import fr.maxlego08.menu.command.NameSuggestions;
 import fr.maxlego08.menu.command.commands.CommandMenuAnimationReset;
@@ -145,12 +145,12 @@ public class InventoryPathTest {
         this.inventoryManager.loadInventory(addon, this.write(addon, name, menu(title)));
     }
 
-    private Optional<Inventory> find(String reference) {
+    private Optional<Menu> find(String reference) {
         return this.inventoryManager.findInventory(reference);
     }
 
     private String title(String reference) {
-        return this.find(reference).map(Inventory::getName).orElse(null);
+        return this.find(reference).map(Menu::getName).orElse(null);
     }
 
     private static boolean logged(String text) {
@@ -363,8 +363,8 @@ public class InventoryPathTest {
         assertEquals("Admin", this.title("zMenu:paths_admin/paths_shop"));
         assertEquals("Admin", this.title("ZMENU:Paths_Admin/paths_shop"));
         assertEquals("Root", this.title("zmenu:paths_shop"), "the file name is the inventory of the folder itself, never a fallback");
-        assertEquals("Admin", this.inventoryManager.findInventory("zMenu:paths_admin/paths_shop").map(Inventory::getName).orElse(null));
-        assertEquals("Admin", this.inventoryManager.findInventory(plugin.getName() + ":paths_admin/paths_shop").map(Inventory::getName).orElse(null));
+        assertEquals("Admin", this.inventoryManager.findInventory("zMenu:paths_admin/paths_shop").map(Menu::getName).orElse(null));
+        assertEquals("Admin", this.inventoryManager.findInventory(plugin.getName() + ":paths_admin/paths_shop").map(Menu::getName).orElse(null));
         assertEquals("paths_admin/paths_shop", ZMenuKeys.inventoryReference(this.find("paths_admin/paths_shop").orElseThrow(), "inventories"));
         assertEquals("paths_shop", ZMenuKeys.inventoryReference(this.find("paths_shop").orElseThrow(), "inventories"));
 
@@ -420,8 +420,8 @@ public class InventoryPathTest {
         this.write("paths_player/paths_shop", menu("Player"));
         this.write("paths_menu", "size: 9\nname: \"Menu\"\nitems:\n  open:\n    type: INVENTORY\n    inventory: \"paths_player/paths_shop\"\n    to-page: 2\n    slot: 0\n    item:\n      material: STONE\n");
         this.reload(true);
-        Inventory admin = this.find("paths_admin/paths_shop").orElseThrow();
-        Inventory player = this.find("paths_player/paths_shop").orElseThrow();
+        Menu admin = this.find("paths_admin/paths_shop").orElseThrow();
+        Menu player = this.find("paths_player/paths_shop").orElseThrow();
         PlayerMock viewer = server.addPlayer();
 
         this.runInventoryAction(viewer, "paths_admin/paths_shop", "3", List.of("target:steve"));
@@ -443,7 +443,7 @@ public class InventoryPathTest {
     public void onOpeningByKeyKeepsThePlayerThePageAndTheMessage() throws IOException {
         this.write("paths_admin/paths_shop", menu("Admin"));
         this.reload(true);
-        Inventory admin = this.find("paths_admin/paths_shop").orElseThrow();
+        Menu admin = this.find("paths_admin/paths_shop").orElseThrow();
         PlayerMock viewer = server.addPlayer();
 
         assertSame(admin, this.inventoryManager.findInventory("paths_admin/paths_shop").orElseThrow());
@@ -469,8 +469,8 @@ public class InventoryPathTest {
         this.write("paths_admin/paths_shop", openItem.replace("%title%", "Admin 1"));
         this.write("paths_player/paths_shop", menu("Player"));
         this.reload(true);
-        Inventory admin = this.find("paths_admin/paths_shop").orElseThrow();
-        Inventory player = this.find("paths_player/paths_shop").orElseThrow();
+        Menu admin = this.find("paths_admin/paths_shop").orElseThrow();
+        Menu player = this.find("paths_player/paths_shop").orElseThrow();
 
         assertTrue(admin.getOpenWithItem() != null, "what /zmenu giveopenitem paths_admin/paths_shop gives");
         assertTrue(this.inventoryManager.matches(admin, "paths_admin/paths_shop"));
@@ -549,7 +549,7 @@ public class InventoryPathTest {
     public void onABrokenFileKeepsItsPreviousVersionUnderItsPath() throws IOException {
         this.write("paths_admin/paths_shop", menu("Admin"));
         this.reload(true);
-        Inventory first = this.find("paths_admin/paths_shop").orElseThrow();
+        Menu first = this.find("paths_admin/paths_shop").orElseThrow();
 
         this.write("paths_admin/paths_shop", "size: [\n");
         this.reload(true);

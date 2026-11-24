@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.animation.slot.settings.idle;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.item.MenuItem;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
@@ -90,7 +90,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the animation
      */
     @NotNull
-    public static ButtonIdleAnimation of(@NotNull List<MenuItemStack> items, long interval, boolean loop, boolean random) {
+    public static ButtonIdleAnimation of(@NotNull List<MenuItem> items, long interval, boolean loop, boolean random) {
         return new ButtonIdleAnimation(items.stream().map(IdleFrame::new).toList(), interval, loop, random);
     }
 
@@ -103,7 +103,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the animation
      */
     @NotNull
-    public static ButtonIdleAnimation of(@NotNull List<MenuItemStack> items, long interval, boolean loop) {
+    public static ButtonIdleAnimation of(@NotNull List<MenuItem> items, long interval, boolean loop) {
         return of(items, interval, loop, false);
     }
 
@@ -113,7 +113,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the items
      */
     @NotNull
-    public List<MenuItemStack> items() {
+    public List<MenuItem> items() {
         return this.frames.stream().map(IdleFrame::item).toList();
     }
 
@@ -147,7 +147,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the item
      */
     @NotNull
-    public MenuItemStack item(int index) {
+    public MenuItem item(int index) {
         return this.frame(index).item();
     }
 
@@ -159,7 +159,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the item
      */
     @NotNull
-    public MenuItemStack item(int index, @NotNull java.util.Random random) {
+    public MenuItem item(int index, @NotNull java.util.Random random) {
         return this.frame(index, random).item();
     }
 

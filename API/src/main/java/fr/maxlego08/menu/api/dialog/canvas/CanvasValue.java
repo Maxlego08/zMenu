@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.dialog.canvas;
 
-import fr.maxlego08.menu.api.exceptions.DialogException;
+import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;

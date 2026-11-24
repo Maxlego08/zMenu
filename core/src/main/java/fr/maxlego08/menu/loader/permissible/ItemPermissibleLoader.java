@@ -1,14 +1,14 @@
 package fr.maxlego08.menu.loader.permissible;
 
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoPermissibleLoader;
-import fr.maxlego08.menu.api.enums.ItemVerification;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.annotation.AutoPermissibleLoader;
+import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.item.ItemVerification;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.requirement.permissible.ZItemPermissible;
 import org.jspecify.annotations.NonNull;
 
@@ -28,9 +28,9 @@ public class ItemPermissibleLoader extends PermissibleLoader {
 
     @Override
     public Permissible load(@NonNull String path, @NonNull TypedMapAccessor accessor, @NonNull File file) {
-        ButtonManager buttonManager = this.plugin.getButtonManager();
+        ButtonService buttonManager = this.plugin.getButtonManager();
 
-        MenuItemStack menuItemStack;
+        MenuItem menuItemStack;
         if (accessor.contains("item")) {
             menuItemStack = this.plugin.getItemStackService().load(file, (Map<String, Object>) accessor.getObject("item"));
         } else {

@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.geysermc.cumulus.component.*;
 
 import java.util.List;

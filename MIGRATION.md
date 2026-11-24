@@ -243,7 +243,124 @@ plugin.getScheduler().runNextTick(menuTask -> doSomething());
 
 ## Package moves and renames
 
-_Nothing yet._
+The API is grouped by feature (`api.menu`, `api.button`, `api.item`, `api.action`, `api.requirement`, `api.rule`,
+`api.text`, `api.dialog`, `api.bedrock`, `api.animation`, `api.resolvable`, `api.config`, `api.version`…) instead of by
+kind (`utils`, `enums`, `loader`, `context`…), and the main types are renamed: `Inventory` is now `Menu`, the
+`*Manager` services are `*Service`, `MenuItemStack` is `MenuItem`.
+
+### Migrate automatically with OpenRewrite
+
+zMenu ships an [OpenRewrite](https://docs.openrewrite.org) recipe, [`rewrite.yml`](rewrite.yml)
+(`fr.maxlego08.menu.migrate.ZMenu1_2`), that rewrites the imports and type names of your code. zMenu itself was moved
+with it. Copy `rewrite.yml` next to your build file, then:
+
+```kotlin
+// build.gradle.kts
+plugins {
+    id("org.openrewrite.rewrite") version "7.36.0"
+}
+
+rewrite {
+    activeRecipe("fr.maxlego08.menu.migrate.ZMenu1_2")
+    configFile = file("rewrite.yml")
+}
+```
+
+```powershell
+./gradlew rewriteRun
+```
+
+With Maven:
+
+```powershell
+mvn org.openrewrite.maven:rewrite-maven-plugin:run "-Drewrite.activeRecipes=fr.maxlego08.menu.migrate.ZMenu1_2" "-Drewrite.configLocation=rewrite.yml"
+```
+
+Run it while your project still compiles against `zmenu-api` 1.1.x, then switch the dependency to 1.2.0.0. The recipe
+changes types and imports only: method names stay as they are (for example `getInventoryManager()` now returns a
+`MenuService`).
+
+### Every move
+
+| Before | After |
+|---|---|
+| `api.Inventory` | `api.menu.Menu` (renamed) |
+| `api.InventoryManager` | `api.menu.MenuService` (renamed) |
+| `api.InventoryListener` | `api.menu.MenuListener` (renamed) |
+| `api.InventoryOption` | `api.menu.MenuOption` (renamed) |
+| `api.InventoryOptionType` | `api.menu.MenuOptionType` (renamed) |
+| `api.ButtonManager` | `api.button.ButtonService` (renamed) |
+| `api.MenuItemStack` | `api.item.MenuItem` (renamed) |
+| `api.ItemManager` | `api.item.custom.CustomItemService` (renamed) |
+| `api.ComponentsManager` | `api.item.component.ItemComponentService` (renamed) |
+| `api.ResolvableContainerSlot` | `api.resolvable.bukkit.ResolvableContainerSlot` |
+| `api.ResolvablePersistentDataEntry` | `api.resolvable.bukkit.ResolvablePersistentDataEntry` |
+| `api.DialogManager` | `api.dialog.DialogService` (renamed) |
+| `api.BedrockManager` | `api.bedrock.BedrockService` (renamed) |
+| `api.PacketManager` | `api.packet.PacketManager` |
+| `api.TitleAnimationManager` | `api.animation.title.TitleAnimationService` (renamed) |
+| `api.loader.ButtonLoader` | `api.button.ButtonLoader` |
+| `api.loader.ItemComponentLoader` | `api.item.component.ItemComponentLoader` |
+| `api.loader.MaterialLoader` | `api.item.MaterialLoader` |
+| `api.loader.ActionLoader` | `api.action.ActionLoader` |
+| `api.loader.PermissibleLoader` | `api.requirement.PermissibleLoader` |
+| `api.loader.DialogActionLoader` | `api.dialog.DialogActionLoader` |
+| `api.itemstack.ItemComponent` | `api.item.ItemComponent` |
+| `api.itemstack.ItemStackService` | `api.item.ItemStackService` |
+| `api.itemstack.ItemStackSimilar` | `api.item.ItemStackSimilar` |
+| `api.itemstack.MenuItemStackConversion` | `api.item.MenuItemStackConversion` |
+| `api.itemstack.StaticCheck` | `api.item.StaticCheck` |
+| `api.itemstack.Banner`, `Firework`, `LeatherArmor`, `Potion`, `TrimConfiguration` | `api.item.meta.*` |
+| `api.context.MenuItemStackContext`, `BuildContext` | `api.item.*` |
+| `api.context.DialogRenderContext` | `api.dialog.DialogRenderContext` |
+| `api.context.BedrockRenderContext` | `api.bedrock.BedrockRenderContext` |
+| `api.attribute.AttributApplier`, `AttributeEntry`, `AttributeMergeStrategy`, `AttributeWrapper`, `ModifierKey` | `api.item.attribute.*` |
+| `api.requirement.Action`, `ActionResult` | `api.action.*` |
+| `api.placeholder.LocalPlaceholder`, `AutoPlaceholder` | `api.text.placeholder.*` |
+| `api.utils.ClearInvType`, `EnumInventory`, `InventoryReplacement`, `OpenWithItem`, `OpenLink`, `SwitchCaseButton`, `TextChange`, `TextChangeType`, `OpGrantMethod` | `api.menu.option.*` |
+| `api.utils.Placeholders`, `MetaUpdater`, `MessageSender`, `LoreType` | `api.text.*` |
+| `api.utils.DialogFallback` | `api.dialog.option.DialogFallback` |
+| `api.utils.Loader`, `SectionSerializable`, `TypedMapAccessor`, `MapConfiguration` | `api.config.*` |
+| `api.utils.version.ClientVersionManager`, `ClientVersionProvider`, `MinecraftVersion`, `PluginVersion`, `ProtocolVersions` | `api.version.*` |
+| `api.enums.AmountType`, `ItemSource`, `ItemVerification`, `MenuItemRarity` | `api.item.*` |
+| `api.enums.MessageType` | `api.text.MessageType` |
+| `api.enums.PlaceholderAction` | `api.requirement.PlaceholderAction` |
+| `api.loader.animation.slot.SlotAnimationLoader` | `api.animation.slot.SlotAnimationLoader` |
+| `api.animation.PlayerTitleAnimation`, `TitleAnimation`, `TitleAnimationLoader`, `TitleAnimationSettings` | `api.animation.title.*` |
+| package `api.engine` | `api.menu.engine` |
+| package `api.inventory` | `api.menu.type` |
+| package `api.inventory.dialog` | `api.dialog.inventory` |
+| package `api.inventory.bedrock` | `api.bedrock.inventory` |
+| package `api.pagination` | `api.menu.pagination` |
+| package `api.pattern` | `api.menu.pattern` |
+| package `api.players.inventory` | `api.menu.saved` |
+| package `api.utils.cuboid` | `api.menu.region` |
+| package `api.button.buttons` | `api.button.type` |
+| package `api.button.dialogs` | `api.dialog.button` |
+| package `api.button.buttons.dialogs.body`, `.inputs` | `api.dialog.button.body`, `.input` |
+| package `api.button.buttons.bedrock.components`, `.inputs` | `api.bedrock.button.component`, `.input` |
+| package `api.itemstack.components` | `api.item.component.builtin` |
+| package `api.itemstack.components.variants.*` | `api.item.component.builtin.variant.*` |
+| package `api.itemstack.components.legacy` | `api.item.component.builtin.legacy` |
+| package `api.enchantment` | `api.item.enchantment` |
+| package `api.mechanic` | `api.item.custom.mechanic` |
+| package `api.dupe` | `api.item.dupe` |
+| package `api.utils.itemstack` | `api.item.meta` |
+| package `api.utils.resolvable.*` | `api.resolvable.*` |
+| package `api.requirement.permissible` | `api.requirement.type` |
+| package `api.requirement.data` | `api.action.data` |
+| package `api.rules`, `api.rules.loader` | `api.rule` |
+| package `api.font` | `api.text.font` |
+| package `api.utils.toast` | `api.text.toast` |
+| package `api.enums.dialog` | `api.dialog` |
+| package `api.enums.bedrock` | `api.bedrock` |
+| package `api.utils.record.dialogs`, `api.utils.dialogs` | `api.dialog.option` |
+| package `api.utils.record.bedrock` | `api.bedrock.option` |
+| package `api.annotations` | `api.annotation` |
+| package `api.event.events` | `api.event` |
+| package `api.exceptions` | `api.exception` |
+
+All names are relative to `fr.maxlego08.menu`.
 
 ## Registries and registration
 

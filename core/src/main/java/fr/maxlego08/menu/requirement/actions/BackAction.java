@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
 
@@ -14,9 +14,9 @@ import java.util.Map;
 
 public class BackAction extends Action {
 
-    private final InventoryManager inventoryManager;
+    private final MenuService inventoryManager;
 
-    public BackAction(InventoryManager inventoryManager) {
+    public BackAction(MenuService inventoryManager) {
         this.inventoryManager = inventoryManager;
     }
 
@@ -27,10 +27,10 @@ public class BackAction extends Action {
 
     @Override
     protected void execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
-        List<Inventory> oldInventories = inventory.getOldInventories();
+        List<Menu> oldInventories = inventory.getOldInventories();
 
         if (!oldInventories.isEmpty()) {
-            Inventory currentInventory = oldInventories.getLast();
+            Menu currentInventory = oldInventories.getLast();
             oldInventories.remove(currentInventory);
 
             inventory.getButtons().forEach(btn -> btn.onBackClick(player, null, inventory, oldInventories, currentInventory, 0));

@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.dialog.loader.body;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
-import fr.maxlego08.menu.api.annotations.RequireSupport;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.dialogs.body.VanillaDialogBody;
+import fr.maxlego08.menu.api.dialog.button.body.VanillaDialogBody;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.dialog.loader.DialogDynamicAbstractLoader;
 import fr.maxlego08.menu.dialog.loader.builder.body.DialogDynamicBodyButton;

@@ -1,10 +1,10 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.ItemManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.Feature;
-import fr.maxlego08.menu.api.mechanic.MechanicFactory;
-import fr.maxlego08.menu.api.mechanic.MechanicListener;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -15,10 +15,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The {@link ItemManager} used when {@link Feature#CUSTOM_ITEMS} is disabled: it knows no item, loads
+ * The {@link CustomItemService} used when {@link Feature#CUSTOM_ITEMS} is disabled: it knows no item, loads
  * no file and ignores every registration, so addons keep working without registering anything.
  */
-public class DisabledItemManager implements ItemManager {
+public class DisabledItemManager implements CustomItemService {
 
     @Override
     public void loadAll() {

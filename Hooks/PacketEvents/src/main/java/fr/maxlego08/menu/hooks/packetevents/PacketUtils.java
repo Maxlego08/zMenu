@@ -5,7 +5,7 @@ import com.github.retrooper.packetevents.PacketEventsAPI;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.PacketManager;
+import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.hooks.packetevents.feature.ClickLimiterFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.HiddenInventoryFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.TitleAnimationFeature;

@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.api.animation.slot;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.settings.AnimationVariant;
 import fr.maxlego08.menu.api.animation.slot.settings.item.ItemChoice;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.Menu;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +32,7 @@ public record AnimationContext(
         int inventorySize,
         @NotNull List<Integer> slots,
         @Nullable Player player,
-        @Nullable Inventory inventory,
+        @Nullable Menu inventory,
         @NotNull Random random
 ) {
 
@@ -40,7 +40,7 @@ public record AnimationContext(
         slots = List.copyOf(slots);
     }
 
-    public AnimationContext(int inventorySize, @NotNull List<Integer> slots, @Nullable Player player, @Nullable Inventory inventory) {
+    public AnimationContext(int inventorySize, @NotNull List<Integer> slots, @Nullable Player player, @Nullable Menu inventory) {
         this(inventorySize, slots, player, inventory, ThreadLocalRandom.current());
     }
 
@@ -105,7 +105,7 @@ public record AnimationContext(
     }
 
     @Nullable
-    public MenuItemStack pick(@NotNull List<ItemChoice> choices) {
+    public MenuItem pick(@NotNull List<ItemChoice> choices) {
         if (choices.isEmpty()) return null;
         if (choices.size() == 1) return choices.getFirst().item();
 

@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
@@ -56,8 +56,8 @@ public final class ItemElementLoader implements CanvasElementLoader {
             throw ElementSections.error(name, source, "needs a height from 1 to " + PanelElementLoader.MAX_HEIGHT);
         }
 
-        MenuItemStack item = plugin.getItemStackService().load(configuration, path + ".item", file);
-        ButtonManager buttonManager = plugin.getButtonManager();
+        MenuItem item = plugin.getItemStackService().load(configuration, path + ".item", file);
+        ButtonService buttonManager = plugin.getButtonManager();
         List<Action> actions;
         List<Requirement> clickRequirements;
         try {

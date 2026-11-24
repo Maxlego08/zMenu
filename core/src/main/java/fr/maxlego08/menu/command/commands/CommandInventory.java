@@ -1,16 +1,16 @@
 package fr.maxlego08.menu.command.commands;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.command.Command;
 import fr.maxlego08.menu.api.command.CommandArgument;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.ActionResult;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.utils.Message;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.command.VCommand;
 import fr.maxlego08.menu.command.validators.OnlinePlayerArgumentValidator;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
@@ -58,7 +58,7 @@ public class CommandInventory extends VCommand {
         command.subCommands().forEach(subCommand -> this.addSubCommand(new CommandInventory(plugin, subCommand, true)));
     }
 
-    private Optional<Inventory> getInventoryByName(String inventoryName) {
+    private Optional<Menu> getInventoryByName(String inventoryName) {
         if (inventoryName == null) return Optional.empty();
 
         return this.plugin.getInventoryManager().findInventory(inventoryName);
@@ -68,8 +68,8 @@ public class CommandInventory extends VCommand {
     protected CommandType perform(ZMenuPlugin plugin) {
 
         String inventoryName = this.command.inventory();
-        InventoryManager manager = plugin.getInventoryManager();
-        Optional<Inventory> optional = this.getInventoryByName(inventoryName);
+        MenuService manager = plugin.getInventoryManager();
+        Optional<Menu> optional = this.getInventoryByName(inventoryName);
         CommandArgument lastArgument = null;
         Placeholders placeholders = new Placeholders();
         Map<String, String> playerArguments = new HashMap<>();

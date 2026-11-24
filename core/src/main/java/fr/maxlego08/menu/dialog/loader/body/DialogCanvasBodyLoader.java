@@ -1,17 +1,17 @@
 package fr.maxlego08.menu.dialog.loader.body;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
-import fr.maxlego08.menu.api.annotations.RequireSupport;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.button.buttons.dialogs.body.DialogCanvasBody;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasValue;
-import fr.maxlego08.menu.api.exceptions.DialogException;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
+import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.dialog.canvas.ZCanvasBuilder;
 import fr.maxlego08.menu.dialog.canvas.element.ConditionalElement;
 import org.bukkit.configuration.ConfigurationSection;

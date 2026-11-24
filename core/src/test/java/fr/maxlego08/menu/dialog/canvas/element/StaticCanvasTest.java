@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
-import fr.maxlego08.menu.api.button.buttons.dialogs.body.DialogCanvasBody;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasValue;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;

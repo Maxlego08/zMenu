@@ -1,9 +1,9 @@
 package fr.maxlego08.menu;
 
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.utils.version.ClientVersionManager;
-import fr.maxlego08.menu.api.utils.version.ClientVersionProvider;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
+import fr.maxlego08.menu.api.version.ClientVersionManager;
+import fr.maxlego08.menu.api.version.ClientVersionProvider;
+import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

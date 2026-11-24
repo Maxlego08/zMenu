@@ -1,19 +1,19 @@
 package fr.maxlego08.menu.dialog.loader;
 
-import fr.maxlego08.menu.api.InventoryOption;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.dialogs.body.DialogCanvasBody;
-import fr.maxlego08.menu.api.button.dialogs.BodyButton;
-import fr.maxlego08.menu.api.button.dialogs.InputButton;
-import fr.maxlego08.menu.api.enums.dialog.DialogType;
-import fr.maxlego08.menu.api.exceptions.InventoryButtonException;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
+import fr.maxlego08.menu.api.dialog.button.BodyButton;
+import fr.maxlego08.menu.api.dialog.button.InputButton;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.dialog.option.DialogFallback;
+import fr.maxlego08.menu.api.dialog.DialogType;
+import fr.maxlego08.menu.api.exception.InventoryButtonException;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.MenuOption;
+import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.DialogFallback;
-import fr.maxlego08.menu.api.utils.InventoryReplacement;
-import fr.maxlego08.menu.api.utils.Loader;
 import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.dialog.inventory.AbstractDialogInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -118,8 +118,8 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
         dialogInventory.setFile(file);
         dialogInventory.setTargetPlayerNamePlaceholder(configuration.getString(path + "target-player-name-placeholder", configuration.getString(path + "target_player_name_placeholder", "%player_name%")));
 
-        List<InventoryOption> inventoryOptions = this.menuPlugin.getInventoryManager().getRegistries().registry(Registries.INVENTORY_OPTION).stream().map(type -> this.createInstance(type.plugin(), type.optionClass())).filter(Objects::nonNull).toList();
-        for (InventoryOption inventoryOption : inventoryOptions) {
+        List<MenuOption> inventoryOptions = this.menuPlugin.getInventoryManager().getRegistries().registry(Registries.INVENTORY_OPTION).stream().map(type -> this.createInstance(type.plugin(), type.optionClass())).filter(Objects::nonNull).toList();
+        for (MenuOption inventoryOption : inventoryOptions) {
             inventoryOption.loadInventory(dialogInventory, file, configuration, this.menuPlugin.getInventoryManager(), this.menuPlugin.getButtonManager());
         }
         return dialogInventory;
@@ -128,9 +128,9 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
     /**
      * Loads InventoryOption
      */
-    private InventoryOption createInstance(Plugin plugin, Class<? extends InventoryOption> aClass) {
+    private MenuOption createInstance(Plugin plugin, Class<? extends MenuOption> aClass) {
         try {
-            Constructor<? extends InventoryOption> constructor = aClass.getConstructor(Plugin.class);
+            Constructor<? extends MenuOption> constructor = aClass.getConstructor(Plugin.class);
             return constructor.newInstance(plugin);
         } catch (NoSuchMethodException ignored) {
             try {

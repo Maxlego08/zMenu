@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.hooks.packetevents;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryListener;
-import fr.maxlego08.menu.api.animation.TitleAnimation;
-import fr.maxlego08.menu.api.engine.BaseInventory;
-import fr.maxlego08.menu.api.engine.ItemButton;
-import fr.maxlego08.menu.api.inventory.ContainerInventory;
-import fr.maxlego08.menu.api.utils.ClearInvType;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
+import fr.maxlego08.menu.api.menu.engine.BaseInventory;
+import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.type.ContainerInventory;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuListener;
+import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.hooks.packetevents.feature.ClickLimiterFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.HiddenInventoryFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.TitleAnimationFeature;
@@ -16,7 +16,7 @@ import org.bukkit.entity.Player;
 /**
  * The only inventory listener of the packetevents hook. Feeds the packet features from menu events.
  */
-public class PacketInventoryBridge implements InventoryListener {
+public class PacketInventoryBridge implements MenuListener {
 
     private final PacketSessionStore sessions;
     private final HiddenInventoryFeature hiddenInventoryFeature;
@@ -53,7 +53,7 @@ public class PacketInventoryBridge implements InventoryListener {
 
     @Override
     public void onInventoryPreOpen(Player player, BaseInventory baseInventory, int page, Object... objects) {
-        Inventory menu = objects.length > 0 && objects[0] instanceof Inventory inventory ? inventory : null;
+        Menu menu = objects.length > 0 && objects[0] instanceof Menu inventory ? inventory : null;
         ContainerInventory container = menu instanceof ContainerInventory containerInventory ? containerInventory : null;
         ClearInvType clearInvType = menu == null ? baseInventory.getClearInvType() : container == null ? null : container.getClearInvType();
         TitleAnimation titleAnimation = menu == null ? baseInventory.getTitleAnimation() : container == null ? null : container.getTitleAnimation();

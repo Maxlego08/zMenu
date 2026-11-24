@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.requirement.permissible;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.enums.ItemVerification;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.requirement.permissible.ItemPermissible;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.item.ItemVerification;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.requirement.type.ItemPermissible;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -20,10 +20,10 @@ import java.util.Map;
 public class ZItemPermissible extends ItemPermissible {
 
     private final ItemVerification itemVerification;
-    private final MenuItemStack menuItemStack;
+    private final MenuItem menuItemStack;
     private final int amount;
 
-    public ZItemPermissible(MenuItemStack menuItemStack, int amount, List<Action> denyActions, List<Action> successActions, ItemVerification itemVerification) {
+    public ZItemPermissible(MenuItem menuItemStack, int amount, List<Action> denyActions, List<Action> successActions, ItemVerification itemVerification) {
         super(denyActions, successActions);
         this.menuItemStack = menuItemStack;
         this.amount = amount;
@@ -83,7 +83,7 @@ public class ZItemPermissible extends ItemPermissible {
 
 
     @Override
-    public @Nullable MenuItemStack getMenuItemStack() {
+    public @Nullable MenuItem getMenuItemStack() {
         return this.menuItemStack;
     }
 

@@ -2,7 +2,7 @@ package fr.maxlego08.menu.listener;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoListener;
+import fr.maxlego08.menu.api.annotation.AutoListener;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;

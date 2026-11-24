@@ -1,0 +1,33 @@
+package fr.maxlego08.menu.api.exception;
+
+import java.io.Serial;
+
+public class ListenerNullException extends Error {
+
+    /**
+     *
+     */
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    public ListenerNullException() {
+    }
+
+    public ListenerNullException(String message) {
+        super(message);
+    }
+
+    public ListenerNullException(Throwable cause) {
+        super(cause);
+    }
+
+    public ListenerNullException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
+    public ListenerNullException(String message, Throwable cause, boolean enableSuppression,
+                                 boolean writableStackTrace) {
+        super(message, cause, enableSuppression, writableStackTrace);
+    }
+
+}

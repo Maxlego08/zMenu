@@ -1,29 +1,29 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
-import fr.maxlego08.menu.api.itemstack.ItemStackSimilar;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.mechanic.Mechanic;
-import fr.maxlego08.menu.api.mechanic.MechanicFactory;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.item.ItemStackSimilar;
+import fr.maxlego08.menu.api.item.MaterialLoader;
+import fr.maxlego08.menu.api.item.custom.mechanic.Mechanic;
+import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryType;
 import net.kyori.adventure.key.Keyed;
-import fr.maxlego08.menu.api.requirement.Action;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.maxlego08.menu.api.rules.Rule;
-import fr.maxlego08.menu.api.rules.loader.RuleLoader;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
+import fr.maxlego08.menu.api.rule.Rule;
+import fr.maxlego08.menu.api.rule.RuleLoader;
 import fr.maxlego08.menu.api.utils.Message;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.registry.ZRuleLoaderRegistry;
 import org.bukkit.configuration.ConfigurationSection;
@@ -64,8 +64,8 @@ class RegistryNameTest {
     private static Plugin addon;
     private static int counter;
 
-    private InventoryManager inventoryManager;
-    private ButtonManager buttonManager;
+    private MenuService inventoryManager;
+    private ButtonService buttonManager;
     private final List<File> created = new ArrayList<>();
 
     @BeforeAll
@@ -145,7 +145,7 @@ class RegistryNameTest {
         YamlFileCache.clearCache();
         this.inventoryManager.loadInventories();
 
-        Inventory inventory = this.inventoryManager.findInventory(fileName).orElseThrow();
+        Menu inventory = this.inventoryManager.findInventory(fileName).orElseThrow();
         assertTrue(inventory.getButtons().contains(button), "the menu uses the button named " + name);
     }
 

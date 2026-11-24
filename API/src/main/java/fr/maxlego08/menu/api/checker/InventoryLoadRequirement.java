@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.checker;
 
-import fr.maxlego08.menu.api.Inventory;
+import fr.maxlego08.menu.api.menu.Menu;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Contract;
@@ -13,11 +13,11 @@ public class InventoryLoadRequirement {
 
     private final Plugin plugin;
     private final YamlConfiguration configuration;
-    private final Class<? extends Inventory> classz;
+    private final Class<? extends Menu> classz;
     private final File file;
     private final Map<InventoryRequirementType, List<String>> requirements = new HashMap<>();
 
-    public InventoryLoadRequirement(Plugin plugin, YamlConfiguration configuration, Class<? extends Inventory> classz, File file) {
+    public InventoryLoadRequirement(Plugin plugin, YamlConfiguration configuration, Class<? extends Menu> classz, File file) {
         this.plugin = plugin;
         this.configuration = configuration;
         this.classz = classz;
@@ -47,7 +47,7 @@ public class InventoryLoadRequirement {
 
     @Contract(pure = true)
     @NotNull
-    public Class<? extends Inventory> getClassz() {
+    public Class<? extends Menu> getClassz() {
         return this.classz;
     }
 

@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.version;
 
-import fr.maxlego08.menu.api.utils.version.ClientVersionProvider;
-import fr.maxlego08.menu.api.utils.version.MinecraftVersion;
-import fr.maxlego08.menu.api.utils.version.ProtocolVersions;
+import fr.maxlego08.menu.api.version.ClientVersionProvider;
+import fr.maxlego08.menu.api.version.MinecraftVersion;
+import fr.maxlego08.menu.api.version.ProtocolVersions;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 

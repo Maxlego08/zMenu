@@ -3,9 +3,9 @@ package fr.maxlego08.menu.command.commands.dialogs;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.command.NameSuggestions;
-import fr.maxlego08.menu.api.DialogManager;
-import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 public class CommandDialogOpen extends SubCommand<ZMenuPlugin> {
-    private final DialogManager dialogManager;
+    private final DialogService dialogManager;
 
     public CommandDialogOpen(ZMenuPlugin plugin) {
         super(plugin, "open", "o");

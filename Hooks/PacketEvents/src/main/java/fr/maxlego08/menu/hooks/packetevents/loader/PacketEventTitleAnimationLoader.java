@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.hooks.packetevents.loader;
 
-import fr.maxlego08.menu.api.animation.TitleAnimation;
-import fr.maxlego08.menu.api.animation.TitleAnimationLoader;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
+import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.hooks.packetevents.animation.PacketTitleAnimation;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;

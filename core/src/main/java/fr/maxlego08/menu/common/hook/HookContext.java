@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.common.hook;
 
-import fr.maxlego08.menu.api.BedrockManager;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.PacketManager;
-import fr.maxlego08.menu.api.utils.version.ClientVersionProvider;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
+import fr.maxlego08.menu.api.packet.PacketManager;
+import fr.maxlego08.menu.api.version.ClientVersionProvider;
 import fr.maxlego08.menu.inventory.VInventory;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryType;
@@ -19,7 +19,7 @@ public interface HookContext {
 
     void setPacketManager(@Nullable PacketManager packetManager);
 
-    void setBedrockManager(@Nullable BedrockManager bedrockManager);
+    void setBedrockManager(@Nullable BedrockService bedrockManager);
 
     void registerClientVersionProvider(@NotNull ClientVersionProvider provider);
 
@@ -38,7 +38,7 @@ public interface HookContext {
     /**
      * Registers the inventory engine used for the menus of the given id and Bukkit inventory type.
      *
-     * @param id        the inventory id, see {@link fr.maxlego08.menu.api.utils.EnumInventory}
+     * @param id        the inventory id, see {@link fr.maxlego08.menu.api.menu.option.EnumInventory}
      * @param type      the Bukkit inventory type
      * @param inventory the inventory engine
      */

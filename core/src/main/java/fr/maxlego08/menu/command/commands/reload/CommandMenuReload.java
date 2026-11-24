@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.command.commands.reload;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.ItemManager;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.Feature;
-import fr.maxlego08.menu.api.pattern.PatternManager;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.api.utils.OfflinePlayerCache;
 import fr.maxlego08.menu.common.enums.Permission;
@@ -30,7 +30,7 @@ public class CommandMenuReload extends SubCommand<ZMenuPlugin> {
 
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
-        InventoryManager inventoryManager = this.plugin.getInventoryManager();
+        MenuService inventoryManager = this.plugin.getInventoryManager();
 
         YamlFileCache.clearCache();
         OfflinePlayerCache.clearCache();
@@ -57,7 +57,7 @@ public class CommandMenuReload extends SubCommand<ZMenuPlugin> {
         commandManager.loadCommands();
 
         if (this.plugin.isFeatureEnabled(Feature.CUSTOM_ITEMS)) {
-            ItemManager itemManager = this.plugin.getItemManager();
+            CustomItemService itemManager = this.plugin.getItemManager();
             itemManager.reloadCustomItems();
             for (Player player : this.plugin.getServer().getOnlinePlayers()) {
                 this.plugin.getScheduler().runAtEntity(player, w -> itemManager.executeCheckInventoryItems(player));

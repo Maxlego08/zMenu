@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.animation.slot.settings.item;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.item.MenuItem;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
@@ -11,9 +11,9 @@ import org.jetbrains.annotations.NotNull;
  * @param weight how likely it is; an item of weight 3 is picked three times as often as one of
  *               weight 1
  */
-public record ItemChoice(@NotNull MenuItemStack item, int weight) {
+public record ItemChoice(@NotNull MenuItem item, int weight) {
 
-    public ItemChoice(@NotNull MenuItemStack item) {
+    public ItemChoice(@NotNull MenuItem item) {
         this(item, 1);
     }
 

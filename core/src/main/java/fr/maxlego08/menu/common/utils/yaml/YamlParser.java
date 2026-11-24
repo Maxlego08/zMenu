@@ -3,7 +3,7 @@ package fr.maxlego08.menu.common.utils.yaml;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;

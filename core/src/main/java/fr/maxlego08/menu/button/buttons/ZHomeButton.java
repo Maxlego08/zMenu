@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.button.buttons;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.button.buttons.HomeButton;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.button.type.HomeButton;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -17,10 +17,10 @@ import java.util.List;
 
 public class ZHomeButton extends HomeButton {
 
-    private final InventoryManager inventoryManager;
-    protected Inventory inventory;
+    private final MenuService inventoryManager;
+    protected Menu inventory;
 
-    public ZHomeButton(InventoryManager inventoryManager) {
+    public ZHomeButton(MenuService inventoryManager) {
         this.inventoryManager = inventoryManager;
     }
 
@@ -32,14 +32,14 @@ public class ZHomeButton extends HomeButton {
             return;
         }
 
-        Inventory toInventory = this.inventory;
+        Menu toInventory = this.inventory;
         this.inventoryManager.openInventory(player, toInventory, 1, new ArrayList<>());
     }
 
     @Override
     public void onInventoryOpen(@NonNull Player player, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
 
-        List<Inventory> oldInventories = inventory.getOldInventories();
+        List<Menu> oldInventories = inventory.getOldInventories();
         if (!oldInventories.isEmpty()) {
             this.inventory = oldInventories.getFirst();
         }

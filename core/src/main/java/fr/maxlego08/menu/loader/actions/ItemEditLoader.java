@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.loader.actions;
 
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoActionLoader;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.annotation.AutoActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.requirement.actions.ItemEditAction;
 
 import java.io.File;
@@ -22,7 +22,7 @@ public class ItemEditLoader extends ActionLoader {
 
     @Override
     public Action load(String path, TypedMapAccessor accessor, File file) {
-        MenuItemStack menuItemStack = this.menuPlugin.getItemStackService().load(file, (Map<String, Object>) accessor.getObject("item"));
+        MenuItem menuItemStack = this.menuPlugin.getItemStackService().load(file, (Map<String, Object>) accessor.getObject("item"));
         String slot = accessor.getString("slot");
         return new ItemEditAction(menuItemStack, slot);
     }
