@@ -1,6 +1,6 @@
 group = "Hooks:LuckPerms"
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(libs.luckperms)
 }

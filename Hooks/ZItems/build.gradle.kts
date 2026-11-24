@@ -6,6 +6,6 @@ repositories {
 }
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly("fr.traqueur:zitems-api:c5830d0")
 }

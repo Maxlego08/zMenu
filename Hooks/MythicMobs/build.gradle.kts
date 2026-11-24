@@ -7,7 +7,7 @@ repositories {
 
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(libs.mythicmobs)
     compileOnly(libs.exp4j)
 }

@@ -5,6 +5,6 @@ repositories {
 }
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(files("libs/ShopkeepersAPI-2.15.1.jar"))
 }

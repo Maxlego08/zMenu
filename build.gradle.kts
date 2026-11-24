@@ -214,50 +214,15 @@ fun RunServer.testServer(version: String) {
 }
 
 dependencies {
-    api(projects.api)
-    api(projects.common)
+    api(projects.core)
     api(projects.hooks)
     implementation(projects.nms.v121R1)
-    implementation(libs.currenciesapi)
-    implementation(libs.xseries)
-    implementation(libs.sarah)
-    implementation(libs.paperdispatch)
-    implementation(libs.fastStatsBukkit)
-    implementation(libs.exp4j)
-    // Java-WebSocket pulls slf4j, which the server already provides - exclude it from the shaded jar to
-    // avoid duplicate classes (Paper plugin-remap fails otherwise).
-    implementation(libs.java.websocket) {
-        exclude(group = "org.slf4j")
-    }
-
-    compileOnly(libs.jedis)
-    compileOnly(libs.mongodb.driver.sync)
-
-    testImplementation(libs.paper.api)
-    testRuntimeOnly(libs.sqlite.jdbc)
-    testImplementation(libs.jedis)
-    testImplementation(libs.jedis.mock)
-    testImplementation(libs.mongodb.driver.sync)
-    testImplementation(libs.mongo.java.server)
-    testRuntimeOnly("com.mysql:mysql-connector-j:8.4.0")
-    testRuntimeOnly("org.mariadb.jdbc:mariadb-java-client:3.5.6")
-    testRuntimeOnly("org.postgresql:postgresql:42.7.4")
-}
-
-dependencies {
     compileOnly(project(":Hooks:Paper-26"))
     compileOnly(project(":Hooks:Paper-26-3"))
 }
 
 
 tasks {
-    // -Dzmenu.it.<backend>=host:port runs the storage tests against a real server, see RealDatabases
-    test {
-        System.getProperties().stringPropertyNames()
-            .filter { it.startsWith("zmenu.it.") }
-            .forEach { systemProperty(it, System.getProperty(it)) }
-    }
-
     shadowJar {
         val paper26 = project(":Hooks:Paper-26")
         dependsOn(paper26.tasks.jar)
@@ -317,14 +282,5 @@ tasks {
             testServer(version)
         }
         if (index == 0) runServer(configure) else register<RunServer>("runServer" + version.replace('.', '_'), configure)
-    }
-
-
-    processResources {
-        from("resources")
-        inputs.property("version", project.version)
-        filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
-            expand("version" to project.version)
-        }
     }
 }
