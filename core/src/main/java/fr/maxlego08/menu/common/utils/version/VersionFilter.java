@@ -11,17 +11,21 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.annotation.Annotation;
+import java.net.URI;
 import java.net.URL;
+import java.net.URLClassLoader;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -153,12 +157,51 @@ public class VersionFilter {
         }
     }
 
-    private static Map<String, Set<String>> readIndex(ClassLoader classLoader) {
-        Map<String, Set<String>> index = new HashMap<>();
+    /**
+     * The index of an addon only, by annotation name: the copies of {@value #INDEX} found in the addon class loader's
+     * own class path ({@link URLClassLoader#findResources(String)}, which does not ask the parent loaders, so neither
+     * zMenu's index nor another plugin's is read), or else in the jar or directory the class {@code anchor} was loaded
+     * from. A copy also visible from zMenu's own class loader is left out.
+     *
+     * @param addonLoader the class loader of the addon
+     * @param anchor      a class of the addon, used when its loader is not a {@link URLClassLoader}
+     * @param zMenuLoader zMenu's class loader
+     */
+    public static @NotNull Map<String, Set<String>> ownIndex(@NotNull ClassLoader addonLoader, @NotNull Class<?> anchor, @NotNull ClassLoader zMenuLoader) {
+        List<URL> urls = new ArrayList<>();
         try {
-            Enumeration<URL> resources = classLoader.getResources(INDEX);
-            while (resources.hasMoreElements()) {
-                URL url = resources.nextElement();
+            if (addonLoader instanceof URLClassLoader urlClassLoader) {
+                urls.addAll(Collections.list(urlClassLoader.findResources(INDEX)));
+            } else {
+                URL location = anchor.getProtectionDomain().getCodeSource() == null ? null : anchor.getProtectionDomain().getCodeSource().getLocation();
+                if (location != null) {
+                    String path = location.toString();
+                    urls.add(path.endsWith("/") ? URI.create(path + INDEX).toURL() : URI.create("jar:" + path + "!/" + INDEX).toURL());
+                }
+            }
+            Set<String> zMenuIndexes = new HashSet<>();
+            for (URL url : Collections.list(zMenuLoader.getResources(INDEX))) zMenuIndexes.add(url.toString());
+            urls.removeIf(url -> zMenuIndexes.contains(url.toString()));
+        } catch (IOException | IllegalArgumentException exception) {
+            Logger.error("Could not find the " + INDEX + " of " + anchor.getName() + ": " + exception.getMessage());
+        }
+        return readIndex(Collections.enumeration(urls), true);
+    }
+
+    private static Map<String, Set<String>> readIndex(ClassLoader classLoader) {
+        try {
+            return readIndex(classLoader.getResources(INDEX), false);
+        } catch (IOException exception) {
+            Logger.error("Could not read " + INDEX + ": " + exception.getMessage());
+            return new HashMap<>();
+        }
+    }
+
+    private static Map<String, Set<String>> readIndex(Enumeration<URL> resources, boolean skipMissing) {
+        Map<String, Set<String>> index = new HashMap<>();
+        while (resources.hasMoreElements()) {
+            URL url = resources.nextElement();
+            try {
                 URLConnection connection = url.openConnection();
                 connection.setUseCaches(false);
                 try (InputStream stream = connection.getInputStream();
@@ -171,9 +214,11 @@ public class VersionFilter {
                         index.computeIfAbsent(line.substring(0, separator).trim(), k -> new TreeSet<>()).add(line.substring(separator + 1).trim());
                     }
                 }
+            } catch (FileNotFoundException exception) {
+                if (!skipMissing) Logger.error("Could not read " + INDEX + ": " + exception.getMessage());
+            } catch (IOException exception) {
+                Logger.error("Could not read " + INDEX + ": " + exception.getMessage());
             }
-        } catch (IOException exception) {
-            Logger.error("Could not read " + INDEX + ": " + exception.getMessage());
         }
         return index;
     }

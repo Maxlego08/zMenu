@@ -2,14 +2,12 @@ package fr.maxlego08.menu;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
 import fr.maxlego08.menu.api.item.component.ItemComponentService;
-import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.common.utils.version.VersionFilter;
+import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
@@ -27,13 +25,7 @@ public class ZComponentsManager implements ItemComponentService {
 
     @Override
     public void initializeDefaultComponents(MenuPlugin plugin) {
-        ClassRegistry<ItemComponentLoader,MenuPlugin> registry =
-                ClassRegistry.<ItemComponentLoader, MenuPlugin>of(ItemComponentLoader.class, loader -> this.registries.writable(Registries.ITEM_COMPONENT).register(plugin, loader, loader.aliases()))
-                        .tryNoArgsConstructor()
-                        .tryConstructor((clazz, pl) -> clazz.getDeclaredConstructor(MenuPlugin.class).newInstance(pl))
-                        .errorLogger(Logger::error);
-
-        int count = VersionFilter.scanAndRegister("fr.maxlego08.menu", plugin, AutoComponentLoader.class, registry);
+        int count = new AutoRegistrar(plugin, this.registries).registerZMenu(AutoRegistrar.COMPONENT);
 
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + count + " auto component loader(s).");

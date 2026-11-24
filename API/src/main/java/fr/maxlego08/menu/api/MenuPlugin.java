@@ -15,6 +15,7 @@ import fr.maxlego08.menu.api.item.component.ItemComponentService;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.packet.PacketManager;
+import fr.maxlego08.menu.api.registry.AutoRegistration;
 import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
@@ -315,4 +316,33 @@ public interface MenuPlugin extends Plugin {
     ItemComponentService getComponentsManager();
 
     String[] getClickRequirementKeys();
+
+    /**
+     * Registers the {@code @Auto*} classes of an addon, as zMenu registers its own: each class of the addon's
+     * compile-time index that passes its {@code @RequiresPlugin}, {@code @SinceVersion}, {@code @UntilVersion} and
+     * {@code @RequireSupport} filters is built and registered. Call it from your {@code onEnable}:
+     *
+     * <pre>
+     * AutoRegistration result = menuPlugin.registerAutoClasses(this);
+     * </pre>
+     *
+     * <p>The index is written by zMenu's annotation processor, so your build needs
+     * {@code annotationProcessor("fr.maxlego08.menu:zmenu-processor:<version>")}. Only your own jar's index is read,
+     * never zMenu's or another addon's.</p>
+     *
+     * <p>A class is built with its constructor taking the {@link MenuPlugin}, your plugin's own class, a
+     * {@link Plugin}, or none, plus the constructors zMenu allows for its own classes of that annotation (for
+     * example a {@link ButtonService} for a permissible loader).</p>
+     *
+     * <p>The entries are owned by your plugin and removed when it disables. {@code @AutoListener} classes are
+     * registered as Bukkit listeners of your plugin, so Bukkit unregisters them when it disables.
+     * {@code @AutoHook} and {@code @AutoFontImage} are not supported for addons, since zMenu's startup phases are
+     * over: they are reported in {@link AutoRegistration#failures()} and ignored, as
+     * are the name clashes; nothing is thrown for a class.</p>
+     *
+     * @param addon your plugin
+     * @return what was registered and what failed
+     * @throws IllegalArgumentException if {@code addon} is zMenu
+     */
+    @NotNull AutoRegistration registerAutoClasses(@NotNull Plugin addon);
 }

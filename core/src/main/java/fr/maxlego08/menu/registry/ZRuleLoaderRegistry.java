@@ -1,16 +1,13 @@
 package fr.maxlego08.menu.registry;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.annotation.AutoRuleLoader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.api.rule.RuleLoader;
-import fr.maxlego08.menu.common.utils.version.VersionFilter;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
@@ -35,13 +32,7 @@ public final class ZRuleLoaderRegistry {
      */
     public static void registerDefaultLoaders(@NotNull ZMenuPlugin plugin) {
         ZRegistryManager registries = plugin.getInventoryManager().getRegistries();
-        ClassRegistry<RuleLoader, MenuPlugin> registry = ClassRegistry
-                .<RuleLoader, MenuPlugin>of(RuleLoader.class, loader -> registries.writable(Registries.RULE).register(plugin, loader, loader.aliases()))
-                .tryNoArgsConstructor()
-                .tryConstructor((clazz, pl) -> clazz.getDeclaredConstructor(MenuPlugin.class).newInstance(pl))
-                .errorLogger(Logger::error);
-
-        int count = VersionFilter.scanAndRegister("fr.maxlego08.menu", plugin, AutoRuleLoader.class, registry);
+        int count = new AutoRegistrar(plugin, registries).registerZMenu(AutoRegistrar.RULE);
 
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + count + " auto rule loader(s).");

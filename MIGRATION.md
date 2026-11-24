@@ -415,6 +415,30 @@ removed.
 static any more. A registry an addon creates with `RegistryType.createStatic` still refuses changes after
 `ServerLoadEvent`.
 
+### Auto-registration for addons
+
+An addon can use zMenu's `@Auto*` annotations (`@AutoActionLoader`, `@AutoButtonLoader`, `@AutoRuleLoader`,
+`@AutoListener`…) like zMenu does. Add zMenu's annotation processor to your build, which writes the index of your
+annotated classes into your jar:
+
+```kotlin
+dependencies {
+    compileOnly("fr.maxlego08.menu:zmenu-api:<version>")
+    annotationProcessor("fr.maxlego08.menu:zmenu-processor:<version>")
+}
+```
+
+then register them from your `onEnable`:
+
+```java
+AutoRegistration result = menuPlugin.registerAutoClasses(this);
+```
+
+Only your jar's index is read. The entries are owned by your plugin and removed when it disables; listeners are
+registered for your plugin. A class is built with a constructor taking the `MenuPlugin`, your plugin class, a
+`Plugin`, or nothing. Name clashes and failures are in `AutoRegistration#failures()` instead of being thrown.
+`@AutoHook` and `@AutoFontImage` are not supported for addons.
+
 ## Text and placeholders
 
 ### `PaperMetaUpdater` merged into `MetaUpdater`

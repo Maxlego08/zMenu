@@ -5,8 +5,6 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
 import fr.maxlego08.menu.api.annotation.AutoFontImage;
 import fr.maxlego08.menu.api.annotation.AutoHook;
-import fr.maxlego08.menu.api.annotation.AutoListener;
-import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
 import fr.maxlego08.menu.meta.ApplySpigotAttribute;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.button.ButtonService;
@@ -20,7 +18,6 @@ import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import fr.maxlego08.menu.api.item.enchantment.Enchantments;
 import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.item.ItemStackService;
-import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.api.item.attribute.AttributApplier;
 import fr.maxlego08.menu.api.item.component.ItemComponentService;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
@@ -31,6 +28,7 @@ import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
+import fr.maxlego08.menu.api.registry.AutoRegistration;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
@@ -40,6 +38,7 @@ import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.text.toast.ToastHelper;
 import fr.maxlego08.menu.common.utils.version.VersionFilter;
+import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.api.version.ClientVersionProvider;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
@@ -97,6 +96,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.ServicesManager;
@@ -443,9 +443,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     private void registerAutoListeners() {
-        ClassRegistry<Listener, MenuPlugin> registry = ClassRegistry.<Listener, MenuPlugin>of(Listener.class, this::addListener).tryConstructor((clazz, plugin) -> clazz.getDeclaredConstructor(MenuPlugin.class).newInstance(plugin)).tryNoArgsConstructor().errorLogger(Logger::error);
-
-        int count = VersionFilter.scanAndRegister("fr.maxlego08.menu", this, AutoListener.class, registry);
+        int count = new AutoRegistrar(this, this.inventoryManager.getRegistries()).registerZMenu(AutoRegistrar.LISTENER);
 
         if (Configuration.enableInformationMessage) Logger.info("Registered " + count + " auto listener(s).");
     }
@@ -484,9 +482,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     private void registerMaterialLoaders() {
-        ClassRegistry<MaterialLoader, MenuPlugin> registry = ClassRegistry.<MaterialLoader, MenuPlugin>of(MaterialLoader.class, loader -> this.inventoryManager.getRegistries().writable(Registries.MATERIAL_LOADER).register(this, loader)).tryConstructor((clazz, plugin) -> clazz.getDeclaredConstructor(MenuPlugin.class).newInstance(plugin)).tryNoArgsConstructor().errorLogger(Logger::error);
-
-        int count = VersionFilter.scanAndRegister("fr.maxlego08.menu", this, AutoMaterialLoader.class, registry);
+        int count = new AutoRegistrar(this, this.inventoryManager.getRegistries()).registerZMenu(AutoRegistrar.MATERIAL_LOADER);
 
         if (Configuration.enableInformationMessage) Logger.info("Registered " + count + " auto material loader(s).");
     }
@@ -702,6 +698,11 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     @Override
     public String[] getClickRequirementKeys() {
         return new String[]{"click_requirement.", "click-requirement.", "click_requirements.", "click-requirements.", "clicks_requirement.", "clicks-requirement.", "clicks_requirements.", "clicks-requirements."};
+    }
+
+    @Override
+    public @NotNull AutoRegistration registerAutoClasses(@NotNull Plugin addon) {
+        return new AutoRegistrar(this, this.inventoryManager.getRegistries()).registerAddon(addon);
     }
 
     @Override

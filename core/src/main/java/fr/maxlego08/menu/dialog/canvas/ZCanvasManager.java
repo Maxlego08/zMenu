@@ -4,8 +4,6 @@ import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.ActionLoader;
-import fr.maxlego08.menu.api.annotation.AutoCanvasPackTarget;
-import fr.maxlego08.menu.api.annotation.AutoGlyphProvider;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
@@ -14,11 +12,10 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.*;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
-import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
-import fr.maxlego08.menu.common.utils.version.VersionFilter;
+import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.dialog.canvas.check.CanvasChecker;
 import fr.maxlego08.menu.dialog.canvas.element.*;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftGlyphProvider;
@@ -146,17 +143,9 @@ public final class ZCanvasManager implements CanvasManager, Listener {
             return value == null ? "" : value;
         });
 
-        ClassRegistry<GlyphProvider, MenuPlugin> providers = ClassRegistry.<GlyphProvider, MenuPlugin>of(GlyphProvider.class, provider -> {
-            glyphProviderWritableRegistry.register(this.plugin, provider);
-            if (provider instanceof Listener listener) Bukkit.getPluginManager().registerEvents(listener, this.plugin);
-        }).tryConstructor((clazz, owner) -> clazz.getDeclaredConstructor(MenuPlugin.class).newInstance(owner)).tryNoArgsConstructor().errorLogger(Logger::error);
-        VersionFilter.scanAndRegister("fr.maxlego08.menu", this.plugin, AutoGlyphProvider.class, providers);
-
-        ClassRegistry<CanvasPackTarget, MenuPlugin> targets = ClassRegistry.<CanvasPackTarget, MenuPlugin>of(CanvasPackTarget.class, target -> {
-            canvasPackTargetWritableRegistry.register(this.plugin, target);
-            if (target instanceof Listener listener) Bukkit.getPluginManager().registerEvents(listener, this.plugin);
-        }).tryConstructor((clazz, owner) -> clazz.getDeclaredConstructor(MenuPlugin.class).newInstance(owner)).tryNoArgsConstructor().errorLogger(Logger::error);
-        VersionFilter.scanAndRegister("fr.maxlego08.menu", this.plugin, AutoCanvasPackTarget.class, targets);
+        AutoRegistrar autoRegistrar = new AutoRegistrar(this.plugin, registries);
+        autoRegistrar.registerZMenu(AutoRegistrar.GLYPH_PROVIDER);
+        autoRegistrar.registerZMenu(AutoRegistrar.CANVAS_PACK_TARGET);
 
         Bukkit.getPluginManager().registerEvents(this, this.plugin);
     }

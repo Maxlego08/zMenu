@@ -5,7 +5,6 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.animation.slot.AnimationManager;
-import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
 import fr.maxlego08.menu.api.annotation.*;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.button.ButtonLoader;
@@ -27,9 +26,7 @@ import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.exception.InventoryFileNotFound;
 import fr.maxlego08.menu.api.text.font.FontImage;
-import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MenuItemStackConversion;
-import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.loader.NoneLoader;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuListener;
@@ -38,15 +35,13 @@ import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
-import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
-import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
-import fr.maxlego08.menu.common.utils.version.VersionFilter;
+import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.button.buttons.ZNoneButton;
 import fr.maxlego08.menu.command.validators.MaterialArgumentValidator;
 import fr.maxlego08.menu.common.utils.ClickTypeParser;
@@ -188,19 +183,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         if (this.slotAnimationsLoaded) return;
         this.slotAnimationsLoaded = true;
 
-        ClassRegistry<SlotAnimationLoader, MenuPlugin> registry = ClassRegistry.
-                <SlotAnimationLoader, MenuPlugin>of(SlotAnimationLoader.class, loader -> {
-                    try {
-                        this.registerSlotAnimation(this.plugin, loader);
-                    } catch (RegistrationException exception) {
-                        Logger.info(exception.getMessage(), LogType.ERROR);
-                    }
-                })
-                .tryNoArgsConstructor()
-                .tryConstructor((clazz, plugin) -> clazz.getConstructor(MenuPlugin.class).newInstance(plugin))
-                .errorLogger(Logger::error);
-
-        int count = VersionFilter.scanAndRegister("fr.maxlego08.menu", this.plugin, AutoSlotAnimationLoader.class, registry);
+        int count = new AutoRegistrar(this.plugin, this.registries).registerZMenu(AutoRegistrar.SLOT_ANIMATION, exception -> Logger.info(exception.getMessage(), LogType.ERROR));
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + count + " auto slot animation loader(s).");
         }
@@ -638,15 +621,9 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     public void loadButtons() {
 
         ButtonService buttonManager = this.plugin.getButtonManager();
+        AutoRegistrar autoRegistrar = new AutoRegistrar(this.plugin, this.registries);
         // Load Permissible before
-        ClassRegistry<PermissibleLoader, MenuPlugin> permissibleRegistry = ClassRegistry.
-                <PermissibleLoader,MenuPlugin>of(PermissibleLoader.class, loader -> this.registries.writable(Registries.PERMISSIBLE).register(this.plugin, loader))
-                .tryConstructor((clazz, plugin) -> clazz.getConstructor(MenuPlugin.class).newInstance(plugin))
-                .tryConstructor(((clazz, plugin) -> clazz.getConstructor(ButtonService.class).newInstance(buttonManager)))
-                .tryNoArgsConstructor()
-                .errorLogger(Logger::error);
-
-        int count = VersionFilter.scanAndRegister("fr.maxlego08.menu", this.plugin, AutoPermissibleLoader.class, permissibleRegistry);
+        int count = autoRegistrar.registerZMenu(AutoRegistrar.PERMISSIBLE);
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + count + " auto permissible loader(s).");
         }
@@ -663,13 +640,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             this.registerAction(new BedrockLoader(this.plugin, this.plugin.getBedrockManager()));
         }
 
-        ClassRegistry<ActionLoader, MenuPlugin> actionRegistry = ClassRegistry.
-                <ActionLoader,MenuPlugin>of(ActionLoader.class, this::registerAction)
-                .tryConstructor((clazz, plugin) -> clazz.getConstructor(MenuPlugin.class).newInstance(plugin))
-                .tryNoArgsConstructor()
-                .errorLogger(Logger::error);
-
-        int actionCount = VersionFilter.scanAndRegister("fr.maxlego08.menu", this.plugin, AutoActionLoader.class, actionRegistry);
+        int actionCount = autoRegistrar.registerZMenu(AutoRegistrar.ACTION);
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + actionCount + " auto action loader(s).");
         }
@@ -679,24 +650,12 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.registerButton(new NoneLoader(this.plugin, ZNoneButton.class, "none_slot"));
         this.registerButton(new NoneLoader(this.plugin, ZNoneButton.class, "perform_command"));
 
-        ClassRegistry<ButtonLoader, MenuPlugin> buttonRegistry = ClassRegistry.
-                <ButtonLoader, MenuPlugin>of(ButtonLoader.class, this::registerButton)
-                .tryConstructor((clazz, plugin) -> clazz.getConstructor(MenuPlugin.class).newInstance(plugin))
-                .tryConstructor(((clazz, plugin) -> clazz.getConstructor(Plugin.class).newInstance(plugin)))
-                .tryNoArgsConstructor()
-                .errorLogger(Logger::error);
-
-        int buttonCount = VersionFilter.scanAndRegister("fr.maxlego08.menu", this.plugin, AutoButtonLoader.class, buttonRegistry);
+        int buttonCount = autoRegistrar.registerZMenu(AutoRegistrar.BUTTON);
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + buttonCount + " auto button loader(s).");
         }
 
-        ClassRegistry<ItemStackSimilar, MenuPlugin> itemStackRegistry = ClassRegistry.
-                <ItemStackSimilar, MenuPlugin>of(ItemStackSimilar.class, similar -> this.registries.writable(Registries.ITEM_VERIFICATION).register(this.plugin, similar))
-                .tryNoArgsConstructor()
-                .errorLogger(Logger::error);
-
-        int itemStackCount = VersionFilter.scanAndRegister("fr.maxlego08.menu", this.plugin, AutoItemStackSimilar.class, itemStackRegistry);
+        int itemStackCount = autoRegistrar.registerZMenu(AutoRegistrar.ITEM_STACK_SIMILAR);
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + itemStackCount + " auto item stack similar(s).");
         }
@@ -707,14 +666,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.registerValidator(MaterialArgumentValidator.material());
         this.registerValidator(MaterialArgumentValidator.block());
 
-        ClassRegistry<CommandArgumentValidator, MenuPlugin> validatorRegistry = ClassRegistry.
-                <CommandArgumentValidator, MenuPlugin>of(CommandArgumentValidator.class, this::registerValidator)
-                .tryNoArgsConstructor()
-                .tryConstructor((clazz, plugin) -> clazz.getConstructor(MenuPlugin.class).newInstance(plugin))
-                .tryConstructor((clazz, plugin) -> clazz.getConstructor(Plugin.class).newInstance(plugin))
-                .errorLogger(Logger::error);
-
-        int validatorCount = VersionFilter.scanAndRegister("fr.maxlego08.menu", this.plugin, AutoCommandArgumentValidator.class, validatorRegistry);
+        int validatorCount = autoRegistrar.registerZMenu(AutoRegistrar.COMMAND_ARGUMENT_VALIDATOR);
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + validatorCount + " auto command argument validator(s).");
         }
