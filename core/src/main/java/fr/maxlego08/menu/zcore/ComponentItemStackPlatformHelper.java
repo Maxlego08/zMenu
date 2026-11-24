@@ -2,7 +2,7 @@ package fr.maxlego08.menu.zcore;
 
 import com.google.common.base.Preconditions;
 import fr.maxlego08.menu.api.utils.ItemStackPlatformHelper;
-import fr.maxlego08.menu.hooks.ComponentMeta;
+import fr.maxlego08.menu.meta.ComponentMeta;
 import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

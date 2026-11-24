@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.test;
 
-import fr.maxlego08.menu.hooks.MiniMessageColorUtils;
+import fr.maxlego08.menu.text.MiniMessageColorUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

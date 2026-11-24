@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.zcore.logger;
 
-import fr.maxlego08.menu.hooks.ComponentMeta;
+import fr.maxlego08.menu.meta.ComponentMeta;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 

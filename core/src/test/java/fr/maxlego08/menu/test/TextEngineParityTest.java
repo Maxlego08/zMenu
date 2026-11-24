@@ -2,8 +2,8 @@ package fr.maxlego08.menu.test;
 
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.hooks.ComponentMeta;
-import fr.maxlego08.menu.hooks.MiniMessageColorUtils;
+import fr.maxlego08.menu.meta.ComponentMeta;
+import fr.maxlego08.menu.text.MiniMessageColorUtils;
 import fr.robie.minimessageflow.MiniMessageFlow;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;

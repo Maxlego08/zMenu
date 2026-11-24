@@ -1,0 +1,337 @@
+package fr.maxlego08.menu.dialog.inventory;
+
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.animation.TitleAnimation;
+import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.dialogs.BodyButton;
+import fr.maxlego08.menu.api.button.dialogs.DialogButton;
+import fr.maxlego08.menu.api.button.dialogs.InputButton;
+import fr.maxlego08.menu.api.context.DialogRenderContext;
+import fr.maxlego08.menu.api.engine.InventoryEngine;
+import fr.maxlego08.menu.api.enums.dialog.DialogType;
+import fr.maxlego08.menu.api.inventory.dialog.DialogInventory;
+import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.requirement.ConditionalName;
+import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.text.TextService;
+import fr.maxlego08.menu.api.utils.*;
+import fr.maxlego08.menu.api.utils.record.dialogs.ActionButtonRecord;
+import fr.robie.minimessageflow.Placeholder;
+import fr.robie.minimessageflow.Template;
+import fr.robie.minimessageflow.TextTemplate;
+import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import io.papermc.paper.registry.data.dialog.input.DialogInput;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+
+import java.io.File;
+import java.util.*;
+
+public abstract class AbstractDialogInventory implements DialogInventory {
+
+    protected final MenuPlugin menuPlugin;
+    private final String fileName;
+    private File file;
+    private InventoryReplacement inventoryReplacement;
+    private DialogFallback fallbackInventory;
+
+    private final Template name;
+    private final TextTemplate nameText;
+    private final Template externalTitle;
+    private final TextTemplate externalTitleText;
+    private boolean canCloseWithEscape = true;
+    private boolean pause = false;
+    private String afterAction = "CLOSE";
+    protected final DialogType dialogType;
+    private List<BodyButton> bodyButtons = new ArrayList<>();
+    private List<InputButton> inputButtons = new ArrayList<>();
+
+    private final List<ConditionalName> conditionalNames = new ArrayList<>();
+    private @Nullable TextTemplate targetPlayerName;
+    private Requirement openRequirement;
+
+    public AbstractDialogInventory(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull String fileName, @NotNull String externalTitle, DialogType dialogType) {
+        this.menuPlugin = plugin;
+        this.name = TextService.get().flow().compile(name);
+        this.nameText = TextService.get().flow().compileText(name);
+        this.fileName = fileName.endsWith(".yml") ? fileName.replace(".yml", "") : fileName;
+        this.externalTitle = TextService.get().flow().compile(externalTitle);
+        this.externalTitleText = TextService.get().flow().compileText(externalTitle);
+        this.dialogType = dialogType;
+    }
+
+    @Override
+    public String getName() {
+        return this.name.source();
+    }
+
+    @Override
+    public String getName(@NotNull Player player, InventoryEngine inventoryDefault, Placeholders placeholders) {
+        if (!this.conditionalNames.isEmpty()) {
+            Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(player, null, inventoryDefault, placeholders)).max(Comparator.comparingInt(ConditionalName::priority));
+
+            if (optional.isPresent()) {
+                ConditionalName conditionalName = optional.get();
+                return conditionalName.name();
+            }
+        }
+        return this.nameText.render(placeholders.values(), player);
+    }
+
+    @Override
+    public String getFileName() {
+        return this.fileName;
+    }
+
+    @Override
+    public MenuPlugin getPlugin() {
+        return this.menuPlugin;
+    }
+
+    @Override
+    public File getFile() {
+        return this.file;
+    }
+
+    public void setFile(File file) {
+        this.file = file;
+    }
+
+    @Override
+    public boolean isPause() {
+        return this.pause;
+    }
+
+    @Override
+    public void setPause(boolean pause) {
+        this.pause = pause;
+    }
+
+    @Override
+    public boolean canCloseWithEscape() {
+        return this.canCloseWithEscape;
+    }
+
+    @Override
+    public void setCanCloseWithEscape(boolean canCloseWithEscape) {
+        this.canCloseWithEscape = canCloseWithEscape;
+    }
+    @Override
+    public @NonNull String getExternalTitle() {
+        return this.externalTitle.source();
+    }
+
+    @Override
+    public DialogType getDialogType() {
+        return this.dialogType;
+    }
+
+    @Override
+    public List<BodyButton> getBodyButtons() {
+        return this.bodyButtons;
+    }
+
+    @Override
+    public List<InputButton> getInputButtons() {
+        return this.inputButtons;
+    }
+
+
+    @Override
+    public void setBodyButtons(List<BodyButton> bodyButtons) {
+        this.bodyButtons = bodyButtons != null ? bodyButtons : new ArrayList<>();
+    }
+
+    @Override
+    public void setInputButtons(List<InputButton> inputButtons) {
+        this.inputButtons = inputButtons != null ? inputButtons : new ArrayList<>();
+    }
+
+    @Override
+    public String getAfterAction() {
+        return this.afterAction;
+    }
+
+    @Override
+    public void setAfterAction(String afterAction) {
+        this.afterAction = afterAction;
+    }
+
+    public void setOpenRequirement(Requirement openRequirement) {
+        this.openRequirement = openRequirement;
+    }
+
+    @Override
+    public Requirement getOpenRequirement() {
+        return this.openRequirement;
+    }
+
+    @Override
+    public List<ConditionalName> getConditionalNames() {
+        return this.conditionalNames;
+    }
+
+    @Override
+    public @Nullable TextTemplate getTargetPlayerNameTemplate() {
+        return this.targetPlayerName;
+    }
+
+    @Override
+    public String getTargetPlayerNamePlaceholder() {
+        return TextService.source(this.targetPlayerName);
+    }
+
+    //TODO
+    @Override
+    public List<Action> getOpenActions() {
+        return List.of();
+    }
+
+    //TODO
+    @Override
+    public List<Action> getCloseActions() {
+        return List.of();
+    }
+
+    @Override
+    public @Nullable InventoryReplacement getInventoryReplacement() {
+        return this.inventoryReplacement;
+    }
+
+    @Override
+    public void setInventoryReplacement(InventoryReplacement inventoryReplacement) {
+        this.inventoryReplacement = inventoryReplacement;
+    }
+
+    @Override
+    public @Nullable DialogFallback getFallbackInventory() {
+        return this.fallbackInventory;
+    }
+
+    @Override
+    public void setFallbackInventory(@Nullable DialogFallback fallbackInventory) {
+        this.fallbackInventory = fallbackInventory;
+    }
+
+    public void setTargetPlayerNamePlaceholder(String targetPlaceholder) {
+        this.targetPlayerName = TextService.text(targetPlaceholder);
+    }
+
+    @Override
+    public List<BodyButton> getDialogBodies() {
+        return this.bodyButtons;
+    }
+
+    @Override
+    public List<BodyButton> getDialogBodies(Player player) {
+        return this.filterByViewRequirement(this.bodyButtons, player);
+    }
+
+    @Override
+    public List<InputButton> getDialogInputs() {
+        return this.inputButtons;
+    }
+    @Override
+    public List<InputButton> getDialogInputs(Player player) {
+        return this.filterByViewRequirement(this.inputButtons, player);
+    }
+
+    @SuppressWarnings("unchecked")
+    protected <T extends DialogButton<?>> List<T> filterByViewRequirement(List<T> buttons, Player player) {
+        List<T> visibleButtons = new ArrayList<>();
+        for (T button : buttons) {
+            Button masterParent = button.getMasterParentButton();
+            if (button.getClass().isInstance(masterParent)) {
+                T visible = this.getFirstVisibleButtonRecursive((T) masterParent, player);
+                if (visible != null) {
+                    visibleButtons.add(visible);
+                }
+            }
+        }
+        return visibleButtons;
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends DialogButton<?>> T getFirstVisibleButtonRecursive(T button, Player player) {
+        if (button.hasPermission()) {
+            boolean hasPermission = button.checkPermission(player, this.menuPlugin.getInventoryManager().getFakeInventory(), new Placeholders());
+            if (!hasPermission) {
+                if (button.hasElseButton()) {
+                    return this.getFirstVisibleButtonRecursive((T) button.getElseButton(), player);
+                } else {
+                    return null;
+                }
+            } else {
+                return button;
+            }
+        } else {
+            return button;
+        }
+    }
+
+    protected DialogBase createDialogBase(@NotNull Player player, @NotNull List<DialogBody> dialogBodies,
+                                          @NotNull List<DialogInput> dialogInputs, @NotNull Placeholders placeholders) {
+        DialogBase.Builder builder = DialogBase.builder(this.name.render(placeholders.values(), player));
+        if (!this.externalTitle.source().isEmpty()) {
+            builder.externalTitle(this.externalTitle.render(placeholders.values(), player));
+        }
+        builder.canCloseWithEscape(this.canCloseWithEscape);
+        builder.pause(this.pause);
+        try {
+            builder.afterAction(DialogBase.DialogAfterAction.valueOf(this.afterAction.toUpperCase(Locale.ROOT)));
+        } catch (IllegalArgumentException e) {
+            builder.afterAction(DialogBase.DialogAfterAction.CLOSE);
+        }
+        builder.body(dialogBodies);
+        builder.inputs(dialogInputs);
+        return builder.build();
+    }
+
+    /**
+     * @param placeholders The placeholders of this opening, shared with the footer buttons.
+     */
+    protected @NotNull List<DialogBody> getDialogBodiesForPlayer(@NotNull Player player, @NotNull MetaUpdater componentMeta, @NotNull Placeholders placeholders) {
+        return this.buildDialogs(
+                player,
+                this.getDialogBodies(player),
+                componentMeta,
+                placeholders
+        );
+    }
+
+    /**
+     * @param placeholders The placeholders of this opening, shared with the footer buttons.
+     */
+    protected @NotNull List<DialogInput> getDialogInputsForPlayer(@NotNull Player player, @NotNull MetaUpdater componentMeta, @NotNull Placeholders placeholders) {
+        return this.buildDialogs(
+                player,
+                this.getDialogInputs(player),
+                componentMeta,
+                placeholders
+        );
+    }
+
+    protected <B extends DialogButton<T>, T> List<T> buildDialogs(
+            Player player,
+            List<B> buttons,
+            @NotNull MetaUpdater paperMetaUpdater,
+            @NotNull Placeholders placeholders
+            ) {
+        List<T> results = new ArrayList<>(buttons.size());
+        DialogRenderContext<T, DialogInventory, MetaUpdater, MenuPlugin> context = new DialogRenderContext<>(results, player, this, paperMetaUpdater, placeholders, this.menuPlugin);
+        for (B button : buttons) {
+            if (button.hasCustomRender()) {
+                button.onRender(context);
+            } else {
+                T build = button.build(context);
+                if (build != null) {
+                    results.add(build);
+                }
+            }
+        }
+        return results;
+    }
+}

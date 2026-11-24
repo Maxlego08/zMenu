@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.command.NameSuggestions;
 import fr.maxlego08.menu.hooks.bedrock.ZBedrockManager;
-import fr.maxlego08.menu.hooks.dialogs.ZDialogManager;
+import fr.maxlego08.menu.dialog.ZDialogManager;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
