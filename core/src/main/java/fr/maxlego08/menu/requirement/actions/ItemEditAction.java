@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.requirement.actions;
 
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.context.ZBuildContext;
+import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.text.Placeholders;

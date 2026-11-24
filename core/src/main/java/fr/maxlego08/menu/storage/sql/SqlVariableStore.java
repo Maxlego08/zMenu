@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.storage.sql;
 
-import fr.maxlego08.menu.api.storage.Tables;
+import fr.maxlego08.menu.storage.Tables;
 import fr.maxlego08.menu.api.storage.spi.VariableMutation;
 import fr.maxlego08.menu.api.storage.spi.VariableStore;
 import fr.maxlego08.menu.api.variable.Variable;

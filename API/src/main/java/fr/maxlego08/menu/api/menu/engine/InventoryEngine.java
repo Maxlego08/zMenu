@@ -5,7 +5,6 @@ import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -13,10 +12,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public interface InventoryEngine extends BaseInventory {
-
-    default @NotNull PerformanceDebug getPerformanceDebug() {
-        return PerformanceDebug.disabled();
-    }
 
     @Contract(pure = true)
     @NotNull

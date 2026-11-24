@@ -24,7 +24,7 @@ import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.api.dialog.option.DialogListEntry;
 import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.common.utils.MessageUtils;

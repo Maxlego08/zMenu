@@ -4,12 +4,12 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.annotation.AutoCommandArgumentValidator;
 import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
-import fr.maxlego08.menu.api.command.CommandArgumentValidator;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
+import org.jetbrains.annotations.NotNull;
 
 @AutoCommandArgumentValidator
 @RequireSupport(RequireSupport.SupportType.BEDROCK_INVENTORY)
-public class BedrockPlayerArgumentValidator implements CommandArgumentValidator {
+public class BedrockPlayerArgumentValidator implements MessageArgumentValidator {
 
     private final BedrockService bedrockManager;
     private final Boolean geyserSupport;
@@ -25,7 +25,7 @@ public class BedrockPlayerArgumentValidator implements CommandArgumentValidator 
     }
 
     @Override
-    public Message getErrorMessage() {
+    public @NotNull Message getMessage() {
         return Message.COMMAND_ARGUMENT_ONLINE_PLAYER;
     }
 

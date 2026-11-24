@@ -19,7 +19,7 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockLoader;
 import fr.maxlego08.menu.hooks.bedrock.loader.builder.BedrockBuilderManager;
 import fr.maxlego08.menu.common.utils.PluginUtils;

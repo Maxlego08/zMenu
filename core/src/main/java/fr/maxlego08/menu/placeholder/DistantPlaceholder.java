@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.placeholder;
+package fr.maxlego08.menu.placeholder;
 
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;

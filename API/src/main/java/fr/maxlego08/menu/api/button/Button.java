@@ -22,7 +22,6 @@ import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.api.sound.SoundOption;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;
@@ -205,9 +204,6 @@ public abstract class Button extends PlaceholderButton {
     public void onRender(Player player, InventoryEngine inventoryEngine) {
         if (inventoryEngine.getPage() == this.getPage() || this.isPermanent()) {
 
-            PerformanceDebug perfDebug = inventoryEngine.getPerformanceDebug();
-
-            perfDebug.start("onRender.slotCalc." + this.getName());
             int inventorySize = this.isPlayerInventory() ? 36 : inventoryEngine.getInventory().getSize();
 
             List<Integer> slotList = new ArrayList<>(this.getSlots());
@@ -219,11 +215,8 @@ public abstract class Button extends PlaceholderButton {
                 }
                 slots[i] = slot;
             }
-            perfDebug.end();
 
-            perfDebug.start("onRender.displayFinalButton." + this.getName());
             inventoryEngine.displayFinalButton(this, new Placeholders(), slots);
-            perfDebug.end();
         }
     }
 
@@ -497,19 +490,12 @@ public abstract class Button extends PlaceholderButton {
     }
 
     public boolean checkPermission(@NotNull Player player, @NotNull InventoryEngine inventory, @NotNull Placeholders placeholders) {
-        PerformanceDebug perfDebug = inventory.getPerformanceDebug();
-
-        perfDebug.start("checkPermission.permissions." + this.getName());
         boolean permissionResult = super.checkPermission(player, inventory, placeholders);
-        perfDebug.end();
 
         if (!permissionResult) return false;
 
         if (this.viewRequirement != null) {
-            perfDebug.start("checkPermission.viewRequirement." + this.getName());
-            boolean viewResult = this.viewRequirement.execute(player, this, inventory, placeholders);
-            perfDebug.end();
-            return viewResult;
+            return this.viewRequirement.execute(player, this, inventory, placeholders);
         }
 
         return true;

@@ -2,8 +2,6 @@ package fr.maxlego08.menu.requirement.checker;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.button.ButtonLoader;
-import fr.maxlego08.menu.api.checker.InventoryLoadRequirement;
-import fr.maxlego08.menu.api.checker.InventoryRequirementType;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;

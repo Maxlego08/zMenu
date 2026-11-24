@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.storage.migrations;
 
-import fr.maxlego08.menu.api.storage.Tables;
+import fr.maxlego08.menu.storage.Tables;
 import fr.maxlego08.sarah.database.Migration;
 
 public class PlayerOpenInventoryMigration extends Migration {

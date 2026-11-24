@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.storage;
+package fr.maxlego08.menu.storage;
 
 import org.jetbrains.annotations.NotNull;
 

@@ -3,10 +3,9 @@ package fr.maxlego08.menu.api.item.component.builtin;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.item.BuildContext;
 import fr.maxlego08.menu.api.item.ItemComponent;
-import fr.maxlego08.menu.api.utils.ItemUtil;
 import fr.maxlego08.menu.api.resolvable.Resolvable;
 import fr.maxlego08.menu.api.resolvable.lang.ResolvableString;
-import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.Bukkit;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
@@ -20,6 +19,8 @@ import java.util.Map;
 
 @SuppressWarnings("unused")
 public class BlockStateComponent extends ItemComponent {
+
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
     private final @NotNull ResolvableString resolvableBlockState;
 
     public BlockStateComponent(@NotNull ResolvableString resolvableBlockState) {
@@ -36,13 +37,13 @@ public class BlockStateComponent extends ItemComponent {
             String resolvedBlocState = Resolvable.resolve(context, this.resolvableBlockState);
             BlockData blockData = Bukkit.createBlockData(itemStack.getType(), resolvedBlocState);
 
-            boolean apply = ItemUtil.editMeta(itemStack, BlockDataMeta.class, meta -> meta.setBlockData(blockData));
+            boolean apply = itemStack.editMeta(BlockDataMeta.class, meta -> meta.setBlockData(blockData));
             if (!apply){
-                Logger.info("Failed to apply BlockData to ItemStack of type "+itemStack.getType().name());
+                LOGGER.info("Failed to apply BlockData to ItemStack of type "+itemStack.getType().name());
             }
         } catch (IllegalArgumentException e) {
             if (Configuration.enableDebug)
-                Logger.info("Invalid block state '" + this.resolvableBlockState + "' for item type " + itemStack.getType().name());
+                LOGGER.info("Invalid block state '" + this.resolvableBlockState + "' for item type " + itemStack.getType().name());
         }
     }
 

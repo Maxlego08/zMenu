@@ -1246,7 +1246,6 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         this.timers.clear();
     }
 
-    @Override
     public @NotNull PerformanceDebug getPerformanceDebug() {
         return this.perfDebug != null ? this.perfDebug : PerformanceDebug.disabled();
     }

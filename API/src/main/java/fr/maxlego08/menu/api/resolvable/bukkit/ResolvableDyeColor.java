@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.api.resolvable.bukkit;
 
-import fr.maxlego08.menu.api.utils.ColorUtils;
 import fr.maxlego08.menu.api.resolvable.Resolvable;
 import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
 import org.bukkit.Color;
@@ -67,7 +66,7 @@ public final class ResolvableDyeColor extends ResolvableEnum<DyeColor> {
     }
 
     private static @org.jetbrains.annotations.Nullable DyeColor parseColor(@NotNull Object value) {
-        Color color = ColorUtils.parse(value);
+        Color color = ResolvableColor.parseColor(value);
         if (color == null) {
             return null;
         }

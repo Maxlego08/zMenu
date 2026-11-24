@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.serialization;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.context.ZBuildContext;
+import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.item.component.builtin.ToolComponent;
 import fr.maxlego08.menu.api.resolvable.paper.ResolvableToolRule;

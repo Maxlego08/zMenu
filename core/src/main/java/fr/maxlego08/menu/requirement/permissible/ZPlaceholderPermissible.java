@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.requirement.PlaceholderAction;
 import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.OfflinePlayerCache;
+import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import net.objecthunter.exp4j.ExpressionBuilder;

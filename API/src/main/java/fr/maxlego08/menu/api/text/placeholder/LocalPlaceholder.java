@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.api.text.placeholder;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
 import org.bukkit.OfflinePlayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,7 +41,7 @@ public class LocalPlaceholder {
         return instance;
     }
 
-    public void register(String startWith, ReturnBiConsumer<OfflinePlayer, String, String> biConsumer) {
+    public void register(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer) {
         this.autoPlaceholders.add(new AutoPlaceholder(startWith, biConsumer));
     }
 

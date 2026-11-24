@@ -1,9 +1,7 @@
 package fr.maxlego08.menu.common.utils;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.utils.IMessage;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.Message;
 import fr.robie.minimessageflow.Placeholder;
 import net.kyori.adventure.text.Component;
 import org.bukkit.ChatColor;

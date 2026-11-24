@@ -1,7 +1,6 @@
 package fr.maxlego08.menu.api.item.component.builtin;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.attribute.AttributeUtil;
 import fr.maxlego08.menu.api.item.BuildContext;
 import fr.maxlego08.menu.api.item.ItemComponent;
 import fr.maxlego08.menu.api.item.attribute.AttributeEntry;
@@ -70,7 +69,7 @@ public class AttributeModifiersComponent extends ItemComponent {
 
         AttributeMergeStrategy attributeMergeStrategy = Resolvable.resolve(context, this.mergeStrategy);
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.itemAttributes();
-        for (AttributeEntry entry : AttributeUtil.mergeAttributes(existingEntries, newEntries, attributeMergeStrategy)) {
+        for (AttributeEntry entry : (attributeMergeStrategy == null ? AttributeMergeStrategy.ADD : attributeMergeStrategy).merge(existingEntries, newEntries)) {
             builder.addModifier(entry.attribute(), entry.modifier());
         }
 

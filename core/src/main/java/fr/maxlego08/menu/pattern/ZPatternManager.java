@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.pattern;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.checker.InventoryRequirementType;
+import fr.maxlego08.menu.requirement.checker.InventoryRequirementType;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryException;

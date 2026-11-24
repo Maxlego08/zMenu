@@ -10,7 +10,7 @@ import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.api.rule.RuleLoader;
-import fr.maxlego08.menu.api.utils.version.VersionFilter;
+import fr.maxlego08.menu.common.utils.version.VersionFilter;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;

@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.loader.rules;
 
 import fr.maxlego08.menu.api.annotation.AutoRuleLoader;
-import fr.maxlego08.menu.api.registry.TagRegistry;
+import fr.maxlego08.menu.registry.TagRegistry;
 import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.api.rule.RuleConfigHelper;
 import fr.maxlego08.menu.api.rule.RuleLoader;

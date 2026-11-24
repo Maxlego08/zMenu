@@ -1,7 +1,6 @@
 package fr.maxlego08.menu.api.command;
 
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.utils.Message;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.jetbrains.annotations.NotNull;
@@ -16,11 +15,14 @@ public interface CommandArgumentValidator extends Keyed {
     boolean isValid(String value);
 
     /**
-     * Gets the error message to display when the given value is not valid for this validator.
+     * Gets the error message sent to the command sender when the given value is not valid for this validator.
+     * It is formatted like zMenu's messages (MiniMessage or legacy {@code &} codes) and {@code %argument%} is
+     * replaced with the name of the argument.
      *
      * @return The error message.
      */
-    Message getErrorMessage();
+    @NotNull
+    String getErrorMessage();
 
     /**
      * Gets the type of this argument validator. This is used to determine which

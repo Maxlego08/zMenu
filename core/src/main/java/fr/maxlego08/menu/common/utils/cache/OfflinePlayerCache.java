@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.utils;
+package fr.maxlego08.menu.common.utils.cache;
 
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;

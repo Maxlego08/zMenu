@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.context;
+package fr.maxlego08.menu.itemstack;
 
 import fr.maxlego08.menu.api.item.BuildContext;
 import fr.maxlego08.menu.api.text.Placeholders;

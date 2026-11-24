@@ -8,11 +8,11 @@ import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import fr.robie.minimessageflow.Values;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,6 +20,8 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public class DialogNumberRangeInput extends VanillaDialogInput {
+
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
     private final int width;
     private final TextTemplate labelFormat;
     private final float start;
@@ -77,7 +79,7 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
 
         if (initialValue > end || initialValue < start) {
             if (Configuration.enableDebug) {
-                Logger.info("The initial value of the number range input is out of bounds. Start: " + start + ", End: " + end + ", Initial Value: " + initialValue + ". Setting to middle value.");
+                LOGGER.info("The initial value of the number range input is out of bounds. Start: " + start + ", End: " + end + ", Initial Value: " + initialValue + ". Setting to middle value.");
             }
             initialValue = (start + end) / 2;
         }

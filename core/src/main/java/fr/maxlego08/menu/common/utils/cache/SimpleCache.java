@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.utils;
+package fr.maxlego08.menu.common.utils.cache;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;

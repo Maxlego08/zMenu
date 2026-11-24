@@ -1,14 +1,14 @@
 package fr.maxlego08.menu.command.validators;
 
 import fr.maxlego08.menu.api.annotation.AutoCommandArgumentValidator;
-import fr.maxlego08.menu.api.command.CommandArgumentValidator;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 import org.bukkit.entity.EntityType;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 
 @AutoCommandArgumentValidator
-public class EntityTypeArgumentValidator implements CommandArgumentValidator {
+public class EntityTypeArgumentValidator implements MessageArgumentValidator {
 
     @Override
     public boolean isValid(String value) {
@@ -21,7 +21,7 @@ public class EntityTypeArgumentValidator implements CommandArgumentValidator {
     }
 
     @Override
-    public Message getErrorMessage() {
+    public @NotNull Message getMessage() {
         return Message.COMMAND_ARGUMENT_ENTITY;
     }
 

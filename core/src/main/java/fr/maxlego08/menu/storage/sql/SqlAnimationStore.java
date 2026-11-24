@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.storage.sql;
 
-import fr.maxlego08.menu.api.storage.Tables;
+import fr.maxlego08.menu.storage.Tables;
 import fr.maxlego08.menu.api.storage.spi.AnimationStore;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

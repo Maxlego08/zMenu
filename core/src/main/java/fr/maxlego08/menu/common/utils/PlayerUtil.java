@@ -2,7 +2,7 @@ package fr.maxlego08.menu.common.utils;
 
 import fr.maxlego08.menu.zcore.logger.Logger;
 
-import fr.maxlego08.menu.api.utils.SimpleCache;
+import fr.maxlego08.menu.common.utils.cache.SimpleCache;
 import org.bukkit.Bukkit;
 import org.bukkit.profile.PlayerProfile;
 import org.bukkit.profile.PlayerTextures;

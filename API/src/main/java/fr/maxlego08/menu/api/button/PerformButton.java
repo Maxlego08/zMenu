@@ -6,8 +6,8 @@ import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
@@ -25,6 +25,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 public abstract class PerformButton extends SlotButton {
+
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
 
     private List<String> commands = new ArrayList<>();
     private List<String> leftCommands = new ArrayList<>();
@@ -207,8 +209,8 @@ public abstract class PerformButton extends SlotButton {
                 }
             } catch (Exception exception) {
                 if (Configuration.enableDebug){
-                    Logger.info("An error occurred while executing command: " + command);
-                    Logger.error(exception);
+                    LOGGER.info("An error occurred while executing command: " + command);
+                    LOGGER.error("An error occurred: " + exception.getMessage(), exception);
                 }
             }
         });

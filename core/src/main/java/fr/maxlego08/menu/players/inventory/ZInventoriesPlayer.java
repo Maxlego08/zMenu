@@ -3,7 +3,7 @@ package fr.maxlego08.menu.players.inventory;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.storage.ZStorageManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.text.Component;

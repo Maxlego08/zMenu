@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.utils;
+package fr.maxlego08.menu.common.utils.itemstack;
 
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;

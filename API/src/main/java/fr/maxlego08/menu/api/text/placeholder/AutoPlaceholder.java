@@ -1,9 +1,10 @@
 package fr.maxlego08.menu.api.text.placeholder;
 
-import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
 import org.bukkit.OfflinePlayer;
 
-public record AutoPlaceholder(String startWith, ReturnBiConsumer<OfflinePlayer, String, String> biConsumer) {
+import java.util.function.BiFunction;
+
+public record AutoPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer) {
 
     /**
      * @param startWith
@@ -24,12 +25,12 @@ public record AutoPlaceholder(String startWith, ReturnBiConsumer<OfflinePlayer, 
      * @return the biConsumer
      */
     @Override
-    public ReturnBiConsumer<OfflinePlayer, String, String> biConsumer() {
+    public BiFunction<OfflinePlayer, String, String> biConsumer() {
         return this.biConsumer;
     }
 
     public String accept(OfflinePlayer offlinePlayer, String value) {
-        return this.biConsumer.accept(offlinePlayer, value);
+        return this.biConsumer.apply(offlinePlayer, value);
     }
 
 }

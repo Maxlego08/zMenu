@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.utils;
+package fr.maxlego08.menu.common.utils.itemstack;
 
 import com.google.common.base.Preconditions;
 import org.bukkit.inventory.ItemStack;

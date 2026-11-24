@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.utils;
+package fr.maxlego08.menu.common.utils;
 
 import fr.maxlego08.menu.api.text.MessageType;
 import org.bukkit.inventory.ItemStack;

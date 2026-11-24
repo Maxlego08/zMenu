@@ -3,7 +3,7 @@ package fr.maxlego08.menu.storage.sql;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.storage.spi.AnimationStore;
 import fr.maxlego08.menu.api.storage.spi.InventoryLogStore;
-import fr.maxlego08.menu.api.storage.Tables;
+import fr.maxlego08.menu.storage.Tables;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.SavedInventoryStore;
 import fr.maxlego08.menu.api.storage.spi.SessionStore;

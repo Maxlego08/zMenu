@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.utils;
+package fr.maxlego08.menu.common.utils.cache;
 
 import org.bukkit.plugin.Plugin;
 import org.reflections.Reflections;

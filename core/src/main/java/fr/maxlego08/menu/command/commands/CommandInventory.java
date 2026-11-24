@@ -10,8 +10,9 @@ import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.command.VCommand;
+import fr.maxlego08.menu.command.validators.MessageArgumentValidator;
 import fr.maxlego08.menu.command.validators.OnlinePlayerArgumentValidator;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.zcore.utils.commands.CommandType;
@@ -124,7 +125,11 @@ public class CommandInventory extends VCommand {
                         }
 
                         if (!validator.isValid(result)) {
-                            message(this.plugin, this.sender, validator.getErrorMessage(), "%argument%", argument.getArgument());
+                            if (validator instanceof MessageArgumentValidator messageValidator) {
+                                message(this.plugin, this.sender, messageValidator.getMessage(), "%argument%", argument.getArgument());
+                            } else {
+                                message(this.plugin, this.sender, validator.getErrorMessage(), "%argument%", argument.getArgument());
+                            }
                             return CommandType.DEFAULT;
                         }
                     }

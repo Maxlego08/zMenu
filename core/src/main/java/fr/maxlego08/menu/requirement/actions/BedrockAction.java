@@ -8,7 +8,7 @@ import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.zcore.utils.InventoryArgument;

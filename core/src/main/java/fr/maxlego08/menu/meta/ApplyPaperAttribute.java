@@ -1,7 +1,6 @@
 package fr.maxlego08.menu.meta;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.attribute.AttributeUtil;
 import fr.maxlego08.menu.api.item.attribute.AttributApplier;
 import fr.maxlego08.menu.api.item.attribute.AttributeEntry;
 import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;

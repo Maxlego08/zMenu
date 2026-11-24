@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.rules;
 
 import fr.maxlego08.menu.api.rule.ItemRuleContext;
-import fr.maxlego08.menu.api.utils.ItemStackPlatformHelper;
+import fr.maxlego08.menu.common.utils.itemstack.ItemStackPlatformHelper;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

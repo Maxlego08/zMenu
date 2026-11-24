@@ -2,9 +2,9 @@ package fr.maxlego08.menu.api.dialog.canvas;
 
 import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,6 +26,8 @@ import java.util.function.Function;
  * @param <T> The type of the key.
  */
 public final class CanvasValue<T> {
+
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
 
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
 
@@ -178,7 +180,7 @@ public final class CanvasValue<T> {
         T value = this.parser.apply(parsed);
         if (value != null) return value;
         if (REPORTED.add(this.raw + "=" + parsed)) {
-            Logger.info("The canvas value " + this.raw + " gave " + parsed + ", which cannot be used: " + this.fallback + " is used instead", Logger.LogType.WARNING);
+            LOGGER.warn("The canvas value " + this.raw + " gave " + parsed + ", which cannot be used: " + this.fallback + " is used instead");
         }
         return this.fallback;
     }

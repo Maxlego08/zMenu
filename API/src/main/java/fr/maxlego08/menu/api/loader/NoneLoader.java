@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.api.loader;
 
-import fr.maxlego08.menu.zcore.logger.Logger;
 
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 public class NoneLoader extends ButtonLoader {
+
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
 
     private final Class<? extends Button> clazz;
 
@@ -32,7 +34,7 @@ public class NoneLoader extends ButtonLoader {
             }
             return this.clazz.getDeclaredConstructor().newInstance();
         } catch (Exception exception) {
-            Logger.error(exception);
+            LOGGER.error("An error occurred: " + exception.getMessage(), exception);
         }
         return null;
     }

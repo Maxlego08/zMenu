@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.attribute;
+package fr.maxlego08.menu.meta;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.item.attribute.AttributApplier;

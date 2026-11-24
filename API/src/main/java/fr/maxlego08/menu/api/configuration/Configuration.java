@@ -5,7 +5,7 @@ import fr.maxlego08.menu.api.configuration.annotation.ConfigUpdate;
 import fr.maxlego08.menu.api.enums.PerformanceFilterMode;
 import fr.maxlego08.menu.api.dialog.DialogInputType;
 import fr.maxlego08.menu.api.menu.option.OpGrantMethod;
-import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.event.inventory.ClickType;
@@ -23,6 +23,8 @@ import java.util.Set;
 
 
 public class Configuration {
+
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
     public static boolean HAS_DIALOG_SUPPORT = false;
     public static boolean HAS_BEDROCK_INVENTORY_SUPPORT = false;
 
@@ -624,7 +626,7 @@ public class Configuration {
         try {
             opGrantMethod = OpGrantMethod.valueOf(fileConfiguration.getString(ConfigPath.OP_GRANT_METHOD.getPath(), OpGrantMethod.ATTACHMENT.name()).toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            Logger.info("Invalid op grant method in config, defaulting to ATTACHMENT.");
+            LOGGER.info("Invalid op grant method in config, defaulting to ATTACHMENT.");
             opGrantMethod = OpGrantMethod.ATTACHMENT;
         }
         enableToast = fileConfiguration.getBoolean(ConfigPath.ENABLE_TOAST.getPath(), true);
@@ -651,7 +653,7 @@ public class Configuration {
         try {
             performanceFilterMode = PerformanceFilterMode.valueOf(fileConfiguration.getString(ConfigPath.PERFORMANCE_DEBUG_FILTER_MODE.getPath(), PerformanceFilterMode.DISABLED.name()).toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            Logger.info("Invalid performance filter mode in config, defaulting to DISABLED.");
+            LOGGER.info("Invalid performance filter mode in config, defaulting to DISABLED.");
             performanceFilterMode = PerformanceFilterMode.DISABLED;
         }
 

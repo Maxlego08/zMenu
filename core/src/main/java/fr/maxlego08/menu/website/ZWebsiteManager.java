@@ -5,7 +5,7 @@ import fr.maxlego08.menu.zcore.logger.Logger;
 import com.google.gson.JsonObject;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.api.website.DisallowedHostException;
 import fr.maxlego08.menu.api.website.DownloadResult;
 import fr.maxlego08.menu.api.website.WebsiteManager;

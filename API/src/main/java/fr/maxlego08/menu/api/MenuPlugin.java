@@ -16,7 +16,6 @@ import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.text.font.FontImage;
-import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
@@ -39,6 +38,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 
 public interface MenuPlugin extends Plugin {
 
@@ -234,7 +234,7 @@ public interface MenuPlugin extends Plugin {
      * @param startWith  the startWith string for the placeholder.
      * @param biConsumer the function that provides the replacement string for the placeholder.
      */
-    void registerPlaceholder(String startWith, ReturnBiConsumer<OfflinePlayer, String, String> biConsumer);
+    void registerPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer);
 
     /**
      * Gets the service that reads, converts and compares the items of zMenu.
@@ -313,8 +313,6 @@ public interface MenuPlugin extends Plugin {
     TitleAnimationService getTitleAnimationManager();
 
     ItemComponentService getComponentsManager();
-
-    VInvManager getVInventoryManager();
 
     String[] getClickRequirementKeys();
 }

@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api;
+package fr.maxlego08.menu.inventory;
 
 import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import org.bukkit.entity.Player;

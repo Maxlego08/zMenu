@@ -2,8 +2,8 @@ package fr.maxlego08.menu.players;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
-import fr.maxlego08.menu.api.utils.Message;
-import fr.maxlego08.menu.api.utils.OfflinePlayerCache;
+import fr.maxlego08.menu.common.utils.Message;
+import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
 import fr.maxlego08.menu.api.variable.Variable;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableScope;

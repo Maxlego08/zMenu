@@ -362,6 +362,28 @@ changes types and imports only: method names stay as they are (for example `getI
 
 All names are relative to `fr.maxlego08.menu`.
 
+### Implementation classes removed from the API
+
+These classes were zMenu's own plumbing and are no longer part of the API (they moved into zMenu itself): `VInvManager`,
+`InventoryLoadRequirement`, `InventoryRequirementType`, `ZBuildContext`, `ApplySpigotAttribute`, `AttributeUtil`,
+`ItemUtil`, `ItemStackPlatformHelper`, `DistantPlaceholder`, `Message`, `IMessage`, `Tables`, `TagRegistry`,
+`VersionFilter`, `SimpleCache`, `OfflinePlayerCache`, `ReflectionsCache`, `zcore.logger.Logger` and
+`zcore.utils.PerformanceDebug`. Use Bukkit/Paper directly (for example `ItemStack#editMeta`, a `ComponentLogger` for
+logging) or your own copy.
+
+| Changed | Before → after |
+|---|---|
+| `CommandArgumentValidator#getErrorMessage()` | returned zMenu's `Message` → returns the message as text (`String`, MiniMessage or `&` codes; `%argument%` is replaced by the argument name) |
+| `MenuPlugin#registerPlaceholder`, `LocalPlaceholder#register`, `AutoPlaceholder` | `ReturnBiConsumer<OfflinePlayer, String, String>` → `java.util.function.BiFunction<OfflinePlayer, String, String>` (`ReturnBiConsumer` is removed) |
+| `ClearInvType#getRemoveItem()` / `setRemoveItem(…)` | `TriConsumer<Player, Integer, PlayerInventory>` → `ClearInvType.ItemRemover` (same `accept(Player, Integer, PlayerInventory)`; `TriConsumer` is removed) |
+| `api.utils.Comparison` | → `RequiresPlugin.Comparison` (same constants) |
+| `api.utils.ColorUtils` | removed; `ResolvableColor.parseColor(Object)` reads a colour the same way |
+| `MenuPlugin#getVInventoryManager()` | removed |
+| `InventoryEngine#getPerformanceDebug()` | removed |
+
+`AttributeMergeStrategy#merge(List<AttributeEntry>, List<AttributeEntry>)` is new: it merges attribute modifiers the
+way the strategy says. The recipe migrates `Comparison` and `ReturnBiConsumer` (rename its `accept` calls to `apply`).
+
 ## Registries and registration
 
 _Nothing yet._

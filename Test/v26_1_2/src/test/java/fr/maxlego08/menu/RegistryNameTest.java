@@ -23,7 +23,6 @@ import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.api.rule.RuleLoader;
-import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.registry.ZRuleLoaderRegistry;
 import org.bukkit.configuration.ConfigurationSection;
@@ -235,8 +234,8 @@ class RegistryNameTest {
             }
 
             @Override
-            public Message getErrorMessage() {
-                return null;
+            public String getErrorMessage() {
+                return "";
             }
 
             @Override

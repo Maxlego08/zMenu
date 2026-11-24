@@ -293,6 +293,14 @@ recipeList:
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.text.MessageType
       ignoreDefinition: false
   - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.utils.Comparison
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.annotation.RequiresPlugin$Comparison
+      ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.interfaces.ReturnBiConsumer
+      newFullyQualifiedTypeName: java.util.function.BiFunction
+      ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: fr.maxlego08.menu.api.enums.PlaceholderAction
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.requirement.PlaceholderAction
       ignoreDefinition: false

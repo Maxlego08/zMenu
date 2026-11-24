@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.registry;
+package fr.maxlego08.menu.registry;
 
 import org.bukkit.Material;
 import org.bukkit.Tag;

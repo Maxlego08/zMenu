@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.storage.sql;
 
-import fr.maxlego08.menu.api.storage.Tables;
+import fr.maxlego08.menu.storage.Tables;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.StorageEvent;
 import fr.maxlego08.menu.storage.StorageEvents;

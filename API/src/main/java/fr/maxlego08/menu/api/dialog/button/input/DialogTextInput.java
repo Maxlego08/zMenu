@@ -8,11 +8,11 @@ import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import fr.robie.minimessageflow.Values;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.input.TextDialogInput;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,6 +20,8 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public class DialogTextInput extends VanillaDialogInput {
+
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
     private final int width;
     private final boolean labelVisible;
     private final Supplier<String> defaultTextSupplier;
@@ -78,7 +80,7 @@ public class DialogTextInput extends VanillaDialogInput {
 
         if (defaultText.length() > maxLength) {
             if (Configuration.enableInformationMessage) {
-                Logger.info("The default text of the text input is longer than the maximum length. Truncating to fit the maximum length.", Logger.LogType.WARNING);
+                LOGGER.warn("The default text of the text input is longer than the maximum length. Truncating to fit the maximum length.");
             }
             defaultText = defaultText.substring(0, maxLength);
         }

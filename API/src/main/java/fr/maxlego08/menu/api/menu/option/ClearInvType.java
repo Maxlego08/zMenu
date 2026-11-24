@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.api.menu.option;
 
-import fr.maxlego08.menu.api.interfaces.TriConsumer;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -16,7 +15,7 @@ public enum ClearInvType {
 
     private BiConsumer<InventoriesPlayer, Player> onInventoryClose;
     private BiConsumer<Player,Integer > onButtonClear;
-    private TriConsumer<Player, Integer, PlayerInventory> removeItem;
+    private ItemRemover removeItem;
     private final String requiredPlugin;
 
     ClearInvType(String requiredPlugin) {
@@ -32,7 +31,7 @@ public enum ClearInvType {
         };
     }
 
-    ClearInvType(BiConsumer<InventoriesPlayer, Player> onInventoryClose, BiConsumer<Player, Integer> onButtonClear, TriConsumer<Player, Integer, PlayerInventory> removeItem) {
+    ClearInvType(BiConsumer<InventoriesPlayer, Player> onInventoryClose, BiConsumer<Player, Integer> onButtonClear, ItemRemover removeItem) {
         this.onInventoryClose = onInventoryClose;
         this.onButtonClear = onButtonClear;
         this.removeItem = removeItem;
@@ -55,11 +54,11 @@ public enum ClearInvType {
         this.onButtonClear = onButtonClear;
     }
 
-    public TriConsumer<Player, Integer, PlayerInventory> getRemoveItem() {
+    public ItemRemover getRemoveItem() {
         return this.removeItem;
     }
 
-    public void setRemoveItem(TriConsumer<Player, Integer, PlayerInventory> removeItem) {
+    public void setRemoveItem(ItemRemover removeItem) {
         this.removeItem = removeItem;
     }
 
@@ -69,5 +68,13 @@ public enum ClearInvType {
 
     public boolean hasRequiredPlugin() {
         return this.requiredPlugin != null && !this.requiredPlugin.isEmpty();
+    }
+
+    /**
+     * Removes the item of a slot of a player's inventory.
+     */
+    @FunctionalInterface
+    public interface ItemRemover {
+        void accept(Player player, Integer slot, PlayerInventory playerInventory);
     }
 }

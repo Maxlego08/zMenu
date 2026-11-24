@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.checker;
+package fr.maxlego08.menu.requirement.checker;
 
 import fr.maxlego08.menu.api.menu.Menu;
 import org.bukkit.configuration.file.YamlConfiguration;

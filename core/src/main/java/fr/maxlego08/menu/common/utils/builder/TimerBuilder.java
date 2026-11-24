@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.common.utils.builder;
 
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 
 /**
  * Utility that formats a duration expressed in milliseconds into a human‑readable

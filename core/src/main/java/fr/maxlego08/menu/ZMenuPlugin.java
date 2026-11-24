@@ -7,7 +7,7 @@ import fr.maxlego08.menu.api.annotation.AutoFontImage;
 import fr.maxlego08.menu.api.annotation.AutoHook;
 import fr.maxlego08.menu.api.annotation.AutoListener;
 import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
-import fr.maxlego08.menu.api.attribute.ApplySpigotAttribute;
+import fr.maxlego08.menu.meta.ApplySpigotAttribute;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.command.CommandManager;
@@ -19,7 +19,6 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import fr.maxlego08.menu.api.item.enchantment.Enchantments;
 import fr.maxlego08.menu.api.text.font.FontImage;
-import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
 import fr.maxlego08.menu.api.item.ItemStackService;
 import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.api.item.attribute.AttributApplier;
@@ -40,7 +39,7 @@ import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.text.toast.ToastHelper;
-import fr.maxlego08.menu.api.utils.version.VersionFilter;
+import fr.maxlego08.menu.common.utils.version.VersionFilter;
 import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.api.version.ClientVersionProvider;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
@@ -107,6 +106,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiFunction;
 
 /**
  * System to create your plugins very simply Projet with <a href="https://github.com/Maxlego08/TemplatePlugin">https://github.com/Maxlego08/TemplatePlugin</a>
@@ -587,7 +587,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.safeDisable("configuration", () -> Configuration.getInstance().save(this.getConfig(), this.configFile));
 
         this.safeDisable("file cache", YamlFileCache::clearCache);
-        this.safeDisable("api offline player cache", fr.maxlego08.menu.api.utils.OfflinePlayerCache::clearCache);
+        this.safeDisable("api offline player cache", fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache::clearCache);
 
         if (this.websiteManager != null) this.safeDisable("website manager", this.websiteManager::onDisable);
 
@@ -718,7 +718,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     @Override
-    public void registerPlaceholder(String startWith, ReturnBiConsumer<OfflinePlayer, String, String> biConsumer) {
+    public void registerPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer) {
         LocalPlaceholder.getInstance().register(startWith, biConsumer);
     }
 

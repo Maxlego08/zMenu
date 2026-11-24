@@ -3,7 +3,7 @@ package fr.maxlego08.menu.loader;
 import fr.maxlego08.menu.ZMenuItemStack;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.context.ZBuildContext;
+import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.api.item.enchantment.Enchantments;
 import fr.maxlego08.menu.api.item.enchantment.MenuEnchantment;
 import fr.maxlego08.menu.api.exception.ItemEnchantException;

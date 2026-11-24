@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.item.component.ItemComponentService;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.api.utils.version.VersionFilter;
+import fr.maxlego08.menu.common.utils.version.VersionFilter;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;

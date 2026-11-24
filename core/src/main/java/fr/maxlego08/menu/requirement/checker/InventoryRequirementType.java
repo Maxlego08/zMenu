@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.checker;
+package fr.maxlego08.menu.requirement.checker;
 
 public enum InventoryRequirementType {
 

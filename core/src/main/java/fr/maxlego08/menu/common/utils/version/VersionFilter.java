@@ -1,9 +1,9 @@
-package fr.maxlego08.menu.api.utils.version;
+package fr.maxlego08.menu.common.utils.version;
 
 import fr.maxlego08.menu.api.annotation.*;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
-import fr.maxlego08.menu.api.utils.ReflectionsCache;
+import fr.maxlego08.menu.common.utils.cache.ReflectionsCache;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.api.version.PluginVersion;
 import fr.maxlego08.menu.zcore.logger.Logger;

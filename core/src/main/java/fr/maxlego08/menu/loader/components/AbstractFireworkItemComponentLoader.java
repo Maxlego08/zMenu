@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.loader.components;
 
-import fr.maxlego08.menu.api.utils.ColorUtils;
 import fr.maxlego08.menu.api.resolvable.SimpleResolvable;
 import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableColor;
 import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableFireworkEffect;
@@ -34,14 +33,14 @@ public abstract class AbstractFireworkItemComponentLoader extends AbstractColorI
         }
         Object colorsObj = data.get("colors");
         if (colorsObj != null) {
-            Color color = ColorUtils.parse(colorsObj);
+            Color color = ResolvableColor.parseColor(colorsObj);
             if (color != null) {
                 builder.withColor(color);
             }
         }
         Object fadeColorsObj = data.get("fade-colors");
         if (fadeColorsObj != null) {
-            Color fadeColor = ColorUtils.parse(fadeColorsObj);
+            Color fadeColor = ResolvableColor.parseColor(fadeColorsObj);
             if (fadeColor != null) {
                 builder.withFade(fadeColor);
             }

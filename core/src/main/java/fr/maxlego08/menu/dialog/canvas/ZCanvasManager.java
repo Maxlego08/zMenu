@@ -18,7 +18,7 @@ import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
-import fr.maxlego08.menu.api.utils.version.VersionFilter;
+import fr.maxlego08.menu.common.utils.version.VersionFilter;
 import fr.maxlego08.menu.dialog.canvas.check.CanvasChecker;
 import fr.maxlego08.menu.dialog.canvas.element.*;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftGlyphProvider;

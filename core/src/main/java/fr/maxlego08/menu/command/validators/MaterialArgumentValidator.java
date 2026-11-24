@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.command.validators;
 
-import fr.maxlego08.menu.api.command.CommandArgumentValidator;
-import fr.maxlego08.menu.api.utils.Message;
+import fr.maxlego08.menu.common.utils.Message;
 import org.bukkit.Material;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 
-public class MaterialArgumentValidator implements CommandArgumentValidator {
+public class MaterialArgumentValidator implements MessageArgumentValidator {
 
     private final String type;
     private final Message message;
@@ -43,7 +43,7 @@ public class MaterialArgumentValidator implements CommandArgumentValidator {
     }
 
     @Override
-    public Message getErrorMessage() {
+    public @NotNull Message getMessage() {
         return this.message;
     }
 

@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.version;
 
-import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 public final class MinecraftVersion implements Comparable<MinecraftVersion> {
+    private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
     private static final Map<String, MinecraftVersion> PARSE_CACHE = new ConcurrentHashMap<>();
     private static final Pattern NUMERIC = Pattern.compile("\\d+");
 
@@ -57,13 +58,13 @@ public final class MinecraftVersion implements Comparable<MinecraftVersion> {
                     numbers[index] = Integer.parseInt(part);
                     index++;
                 } catch (NumberFormatException e) {
-                    Logger.info("Could not parse numeric segment '" + part + "' in Minecraft value '" + raw + "'. (" + e.getMessage() + ")", Logger.LogType.WARNING);
+                    LOGGER.warn("Could not parse numeric segment '" + part + "' in Minecraft value '" + raw + "'. (" + e.getMessage() + ")");
                     break;
                 }
             }
 
             if (index == 0) {
-                Logger.info("Could not parse Minecraft value '" + raw + "'. Version-gated classes will be skipped.", Logger.LogType.WARNING);
+                LOGGER.warn("Could not parse Minecraft value '" + raw + "'. Version-gated classes will be skipped.");
             }
 
             return new MinecraftVersion(numbers[0], numbers[1], numbers[2]);

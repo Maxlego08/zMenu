@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.item.MenuItemStackConversion;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.api.utils.OfflinePlayerCache;
+import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
 import fr.maxlego08.menu.common.utils.PlayerUtil;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;

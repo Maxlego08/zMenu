@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.requirement;
 
-import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
 import java.util.Arrays;
 import java.util.List;
@@ -89,7 +89,7 @@ public enum PlaceholderAction {
                 }
             }
         }
-        Logger.info("Impossible to find the " + string + " action for placeholder", Logger.LogType.ERROR);
+        ComponentLogger.logger("zMenu").error("Impossible to find the " + string + " action for placeholder");
         return null;
     }
 

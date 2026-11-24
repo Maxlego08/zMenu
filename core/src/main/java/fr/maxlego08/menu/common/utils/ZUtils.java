@@ -2,8 +2,8 @@ package fr.maxlego08.menu.common.utils;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.menu.option.EnumInventory;
-import fr.maxlego08.menu.api.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
+import fr.maxlego08.menu.zcore.ZPlugin;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -239,7 +239,7 @@ public abstract class ZUtils extends MessageUtils {
      * @param objects   additional objects to be passed for inventory creation
      */
     protected void createInventory(MenuPlugin plugin, Player player, EnumInventory inventory, int page, Object... objects) {
-        plugin.getVInventoryManager().createInventory(inventory, player, page, objects);
+        ((ZPlugin) plugin).getVInventoryManager().createInventory(inventory, player, page, objects);
     }
 
     /**
