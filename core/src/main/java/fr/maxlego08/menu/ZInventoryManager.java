@@ -40,6 +40,7 @@ import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
 import fr.maxlego08.menu.api.requirement.PermissibleLoader;
@@ -69,6 +70,7 @@ import fr.maxlego08.menu.requirement.checker.InventoryRequirementChecker;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.logger.Logger.LogType;
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.key.Keyed;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -123,9 +125,9 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.plugin = plugin;
         this.animationManager = new ZAnimationManager(plugin, this.registries);
         this.registries.provider(Registries.INVENTORY, ZMenuKeys.NAMESPACE, this::provideInventories);
-        this.registries.onRegister(Registries.PERMISSIBLE, key -> this.loadWaitingInventories(InventoryRequirementType.PERMISSIBLE, key));
-        this.registries.onRegister(Registries.ACTION, key -> this.loadWaitingInventories(InventoryRequirementType.ACTION, key));
-        this.registries.onRegister(Registries.BUTTON, key -> this.loadWaitingInventories(InventoryRequirementType.BUTTON, key));
+        this.registries.listen(Registries.PERMISSIBLE, this.waitingInventoriesLoader(InventoryRequirementType.PERMISSIBLE));
+        this.registries.listen(Registries.ACTION, this.waitingInventoriesLoader(InventoryRequirementType.ACTION));
+        this.registries.listen(Registries.BUTTON, this.waitingInventoriesLoader(InventoryRequirementType.BUTTON));
     }
 
     private void registerAction(ActionLoader loader) {
@@ -138,6 +140,19 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
     private void registerButton(ButtonLoader loader) {
         this.registries.writable(Registries.BUTTON).register(loader.getPlugin(), loader, loader.aliases());
+    }
+
+    /**
+     * @return a listener loading the menus that were waiting for an element, once a key or an alias
+     * is registered; replacing an entry does not load anything
+     */
+    private <T extends Keyed> RegistryListener<T> waitingInventoriesLoader(InventoryRequirementType type) {
+        return new RegistryListener<>() {
+            @Override
+            public void onRegister(@NotNull Key key, @NotNull T value, @NotNull String owner) {
+                ZInventoryManager.this.loadWaitingInventories(type, key);
+            }
+        };
     }
 
     /**

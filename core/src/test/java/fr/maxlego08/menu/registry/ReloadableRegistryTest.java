@@ -47,6 +47,35 @@ class ReloadableRegistryTest {
     }
 
     @Test
+    void aListenerIsToldAboutEachReloadUntilRemoved() {
+        List<ReloadReport> reports = new ArrayList<>();
+        Runnable stop = this.manager.listen(MENUS, new fr.maxlego08.menu.api.registry.RegistryListener<>() {
+            @Override
+            public void onReload(@NotNull ReloadReport report) {
+                reports.add(report);
+            }
+        });
+        this.files.set(List.of(menu("a", "")));
+
+        ReloadReport report = this.manager.reload(MENUS);
+        stop.run();
+        this.manager.reload(MENUS);
+
+        assertEquals(List.of(report), reports);
+    }
+
+    @Test
+    void anAddonCreatesAReloadableRegistryFilledByItsProvider() {
+        RegistryType<Menu> addonType = RegistryType.createReloadable(Key.key("addon", "pages"), Menu.class);
+        this.manager.create(addonType);
+        this.manager.provider(addonType, "addon", context -> context.register(menu("page", "")));
+
+        assertThrows(RegistrationException.class, () -> this.manager.create(addonType));
+        assertTrue(this.manager.reloadAll().stream().anyMatch(report -> report.type().equals(addonType) && report.applied()));
+        assertTrue(this.manager.registry(addonType).contains(ZMenuKeys.key("page")));
+    }
+
+    @Test
     void startsEmptyAtGenerationZero() {
         assertEquals(0, this.menus().generation());
         assertEquals(0, this.menus().size());

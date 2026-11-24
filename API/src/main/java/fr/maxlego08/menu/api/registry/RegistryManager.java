@@ -14,12 +14,33 @@ import java.util.List;
  * Every registry of zMenu. Read them as a {@link RegistryAccess}, and register your own entries
  * with {@link #writable(RegistryType)}.
  *
- * <p>Get it with {@link fr.maxlego08.menu.api.menu.MenuService#getRegistries()}. Static registries
- * stop accepting entries once the server has finished loading, so register from your
- * {@code onEnable}.</p>
+ * <p>Get it with {@link fr.maxlego08.menu.api.menu.MenuService#getRegistries()}. zMenu's registries
+ * accept entries at any time; only a {@link RegistryType.Kind#STATIC static} registry stops
+ * accepting them once the server has finished loading.</p>
  */
 @ApiStatus.NonExtendable
 public interface RegistryManager extends RegistryAccess {
+
+    /**
+     * Creates an empty registry, for an addon's own extension point. It works like zMenu's: an
+     * open one forgets the entries of a plugin when it disables, a reloadable one is filled by its
+     * {@link #provider providers} on {@link #reload} and {@link #reloadAll}, a static one is frozen
+     * once the server has finished loading.
+     *
+     * @param type the registry; use a key in your own namespace
+     * @throws RegistrationException if a registry with this key exists
+     */
+    <T extends Keyed> void create(@NotNull RegistryType<T> type);
+
+    /**
+     * Listens to the changes of a registry.
+     *
+     * @param type     the registry
+     * @param listener the listener
+     * @return runs once to stop listening; running it again does nothing
+     * @throws IllegalArgumentException if no such registry exists
+     */
+    <T extends Keyed> @NotNull Runnable listen(@NotNull RegistryType<T> type, @NotNull RegistryListener<T> listener);
 
     /**
      * Gets the write side of a registry.

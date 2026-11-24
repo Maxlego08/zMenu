@@ -22,7 +22,7 @@ import fr.maxlego08.menu.api.rule.RuleLoader;
 import fr.maxlego08.menu.api.storage.spi.StorageProvider;
 
 public final class Registries {
-    public static final RegistryType<SlotAnimationLoader> SLOT_ANIMATION = RegistryType.createStatic(ZMenuKeys.key("slot_animation"), SlotAnimationLoader.class);
+    public static final RegistryType<SlotAnimationLoader> SLOT_ANIMATION = RegistryType.createOpen(ZMenuKeys.key("slot_animation"), SlotAnimationLoader.class);
 
     public static final RegistryType<Menu> INVENTORY = RegistryType.createReloadable(ZMenuKeys.key("inventory"), Menu.class);
 

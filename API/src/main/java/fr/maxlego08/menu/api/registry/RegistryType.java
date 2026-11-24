@@ -7,7 +7,13 @@ import org.jetbrains.annotations.NotNull;
 public record RegistryType<T extends Keyed>(@NotNull Key key, @NotNull Class<? super T> valueType, @NotNull Kind kind) implements Keyed {
 
     public enum Kind {
-        /** Filled during registration, then frozen for the server lifetime. */
+        /**
+         * Filled while plugins enable, then frozen for the server lifetime once the server has
+         * finished loading ({@code ServerLoadEvent}): after that, registering, replacing or removing
+         * an entry throws a {@link RegistrationException}. None of zMenu's registries is static; an
+         * addon may create one with {@link RegistryManager#create(RegistryType)} when it caches the
+         * content and needs it to stay fixed.
+         */
         STATIC,
         /** Rebuilt from providers on every reload and swapped atomically. */
         RELOADABLE,

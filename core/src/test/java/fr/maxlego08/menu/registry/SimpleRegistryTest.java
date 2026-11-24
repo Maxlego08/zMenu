@@ -7,13 +7,17 @@ import fr.maxlego08.menu.api.animation.slot.order.SequentialSlotAnimation;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.RegistryType;
+import fr.maxlego08.menu.api.registry.WritableRegistry;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -145,18 +149,152 @@ class SimpleRegistryTest {
 
     @Test
     void freezeLeavesOpenRegistriesWritableAndOwnerCleanupOnlyTouchesThem() {
-        RegistryType<SlotAnimationLoader> openType = RegistryType.createOpen(ZMenuKeys.key("test_open"), SlotAnimationLoader.class);
+        RegistryType<SlotAnimationLoader> staticType = RegistryType.createStatic(ZMenuKeys.key("test_static"), SlotAnimationLoader.class);
         ZRegistryManager manager = new ZRegistryManager();
-        manager.create(openType);
-        manager.writable(Registries.SLOT_ANIMATION).register("addon", factory("spiral"));
+        manager.create(staticType);
+        manager.writable(staticType).register("addon", factory("spiral"));
         manager.freezeStatic();
 
-        manager.writable(openType).register("addon", factory("glow"));
-        assertThrows(RegistrationException.class, () -> manager.writable(Registries.SLOT_ANIMATION).register("addon", factory("wave")));
+        manager.writable(Registries.SLOT_ANIMATION).register("addon", factory("glow"));
+        assertThrows(RegistrationException.class, () -> manager.writable(staticType).register("addon", factory("wave")));
+        assertThrows(RegistrationException.class, () -> manager.writable(staticType).replace("addon", factory("spiral")));
 
         assertEquals(1, manager.unregisterOpen("addon"));
-        assertEquals(0, manager.registry(openType).size());
-        assertEquals(1, manager.registry(Registries.SLOT_ANIMATION).size());
+        assertEquals(0, manager.registry(Registries.SLOT_ANIMATION).size());
+        assertEquals(1, manager.registry(staticType).size());
+    }
+
+    @Test
+    void slotAnimationsAcceptARegistrationAfterTheServerHasLoaded() {
+        ZRegistryManager manager = new ZRegistryManager();
+        manager.freezeStatic();
+
+        manager.writable(Registries.SLOT_ANIMATION).register("late_addon", factory("spiral"));
+
+        assertTrue(manager.registry(Registries.SLOT_ANIMATION).contains(ZMenuKeys.key("spiral")));
+    }
+
+    @Test
+    void replaceKeepsTheAliasesAndChangesTheOwner() {
+        SimpleRegistry<SlotAnimationLoader> registry = newRegistry();
+        SlotAnimationLoader original = factory("sequential");
+        registry.register("zmenu", original, List.of(ZMenuKeys.key("rows")));
+        SlotAnimationLoader replacement = factory("sequential");
+
+        assertSame(original, registry.replace("addon", replacement));
+
+        assertSame(replacement, registry.get(ZMenuKeys.key("sequential")).orElseThrow());
+        assertSame(replacement, registry.get(ZMenuKeys.key("rows")).orElseThrow());
+        assertEquals("addon", registry.owner(ZMenuKeys.key("sequential")).orElseThrow());
+        assertEquals(List.of(replacement), registry.values());
+    }
+
+    @Test
+    void replacingAMissingKeyOrAnAliasThrows() {
+        SimpleRegistry<SlotAnimationLoader> registry = newRegistry();
+        registry.register("zmenu", factory("sequential"), List.of(ZMenuKeys.key("rows")));
+
+        assertThrows(RegistrationException.class, () -> registry.replace("addon", factory("spiral")));
+        assertThrows(RegistrationException.class, () -> registry.replace("addon", factory("rows")));
+        assertFalse(registry.contains(ZMenuKeys.key("spiral")));
+    }
+
+    @Test
+    void registerOrReplaceRegistersThenReplaces() {
+        SimpleRegistry<SlotAnimationLoader> registry = newRegistry();
+        SlotAnimationLoader first = factory("spiral");
+        SlotAnimationLoader second = factory("spiral");
+
+        registry.registerOrReplace("addon", first, List.of(ZMenuKeys.key("swirl")));
+        registry.registerOrReplace("other", second, List.of(ZMenuKeys.key("swirl"), ZMenuKeys.key("twirl")));
+
+        assertSame(second, registry.get(ZMenuKeys.key("spiral")).orElseThrow());
+        assertEquals("other", registry.owner(ZMenuKeys.key("spiral")).orElseThrow());
+        assertEquals("addon", registry.owner(ZMenuKeys.key("swirl")).orElseThrow());
+        assertSame(second, registry.get(ZMenuKeys.key("twirl")).orElseThrow());
+    }
+
+    @Test
+    void theReplacedEntryComesBackWhenTheReplacingOwnerIsRemoved() {
+        SimpleRegistry<SlotAnimationLoader> registry = newRegistry();
+        SlotAnimationLoader original = factory("spiral");
+        registry.register("zmenu", original);
+        registry.replace("addon", factory("spiral"));
+
+        assertEquals(1, registry.unregisterAll("addon"));
+
+        assertSame(original, registry.get(ZMenuKeys.key("spiral")).orElseThrow());
+        assertEquals("zmenu", registry.owner(ZMenuKeys.key("spiral")).orElseThrow());
+    }
+
+    @Test
+    void composeWrapsTheCurrentEntryAndRejectsAnotherKey() {
+        SimpleRegistry<SlotAnimationLoader> registry = newRegistry();
+        SlotAnimationLoader original = factory("spiral");
+        registry.register("zmenu", original, List.of(ZMenuKeys.key("swirl")));
+        List<SlotAnimationLoader> wrapped = new ArrayList<>();
+
+        SlotAnimationLoader result = registry.compose("addon", ZMenuKeys.key("swirl"), current -> {
+            wrapped.add(current);
+            return factory("spiral");
+        });
+
+        assertEquals(List.of(original), wrapped);
+        assertSame(result, registry.get(ZMenuKeys.key("swirl")).orElseThrow());
+        assertEquals("addon", registry.owner(ZMenuKeys.key("spiral")).orElseThrow());
+        assertThrows(RegistrationException.class, () -> registry.compose("addon", ZMenuKeys.key("spiral"), current -> factory("wave")));
+        assertThrows(RegistrationException.class, () -> registry.compose("addon", ZMenuKeys.key("missing"), current -> current));
+        assertSame(result, registry.get(ZMenuKeys.key("spiral")).orElseThrow());
+
+        registry.unregisterAll("addon");
+        assertSame(original, registry.get(ZMenuKeys.key("spiral")).orElseThrow());
+    }
+
+    @Test
+    void anAddonRegistryGetsItsEntriesRemovedWhenTheAddonDisables() {
+        RegistryType<SlotAnimationLoader> addonType = RegistryType.createOpen(Key.key("addon", "effects"), SlotAnimationLoader.class);
+        ZRegistryManager manager = new ZRegistryManager();
+        manager.create(addonType);
+        manager.writable(addonType).register("addon", factory("glow"));
+        manager.writable(addonType).register("other", factory("spark"));
+
+        assertThrows(RegistrationException.class, () -> manager.create(RegistryType.createOpen(Key.key("addon", "effects"), SlotAnimationLoader.class)));
+        assertEquals(1, manager.unregisterOpen("addon"));
+        assertEquals(Set.of(ZMenuKeys.key("spark")), manager.registry(addonType).keys());
+    }
+
+    @Test
+    void aListenerIsToldAboutRegisterReplaceAndUnregister() {
+        ZRegistryManager manager = new ZRegistryManager();
+        List<String> events = new ArrayList<>();
+        Runnable stop = manager.listen(Registries.SLOT_ANIMATION, new RegistryListener<>() {
+            @Override
+            public void onRegister(@NotNull Key key, @NotNull SlotAnimationLoader value, @NotNull String owner) {
+                events.add("register " + key.value() + " " + owner);
+            }
+
+            @Override
+            public void onReplace(@NotNull Key key, @NotNull SlotAnimationLoader previous, @NotNull SlotAnimationLoader value, @NotNull String owner) {
+                events.add("replace " + key.value() + " " + owner);
+            }
+
+            @Override
+            public void onUnregister(@NotNull Key key, @NotNull SlotAnimationLoader value) {
+                events.add("unregister " + key.value());
+            }
+        });
+        WritableRegistry<SlotAnimationLoader> registry = manager.writable(Registries.SLOT_ANIMATION);
+
+        registry.register("zmenu", factory("spiral"), List.of(ZMenuKeys.key("swirl")));
+        registry.replace("addon", factory("spiral"));
+        registry.compose("addon", ZMenuKeys.key("spiral"), current -> factory("spiral"));
+        registry.unregisterAll("addon");
+        registry.unregister(ZMenuKeys.key("spiral"));
+        stop.run();
+        registry.register("zmenu", factory("wave"));
+
+        assertEquals(List.of("register spiral zmenu", "register swirl zmenu", "replace spiral addon", "replace spiral addon", "replace spiral zmenu",
+                "unregister spiral"), events);
     }
 
     @Test

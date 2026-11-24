@@ -363,7 +363,9 @@ public interface MenuService extends Listener {
      * inventoryManager.getRegistries().writable(Registries.MY_REGISTRY).register(plugin, myEntry);
      * </pre>
      *
-     * <p>Static registries stop accepting entries once the server has finished loading.</p>
+     * <p>zMenu's registries accept entries at any time, even after the server has finished loading,
+     * and forget those of a plugin when it disables. Only a {@link fr.maxlego08.menu.api.registry.RegistryType.Kind#STATIC static}
+     * registry, which an addon may create, stops accepting entries once the server has finished loading.</p>
      *
      * @return The registries.
      * @see fr.maxlego08.menu.api.registry.Registries
@@ -372,7 +374,7 @@ public interface MenuService extends Listener {
 
     /**
      * Registers an animation menus may use as their {@code type}, under its key and its aliases.
-     * Call it from your {@code onEnable}:
+     * Call it from your {@code onEnable}, or later; the animation is removed when your plugin disables:
      *
      * <pre>
      * inventoryManager.registerSlotAnimation(plugin, new MyAnimationLoader());
@@ -380,7 +382,7 @@ public interface MenuService extends Listener {
      *
      * @param plugin the plugin registering it, shown when two animations share a name
      * @param loader the loader
-     * @throws fr.maxlego08.menu.api.registry.RegistrationException if a name is taken, or the server has finished loading
+     * @throws fr.maxlego08.menu.api.registry.RegistrationException if a name is taken
      */
     default void registerSlotAnimation(@NotNull Plugin plugin, @NotNull SlotAnimationLoader loader) {
         WritableRegistry<SlotAnimationLoader> registry = this.getRegistries().writable(Registries.SLOT_ANIMATION);

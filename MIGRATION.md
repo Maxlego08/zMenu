@@ -386,7 +386,27 @@ way the strategy says. The recipe migrates `Comparison` and `ReturnBiConsumer` (
 
 ## Registries and registration
 
-_Nothing yet._
+The registries are open to addons: anything zMenu registers, an addon can replace, wrap or remove.
+
+| New | What it does |
+|---|---|
+| `WritableRegistry#replace(owner, value)` | replaces an entry (same key, aliases kept) and returns the previous value |
+| `WritableRegistry#registerOrReplace(owner, value[, aliases])` | registers, or replaces when the key exists |
+| `WritableRegistry#compose(owner, key, wrapper)` | wraps the current value, for example to add logging around a built-in action |
+| `RegistryManager#create(RegistryType)` | creates your own registry, with owners, reload and cleanup like zMenu's |
+| `RegistryManager#listen(type, RegistryListener)` | tells you about registrations, replacements, removals and reloads; returns a `Runnable` that stops listening |
+
+```java
+RegistryManager registries = plugin.getInventoryManager().getRegistries();
+registries.writable(Registries.ACTION).compose(this, ZMenuKeys.key("message"), loader -> new LoggingActionLoader(loader));
+```
+
+When the plugin that replaced or wrapped an entry disables, the previous value comes back instead of the entry being
+removed.
+
+`Registries.SLOT_ANIMATION` no longer refuses registrations once the server has loaded: no registry of zMenu is
+static any more. A registry an addon creates with `RegistryType.createStatic` still refuses changes after
+`ServerLoadEvent`.
 
 ## Text and placeholders
 

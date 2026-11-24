@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.api.registry.RegistryAccess;
+import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.RegistryType;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
@@ -33,6 +34,7 @@ public final class ZRegistryManager implements RegistryManager {
     private final List<RegistryType<?>> creationOrder = new CopyOnWriteArrayList<>();
     private final Map<Key, List<Provider<?>>> providers = new LinkedHashMap<>();
     private final Map<Key, List<Validator<?>>> validators = new LinkedHashMap<>();
+    private final Map<Key, List<RegistryListener<?>>> reloadListeners = new ConcurrentHashMap<>();
 
     public ZRegistryManager() {
         this.create(Registries.SLOT_ANIMATION);
@@ -56,11 +58,7 @@ public final class ZRegistryManager implements RegistryManager {
         this.create(Registries.STORAGE_PROVIDER);
     }
 
-    /**
-     * Creates an empty registry, static or reloadable depending on the type.
-     *
-     * @throws RegistrationException if a registry with this key exists
-     */
+    @Override
     public synchronized <T extends Keyed> void create(@NotNull RegistryType<T> type) {
         if (this.types.containsKey(type.key())) {
             throw new RegistrationException("Registry " + type + " already exists");
@@ -83,15 +81,16 @@ public final class ZRegistryManager implements RegistryManager {
         }
     }
 
-    /**
-     * Calls {@code listener} with every key and alias later registered in a static or open registry,
-     * whichever way it is registered.
-     *
-     * @param type     the registry
-     * @param listener the listener
-     */
-    public <T extends Keyed> void onRegister(@NotNull RegistryType<T> type, @NotNull Consumer<Key> listener) {
-        this.simple(type).addListener(listener);
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public <T extends Keyed> @NotNull Runnable listen(@NotNull RegistryType<T> type, @NotNull RegistryListener<T> listener) {
+        this.checkExists(type);
+        if (this.registries.get(type.key()) instanceof SimpleRegistry<?> simple) {
+            return ((SimpleRegistry) simple).addListener(listener);
+        }
+        List<RegistryListener<?>> list = this.reloadListeners.computeIfAbsent(type.key(), key -> new CopyOnWriteArrayList<>());
+        list.add(listener);
+        return () -> list.remove(listener);
     }
 
     /**
@@ -239,7 +238,11 @@ public final class ZRegistryManager implements RegistryManager {
                 }
             }
         }
-        return new ReloadReport(type, List.copyOf(build.issues), !rejected, build.live.generation());
+        ReloadReport report = new ReloadReport(type, List.copyOf(build.issues), !rejected, build.live.generation());
+        for (RegistryListener<?> listener : this.reloadListeners.getOrDefault(type.key(), List.of())) {
+            listener.onReload(report);
+        }
+        return report;
     }
 
     /**
