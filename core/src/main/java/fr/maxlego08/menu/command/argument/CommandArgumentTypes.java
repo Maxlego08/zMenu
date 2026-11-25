@@ -9,6 +9,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
 import fr.maxlego08.menu.api.command.argument.CommandArgumentValue;
+import fr.maxlego08.menu.api.command.argument.SimpleCommandArgumentType;
 import fr.robie.paperdispatch.argument.OfflinePlayerArgument;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;

@@ -8,7 +8,10 @@ import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.command.CommandArgumentValidator;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
+import fr.maxlego08.menu.api.command.argument.CommandArgumentValue;
+import fr.maxlego08.menu.api.command.argument.SimpleCommandArgumentType;
 import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MaterialLoader;
@@ -227,26 +230,12 @@ class RegistryNameTest {
     @ValueSource(strings = {"Shop+Buy", "Café Menu", "my.addon!button", "addon:Fancy Thing!", "Addon Plugin:thing", "a:b:c"})
     void aCommandArgumentTypeIsFoundByItsName(String base) {
         String name = unique(base);
-        CommandArgumentValidator validator = new CommandArgumentValidator() {
-            @Override
-            public boolean isValid(String value) {
-                return true;
-            }
+        CommandArgumentType type = new SimpleCommandArgumentType(name, options -> StringArgumentType.word(),
+                (context, argument) -> CommandArgumentValue.of(context.getArgument(argument, String.class)));
 
-            @Override
-            public String getErrorMessage() {
-                return "";
-            }
-
-            @Override
-            public String getType() {
-                return name;
-            }
-        };
-
-        assertDoesNotThrow(() -> this.register(Registries.COMMAND_ARGUMENT_VALIDATOR, validator));
+        assertDoesNotThrow(() -> this.register(Registries.COMMAND_ARGUMENT_TYPE, type));
         for (String spelling : spellings(name)) {
-            assertSame(validator, plugin.getCommandManager().getArgumentValidator(spelling).orElse(null), spelling);
+            assertSame(type, this.inventoryManager.getRegistries().registry(Registries.COMMAND_ARGUMENT_TYPE).get(ZMenuKeys.parse(spelling)).orElse(null), spelling);
         }
     }
 

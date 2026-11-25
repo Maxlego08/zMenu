@@ -7,7 +7,6 @@ import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
 import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonOptionType;
-import fr.maxlego08.menu.api.command.CommandArgumentValidator;
 import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
 import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
@@ -67,12 +66,6 @@ public final class Registries {
      * {@code myplugin:glow}...
      */
     public static final RegistryType<ItemComponentLoader> ITEM_COMPONENT = RegistryType.createOpen(ZMenuKeys.key("item_component"), ItemComponentLoader.class);
-
-    /**
-     * The argument types a custom command can check, by their {@code type}: {@code player},
-     * {@code integer}, {@code material}...
-     */
-    public static final RegistryType<CommandArgumentValidator> COMMAND_ARGUMENT_VALIDATOR = RegistryType.createOpen(ZMenuKeys.key("command_argument_validator"), CommandArgumentValidator.class);
 
     /**
      * The Brigadier argument types a custom command argument can have, by their {@code type}: {@code player},

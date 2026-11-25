@@ -1,10 +1,8 @@
-package fr.maxlego08.menu.command.argument;
+package fr.maxlego08.menu.api.command.argument;
 
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
-import fr.maxlego08.menu.api.command.argument.CommandArgumentValue;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -12,7 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.Function;
 
 /**
- * A {@link CommandArgumentType} made of a factory and a reader.
+ * A {@link CommandArgumentType} made of a factory and a reader, built with
+ * {@link CommandArgumentType#of(String, Function, Reader)}.
  */
 public final class SimpleCommandArgumentType implements CommandArgumentType {
 

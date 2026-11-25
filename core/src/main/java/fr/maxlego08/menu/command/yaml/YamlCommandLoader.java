@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -53,10 +54,10 @@ public final class YamlCommandLoader {
             "default-value", "default",
             "defaultValue", "default",
             "auto-completion", "suggestions",
-            "perform-main-action", "a sub-command, or executes.requirements on the argument",
-            "performMainAction", "a sub-command, or executes.requirements on the argument",
-            "inventory", "a sub-command with executes.inventory",
-            "actions", "a sub-command with executes.actions"
+            "perform-main-action", "main-executes",
+            "performMainAction", "main-executes",
+            "inventory", "executes.inventory",
+            "actions", "executes.actions"
     );
     private static final Map<String, String> OLD_ARGUMENT_TYPES = Map.of(
             "online-player", "player",
@@ -103,7 +104,23 @@ public final class YamlCommandLoader {
 
         List<CommandArgumentDefinition> arguments = this.loadArguments(configuration, path, file, section);
         List<CommandFlagDefinition> flags = this.loadFlags(file, path, section);
-        CommandExecution executes = this.loadExecution(configuration, path, file, section);
+        CommandExecution executes = this.loadExecution(configuration, path, path, file, section);
+
+        if (section.contains("deny-message") && !section.contains("permission")) {
+            throw this.error(file, path, "has a deny-message but no permission, so the message would never be sent");
+        }
+        Set<String> names = new HashSet<>();
+        List<String> allNames = new ArrayList<>();
+        arguments.forEach(argument -> allNames.add(argument.name()));
+        flags.forEach(flag -> allNames.add(flag.name()));
+        for (String placeholder : allNames) {
+            if (placeholder.startsWith(YamlCommandFactory.FLAG_PREFIX)) {
+                throw this.error(file, path, "'" + placeholder + "' cannot start with " + YamlCommandFactory.FLAG_PREFIX + ", which zMenu uses for flag values");
+            }
+            if (!names.add(placeholder)) {
+                throw this.error(file, path, "two arguments or flags are named '" + placeholder + "', so they would share one placeholder");
+            }
+        }
 
         List<CommandNodeDefinition> subCommands = new ArrayList<>();
         ConfigurationSection subSection = section.getConfigurationSection("sub-commands");
@@ -149,8 +166,16 @@ public final class YamlCommandLoader {
                 throw this.error(file, argumentPath, "is a " + type.getType() + " argument, which takes the rest of the line, so it must be the last argument");
             }
 
+            CommandExecution executes = null;
+            if (options.isConfigurationSection("executes")) {
+                YamlConfiguration argumentConfiguration = new YamlConfiguration();
+                ConfigurationSection argumentSection = argumentConfiguration.createSection("argument", toMap(options));
+                executes = this.loadExecution(argumentConfiguration, "argument", argumentPath, file, argumentSection);
+            }
+
             arguments.add(new CommandArgumentDefinition(name, type, options, options.getBoolean("optional", false),
-                    options.getString("default"), this.suggestions(file, argumentPath, options)));
+                    options.getString("default"), this.suggestions(file, argumentPath, options), executes,
+                    options.getBoolean("main-executes", true)));
         }
         return arguments;
     }
@@ -175,20 +200,25 @@ public final class YamlCommandLoader {
                 type = this.type(file, flagPath, typeName);
                 this.createType(file, flagPath, type, options);
             }
-            flags.add(new CommandFlagDefinition(name, options.getStringList("aliases"), type, options, options.getString("default")));
+            try {
+                flags.add(new CommandFlagDefinition(name, options.getStringList("aliases"), type, options, options.getString("default"),
+                        this.suggestions(file, flagPath, options)));
+            } catch (IllegalArgumentException exception) {
+                throw this.error(file, flagPath, exception.getMessage());
+            }
         }
         return flags;
     }
 
     @Nullable
-    private CommandExecution loadExecution(YamlConfiguration configuration, String path, File file, ConfigurationSection section) throws InventoryException {
+    private CommandExecution loadExecution(YamlConfiguration configuration, String path, String displayPath, File file, ConfigurationSection section) throws InventoryException {
         ConfigurationSection executes = section.getConfigurationSection("executes");
         if (executes == null) return null;
-        this.checkKeys(file, path + ".executes", executes.getKeys(false), EXECUTES_KEYS, Map.of());
+        this.checkKeys(file, displayPath + ".executes", executes.getKeys(false), EXECUTES_KEYS, Map.of());
 
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> elements = (List<Map<String, Object>>) (List<?>) executes.getMapList("actions");
-        List<Action> actions = this.buttonService.loadActions(elements, path + ".executes.actions", file);
+        List<Action> actions = this.buttonService.loadActions(elements, displayPath + ".executes.actions", file);
         List<Requirement> requirements = executes.contains("requirements")
                 ? this.buttonService.loadRequirements(configuration, path + ".executes.requirements", file)
                 : List.of();
@@ -263,6 +293,16 @@ public final class YamlCommandLoader {
         Map<String, Object> values = new LinkedHashMap<>();
         map.forEach((key, value) -> values.put(String.valueOf(key), value));
         return root.createSection("argument", values);
+    }
+
+    @NotNull
+    static Map<String, Object> toMap(@NotNull ConfigurationSection section) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        for (String key : section.getKeys(false)) {
+            Object value = section.get(key);
+            values.put(key, value instanceof ConfigurationSection child ? toMap(child) : value);
+        }
+        return values;
     }
 
     private static boolean isGreedy(ArgumentType<?> type) {

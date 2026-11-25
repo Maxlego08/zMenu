@@ -523,7 +523,116 @@ _Nothing yet._
 
 ## Commands
 
-_Nothing yet._
+### Command files (`commands/*.yml`)
+
+Commands are Brigadier commands with typed arguments. Every command and sub-command has the same keys.
+
+A file of the previous format is converted when zMenu loads it: the file is rewritten in the new format, the original
+is kept next to it as `<name>.yml.old`, and the console lists what could not be kept exactly (a `location` is now three
+numbers, an unknown argument type takes any text). Comments inside a converted command are not kept. Files an addon
+loads with `CommandManager#loadCommand` are converted the same way. The table below is what the conversion does, for
+files written by hand.
+
+| Before | Now |
+|---|---|
+| `command` | `name` (default: the section name) |
+| `console-can-use: true` | `sender: any` (the default); `sender: player` for players only, `sender: console` for the console only |
+| `inventory`, `actions`, `actions-requirements` | `executes.inventory`, `executes.actions`, `executes.requirements` (each requirement runs its `success` or `deny` actions; the command goes on either way) |
+| argument `is-required: false` | `optional: true` (arguments are required by default) |
+| argument `default-value` | `default` |
+| argument `auto-completion` | `suggestions` (a list, or `value: tooltip`) |
+| argument `inventory`, `actions` | the argument's `executes.inventory`, `executes.actions`: they run when it is the last argument given |
+| argument `perform-main-action: false` | `main-executes: false`: the command's own `executes` does not run when this argument is the last one given |
+| `"name,required,inventory"` arguments | `- name: <name>` sections |
+| `console-can-use` left out (players only) | `sender: player` |
+| an optional argument followed by a required one | required (it always had to be typed) |
+| argument type `online-player` | `player` |
+| argument type `player` (any name) | `offline-player` (a known player) or `word` |
+| `int`, `boolean`, `material` | `integer`, `bool`, `item` |
+| `entity-type`, `block` | `resource` with `registry: entity-type` / `registry: block` |
+| `bedrock-player` | `bedrock-player` (unchanged; now also completes only Bedrock players) |
+| `location` (`x,y,z` in one word) | `location` (three numbers, `~` allowed) |
+| `string`, no type, or an unknown type | `word` (one word), or `greedy` (the rest of the line) for the last argument; `string` is now a quoted string |
+
+New keys: `description`, `flags` (`--name`, after the arguments, or before them when the last argument is `greedy`
+or `message`), `usage`. An unknown key is an error.
+
+```yaml
+# Before
+commands:
+  punish:
+    command: punish
+    permission: admin.punish
+    inventory: example_punish
+    arguments:
+      - name: target
+        type: online-player
+      - name: reason
+        auto-completion: [cheat, chat]
+        actions:
+          - type: message
+            messages: ["%target% for %reason%"]
+
+# After
+commands:
+  punish:
+    permission: admin.punish
+    sender: player
+    arguments:
+      - name: target
+        type: player
+      - name: reason
+        suggestions: [cheat, chat]
+    executes:
+      inventory: example_punish
+      actions:
+        - type: message
+          messages: ["%target% for %reason%"]
+```
+
+### API
+
+| Removed | Use instead |
+|---|---|
+| `api.command.Command` | `api.command.node.CommandNodeDefinition` (a record; sub-commands are nodes too), registered as a `RegisteredCommand` |
+| `api.command.CommandArgument` | `CommandArgumentDefinition` (`type()` is a `CommandArgumentType`, `optional()`, `defaultValue()`, `suggestions()`, `executes()`, `mainExecutes()`) |
+| `CommandArgumentValidator`, `@AutoCommandArgumentValidator`, `Registries.COMMAND_ARGUMENT_VALIDATOR` | `CommandArgumentType`, `@AutoCommandArgumentType`, `Registries.COMMAND_ARGUMENT_TYPE`: build a Brigadier `ArgumentType` from the argument's options and read the parsed value as a `CommandArgumentValue` |
+| `CommandManager#registerCommand(Command)` | `register(Plugin, CommandNodeDefinition)` |
+| `CommandManager#unregisterCommands(Command)` | `unregister(RegisteredCommand)` |
+| `CommandManager#getCommand(Menu)` | `getCommands()` and `definition().executes().inventory()` |
+| `CommandManager#getArgumentValidator(String)` | `getRegistries().registry(Registries.COMMAND_ARGUMENT_TYPE).get(ZMenuKeys.parse(type))` |
+| `CommandManager#loadCommand(Plugin, File)` returning nothing | returns the registered commands; invalid ones are logged |
+
+`getCommands`, `getCommand(String)` and `reload` now take and return `RegisteredCommand`. `getPlayerArgument` and
+`setPlayerArgument` are unchanged.
+
+Register a command from code with the builder:
+
+```java
+KeyedRegistry<CommandArgumentType> types = menuPlugin.getInventoryManager().getRegistries().registry(Registries.COMMAND_ARGUMENT_TYPE);
+CommandNodeDefinition shop = CommandNodeDefinition.builder("shop")
+        .description("Open the shop")
+        .permission("myaddon.shop")
+        .sender(CommandSenderType.PLAYER)
+        .optionalArgument("category", types.getOrThrow(ZMenuKeys.parse("word")), "blocks")
+        .switchFlag("silent", "s")
+        .opens("shop")
+        .build();
+menuPlugin.getCommandManager().register(this, shop);
+```
+
+Add an argument type (usable by arguments and by typed flags, `type: myaddon:level`) without writing a class:
+
+```java
+menuPlugin.getInventoryManager().getRegistries().writable(Registries.COMMAND_ARGUMENT_TYPE).register(this,
+        CommandArgumentType.of("myaddon:level", options -> IntegerArgumentType.integer(1, options.getInt("max", 100)),
+                (context, name) -> {
+                    int level = context.getArgument(name, Integer.class);
+                    return new CommandArgumentValue(level, String.valueOf(level));
+                }));
+```
+
+Read a value with the `name` given to `read`: a flag's value is stored under another name than the flag's.
 
 ## Buttons and items
 

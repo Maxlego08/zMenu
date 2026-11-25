@@ -1,5 +1,6 @@
 package fr.maxlego08.menu;
 
+import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.command.node.CommandArgumentDefinition;
 import fr.maxlego08.menu.api.command.node.CommandFlagDefinition;
 import fr.maxlego08.menu.api.command.node.CommandNodeDefinition;
@@ -130,6 +131,19 @@ public class YamlCommandLoaderTest {
     }
 
     @Test
+    public void shippedCommandFileLoads() throws Exception {
+        YamlConfiguration configuration = new YamlConfiguration();
+        try (var reader = new java.io.InputStreamReader(ZMenuPlugin.class.getResourceAsStream("/commands/commands.yml"), java.nio.charset.StandardCharsets.UTF_8)) {
+            configuration.load(reader);
+        }
+        YamlCommandLoader loader = new YamlCommandLoader(plugin.getInventoryManager().getRegistries().registry(Registries.COMMAND_ARGUMENT_TYPE),
+                plugin.getButtonManager());
+        for (String key : configuration.getConfigurationSection("commands").getKeys(false)) {
+            assertNotNull(loader.load(configuration, "commands." + key, FILE).executes(), key);
+        }
+    }
+
+    @Test
     public void groupNodeNeedsNoExecutes() throws InventoryException {
         CommandNodeDefinition node = load("""
                 commands:
@@ -166,7 +180,7 @@ public class YamlCommandLoaderTest {
             "is-required: false, use optional",
             "auto-completion: [a], use suggestions",
             "default-value: a, use default",
-            "perform-main-action: false, a sub-command"
+            "perform-main-action: false, use main-executes"
     })
     public void oldArgumentKeysAreRefused(String line, String hint) {
         InventoryException exception = assertThrows(InventoryException.class, () -> load("""
@@ -291,6 +305,98 @@ public class YamlCommandLoaderTest {
                     executes:
                       inventory: menu
                 """));
+    }
+
+    @Test
+    public void typedFlagReadsItsSuggestions() throws InventoryException {
+        CommandNodeDefinition node = load("""
+                commands:
+                  cmd:
+                    flags:
+                      - name: days
+                        type: integer
+                        suggestions:
+                          "7": "A week"
+                          "30": ""
+                    executes:
+                      inventory: menu
+                """);
+        assertEquals(Map.of("7", "A week", "30", ""), node.flags().getFirst().suggestions());
+    }
+
+    @Test
+    public void switchFlagWithSuggestionsIsRefused() {
+        assertThrows(InventoryException.class, () -> load("""
+                commands:
+                  cmd:
+                    flags:
+                      - name: silent
+                        suggestions: [a]
+                    executes:
+                      inventory: menu
+                """));
+    }
+
+    @Test
+    public void duplicatePlaceholderNamesAreRefused() {
+        InventoryException exception = assertThrows(InventoryException.class, () -> load("""
+                commands:
+                  cmd:
+                    arguments:
+                      - name: target
+                    flags:
+                      - name: target
+                    executes:
+                      inventory: menu
+                """));
+        assertTrue(exception.getMessage().contains("'target'"), exception.getMessage());
+    }
+
+    @Test
+    public void reservedFlagPrefixIsRefused() {
+        assertThrows(InventoryException.class, () -> load("""
+                commands:
+                  cmd:
+                    arguments:
+                      - name: "flag$x"
+                    executes:
+                      inventory: menu
+                """));
+    }
+
+    @Test
+    public void denyMessageWithoutPermissionIsRefused() {
+        assertThrows(InventoryException.class, () -> load("""
+                commands:
+                  cmd:
+                    deny-message: "no"
+                    executes:
+                      inventory: menu
+                """));
+    }
+
+    @Test
+    public void builderMakesTheSameNodeAsTheFile() throws InventoryException {
+        var types = plugin.getInventoryManager().getRegistries().registry(Registries.COMMAND_ARGUMENT_TYPE);
+        CommandNodeDefinition built = CommandNodeDefinition.builder("shop")
+                .alias("store")
+                .permission("shop.use", "<red>No")
+                .sender(CommandSenderType.PLAYER)
+                .argument("category", types.getOrThrow(ZMenuKeys.parse("word")))
+                .optionalArgument("page", types.getOrThrow(ZMenuKeys.parse("integer")), "1")
+                .switchFlag("silent", "s")
+                .opens("shop")
+                .build();
+
+        assertEquals(List.of("store"), built.aliases());
+        assertEquals("<red>No", built.denyMessage());
+        assertTrue(built.arguments().get(1).optional());
+        assertTrue(built.flags().getFirst().isSwitch());
+        assertEquals("shop", built.executes().inventory());
+        assertThrows(IllegalArgumentException.class, () -> CommandNodeDefinition.builder("bad")
+                .optionalArgument("a", types.getOrThrow(ZMenuKeys.parse("word")), null)
+                .argument("b", types.getOrThrow(ZMenuKeys.parse("word")))
+                .build());
     }
 
     @Test

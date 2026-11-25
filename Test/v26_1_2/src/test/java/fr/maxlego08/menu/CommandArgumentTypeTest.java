@@ -100,6 +100,11 @@ public class CommandArgumentTypeTest {
         }
     }
 
+    @Test
+    public void bedrockPlayerIsRegistered() {
+        assertEquals("bedrock-player", type("bedrock-player").getType());
+    }
+
     @ParameterizedTest
     @CsvSource({
             "word, hello, hello",

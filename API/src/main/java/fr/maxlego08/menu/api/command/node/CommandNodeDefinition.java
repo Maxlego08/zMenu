@@ -1,9 +1,13 @@
 package fr.maxlego08.menu.api.command.node;
 
+import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
+import org.bukkit.configuration.MemoryConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -40,6 +44,175 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
                 throw new IllegalArgumentException("required argument '" + argument.name() + "' comes after an optional one");
             }
             optionalSeen |= argument.optional();
+        }
+    }
+
+    /**
+     * Starts a command from code:
+     * <pre>{@code
+     * CommandNodeDefinition shop = CommandNodeDefinition.builder("shop")
+     *         .permission("myaddon.shop")
+     *         .sender(CommandSenderType.PLAYER)
+     *         .argument("category", argumentTypes.getOrThrow(ZMenuKeys.parse("word")))
+     *         .switchFlag("silent", "s")
+     *         .opens("shop")
+     *         .build();
+     * menuPlugin.getCommandManager().register(this, shop);
+     * }</pre>
+     *
+     * @param name the literal typed to reach the node
+     * @return a builder
+     */
+    @NotNull
+    public static Builder builder(@NotNull String name) {
+        return new Builder(name);
+    }
+
+    /**
+     * Builds a {@link CommandNodeDefinition}; see {@link #builder(String)}.
+     */
+    public static final class Builder {
+
+        private final String name;
+        private final List<String> aliases = new ArrayList<>();
+        private final List<CommandArgumentDefinition> arguments = new ArrayList<>();
+        private final List<CommandFlagDefinition> flags = new ArrayList<>();
+        private final List<CommandNodeDefinition> subCommands = new ArrayList<>();
+        private String description;
+        private String permission;
+        private String denyMessage;
+        private CommandSenderType sender = CommandSenderType.ANY;
+        private CommandExecution executes;
+        private String usage;
+
+        private Builder(@NotNull String name) {
+            this.name = Objects.requireNonNull(name, "name");
+        }
+
+        @NotNull
+        public Builder alias(@NotNull String... aliases) {
+            this.aliases.addAll(List.of(aliases));
+            return this;
+        }
+
+        @NotNull
+        public Builder description(@Nullable String description) {
+            this.description = description;
+            return this;
+        }
+
+        /**
+         * @param permission the permission; a sender without it does not see the node
+         */
+        @NotNull
+        public Builder permission(@Nullable String permission) {
+            this.permission = permission;
+            this.denyMessage = null;
+            return this;
+        }
+
+        /**
+         * @param permission  the permission
+         * @param denyMessage the message sent to a sender without it; the node stays visible
+         */
+        @NotNull
+        public Builder permission(@NotNull String permission, @NotNull String denyMessage) {
+            this.permission = permission;
+            this.denyMessage = denyMessage;
+            return this;
+        }
+
+        @NotNull
+        public Builder sender(@NotNull CommandSenderType sender) {
+            this.sender = sender;
+            return this;
+        }
+
+        @NotNull
+        public Builder argument(@NotNull CommandArgumentDefinition argument) {
+            this.arguments.add(argument);
+            return this;
+        }
+
+        /**
+         * Adds a required argument without options.
+         */
+        @NotNull
+        public Builder argument(@NotNull String name, @NotNull CommandArgumentType type) {
+            return this.argument(new CommandArgumentDefinition(name, type, new MemoryConfiguration(), false, null, Map.of()));
+        }
+
+        /**
+         * Adds an optional argument without options.
+         *
+         * @param defaultValue the placeholder value when it is left out, or {@code null}
+         */
+        @NotNull
+        public Builder optionalArgument(@NotNull String name, @NotNull CommandArgumentType type, @Nullable String defaultValue) {
+            return this.argument(new CommandArgumentDefinition(name, type, new MemoryConfiguration(), true, defaultValue, Map.of()));
+        }
+
+        @NotNull
+        public Builder flag(@NotNull CommandFlagDefinition flag) {
+            this.flags.add(flag);
+            return this;
+        }
+
+        /**
+         * Adds a switch flag: {@code true} when given, {@code false} otherwise.
+         */
+        @NotNull
+        public Builder switchFlag(@NotNull String name, @NotNull String... aliases) {
+            return this.flag(new CommandFlagDefinition(name, List.of(aliases), null, new MemoryConfiguration(), null));
+        }
+
+        /**
+         * Adds a flag taking a value of a type, without options.
+         *
+         * @param defaultValue the placeholder value when it is not given, or {@code null}
+         */
+        @NotNull
+        public Builder valueFlag(@NotNull String name, @NotNull CommandArgumentType type, @Nullable String defaultValue) {
+            return this.flag(new CommandFlagDefinition(name, List.of(), type, new MemoryConfiguration(), defaultValue));
+        }
+
+        @NotNull
+        public Builder executes(@Nullable CommandExecution executes) {
+            this.executes = executes;
+            return this;
+        }
+
+        /**
+         * Opens an inventory when the node runs, keeping the actions and requirements already set.
+         */
+        @NotNull
+        public Builder opens(@NotNull String inventory) {
+            this.executes = this.executes == null
+                    ? new CommandExecution(inventory, List.of(), List.of())
+                    : new CommandExecution(inventory, this.executes.actions(), this.executes.requirements());
+            return this;
+        }
+
+        @NotNull
+        public Builder usage(@Nullable String usage) {
+            this.usage = usage;
+            return this;
+        }
+
+        @NotNull
+        public Builder subCommand(@NotNull CommandNodeDefinition subCommand) {
+            this.subCommands.add(subCommand);
+            return this;
+        }
+
+        /**
+         * @return the node
+         * @throws IllegalArgumentException if a required argument comes after an optional one
+         */
+        @NotNull
+        public CommandNodeDefinition build() {
+            return new CommandNodeDefinition(this.name, this.aliases, this.description, this.permission, this.denyMessage, this.sender,
+                    this.arguments, this.flags, this.executes, this.usage, this.subCommands);
         }
     }
 }

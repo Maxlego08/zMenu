@@ -8,11 +8,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * What a command node does when it runs: check {@code requirements}, run {@code actions}, then open {@code inventory}.
+ * What a command node does when it runs: run {@code requirements} (each runs its success or deny actions, without stopping
+ * the command), run {@code actions}, then open {@code inventory}.
  *
  * @param inventory    the inventory to open, or {@code null}
  * @param actions      the actions to run
- * @param requirements the requirements checked first
+ * @param requirements the requirements run first
  */
 public record CommandExecution(@Nullable String inventory, @NotNull List<Action> actions, @NotNull List<Requirement> requirements) {
 

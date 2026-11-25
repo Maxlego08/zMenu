@@ -20,14 +20,26 @@ import java.util.Objects;
  * @param defaultValue the placeholder value when an optional argument is left out, or {@code null}
  * @param suggestions  suggested values with their hover tooltip (MiniMessage, empty for none), in order; empty to keep the
  *                     type's own suggestions
+ * @param executes     what runs when this argument is the last one given, before the node's own {@code executes}; its
+ *                     inventory replaces the node's. {@code null} for none
+ * @param mainExecutes whether the node's own {@code executes} also runs when this argument is the last one given
  */
 public record CommandArgumentDefinition(@NotNull String name, @NotNull CommandArgumentType type, @NotNull ConfigurationSection options,
-                                        boolean optional, @Nullable String defaultValue, @NotNull Map<String, String> suggestions) {
+                                        boolean optional, @Nullable String defaultValue, @NotNull Map<String, String> suggestions,
+                                        @Nullable CommandExecution executes, boolean mainExecutes) {
 
     public CommandArgumentDefinition {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(options, "options");
         suggestions = Collections.unmodifiableMap(new LinkedHashMap<>(suggestions));
+    }
+
+    /**
+     * An argument without its own {@code executes}.
+     */
+    public CommandArgumentDefinition(@NotNull String name, @NotNull CommandArgumentType type, @NotNull ConfigurationSection options,
+                                     boolean optional, @Nullable String defaultValue, @NotNull Map<String, String> suggestions) {
+        this(name, type, options, optional, defaultValue, suggestions, null, true);
     }
 }

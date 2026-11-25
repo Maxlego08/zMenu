@@ -7,7 +7,6 @@ import fr.maxlego08.menu.api.annotation.AutoActionLoader;
 import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
 import fr.maxlego08.menu.api.annotation.AutoCanvasPackTarget;
 import fr.maxlego08.menu.api.annotation.AutoCommandArgumentType;
-import fr.maxlego08.menu.api.annotation.AutoCommandArgumentValidator;
 import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
 import fr.maxlego08.menu.api.annotation.AutoFontImage;
 import fr.maxlego08.menu.api.annotation.AutoGlyphProvider;
@@ -20,7 +19,6 @@ import fr.maxlego08.menu.api.annotation.AutoRuleLoader;
 import fr.maxlego08.menu.api.annotation.AutoSlotAnimationLoader;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonService;
-import fr.maxlego08.menu.api.command.CommandArgumentValidator;
 import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
@@ -80,10 +78,6 @@ public final class AutoRegistrar {
     public static final Kind<ItemStackSimilar> ITEM_STACK_SIMILAR = new Kind<>(AutoItemStackSimilar.class, ItemStackSimilar.class,
             List.of(noArgs()),
             (registrar, owner, similar) -> registrar.registries.writable(Registries.ITEM_VERIFICATION).register(owner, similar));
-
-    public static final Kind<CommandArgumentValidator> COMMAND_ARGUMENT_VALIDATOR = new Kind<>(AutoCommandArgumentValidator.class, CommandArgumentValidator.class,
-            List.of(noArgs(), menuPlugin(false), plugin()),
-            (registrar, owner, validator) -> registrar.registries.writable(Registries.COMMAND_ARGUMENT_VALIDATOR).register(owner, validator));
 
     public static final Kind<CommandArgumentType> COMMAND_ARGUMENT_TYPE = new Kind<>(AutoCommandArgumentType.class, CommandArgumentType.class,
             List.of(noArgs(), menuPlugin(false), plugin()),
@@ -149,7 +143,7 @@ public final class AutoRegistrar {
     private static final Set<String> STARTUP_ONLY = Set.of(AutoHook.class.getName(), AutoFontImage.class.getName());
 
     static {
-        for (Kind<?> kind : List.of(PERMISSIBLE, ACTION, BUTTON, ITEM_STACK_SIMILAR, COMMAND_ARGUMENT_VALIDATOR, COMMAND_ARGUMENT_TYPE,
+        for (Kind<?> kind : List.of(PERMISSIBLE, ACTION, BUTTON, ITEM_STACK_SIMILAR, COMMAND_ARGUMENT_TYPE,
                 SLOT_ANIMATION, COMPONENT, RULE, LISTENER, MATERIAL_LOADER, GLYPH_PROVIDER, CANVAS_PACK_TARGET)) {
             KINDS.put(kind.annotation().getName(), kind);
         }

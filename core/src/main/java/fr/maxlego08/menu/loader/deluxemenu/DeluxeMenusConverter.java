@@ -126,9 +126,9 @@ public class DeluxeMenusConverter {
 
         YamlConfiguration commands = new YamlConfiguration();
         ConfigurationSection command = commands.createSection("commands." + name);
-        command.set("command", openCommands.getFirst());
+        command.set("name", openCommands.getFirst());
         if (openCommands.size() > 1) command.set("aliases", openCommands.subList(1, openCommands.size()));
-        command.set("inventory", name);
+        command.set("executes.inventory", name);
         commands.options().setHeader(List.of("Converted from the open_command of the DeluxeMenus menu " + name + " by zMenu."));
 
         this.getCommandFolder().mkdirs();

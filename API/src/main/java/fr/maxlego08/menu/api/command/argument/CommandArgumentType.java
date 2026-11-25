@@ -10,6 +10,8 @@ import net.kyori.adventure.key.Keyed;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.Function;
+
 /**
  * A type a command argument can have in a command file ({@code type: player}, {@code type: integer}...), registered in
  * {@link fr.maxlego08.menu.api.registry.Registries#COMMAND_ARGUMENT_TYPE}.
@@ -20,6 +22,27 @@ import org.jetbrains.annotations.NotNull;
  * register it automatically.
  */
 public interface CommandArgumentType extends Keyed {
+
+    /**
+     * A type made of a factory and a reader, for types that need no class of their own:
+     * <pre>{@code
+     * CommandArgumentType.of("myaddon:level", options -> IntegerArgumentType.integer(1, options.getInt("max", 100)),
+     *         (context, name) -> {
+     *             int level = context.getArgument(name, Integer.class);
+     *             return new CommandArgumentValue(level, String.valueOf(level));
+     *         });
+     * }</pre>
+     *
+     * @param type    the name written as {@code type} in a command file
+     * @param factory builds the Brigadier type from the argument's options
+     * @param reader  reads the parsed value
+     * @return the type
+     */
+    @NotNull
+    static CommandArgumentType of(@NotNull String type, @NotNull Function<ConfigurationSection, ArgumentType<?>> factory,
+                                  @NotNull SimpleCommandArgumentType.Reader reader) {
+        return new SimpleCommandArgumentType(type, factory, reader);
+    }
 
     /**
      * @return the name written as {@code type} in a command file
