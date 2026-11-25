@@ -169,9 +169,7 @@ public class ButtonDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Lo
         button.setOrPermissions(mappedOrPermissions);
 
         ButtonLoadEvent buttonLoadEvent = new ButtonLoadEvent(configuration, path, buttonManager, loader, button);
-        if (Configuration.enableFastEvent) {
-            inventoryManager.getFastEvents().forEach(event -> event.onButtonLoad(buttonLoadEvent));
-        } else buttonLoadEvent.call();
+        buttonLoadEvent.call();
 
         return button;
     }

@@ -276,9 +276,7 @@ public class ZDialogManager implements DialogService, Listener {
         }
 
         PlayerOpenInventoryEvent playerOpenInventoryEvent = new PlayerOpenInventoryEvent(player, dialogInventory, 1, oldInventories);
-        if (Configuration.enableFastEvent) {
-            this.menuPlugin.getInventoryManager().getFastEvents().forEach(event -> event.onPlayerOpenInventory(playerOpenInventoryEvent));
-        } else playerOpenInventoryEvent.call();
+        playerOpenInventoryEvent.call();
         if (playerOpenInventoryEvent.isCancelled()) return;
 
 

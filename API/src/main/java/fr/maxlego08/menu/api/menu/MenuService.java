@@ -6,7 +6,6 @@ import fr.maxlego08.menu.api.animation.slot.AnimationManager;
 import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
 import fr.maxlego08.menu.api.button.GenericPaginationButton;
 import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.event.FastEvent;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
@@ -250,28 +249,6 @@ public interface MenuService extends Listener {
      * @return Optional of inventory.
      */
     Optional<Menu> getCurrentPlayerInventory(Player player);
-
-    /**
-     * Unregisters a FastEvent listener.
-     *
-     * @param plugin The plugin.
-     */
-    void unregisterListener(Plugin plugin);
-
-    /**
-     * Adds a FastEvent listener, which is faster than Bukkit events.
-     *
-     * @param plugin    The plugin.
-     * @param fastEvent The fastEvent.
-     */
-    void registerFastEvent(Plugin plugin, FastEvent fastEvent);
-
-    /**
-     * Gets the FastEvents.
-     *
-     * @return Listeners.
-     */
-    Collection<FastEvent> getFastEvents();
 
     /**
      * Opens the player’s current inventory again.

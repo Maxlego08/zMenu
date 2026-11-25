@@ -100,15 +100,6 @@ public class Configuration {
     )
     public static boolean enablePlayerCommandInChat = false;
 
-    // Allows you to use the FastEvent interface instead of bukkit events. You gain performance. To use FastEvent, please read the documentation.
-    @ConfigOption(
-            type = DialogInputType.BOOLEAN,
-            trueText = "<green>Enabled",
-            falseText = "<red>Disabled",
-            label = "Enable FastEvent"
-    )
-    public static boolean enableFastEvent = false;
-
     @ConfigOption(
             type = DialogInputType.NUMBER_RANGE,
             label = "Max animation duration in milliseconds",
@@ -576,7 +567,6 @@ public class Configuration {
         enableOpenMessage = fileConfiguration.getBoolean(ConfigPath.ENABLE_OPEN_MESSAGE.getPath());
         enableMiniMessageFormat = fileConfiguration.getBoolean(ConfigPath.ENABLE_MINI_MESSAGE_FORMAT.getPath());
         enablePlayerCommandInChat = fileConfiguration.getBoolean(ConfigPath.ENABLE_PLAYER_COMMAND_IN_CHAT.getPath());
-        enableFastEvent = fileConfiguration.getBoolean(ConfigPath.ENABLE_FAST_EVENT.getPath());
 
         secondsSavePlayerData = fileConfiguration.getInt(ConfigPath.SECONDS_SAVE_PLAYER_DATA.getPath());
         secondsSavePlayerInventories = fileConfiguration.getInt(ConfigPath.SECONDS_SAVE_PLAYER_INVENTORIES.getPath());
@@ -679,7 +669,6 @@ public class Configuration {
         fileConfiguration.set(ConfigPath.ENABLE_OPEN_MESSAGE.getPath(), enableOpenMessage);
         fileConfiguration.set(ConfigPath.ENABLE_MINI_MESSAGE_FORMAT.getPath(), enableMiniMessageFormat);
         fileConfiguration.set(ConfigPath.ENABLE_PLAYER_COMMAND_IN_CHAT.getPath(), enablePlayerCommandInChat);
-        fileConfiguration.set(ConfigPath.ENABLE_FAST_EVENT.getPath(), enableFastEvent);
 
         fileConfiguration.set(ConfigPath.SECONDS_SAVE_PLAYER_DATA.getPath(), secondsSavePlayerData);
         fileConfiguration.set(ConfigPath.SECONDS_SAVE_PLAYER_INVENTORIES.getPath(), secondsSavePlayerInventories);
@@ -755,7 +744,6 @@ public class Configuration {
         ENABLE_OPEN_MESSAGE("enable-open-message"),
         ENABLE_MINI_MESSAGE_FORMAT("enable-mini-message-format"),
         ENABLE_PLAYER_COMMAND_IN_CHAT("enable-player-command-in-chat"),
-        ENABLE_FAST_EVENT("enable-fast-event"),
 
         SECONDS_SAVE_PLAYER_DATA("seconds-save-player-data"),
         SECONDS_SAVE_PLAYER_INVENTORIES("seconds-save-player-inventories"),

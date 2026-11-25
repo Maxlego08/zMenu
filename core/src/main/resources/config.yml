@@ -506,12 +506,6 @@ op-grant-method: ATTACHMENT
 #  8. PERFORMANCE & CACHES
 # ==================================================================================================
 
-# Enable the FastEvent system.
-# Replaces some Bukkit events with a faster alternative: better performance, at the cost of
-# API changes. Read the documentation before enabling this.
-enable-fast-event: false
-
-
 # Cache the ItemStacks, to reduce object creation.
 enable-cache-item-stack: true
 

@@ -212,9 +212,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
         }
 
         PlayerOpenInventoryEvent playerOpenInventoryEvent = new PlayerOpenInventoryEvent(player, bedrockInventory, 1, oldInventories);
-        if (Configuration.enableFastEvent) {
-            this.menuPlugin.getInventoryManager().getFastEvents().forEach(event -> event.onPlayerOpenInventory(playerOpenInventoryEvent));
-        } else playerOpenInventoryEvent.call();
+        playerOpenInventoryEvent.call();
         if (playerOpenInventoryEvent.isCancelled()) return;
 
         Player targetPlayer = Bukkit.getPlayer(bedrockInventory.getTargetPlayerNameTemplate() == null ? player.getName()

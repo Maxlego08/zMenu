@@ -13,7 +13,6 @@ import fr.maxlego08.menu.api.button.ButtonOption;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.config.TypedMapAccessor;
-import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.ButtonLoadEvent;
 import fr.maxlego08.menu.api.exception.InventoryButtonException;
 import fr.maxlego08.menu.api.exception.InventoryException;
@@ -407,9 +406,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
         button.setOptions(buttonOptions);
 
         ButtonLoadEvent buttonLoadEvent = new ButtonLoadEvent(configuration, path, buttonManager, loader, button);
-        if (Configuration.enableFastEvent) {
-            inventoryManager.getFastEvents().forEach(event -> event.onButtonLoad(buttonLoadEvent));
-        } else buttonLoadEvent.call();
+        buttonLoadEvent.call();
 
         return button;
     }

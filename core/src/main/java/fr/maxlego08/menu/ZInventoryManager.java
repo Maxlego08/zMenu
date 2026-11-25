@@ -19,7 +19,6 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.item.enchantment.Enchantments;
 import fr.maxlego08.menu.api.menu.engine.OpenCause;
-import fr.maxlego08.menu.api.event.FastEvent;
 import fr.maxlego08.menu.api.event.ButtonLoaderRegisterEvent;
 import fr.maxlego08.menu.api.event.InventoryLoadEvent;
 import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
@@ -103,7 +102,6 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private final List<MenuListener> inventoryListeners = new ArrayList<>();
     private final ZMenuPlugin plugin;
     private final Map<UUID, Menu> currentInventories = new ConcurrentHashMap<>();
-    private final Map<Plugin, FastEvent> fastEventMap = new ConcurrentHashMap<>();
 
     private final Map<Key, Menu> otherInventories = new ConcurrentHashMap<>();
 
@@ -348,8 +346,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.warnAboutSharedName(inventory);
 
         InventoryLoadEvent inventoryLoadEvent = new InventoryLoadEvent(plugin, file, inventory);
-        if (Configuration.enableFastEvent) this.getFastEvents().forEach(event -> event.onInventoryLoad(inventoryLoadEvent));
-        else inventoryLoadEvent.call();
+        inventoryLoadEvent.call();
     }
 
     private void logReport(ReloadReport report) {
@@ -603,9 +600,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     public void openInventory(Player player, Menu inventory, int page, List<Menu> oldInventories) {
 
         PlayerOpenInventoryEvent playerOpenInventoryEvent = new PlayerOpenInventoryEvent(player, inventory, page, oldInventories);
-        if (Configuration.enableFastEvent) {
-            this.getFastEvents().forEach(event -> event.onPlayerOpenInventory(playerOpenInventoryEvent));
-        } else playerOpenInventoryEvent.call();
+        playerOpenInventoryEvent.call();
 
         if (playerOpenInventoryEvent.isCancelled()) return;
 
@@ -752,21 +747,6 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     @Override
     public Optional<Menu> getCurrentPlayerInventory(Player player) {
         return Optional.ofNullable(this.currentInventories.getOrDefault(player.getUniqueId(), null));
-    }
-
-    @Override
-    public void unregisterListener(Plugin plugin) {
-        this.fastEventMap.remove(plugin);
-    }
-
-    @Override
-    public void registerFastEvent(Plugin plugin, FastEvent fastEvent) {
-        this.fastEventMap.put(plugin, fastEvent);
-    }
-
-    @Override
-    public Collection<FastEvent> getFastEvents() {
-        return this.fastEventMap.values();
     }
 
     public void sendInventories(CommandSender sender) {

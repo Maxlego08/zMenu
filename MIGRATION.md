@@ -384,6 +384,24 @@ logging) or your own copy.
 `AttributeMergeStrategy#merge(List<AttributeEntry>, List<AttributeEntry>)` is new: it merges attribute modifiers the
 way the strategy says. The recipe migrates `Comparison` and `ReturnBiConsumer` (rename its `accept` calls to `apply`).
 
+## Events
+
+`FastEvent` is removed, with `MenuService#registerFastEvent`, `#unregisterListener(Plugin)` and `#getFastEvents()`, and
+the `enable-fast-event` option. zMenu always fires the Bukkit events: listen to `ButtonLoadEvent`, `InventoryLoadEvent`
+and `PlayerOpenInventoryEvent` with a Bukkit `Listener`.
+
+```java
+// Before
+inventoryManager.registerFastEvent(this, new FastEvent() {
+    @Override
+    public void onPlayerOpenInventory(PlayerOpenInventoryEvent event) { ... }
+});
+
+// After
+@EventHandler
+public void onOpen(PlayerOpenInventoryEvent event) { ... }
+```
+
 ## Registries and registration
 
 The registries are open to addons: anything zMenu registers, an addon can replace, wrap or remove.
