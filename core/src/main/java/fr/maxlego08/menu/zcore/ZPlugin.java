@@ -8,8 +8,6 @@ import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.maxlego08.menu.players.Data;
-import fr.maxlego08.menu.command.VCommand;
-import fr.maxlego08.menu.command.VCommandManager;
 import fr.maxlego08.menu.inventory.VInventory;
 import fr.maxlego08.menu.inventory.VInventoryManager;
 import fr.maxlego08.menu.listener.ListenerAdapter;
@@ -34,13 +32,11 @@ import java.io.OutputStream;
 import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public abstract class ZPlugin extends JavaPlugin {
     private final List<ListenerAdapter> listenerAdapters = new ArrayList<>();
     private final List<String> failedHooks = new ArrayList<>();
-    protected VCommandManager zCommandManager;
     protected VInventoryManager vinventoryManager;
     private long enableTime;
     private Gson gson;
@@ -64,10 +60,6 @@ public abstract class ZPlugin extends JavaPlugin {
     }
 
     protected void postEnable() {
-
-        if (this.zCommandManager != null) {
-            this.zCommandManager.validCommands();
-        }
 
         Logger.info("=== ENABLE DONE <&>7(<&>6" + Math.abs(this.enableTime - System.currentTimeMillis()) + "ms<&>7) <&>e===");
 
@@ -115,13 +107,6 @@ public abstract class ZPlugin extends JavaPlugin {
      */
     public List<ListenerAdapter> getListenerAdapters() {
         return this.listenerAdapters;
-    }
-
-    /**
-     * @return the commandManager
-     */
-    public VCommandManager getVCommandManager() {
-        return this.zCommandManager;
     }
 
     /**
@@ -190,17 +175,6 @@ public abstract class ZPlugin extends JavaPlugin {
         } catch (Throwable throwable) {
             Logger.error("Failed to shut down " + name + " cleanly.", throwable);
         }
-    }
-
-    /**
-     * Register command
-     *
-     * @param command  Main command
-     * @param vCommand VCommand
-     * @param aliases  list of aliases
-     */
-    protected void registerCommand(String command, VCommand vCommand, String... aliases) {
-        this.zCommandManager.registerCommand(this, command,vCommand.isConsoleCanUse(), vCommand, Arrays.asList(aliases));
     }
 
     /**

@@ -12,9 +12,6 @@ import net.md_5.bungee.api.chat.HoverEvent.Action;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.command.Command;
-import org.bukkit.command.PluginCommand;
-import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -27,7 +24,6 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.text.DecimalFormat;
@@ -386,35 +382,6 @@ public abstract class ZUtils extends MessageUtils {
         if (headMeta == null) return;
         headMeta.setOwnerProfile(PlayerUtil.Profile.getProfileFromUrl(url));
         itemStack.setItemMeta(headMeta);
-    }
-
-    protected Object getPrivateField(Object object, String field) throws SecurityException, NoSuchFieldException, IllegalArgumentException, IllegalAccessException {
-        Class<?> clazz = object.getClass();
-        Field objectField = field.equals("commandMap") ? clazz.getDeclaredField(field) : field.equals("knownCommands") ? clazz.getSuperclass().getDeclaredField(field) : null;
-        objectField.setAccessible(true);
-        Object result = objectField.get(object);
-        objectField.setAccessible(false);
-        return result;
-    }
-
-    protected void unRegisterBukkitCommand(Plugin plugin, PluginCommand command) {
-        try {
-            Object result = this.getPrivateField(plugin.getServer().getPluginManager(), "commandMap");
-            SimpleCommandMap commandMap = (SimpleCommandMap) result;
-
-            Object map = this.getPrivateField(commandMap, "knownCommands");
-            @SuppressWarnings("unchecked") HashMap<String, Command> knownCommands = (HashMap<String, Command>) map;
-            knownCommands.remove(command.getName());
-            for (String alias : command.getAliases()) {
-                knownCommands.remove(alias);
-            }
-            knownCommands.remove(plugin.getDescription().getName() + ":" + command.getName());
-            for (String alias : command.getAliases()) {
-                knownCommands.remove(plugin.getDescription().getName() + ":" + alias);
-            }
-        } catch (Exception exception) {
-            Logger.error(exception);
-        }
     }
 
     /**

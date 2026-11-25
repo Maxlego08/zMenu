@@ -10,6 +10,16 @@
 * zMenu no longer uses FoliaLib: its tasks run on Paper's own schedulers (global region, entity, region, async) on Paper and Folia. API: `MenuPlugin#getScheduler()` returns `MenuScheduler` (tasks are `MenuTask`); the API no longer exposes XSeries (`SoundOption#getSound()`), BungeeCord chat (`OpenLink#getAction()` is Adventure's `ClickEvent.Action`) or Currencies (`CurrencyPermissible#getCurrencyName()`), and the API jar no longer bundles FoliaLib, XSeries and Currencies (see `MIGRATION.md`).
 * The `enable-fast-event` option is removed: zMenu always fires its Bukkit events (`ButtonLoadEvent`, `InventoryLoadEvent`, `PlayerOpenInventoryEvent`). API: `FastEvent` and `MenuService#registerFastEvent`, `#unregisterListener(Plugin)`, `#getFastEvents()` are removed (see `MIGRATION.md`).
 * zMenu finds its loaders, listeners and hooks from an index written when it is built, instead of scanning its whole jar at startup, and no longer downloads the Reflections library.
+* The commands of `commands/*.yml` are registered with Brigadier, like `/zm`: the client shows each argument and its completions as you type, sub-commands are completed with the arguments, and `/zm reload` updates them for online players without reflection on the server's command map. zMenu's messages (syntax, sub-command permission, `deny-message`, argument errors) are unchanged. Differences:
+  * Command names, aliases and sub-commands are lower case and sub-commands are matched with their case: `/shop BUY` no longer runs `buy`.
+  * Extra words after a command without arguments, or an unknown word where a command only has sub-commands, give an error instead of running the command.
+  * A player without the `permission` of a command that has no `deny-message` gets "Unknown or incomplete command" instead of the server's no-permission message; the command stays hidden from them.
+  * Sub-commands a player cannot use still show in completion (running them still sends the no-permission message or their `deny-message`).
+  * A sub-command's arguments are now read after its name; they were shifted by one before.
+  * The client's hint only shows the name of the first argument; completions of the next arguments still work.
+  * A YAML command named `zm` or `zmenu` is refused instead of replacing `/zm`.
+  * With two YAML commands of the same name, the last one loaded wins.
+  * The "Loading N commands" startup line is gone.
 * zMenu now needs Paper 1.21.4 or newer. The code for older servers is removed: the item components written with the old item meta, the old toast format and the anvil version check. API: `ItemComponentLoader#fromItemMeta` and `CompatibilityUtil` are removed (see `MIGRATION.md`).
 * `Potion#getEffects()` now returns the effects of the potion instead of failing.
 * API (registries): an addon can replace or wrap any entry, zMenu's included, with `WritableRegistry#replace`, `registerOrReplace` and `compose`; the replaced entry comes back when the addon disables. Addons create their own registries with `RegistryManager#create` and listen to the changes of a registry with `RegistryManager#listen` and `RegistryListener`. The slot animation registry no longer freezes once the server has loaded, so an addon enabled later can still register animations.

@@ -9,24 +9,22 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.registry.Registries;
-import fr.maxlego08.menu.command.VCommandManager;
+import fr.maxlego08.menu.command.yaml.YamlCommand;
 import fr.maxlego08.menu.loader.CommandLoader;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.logger.Logger.LogType;
 import fr.maxlego08.menu.zcore.utils.storage.Persist;
+import fr.robie.paperdispatch.command.BaseCommand;
+import fr.robie.paperdispatch.manager.ICommandManager;
 import net.kyori.adventure.key.Key;
-import org.bukkit.Bukkit;
-import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -36,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ZCommandManager extends ZUtils implements CommandManager {
 
     private final Map<String, List<Command>> commands = new HashMap<>();
+    private final Map<Command, YamlCommand> registeredCommands = new HashMap<>();
     private final Map<UUID, Map<String, String>> playerArguments = new ConcurrentHashMap<>();
     private final ZMenuPlugin plugin;
 
@@ -46,17 +45,49 @@ public class ZCommandManager extends ZUtils implements CommandManager {
 
     @Override
     public void registerCommand(Command command) {
+        this.track(command);
+        this.dispatchManager().flushRegistrations();
+    }
 
-        VCommandManager manager = this.plugin.getVCommandManager();
-        manager.registerCommand(command);
+    /**
+     * Builds the Brigadier command of a YAML command and tracks it in paper-dispatch; nothing reaches the server until
+     * {@link ICommandManager#flushRegistrations()}.
+     */
+    private void track(Command command) {
 
         List<Command> commands = this.commands.getOrDefault(command.plugin().getName(), new ArrayList<>());
         commands.add(command);
         this.commands.put(command.plugin().getName(), commands);
 
+        ICommandManager<ZMenuPlugin> manager = this.dispatchManager();
+        YamlCommand yamlCommand;
+        try {
+            yamlCommand = new YamlCommand(this.plugin, command);
+        } catch (RuntimeException exception) {
+            Logger.info("Unable to add the command /" + command.command() + ": " + exception.getMessage(), LogType.ERROR);
+            return;
+        }
+
+        List<String> labels = new ArrayList<>(yamlCommand.getAliases());
+        labels.addFirst(yamlCommand.getName());
+        for (String label : labels) {
+            BaseCommand<?> existing = manager.getCommand(command.plugin(), label);
+            if (existing != null && !(existing instanceof YamlCommand)) {
+                Logger.info("Unable to add the command /" + command.command() + ": /" + label + " is already a command of " + command.plugin().getName(), LogType.ERROR);
+                return;
+            }
+        }
+
+        manager.trackCommand(yamlCommand);
+        this.registeredCommands.put(command, yamlCommand);
+
         if (Configuration.enableInformationMessage) {
             Logger.info("Command /" + command.command() + " successfully register.", LogType.SUCCESS);
         }
+    }
+
+    private ICommandManager<ZMenuPlugin> dispatchManager() {
+        return this.plugin.getCommandDispatchManager();
     }
 
     @Override
@@ -78,15 +109,13 @@ public class ZCommandManager extends ZUtils implements CommandManager {
     public void unregisterCommands(Plugin plugin) {
 
         List<Command> commands = this.commands.getOrDefault(plugin.getName(), new ArrayList<>());
+        List<YamlCommand> toRemove = new ArrayList<>();
         for (Command command : commands) {
-
-            this.plugin.getVCommandManager().unregisterCommand(command);
-
-            JavaPlugin javaPlugin = (JavaPlugin) command.plugin();
-            PluginCommand pluginCommand = javaPlugin.getCommand(command.command());
-            if (pluginCommand != null) {
-                this.unRegisterBukkitCommand(javaPlugin, pluginCommand);
-            }
+            YamlCommand yamlCommand = this.registeredCommands.remove(command);
+            if (yamlCommand != null) toRemove.add(yamlCommand);
+        }
+        if (!toRemove.isEmpty()) {
+            this.dispatchManager().unregisterCommands(toRemove);
         }
 
         this.commands.remove(plugin.getName());
@@ -94,17 +123,25 @@ public class ZCommandManager extends ZUtils implements CommandManager {
 
     @Override
     public void unregisterCommands(Command command) {
-        JavaPlugin plugin = (JavaPlugin) command.plugin();
+        Plugin plugin = command.plugin();
         List<Command> commands = this.commands.getOrDefault(plugin.getName(), new ArrayList<>());
         commands.remove(command);
         this.commands.put(plugin.getName(), commands);
 
-        this.plugin.getVCommandManager().unregisterCommand(command);
-
-        PluginCommand pluginCommand = plugin.getCommand(command.command());
-        if (pluginCommand != null) {
-            this.unRegisterBukkitCommand(plugin, pluginCommand);
+        YamlCommand yamlCommand = this.registeredCommands.remove(command);
+        if (yamlCommand != null) {
+            this.dispatchManager().unregisterCommand(yamlCommand);
         }
+    }
+
+    /**
+     * The Brigadier command registered for a YAML command.
+     *
+     * @param command the command
+     * @return the Brigadier command, if the command is registered
+     */
+    public Optional<YamlCommand> getRegisteredCommand(Command command) {
+        return Optional.ofNullable(this.registeredCommands.get(command));
     }
 
     @Override
@@ -123,32 +160,21 @@ public class ZCommandManager extends ZUtils implements CommandManager {
             files.skip(1).map(Path::toFile)
                     .filter(File::isFile)
                     .filter(e -> e.getName().endsWith(".yml"))
-                    .forEach(file -> this.loadCommand(this.plugin, file));
+                    .forEach(file -> this.loadFile(this.plugin, file));
         } catch (IOException e) {
             Logger.error(e);
         }
 
-
-        this.executeCraftServerSyncCommands();
-    }
-
-    public void executeCraftServerSyncCommands() {
-        try {
-            Object craftServer = this.getCraftServerInstance();
-            Method syncCommandsMethod = craftServer.getClass().getDeclaredMethod("syncCommands");
-            syncCommandsMethod.setAccessible(true);
-            syncCommandsMethod.invoke(craftServer);
-        } catch (Exception ignored) {
-        }
-    }
-
-    private Object getCraftServerInstance() throws ClassNotFoundException, IllegalAccessException {
-        Class<?> craftServerClass = Class.forName(Bukkit.getServer().getClass().getCanonicalName());
-        return craftServerClass.cast(Bukkit.getServer());
+        this.dispatchManager().flushRegistrations();
     }
 
     @Override
     public void loadCommand(Plugin plugin, File file) {
+        this.loadFile(plugin, file);
+        this.dispatchManager().flushRegistrations();
+    }
+
+    private void loadFile(Plugin plugin, File file) {
 
         Loader<Command> loader = new CommandLoader(plugin, this.plugin);
         YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
@@ -159,7 +185,7 @@ public class ZCommandManager extends ZUtils implements CommandManager {
         for (String key : configuration.getConfigurationSection("commands.").getKeys(false)) {
             try {
                 Command command = loader.load(configuration, "commands." + key + ".", file);
-                this.registerCommand(command);
+                this.track(command);
             } catch (InventoryException e) {
                 Logger.error(e);
             }

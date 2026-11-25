@@ -43,7 +43,6 @@ import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.api.version.ClientVersionProvider;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.api.website.WebsiteManager;
-import fr.maxlego08.menu.command.VCommandManager;
 import fr.maxlego08.menu.command.commands.CommandMenu;
 import fr.maxlego08.menu.common.hook.HookContext;
 import fr.maxlego08.menu.common.hook.HookPhase;
@@ -287,7 +286,6 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.loadGlobalPlaceholders();
 
-        this.zCommandManager = new VCommandManager(this);
         this.vinventoryManager = new VInventoryManager(this);
 
         ServicesManager servicesManager = this.getServer().getServicesManager();
@@ -643,6 +641,15 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
      */
     public CommandManager getCommandManager() {
         return this.commandManager;
+    }
+
+    /**
+     * Returns the paper-dispatch manager that registers {@code /zm} and the YAML commands with Brigadier
+     *
+     * @return the paper-dispatch command manager
+     */
+    public ICommandManager<ZMenuPlugin> getCommandDispatchManager() {
+        return this.commandManagerLib;
     }
 
     /**
