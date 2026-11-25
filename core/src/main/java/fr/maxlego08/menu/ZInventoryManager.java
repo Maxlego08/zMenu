@@ -14,6 +14,7 @@ import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.requirement.checker.InventoryLoadRequirement;
 import fr.maxlego08.menu.requirement.checker.InventoryRequirementType;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
+import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.DialogService;
@@ -35,6 +36,7 @@ import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
@@ -42,6 +44,7 @@ import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
 import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.button.buttons.ZNoneButton;
+import fr.maxlego08.menu.command.argument.CommandArgumentTypes;
 import fr.maxlego08.menu.command.validators.MaterialArgumentValidator;
 import fr.maxlego08.menu.common.utils.ClickTypeParser;
 import fr.maxlego08.menu.common.utils.PluginUtils;
@@ -664,6 +667,15 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         int validatorCount = autoRegistrar.registerZMenu(AutoRegistrar.COMMAND_ARGUMENT_VALIDATOR);
         if (Configuration.enableInformationMessage) {
             Logger.info("Registered " + validatorCount + " auto command argument validator(s).");
+        }
+
+        WritableRegistry<CommandArgumentType> argumentTypes = this.registries.writable(Registries.COMMAND_ARGUMENT_TYPE);
+        for (CommandArgumentType type : CommandArgumentTypes.builtins()) {
+            argumentTypes.register(this.plugin, type);
+        }
+        int argumentTypeCount = autoRegistrar.registerZMenu(AutoRegistrar.COMMAND_ARGUMENT_TYPE);
+        if (Configuration.enableInformationMessage) {
+            Logger.info("Registered " + argumentTypeCount + " auto command argument type(s).");
         }
     }
 

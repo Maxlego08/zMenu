@@ -48,6 +48,7 @@ public final class ZRegistryManager implements RegistryManager {
         this.create(Registries.MATERIAL_LOADER);
         this.create(Registries.ITEM_COMPONENT);
         this.create(Registries.COMMAND_ARGUMENT_VALIDATOR);
+        this.create(Registries.COMMAND_ARGUMENT_TYPE);
         this.create(Registries.MECHANIC);
         this.create(Registries.BUTTON_OPTION);
         this.create(Registries.INVENTORY_OPTION);

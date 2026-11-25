@@ -8,6 +8,7 @@ import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonOptionType;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
+import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
 import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
@@ -72,6 +73,12 @@ public final class Registries {
      * {@code integer}, {@code material}...
      */
     public static final RegistryType<CommandArgumentValidator> COMMAND_ARGUMENT_VALIDATOR = RegistryType.createOpen(ZMenuKeys.key("command_argument_validator"), CommandArgumentValidator.class);
+
+    /**
+     * The Brigadier argument types a custom command argument can have, by their {@code type}: {@code player},
+     * {@code integer}, {@code location}...
+     */
+    public static final RegistryType<CommandArgumentType> COMMAND_ARGUMENT_TYPE = RegistryType.createOpen(ZMenuKeys.key("command_argument_type"), CommandArgumentType.class);
 
     /**
      * The mechanics a custom item can have, by their id: {@code itemjoin}, {@code on-click}...

@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
 import fr.maxlego08.menu.api.annotation.AutoActionLoader;
 import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
 import fr.maxlego08.menu.api.annotation.AutoCanvasPackTarget;
+import fr.maxlego08.menu.api.annotation.AutoCommandArgumentType;
 import fr.maxlego08.menu.api.annotation.AutoCommandArgumentValidator;
 import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
 import fr.maxlego08.menu.api.annotation.AutoFontImage;
@@ -20,6 +21,7 @@ import fr.maxlego08.menu.api.annotation.AutoSlotAnimationLoader;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.command.CommandArgumentValidator;
+import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
@@ -83,6 +85,10 @@ public final class AutoRegistrar {
             List.of(noArgs(), menuPlugin(false), plugin()),
             (registrar, owner, validator) -> registrar.registries.writable(Registries.COMMAND_ARGUMENT_VALIDATOR).register(owner, validator));
 
+    public static final Kind<CommandArgumentType> COMMAND_ARGUMENT_TYPE = new Kind<>(AutoCommandArgumentType.class, CommandArgumentType.class,
+            List.of(noArgs(), menuPlugin(false), plugin()),
+            (registrar, owner, type) -> registrar.registries.writable(Registries.COMMAND_ARGUMENT_TYPE).register(owner, type));
+
     public static final Kind<SlotAnimationLoader> SLOT_ANIMATION = new Kind<>(AutoSlotAnimationLoader.class, SlotAnimationLoader.class,
             List.of(noArgs(), menuPlugin(false)),
             (registrar, owner, loader) -> {
@@ -143,8 +149,8 @@ public final class AutoRegistrar {
     private static final Set<String> STARTUP_ONLY = Set.of(AutoHook.class.getName(), AutoFontImage.class.getName());
 
     static {
-        for (Kind<?> kind : List.of(PERMISSIBLE, ACTION, BUTTON, ITEM_STACK_SIMILAR, COMMAND_ARGUMENT_VALIDATOR, SLOT_ANIMATION,
-                COMPONENT, RULE, LISTENER, MATERIAL_LOADER, GLYPH_PROVIDER, CANVAS_PACK_TARGET)) {
+        for (Kind<?> kind : List.of(PERMISSIBLE, ACTION, BUTTON, ITEM_STACK_SIMILAR, COMMAND_ARGUMENT_VALIDATOR, COMMAND_ARGUMENT_TYPE,
+                SLOT_ANIMATION, COMPONENT, RULE, LISTENER, MATERIAL_LOADER, GLYPH_PROVIDER, CANVAS_PACK_TARGET)) {
             KINDS.put(kind.annotation().getName(), kind);
         }
     }
