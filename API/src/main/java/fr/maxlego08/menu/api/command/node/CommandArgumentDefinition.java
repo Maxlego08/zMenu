@@ -1,0 +1,33 @@
+package fr.maxlego08.menu.api.command.node;
+
+import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
+import org.bukkit.configuration.ConfigurationSection;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * A positional argument of a command node.
+ *
+ * @param name         the argument name, also its placeholder
+ * @param type         the argument type
+ * @param options      the argument's section, holding the type's own options
+ * @param optional     whether the argument may be left out
+ * @param defaultValue the placeholder value when an optional argument is left out, or {@code null}
+ * @param suggestions  suggested values with their hover tooltip (MiniMessage, empty for none), in order; empty to keep the
+ *                     type's own suggestions
+ */
+public record CommandArgumentDefinition(@NotNull String name, @NotNull CommandArgumentType type, @NotNull ConfigurationSection options,
+                                        boolean optional, @Nullable String defaultValue, @NotNull Map<String, String> suggestions) {
+
+    public CommandArgumentDefinition {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(options, "options");
+        suggestions = Collections.unmodifiableMap(new LinkedHashMap<>(suggestions));
+    }
+}
