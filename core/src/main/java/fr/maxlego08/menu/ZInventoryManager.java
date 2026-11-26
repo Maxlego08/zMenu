@@ -43,6 +43,7 @@ import fr.maxlego08.menu.loader.container.ContainerInventoryTypeLoader;
 import fr.maxlego08.menu.registry.AddonRegistrations;
 import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.registry.TypeLoader;
+import fr.maxlego08.menu.text.TextTagSync;
 import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
@@ -133,6 +134,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         WritableRegistry<TypeLoader<ContainerInventoryTypeLoader<? extends ContainerInventorySetter>>> containerTypes = this.registries.writable(CoreRegistries.CONTAINER_TYPE);
         containerTypes.register(plugin, new TypeLoader<>(TypeLoader.key(InventoryType.ANVIL), new AnvilInventoryTypeLoader()));
         containerTypes.register(plugin, new TypeLoader<>(TypeLoader.key(InventoryType.CHEST), new ChestInventoryLoader()));
+        this.registries.listen(Registries.TEXT_TAG, new TextTagSync());
         this.registries.listen(Registries.PERMISSIBLE, this.waitingInventoriesLoader(InventoryRequirementType.PERMISSIBLE));
         this.registries.listen(Registries.ACTION, this.waitingInventoriesLoader(InventoryRequirementType.ACTION));
         this.registries.listen(Registries.BUTTON, this.waitingInventoriesLoader(InventoryRequirementType.BUTTON));

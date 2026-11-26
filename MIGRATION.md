@@ -431,6 +431,8 @@ removed.
 | `PatternManager`'s maps of patterns and action patterns | `Registries.PATTERN` and `Registries.ACTION_PATTERN`, reloadable. `Pattern` and `ActionPattern` are `Keyed` (`key()` reads `name()` like `ZMenuKeys.parse`). `PatternManager`'s methods are unchanged and read the registries; a pattern given to `registerPattern`, or loaded with `loadPattern` from a file outside zMenu's `patterns` folder, is kept by each reload |
 | `DialogService`'s map of zMenu's dialogs | `Registries.DIALOG`, reloadable: `zmenu:<file>`, or `zmenu:<path>` for a file of a sub folder. A file that cannot be read keeps its previous version. Dialogs other plugins load are not in it. `DialogService`'s methods are unchanged |
 | `BedrockService`'s map of zMenu's forms | `Registries.BEDROCK_INVENTORY`, the same way as dialogs |
+| `TextService.get().flow().tags(...)` for an addon's MiniMessage tags | (still works) `Registries.TEXT_TAG`: `TextTag.of(name, tag)` or `TextTag.of(id, resolver)`; the tags are added to the text engine while the entry is registered, and removed with their owner |
+| `LocalPlaceholder`'s list of `%zmenu_...%` placeholders | `Registries.PLACEHOLDER`: `AutoPlaceholder` is `Keyed` (its prefix). `MenuPlugin#registerPlaceholder` and `LocalPlaceholder#register` still work (owned by zMenu); an addon registering in the registry gets its placeholders removed when it disables |
 | `InventoryTypeRegistry`, `DialogInventoryTypeRegistry` (core, static) | `CoreRegistries.CONTAINER_TYPE` and `CoreRegistries.DIALOG_TYPE` in core, entries `TypeLoader(Key, loader)` keyed `zmenu:<type>` (`zmenu:anvil`, `zmenu:notice`) |
 | `BedrockInventoryTypeRegistry` (Bedrock hook, static) | `BedrockRegistries.BEDROCK_TYPE` in the Bedrock hook |
 

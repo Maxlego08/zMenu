@@ -8,10 +8,16 @@ import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.rule.MaterialTag;
+import fr.maxlego08.menu.api.text.TextService;
+import fr.maxlego08.menu.api.text.TextTag;
+import fr.maxlego08.menu.api.text.placeholder.AutoPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.registry.TypeLoader;
 import fr.maxlego08.menu.registry.ZRegistryManager;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Tag;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.plugin.Plugin;
@@ -178,6 +184,33 @@ public class FolderRegistriesTest {
         registries.unregisterOpen(addon.getName());
         assertFalse(registries.registry(Registries.MATERIAL_TAG).contains(ZMenuKeys.key("addon_wool")));
         assertFalse(plugin.getPatternManager().getPattern("addon_pattern").isPresent(), "its provider is removed with it");
+    }
+
+    @Test
+    public void aTextTagWorksWhileItIsRegistered() {
+        PlainTextComponentSerializer plain = PlainTextComponentSerializer.plainText();
+        plugin.registerAddon(addon, context -> context.registry(Registries.TEXT_TAG)
+                .register(TextTag.of("registrytest", net.kyori.adventure.text.minimessage.tag.Tag.selfClosingInserting(Component.text("tagged")))));
+
+        assertEquals("a tagged b", plain.serialize(TextService.get().flow().format("a <registrytest> b")));
+
+        registries.unregisterOpen(addon.getName());
+        assertFalse(plain.serialize(TextService.get().flow().format("a <registrytest> b")).contains("tagged"), "removed with its owner");
+    }
+
+    @Test
+    public void placeholdersAreARegistry() {
+        LocalPlaceholder.getInstance().register("registrytest_", (player, value) -> "zmenu-" + value);
+        assertTrue(registries.registry(Registries.PLACEHOLDER).contains(ZMenuKeys.parse("registrytest_")));
+        assertEquals("zmenu-a", LocalPlaceholder.getInstance().onRequest(null, "registrytest_a"));
+
+        plugin.registerAddon(addon, context -> context.registry(Registries.PLACEHOLDER)
+                .register(new AutoPlaceholder("addontest_", (player, value) -> "addon-" + value)));
+        assertEquals("addon-b", LocalPlaceholder.getInstance().onRequest(null, "addontest_b"));
+
+        registries.unregisterOpen(addon.getName());
+        assertEquals(null, LocalPlaceholder.getInstance().onRequest(null, "addontest_b"));
+        assertEquals("zmenu-a", LocalPlaceholder.getInstance().onRequest(null, "registrytest_a"), "zMenu's stay");
     }
 
     @Test

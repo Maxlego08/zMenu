@@ -54,6 +54,8 @@ public final class ZRegistryManager implements RegistryManager {
 
     public ZRegistryManager() {
         this.create(Registries.SLOT_ANIMATION);
+        this.create(Registries.TEXT_TAG);
+        this.create(Registries.PLACEHOLDER);
         this.create(Registries.ACTION_PATTERN);
         this.create(Registries.PATTERN);
         this.create(Registries.INVENTORY);

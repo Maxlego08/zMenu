@@ -26,6 +26,8 @@ import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.api.rule.MaterialTag;
 import fr.maxlego08.menu.api.rule.RuleLoader;
 import fr.maxlego08.menu.api.storage.spi.StorageProvider;
+import fr.maxlego08.menu.api.text.TextTag;
+import fr.maxlego08.menu.api.text.placeholder.AutoPlaceholder;
 
 public final class Registries {
     public static final RegistryType<SlotAnimationLoader> SLOT_ANIMATION = RegistryType.createOpen(ZMenuKeys.key("slot_animation"), SlotAnimationLoader.class);
@@ -130,10 +132,22 @@ public final class Registries {
     public static final RegistryType<MaterialTag> MATERIAL_TAG = RegistryType.createOpen(ZMenuKeys.key("material_tag"), MaterialTag.class);
 
     /**
+     * MiniMessage tags added to zMenu's text engine ({@link TextTag}): they work in every text zMenu formats while they
+     * are registered, and go when their owner disables.
+     */
+    public static final RegistryType<TextTag> TEXT_TAG =RegistryType.createOpen(ZMenuKeys.key("text_tag"), TextTag.class);
+
+    /**
+     * The {@code %zmenu_<prefix>...%} placeholders, by prefix ({@code zmenu:player_}): zMenu's, and the ones addons
+     * register. {@link fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder} reads them.
+     */
+    public static final RegistryType<AutoPlaceholder> PLACEHOLDER = RegistryType.createOpen(ZMenuKeys.key("placeholder"), AutoPlaceholder.class);
+
+    /**
      * The patterns menus can use, by their {@code name}: zMenu's {@code patterns} folder and the ones registered from
      * code with {@link fr.maxlego08.menu.api.menu.pattern.PatternManager#registerPattern}. Reloaded with zMenu.
      */
-    public static final RegistryType<Pattern> PATTERN = RegistryType.createReloadable(ZMenuKeys.key("pattern"), Pattern.class);
+    public static final RegistryType<Pattern> PATTERN =RegistryType.createReloadable(ZMenuKeys.key("pattern"), Pattern.class);
 
     /**
      * The action patterns, by their {@code name}: zMenu's {@code actions_patterns} folder and the ones registered from
