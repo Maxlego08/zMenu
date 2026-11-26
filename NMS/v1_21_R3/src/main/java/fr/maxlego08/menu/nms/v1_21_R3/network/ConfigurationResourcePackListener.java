@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.nms.v1_21_R1.network;
+package fr.maxlego08.menu.nms.v1_21_R3.network;
 
 import com.mojang.authlib.GameProfile;
 import fr.maxlego08.menu.api.MenuPlugin;

@@ -1,13 +1,13 @@
-package fr.maxlego08.menu.nms.v1_21_R1;
+package fr.maxlego08.menu.nms.v1_21_R3;
 
 import fr.maxlego08.menu.api.annotation.AutoHook;
 import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.common.hook.HookContext;
 import fr.maxlego08.menu.common.hook.HookPhase;
 import fr.maxlego08.menu.common.hook.PluginHook;
-import fr.maxlego08.menu.nms.v1_21_R1.inventory.inventories.AnvilInventoryDefault;
-import fr.maxlego08.menu.nms.v1_21_R1.network.ConfigurationResourcePackListener;
-import fr.maxlego08.menu.nms.v1_21_R1.network.NMSMenuPacketListener;
+import fr.maxlego08.menu.nms.v1_21_R3.inventory.inventories.AnvilInventoryDefault;
+import fr.maxlego08.menu.nms.v1_21_R3.network.ConfigurationResourcePackListener;
+import fr.maxlego08.menu.nms.v1_21_R3.network.NMSMenuPacketListener;
 import org.bukkit.event.inventory.InventoryType;
 import org.jetbrains.annotations.NotNull;
 
