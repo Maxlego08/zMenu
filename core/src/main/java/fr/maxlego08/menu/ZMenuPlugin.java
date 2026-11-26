@@ -29,6 +29,7 @@ import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.registry.AutoRegistration;
+import fr.maxlego08.menu.api.registry.RegistrationContext;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
@@ -107,6 +108,7 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 
 /**
  * System to create your plugins very simply Projet with <a href="https://github.com/Maxlego08/TemplatePlugin">https://github.com/Maxlego08/TemplatePlugin</a>
@@ -710,6 +712,11 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     @Override
     public @NotNull AutoRegistration registerAutoClasses(@NotNull Plugin addon) {
         return new AutoRegistrar(this, this.inventoryManager.getRegistries()).registerAddon(addon);
+    }
+
+    @Override
+    public void registerAddon(@NotNull Plugin addon, @NotNull Consumer<RegistrationContext> callback) {
+        this.inventoryManager.getAddonRegistrations().register(addon, callback);
     }
 
     @Override

@@ -1,156 +1,244 @@
 package fr.maxlego08.menu.pattern;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.requirement.checker.InventoryRequirementType;
+import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
+import fr.maxlego08.menu.api.registry.KeyedRegistry;
+import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.RegistryType;
+import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.loader.ActionPatternLoader;
 import fr.maxlego08.menu.loader.PatternLoader;
+import fr.maxlego08.menu.registry.ZRegistryManager;
+import fr.maxlego08.menu.requirement.checker.InventoryRequirementType;
 import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.key.Keyed;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+/**
+ * Keeps the patterns and action patterns in {@link Registries#PATTERN} and {@link Registries#ACTION_PATTERN}. Each
+ * registry is filled by a provider reading zMenu's folder, then adding the patterns registered from code or loaded from
+ * a file outside the folder, so a reload keeps them.
+ */
 public class ZPatternManager implements PatternManager {
 
     @FunctionalInterface
-    private interface ThrowingFileLoader {
-        void load(File file) throws InventoryException;
+    private interface FileParser<T> {
+        @Nullable
+        T parse(@NotNull File file) throws InventoryException;
     }
 
     private final ZMenuPlugin plugin;
-    private final Map<String, Pattern> patterns = new HashMap<>();
-    private final Map<String, ActionPattern> actionPatterns = new HashMap<>();
+    private final Map<Key, Pattern> codePatterns = new ConcurrentHashMap<>();
+    private final Map<Key, ActionPattern> codeActionPatterns = new ConcurrentHashMap<>();
+    private final ZRegistryManager registries;
 
+    /**
+     * @param plugin the plugin, whose inventory manager (and so the registries) is already built
+     */
     public ZPatternManager(ZMenuPlugin plugin) {
         this.plugin = plugin;
+        this.registries = plugin.getInventoryManager().getRegistries();
+        this.registries.provider(Registries.PATTERN, ZMenuKeys.NAMESPACE,
+                context -> this.provide(context, "patterns", this::parsePattern, this.codePatterns,
+                        pattern -> context.onPublish(() -> this.patternLoaded(pattern))));
+        this.registries.provider(Registries.ACTION_PATTERN, ZMenuKeys.NAMESPACE,
+                context -> this.provide(context, "actions_patterns", this::parseActionPattern, this.codeActionPatterns, pattern -> {
+                }));
+    }
+
+    private ZRegistryManager registries() {
+        return this.registries;
+    }
+
+    private <T extends Keyed> void provide(ReloadContext<T> context, String folderName, FileParser<T> parser, Map<Key, T> fromCode,
+                                           Consumer<T> loaded) {
+        File folder = new File(this.plugin.getDataFolder(), folderName);
+        if (!folder.exists() && !folder.mkdir()) {
+            context.warn("Could not create the " + folderName + " folder");
+        }
+        KeyedRegistry<T> next = context.registries().registry(this.typeOf(folderName));
+        for (File file : this.files(folder)) {
+            try {
+                T value = parser.parse(file);
+                if (value == null) continue;
+                if (next.contains(value.key())) {
+                    context.warn(value.key(), file.getPath() + " has the same name as another pattern, it is not loaded");
+                    continue;
+                }
+                context.register(value);
+                loaded.accept(value);
+                if (Configuration.enableInformationMessage) {
+                    context.onPublish(() -> Logger.info(file.getPath() + " loaded successfully !", Logger.LogType.INFO));
+                }
+            } catch (Exception exception) {
+                context.warn(file.getPath() + " cannot be loaded: " + exception.getMessage());
+            }
+        }
+        for (T value : fromCode.values()) {
+            if (next.contains(value.key())) {
+                context.warn(value.key(), "a pattern registered from code has the same name as a file of " + folderName + ", the file is kept");
+                continue;
+            }
+            context.register(value);
+            loaded.accept(value);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends Keyed> RegistryType<T> typeOf(String folderName) {
+        return (RegistryType<T>) (folderName.equals("patterns") ? Registries.PATTERN : Registries.ACTION_PATTERN);
+    }
+
+    private List<File> files(File folder) {
+        if (!folder.isDirectory()) return List.of();
+        try (Stream<Path> stream = Files.walk(folder.toPath())) {
+            return stream.skip(1).map(Path::toFile).filter(File::isFile).filter(file -> file.getName().endsWith(".yml")).sorted().toList();
+        } catch (IOException exception) {
+            Logger.error(exception);
+            return List.of();
+        }
+    }
+
+    private void patternLoaded(Pattern pattern) {
+        this.plugin.getInventoryManager().loadElement(InventoryRequirementType.PATTERN, pattern.name());
+    }
+
+    @Nullable
+    private Pattern parsePattern(@NotNull File file) throws InventoryException {
+        Loader<Pattern> loader = new PatternLoader(this.plugin);
+        return loader.load(YamlConfiguration.loadConfiguration(file), "", file);
+    }
+
+    @Nullable
+    private ActionPattern parseActionPattern(@NotNull File file) throws InventoryException {
+        Loader<ActionPattern> loader = new ActionPatternLoader(this.plugin);
+        return loader.load(YamlConfiguration.loadConfiguration(file), "", file);
+    }
+
+    private boolean inFolder(File file, String folderName) {
+        Path folder = new File(this.plugin.getDataFolder(), folderName).toPath().toAbsolutePath().normalize();
+        return file.toPath().toAbsolutePath().normalize().startsWith(folder);
+    }
+
+    /**
+     * Puts one value in the live registry, replacing the one with the same key, without reading the folder again.
+     */
+    private <T extends Keyed> boolean put(RegistryType<T> type, T value, @Nullable Runnable published) {
+        var report = this.registries().update(type, ZMenuKeys.NAMESPACE, editor -> {
+            editor.remove(value.key());
+            editor.register(value);
+            if (published != null) editor.onPublish(published);
+        });
+        ZRegistryManager.logReport(report);
+        return report.applied();
+    }
+
+    private <T extends Keyed> void remove(RegistryType<T> type, Key key) {
+        ZRegistryManager.logReport(this.registries().update(type, ZMenuKeys.NAMESPACE, editor -> editor.remove(key)));
+    }
+
+    private <T extends Keyed> Optional<T> find(RegistryType<T> type, String name) {
+        if (name == null) return Optional.empty();
+        Key key = ZMenuKeys.tryParse(name);
+        return key == null ? Optional.empty() : this.registries().registry(type).get(key);
     }
 
     @Override
-    public @NonNull Collection<Pattern> getPatterns() {
-        return this.patterns.values();
+    public @NotNull Collection<Pattern> getPatterns() {
+        return List.copyOf(this.registries().registry(Registries.PATTERN).values());
     }
 
     @Override
-    public @NonNull Collection<ActionPattern> getActionPatterns() {
-        return this.actionPatterns.values();
+    public @NotNull Collection<ActionPattern> getActionPatterns() {
+        return List.copyOf(this.registries().registry(Registries.ACTION_PATTERN).values());
     }
 
     @Override
-    public @NonNull Optional<Pattern> getPattern(String name) {
-        return Optional.ofNullable(this.patterns.getOrDefault(name, null));
+    public @NotNull Optional<Pattern> getPattern(String name) {
+        return this.find(Registries.PATTERN, name);
     }
 
     @Override
-    public @NonNull Optional<ActionPattern> getActionPattern(String name) {
-        return Optional.ofNullable(this.actionPatterns.get(name));
+    public @NotNull Optional<ActionPattern> getActionPattern(String name) {
+        return this.find(Registries.ACTION_PATTERN, name);
     }
 
     @Override
-    public void registerPattern(@NonNull Pattern pattern) {
-        this.patterns.put(pattern.name(), pattern);
+    public void registerPattern(@NotNull Pattern pattern) {
+        this.codePatterns.put(pattern.key(), pattern);
+        this.put(Registries.PATTERN, pattern, () -> this.patternLoaded(pattern));
     }
 
     @Override
     public void registerActionPattern(@NotNull ActionPattern pattern) {
-        this.actionPatterns.put(pattern.name(), pattern);
+        this.codeActionPatterns.put(pattern.key(), pattern);
+        this.put(Registries.ACTION_PATTERN, pattern, null);
     }
 
     @Override
-    public void unregisterPattern(@NonNull Pattern pattern) {
-        this.patterns.remove(pattern.name());
+    public void unregisterPattern(@NotNull Pattern pattern) {
+        this.codePatterns.remove(pattern.key());
+        this.remove(Registries.PATTERN, pattern.key());
     }
 
     @Override
-    public void unregisterActionPattern(@NonNull ActionPattern pattern) {
-        this.actionPatterns.remove(pattern.name());
+    public void unregisterActionPattern(@NotNull ActionPattern pattern) {
+        this.codeActionPatterns.remove(pattern.key());
+        this.remove(Registries.ACTION_PATTERN, pattern.key());
     }
 
     @Override
-    public Pattern loadPattern(@NonNull File file) throws InventoryException {
-
-        Loader<Pattern> loader = new PatternLoader(this.plugin);
-
-        YamlConfiguration yamlConfiguration = YamlConfiguration.loadConfiguration(file);
-        Pattern pattern = loader.load(yamlConfiguration, "", file);
-
-        if (pattern != null) {
-            this.patterns.put(pattern.name(), pattern);
-
-            if (Configuration.enableInformationMessage) {
-                Logger.info(file.getPath() + " loaded successfully !", Logger.LogType.INFO);
-            }
-
-            this.plugin.getInventoryManager().loadElement(InventoryRequirementType.PATTERN, pattern.name());
+    public Pattern loadPattern(@NotNull File file) throws InventoryException {
+        Pattern pattern = this.parsePattern(file);
+        if (pattern == null) return null;
+        if (!this.inFolder(file, "patterns")) this.codePatterns.put(pattern.key(), pattern);
+        if (!this.put(Registries.PATTERN, pattern, () -> this.patternLoaded(pattern))) return null;
+        if (Configuration.enableInformationMessage) {
+            Logger.info(file.getPath() + " loaded successfully !", Logger.LogType.INFO);
         }
-
         return pattern;
     }
 
     @Override
-    public ActionPattern loadActionPattern(@NonNull File file) throws InventoryException {
-        Loader<ActionPattern> loader = new ActionPatternLoader(this.plugin);
-
-        YamlConfiguration yamlConfiguration = YamlConfiguration.loadConfiguration(file);
-        ActionPattern actionPattern = loader.load(yamlConfiguration, "", file);
-        if (actionPattern != null) {
-            this.actionPatterns.put(actionPattern.name(), actionPattern);
-
-            if (Configuration.enableInformationMessage) {
-                Logger.info(file.getPath() + " loaded successfully !", Logger.LogType.INFO);
-            }
+    public ActionPattern loadActionPattern(@NotNull File file) throws InventoryException {
+        ActionPattern pattern = this.parseActionPattern(file);
+        if (pattern == null) return null;
+        if (!this.inFolder(file, "actions_patterns")) this.codeActionPatterns.put(pattern.key(), pattern);
+        if (!this.put(Registries.ACTION_PATTERN, pattern, null)) return null;
+        if (Configuration.enableInformationMessage) {
+            Logger.info(file.getPath() + " loaded successfully !", Logger.LogType.INFO);
         }
-
-        return actionPattern;
+        return pattern;
     }
 
     @Override
     public void loadPatterns() {
-        this.loadFromFolder("patterns", this::loadPattern);
+        ZRegistryManager.logReport(this.registries().reload(Registries.PATTERN));
     }
 
     @Override
     public void loadActionsPatterns() {
-        this.loadFromFolder("actions_patterns", this::loadActionPattern);
-    }
-
-    private void loadFromFolder(String folderName, ThrowingFileLoader loader) {
-        File folder = new File(this.plugin.getDataFolder(), folderName);
-        if (!folder.exists() && !folder.mkdir()) {
-            Logger.info("Could not create " + folderName + " folder!", Logger.LogType.ERROR);
-            return;
-        }
-
-        try (Stream<Path> stream = Files.walk(Paths.get(folder.getPath()))) {
-            stream.skip(1)
-                .map(Path::toFile)
-                .filter(File::isFile)
-                .filter(file -> file.getName().endsWith(".yml"))
-                .forEach(file -> {
-                    try {
-                        loader.load(file);
-                    } catch (InventoryException e) {
-                        Logger.error(e);
-                    }
-                });
-        } catch (IOException exception) {
-            Logger.error(exception);
-        }
+        ZRegistryManager.logReport(this.registries().reload(Registries.ACTION_PATTERN));
     }
 }
-

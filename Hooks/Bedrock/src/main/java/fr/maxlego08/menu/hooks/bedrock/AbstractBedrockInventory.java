@@ -19,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.util.FormBuilder;
 import org.geysermc.cumulus.response.FormResponse;
+import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,6 +48,20 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     private @Nullable TextTemplate targetPlayerName;
     private Requirement openRequirement;
     private InventoryReplacement inventoryReplacement;
+    private @Nullable Key key;
+
+    /**
+     * The key in {@link fr.maxlego08.menu.api.registry.Registries#BEDROCK_INVENTORY}: set from the form's path for a
+     * form of a sub folder, so two files of the same name in different folders keep different keys.
+     */
+    @Override
+    public @NotNull Key key() {
+        return this.key == null ? BedrockInventory.super.key() : this.key;
+    }
+
+    public void setKey(@Nullable Key key) {
+        this.key = key;
+    }
 
     private List<Action> openActions = new ArrayList<>();
     private List<Action> closeActions = new ArrayList<>();

@@ -14,6 +14,7 @@ import fr.maxlego08.menu.api.menu.MenuOption;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.dialog.inventory.AbstractDialogInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -52,7 +53,7 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
         }
 
 
-        Optional<DialogInventoryTypeLoader<?>> dialogInventoryTypeLoader = DialogInventoryTypeRegistry.getInstance().get(dialogType);
+        Optional<DialogInventoryTypeLoader<?>> dialogInventoryTypeLoader = CoreRegistries.dialogType(this.menuPlugin, dialogType);
         if (dialogInventoryTypeLoader.isEmpty()) {
             throw new InventoryException("No loader found for dialog type: " + dialogType);
         }

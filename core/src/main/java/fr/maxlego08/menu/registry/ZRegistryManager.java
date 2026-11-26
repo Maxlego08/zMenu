@@ -12,6 +12,7 @@ import fr.maxlego08.menu.api.registry.reload.ReloadReporter;
 import fr.maxlego08.menu.api.registry.reload.ReloadValidator;
 import fr.maxlego08.menu.api.registry.reload.ReloadableProvider;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
+import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.jetbrains.annotations.NotNull;
@@ -36,9 +37,30 @@ public final class ZRegistryManager implements RegistryManager {
     private final Map<Key, List<Validator<?>>> validators = new LinkedHashMap<>();
     private final Map<Key, List<RegistryListener<?>>> reloadListeners = new ConcurrentHashMap<>();
 
+    /**
+     * Logs the issues of a reload, and its rejection.
+     *
+     * @param report the report
+     */
+    public static void logReport(@NotNull ReloadReport report) {
+        for (ReloadReport.Issue issue : report.issues()) {
+            String line = (issue.subject() == null ? "" : issue.subject().asString() + ": ") + issue.message();
+            Logger.info(line, issue.severity() == ReloadReport.Severity.ERROR ? Logger.LogType.ERROR : Logger.LogType.WARNING);
+        }
+        if (!report.applied()) {
+            Logger.info("The reload of " + report.type() + " was rejected, the previous version stays loaded.", Logger.LogType.ERROR);
+        }
+    }
+
     public ZRegistryManager() {
         this.create(Registries.SLOT_ANIMATION);
+        this.create(Registries.ACTION_PATTERN);
+        this.create(Registries.PATTERN);
         this.create(Registries.INVENTORY);
+        this.create(Registries.DIALOG);
+        this.create(Registries.BEDROCK_INVENTORY);
+        this.create(CoreRegistries.CONTAINER_TYPE);
+        this.create(CoreRegistries.DIALOG_TYPE);
         this.create(Registries.ANIMATION);
         this.create(Registries.PERMISSIBLE);
         this.create(Registries.ACTION);
@@ -96,16 +118,30 @@ public final class ZRegistryManager implements RegistryManager {
     }
 
     /**
-     * Removes what an owner registered in every open registry, when the plugin disables.
+     * Removes what an owner registered, when the plugin disables: its entries in every open registry, and its providers
+     * and validators of reloadable registries, whose registries are then rebuilt without them.
      *
      * @param owner the name the entries were registered with
-     * @return how many entries and aliases were removed
+     * @return how many entries, aliases, providers and validators were removed
      */
     public synchronized int unregisterOpen(@NotNull String owner) {
         int removed = 0;
         for (RegistryType<?> type : this.creationOrder) {
             if (type.isOpen() && this.registries.get(type.key()) instanceof SimpleRegistry<?> simple) {
                 removed += simple.unregisterAll(owner);
+            }
+        }
+        for (RegistryType<?> type : this.creationOrder) {
+            if (!type.isReloadable()) continue;
+            List<Provider<?>> providers = this.providers.get(type.key());
+            List<Validator<?>> validators = this.validators.get(type.key());
+            int before = (providers == null ? 0 : providers.size()) + (validators == null ? 0 : validators.size());
+            if (providers != null) providers.removeIf(provider -> provider.owner.equals(owner));
+            if (validators != null) validators.removeIf(validator -> validator.owner.equals(owner));
+            int after = (providers == null ? 0 : providers.size()) + (validators == null ? 0 : validators.size());
+            if (after != before) {
+                removed += before - after;
+                logReport(this.reloadTyped(type));
             }
         }
         return removed;

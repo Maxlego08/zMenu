@@ -25,6 +25,7 @@ import fr.robie.minimessageflow.TextTemplate;
 import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
+import net.kyori.adventure.key.Key;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -55,6 +56,20 @@ public abstract class AbstractDialogInventory implements DialogInventory {
     private final List<ConditionalName> conditionalNames = new ArrayList<>();
     private @Nullable TextTemplate targetPlayerName;
     private Requirement openRequirement;
+    private @Nullable Key key;
+
+    /**
+     * The key in {@link fr.maxlego08.menu.api.registry.Registries#DIALOG}: set from the dialog's path for a dialog of a
+     * sub folder, so two files of the same name in different folders keep different keys.
+     */
+    @Override
+    public @NotNull Key key() {
+        return this.key == null ? DialogInventory.super.key() : this.key;
+    }
+
+    public void setKey(@Nullable Key key) {
+        this.key = key;
+    }
 
     public AbstractDialogInventory(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull String fileName, @NotNull String externalTitle, DialogType dialogType) {
         this.menuPlugin = plugin;

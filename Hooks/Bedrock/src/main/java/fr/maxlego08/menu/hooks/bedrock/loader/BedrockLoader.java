@@ -7,7 +7,7 @@ import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.hooks.bedrock.AbstractBedrockInventory;
-import fr.maxlego08.menu.hooks.bedrock.BedrockInventoryTypeRegistry;
+import fr.maxlego08.menu.hooks.bedrock.BedrockRegistries;
 import fr.maxlego08.menu.hooks.bedrock.ZBedrockManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -43,7 +43,7 @@ public class BedrockLoader implements Loader<AbstractBedrockInventory<?,?,?>> {
             throw new InventoryException("Invalid dialog type: " + typeString);
         }
 
-        Optional<BedrockInventoryTypeLoader<?>> bedrockInventoryTypeLoader = BedrockInventoryTypeRegistry.getInstance().get(bedrockType);
+        Optional<BedrockInventoryTypeLoader<?>> bedrockInventoryTypeLoader = BedrockRegistries.bedrockType(this.menuPlugin, bedrockType);
         if (bedrockInventoryTypeLoader.isEmpty()) {
             throw new InventoryException("No loader found for bedrock type: " + bedrockType);
         }

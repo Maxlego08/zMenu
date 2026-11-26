@@ -36,6 +36,13 @@ import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
+import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
+import fr.maxlego08.menu.loader.container.AnvilInventoryTypeLoader;
+import fr.maxlego08.menu.loader.container.ChestInventoryLoader;
+import fr.maxlego08.menu.loader.container.ContainerInventoryTypeLoader;
+import fr.maxlego08.menu.registry.AddonRegistrations;
+import fr.maxlego08.menu.registry.CoreRegistries;
+import fr.maxlego08.menu.registry.TypeLoader;
 import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
@@ -72,6 +79,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.inventory.ClickType;
@@ -99,6 +107,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private final ZPaginationManager paginationManager = new ZPaginationManager();
     private final AnimationManager animationManager;
     private final ZRegistryManager registries = new ZRegistryManager();
+    private final AddonRegistrations addonRegistrations;
     private boolean slotAnimationsLoaded;
     private final Map<String, List<Menu>> inventories = new ConcurrentHashMap<>();
     private final List<MenuListener> inventoryListeners = new ArrayList<>();
@@ -119,7 +128,11 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         super();
         this.plugin = plugin;
         this.animationManager = new ZAnimationManager(plugin, this.registries);
+        this.addonRegistrations = new AddonRegistrations(plugin, this.registries);
         this.registries.provider(Registries.INVENTORY, ZMenuKeys.NAMESPACE, this::provideInventories);
+        WritableRegistry<TypeLoader<ContainerInventoryTypeLoader<? extends ContainerInventorySetter>>> containerTypes = this.registries.writable(CoreRegistries.CONTAINER_TYPE);
+        containerTypes.register(plugin, new TypeLoader<>(TypeLoader.key(InventoryType.ANVIL), new AnvilInventoryTypeLoader()));
+        containerTypes.register(plugin, new TypeLoader<>(TypeLoader.key(InventoryType.CHEST), new ChestInventoryLoader()));
         this.registries.listen(Registries.PERMISSIBLE, this.waitingInventoriesLoader(InventoryRequirementType.PERMISSIBLE));
         this.registries.listen(Registries.ACTION, this.waitingInventoriesLoader(InventoryRequirementType.ACTION));
         this.registries.listen(Registries.BUTTON, this.waitingInventoriesLoader(InventoryRequirementType.BUTTON));
@@ -156,6 +169,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     public void load() {
         this.loadSlotAnimations();
         this.loadButtons();
+        this.addonRegistrations.runPending();
         this.plugin.getPatternManager().loadActionsPatterns();
         this.plugin.getPatternManager().loadPatterns();
         this.animationManager.loadAnimations();
@@ -196,6 +210,13 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     @NotNull
     public MenuPlugin getPlugin() {
         return this.plugin;
+    }
+
+    /**
+     * @return the callbacks of {@link fr.maxlego08.menu.api.MenuPlugin#registerAddon}
+     */
+    public AddonRegistrations getAddonRegistrations() {
+        return this.addonRegistrations;
     }
 
     @Override

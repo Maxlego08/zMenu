@@ -8,16 +8,20 @@ import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonOptionType;
 import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
+import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
 import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuOptionType;
+import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
+import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.api.rule.MaterialTag;
 import fr.maxlego08.menu.api.rule.RuleLoader;
@@ -124,6 +128,31 @@ public final class Registries {
      * {@code logs}... zMenu registers every material tag of {@link org.bukkit.Tag}.
      */
     public static final RegistryType<MaterialTag> MATERIAL_TAG = RegistryType.createOpen(ZMenuKeys.key("material_tag"), MaterialTag.class);
+
+    /**
+     * The patterns menus can use, by their {@code name}: zMenu's {@code patterns} folder and the ones registered from
+     * code with {@link fr.maxlego08.menu.api.menu.pattern.PatternManager#registerPattern}. Reloaded with zMenu.
+     */
+    public static final RegistryType<Pattern> PATTERN = RegistryType.createReloadable(ZMenuKeys.key("pattern"), Pattern.class);
+
+    /**
+     * The action patterns, by their {@code name}: zMenu's {@code actions_patterns} folder and the ones registered from
+     * code with {@link fr.maxlego08.menu.api.menu.pattern.PatternManager#registerActionPattern}. Reloaded with zMenu.
+     */
+    public static final RegistryType<ActionPattern> ACTION_PATTERN = RegistryType.createReloadable(ZMenuKeys.key("action_pattern"), ActionPattern.class);
+
+    /**
+     * The dialogs of zMenu's {@code dialogs} folder, by key: {@code zmenu:<file>}, or {@code zmenu:<path>} for a file of a
+     * sub folder. Empty on a server without dialogs. Dialogs other plugins load are not in it. Reloaded with zMenu.
+     */
+    public static final RegistryType<DialogInventory> DIALOG = RegistryType.createReloadable(ZMenuKeys.key("dialog"), DialogInventory.class);
+
+    /**
+     * The Bedrock forms of zMenu's {@code bedrock} folder, by key, as {@link #DIALOG}. Empty without Geyser or
+     * Floodgate. Forms other plugins load are not in it. Reloaded with zMenu.
+     */
+    public static final RegistryType<BedrockInventory<?, ?, ?>> BEDROCK_INVENTORY =
+            RegistryType.<BedrockInventory<?, ?, ?>>createReloadable(ZMenuKeys.key("bedrock_inventory"), BedrockInventory.class);
 
     private Registries() {
     }

@@ -428,6 +428,14 @@ removed.
 |---|---|
 | `TitleAnimationService#registerLoader(String, TitleAnimationLoader)`, `#getLoader(String)` | `Registries.TITLE_ANIMATION`. `TitleAnimationLoader` is `Keyed`: its constructor takes the `Key` menus name it by (`title-animation.plugin`, read with `ZMenuKeys.parse`: `packet-events` is `zmenu:packet_events`). `getFirstLoader()` stays and reads the registry |
 | (new) material tags of the `tag` rule | `Registries.MATERIAL_TAG` holds `api.rule.MaterialTag(Key, Tag<Material>)`; zMenu registers every material `Tag` constant by its field name (`WOOL` is `zmenu:wool`), an addon registers its own with `MaterialTag.of(name, tag)` |
+| `PatternManager`'s maps of patterns and action patterns | `Registries.PATTERN` and `Registries.ACTION_PATTERN`, reloadable. `Pattern` and `ActionPattern` are `Keyed` (`key()` reads `name()` like `ZMenuKeys.parse`). `PatternManager`'s methods are unchanged and read the registries; a pattern given to `registerPattern`, or loaded with `loadPattern` from a file outside zMenu's `patterns` folder, is kept by each reload |
+| `DialogService`'s map of zMenu's dialogs | `Registries.DIALOG`, reloadable: `zmenu:<file>`, or `zmenu:<path>` for a file of a sub folder. A file that cannot be read keeps its previous version. Dialogs other plugins load are not in it. `DialogService`'s methods are unchanged |
+| `BedrockService`'s map of zMenu's forms | `Registries.BEDROCK_INVENTORY`, the same way as dialogs |
+| `InventoryTypeRegistry`, `DialogInventoryTypeRegistry` (core, static) | `CoreRegistries.CONTAINER_TYPE` and `CoreRegistries.DIALOG_TYPE` in core, entries `TypeLoader(Key, loader)` keyed `zmenu:<type>` (`zmenu:anvil`, `zmenu:notice`) |
+| `BedrockInventoryTypeRegistry` (Bedrock hook, static) | `BedrockRegistries.BEDROCK_TYPE` in the Bedrock hook |
+
+The type loaders return core types, so their registries are declared in core rather than in `Registries`: an addon
+depending on zMenu's core can register, replace or wrap them like any other entry.
 
 `Registries.SLOT_ANIMATION` no longer refuses registrations once the server has loaded: no registry of zMenu is
 static any more. A registry an addon creates with `RegistryType.createStatic` still refuses changes after
@@ -456,6 +464,37 @@ Only your jar's index is read. The entries are owned by your plugin and removed 
 registered for your plugin. A class is built with a constructor taking the `MenuPlugin`, your plugin class, a
 `Plugin`, or nothing. Name clashes and failures are in `AutoRegistration#failures()` instead of being thrown.
 `@AutoHook` and `@AutoFontImage` are not supported for addons.
+
+### Registering an addon: `RegistrationContext`
+
+`MenuPlugin#registerAddon(Plugin, Consumer<RegistrationContext>)` gives an addon a context where everything is owned
+by the addon, so no call needs the plugin again:
+
+```java
+@Override
+public void onLoad() {
+    MenuPlugin zMenu = (MenuPlugin) getServer().getPluginManager().getPlugin("zMenu");
+    zMenu.registerAddon(this, context -> {
+        context.registry(Registries.BUTTON).register(new MyButtonLoader(this));
+        context.reloadable(Registries.PATTERN, reload -> reload.register(myPattern));
+        context.registerAutoClasses();
+    });
+}
+```
+
+| Context method | What it does |
+|---|---|
+| `registry(type)` | an `OwnedRegistry` of an open registry: `register(value, aliases...)`, `replace`, `registerOrReplace`, `compose`, `unregister`, plus reading |
+| `createRegistry(type)` | a registry of the addon's own |
+| `reloadable(type, provider)`, `validator(type, validator)` | a provider or validator of a reloadable registry, run at each reload with zMenu's |
+| `registerAutoClasses()` | the addon's `@Auto*` classes |
+
+Called from `onLoad`, the callback runs once zMenu has registered its own types, before it reads its patterns,
+inventories, dialogs, Bedrock forms and commands: those can use what the addon adds from their first load, without
+waiting. Called later, it runs at once and the registries that got a provider or validator are reloaded. When the
+addon disables, its entries are removed, its replacements and wrappers undone, and its providers and validators
+removed, their registries reloaded without them (this last part also applies to `RegistryManager#provider` and
+`#validator` called directly).
 
 ## Text and placeholders
 

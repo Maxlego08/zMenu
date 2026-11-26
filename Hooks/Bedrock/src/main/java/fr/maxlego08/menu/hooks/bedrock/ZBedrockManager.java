@@ -1,5 +1,15 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
+import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.registry.FolderMenus;
+import fr.maxlego08.menu.registry.TypeLoader;
+import fr.maxlego08.menu.registry.ZRegistryManager;
+import fr.maxlego08.menu.api.bedrock.BedrockType;
+import fr.maxlego08.menu.api.registry.WritableRegistry;
+import fr.maxlego08.menu.hooks.bedrock.loader.BedrockInventoryTypeLoader;
+import fr.maxlego08.menu.hooks.bedrock.loader.inventory.CustomBedrockInventoryTypeLoader;
+import fr.maxlego08.menu.hooks.bedrock.loader.inventory.ModalBedrockInventoryTypeLoader;
+import fr.maxlego08.menu.hooks.bedrock.loader.inventory.SimpleBedrockInventoryTypeLoader;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
@@ -35,17 +45,12 @@ import org.geysermc.cumulus.response.FormResponse;
 import org.geysermc.floodgate.api.FloodgateApi;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
-import java.util.stream.Stream;
 
 public class ZBedrockManager extends BedrockBuilderManager implements BedrockService {
     private final MenuPlugin menuPlugin;
     private final MenuService inventoryManager;
-    private final Map<String, List<BedrockInventory<?,?,?>>> bedrockInventory = new HashMap<>();
+    private final FolderMenus<BedrockInventory<?,?,?>> bedrockInventory;
     private final Map<UUID, BedrockInventory<?,?,?>> activeBedrockInventory = new HashMap<>();
     private final MetaUpdater metaUpdater;
 
@@ -54,6 +59,18 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
         this.menuPlugin = menuPlugin;
         this.inventoryManager = menuPlugin.getInventoryManager();
         this.metaUpdater = menuPlugin.getMetaUpdater();
+        this.bedrockInventory = new FolderMenus<>(menuPlugin, (ZRegistryManager) menuPlugin.getInventoryManager().getRegistries(),
+                Registries.BEDROCK_INVENTORY, "bedrock", file -> this.parse(menuPlugin, file, (Class) BedrockInventory.class),
+                (inventory, key) -> {
+                    if (inventory instanceof AbstractBedrockInventory<?, ?, ?> abstractInventory) abstractInventory.setKey(key);
+                }, inventory -> {
+                });
+        ZRegistryManager registries = (ZRegistryManager) menuPlugin.getInventoryManager().getRegistries();
+        if (!registries.types().contains(BedrockRegistries.BEDROCK_TYPE)) registries.create(BedrockRegistries.BEDROCK_TYPE);
+        WritableRegistry<TypeLoader<BedrockInventoryTypeLoader<?>>> types = registries.writable(BedrockRegistries.BEDROCK_TYPE);
+        types.register(menuPlugin, new TypeLoader<>(TypeLoader.key(BedrockType.MODAL), new ModalBedrockInventoryTypeLoader()));
+        types.register(menuPlugin, new TypeLoader<>(TypeLoader.key(BedrockType.SIMPLE), new SimpleBedrockInventoryTypeLoader()));
+        types.register(menuPlugin, new TypeLoader<>(TypeLoader.key(BedrockType.CUSTOM), new CustomBedrockInventoryTypeLoader()));
     }
 
     @Override
@@ -79,11 +96,9 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
     public Optional<BedrockInventory<?,?,?>> getBedrockInventoryOptional(String name) {
         // With enable-inventory-paths, a name without a plugin only names a bedrock inventory of zMenu, as for the inventories
         if (Configuration.enableInventoryPaths) return this.getBedrockInventory(this.menuPlugin, name);
-        for (List<BedrockInventory<?,?,?>> dialogList : this.bedrockInventory.values()) {
-            for (BedrockInventory<?,?,?> dialog : dialogList) {
-                if (names(dialog, name)) {
-                    return Optional.of(dialog);
-                }
+        for (BedrockInventory<?,?,?> dialog : this.bedrockInventory.all()) {
+            if (names(dialog, name)) {
+                return Optional.of(dialog);
             }
         }
         return Optional.empty();
@@ -96,10 +111,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
 
     @Override
     public Optional<BedrockInventory<?,?,?>> getBedrockInventory(Plugin plugin, String fileName) {
-        List<BedrockInventory<?,?,?>> pluginDialogs = this.bedrockInventory.get(plugin.getName());
-        if (pluginDialogs == null) return Optional.empty();
-
-        return pluginDialogs.stream()
+        return this.bedrockInventory.of(plugin).stream()
                 .filter(dialog -> names(dialog, fileName))
                 .findFirst();
     }
@@ -107,44 +119,21 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
     @Override
     public void deleteBedrockInventory(String name) {
         // Read as getBedrockInventory(String) reads it: with enable-inventory-paths, only one of zMenu
-        Collection<List<BedrockInventory<?,?,?>>> lists = Configuration.enableInventoryPaths
-                ? List.of(this.bedrockInventory.getOrDefault(this.menuPlugin.getName(), new ArrayList<>())) : this.bedrockInventory.values();
-        for (List<BedrockInventory<?,?,?>> dialogList : lists) {
-            dialogList.removeIf(dialog ->
-                    names(dialog, name)
-            );
+        if (Configuration.enableInventoryPaths) {
+            this.bedrockInventory.removeIf(this.menuPlugin, dialog -> names(dialog, name));
+        } else {
+            this.bedrockInventory.removeEverywhereIf(dialog -> names(dialog, name));
         }
     }
 
     @Override
     public void deleteBedrockInventory(Plugin plugin) {
-        this.bedrockInventory.remove(plugin.getName());
+        this.bedrockInventory.removeAll(plugin);
     }
 
     @Override
     public void loadBedrockInventory() {
-        File folder = new File(this.menuPlugin.getDataFolder(), "bedrock");
-        if (!folder.exists()) {
-            folder.mkdirs();
-            return;
-        }
-
-        try (Stream<Path> stream = Files.walk(Paths.get(folder.getPath()))) {
-            stream.skip(1)
-                    .map(Path::toFile)
-                    .filter(File::isFile)
-                    .filter(file -> file.getName().endsWith(".yml"))
-                    .forEach(file -> {
-                        try {
-                            this.loadInventory(this.menuPlugin, file);
-                        } catch (DialogException | InventoryException exception) {
-                            Logger.info("Failed to load bedrock inventory from file: " + file.getName(), Logger.LogType.WARNING);
-
-                        }
-                    });
-        } catch (IOException exception) {
-            Logger.info("Failed to load bedrock inventory", Logger.LogType.WARNING);
-        }
+        this.bedrockInventory.reload();
     }
 
     @Override
@@ -170,13 +159,8 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
     @Override
     @SuppressWarnings("unchecked")
     public BedrockInventory<?,?,?> loadInventory(Plugin plugin, File file, Class<? extends BedrockInventory<?, ?, ?>> dialogClass) throws DialogException, InventoryException {
-        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
-
-        Loader<AbstractBedrockInventory<?,?,?>> loader = new BedrockLoader(this.menuPlugin, this);
-        BedrockInventory<?,?,?> dialog = loader.load(configuration, "", file, dialogClass, plugin);
-
-        List<BedrockInventory<?,?,?>> dialogsList = this.bedrockInventory.computeIfAbsent(plugin.getName(), k -> new ArrayList<>());
-        dialogsList.add(dialog);
+        BedrockInventory<?,?,?> dialog = this.parse(plugin, file, dialogClass);
+        if (!this.bedrockInventory.add(plugin, dialog, file)) return null;
 
         if (Configuration.enableInformationMessage) {
             Logger.info(file.getPath() + " loaded successfully!");
@@ -185,9 +169,17 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
         return dialog;
     }
 
+    /**
+     * Reads a Bedrock form file, without registering it anywhere.
+     */
+    private BedrockInventory<?,?,?> parse(Plugin plugin, File file, Class<? extends BedrockInventory<?, ?, ?>> dialogClass) throws InventoryException {
+        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
+        Loader<AbstractBedrockInventory<?,?,?>> loader = new BedrockLoader(this.menuPlugin, this);
+        return loader.load(configuration, "", file, dialogClass, plugin);
+    }
+
     @Override
     public void reloadBedrockInventory() {
-        this.bedrockInventory.clear();
         this.activeBedrockInventory.clear();
 
         this.loadBedrockInventory();
@@ -300,7 +292,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
     public Set<String> getBedrockInventoryNames() {
         // The plugin an inventory is loaded for is the key of the map: getPlugin() is always zMenu
         Set<String> names = new HashSet<>();
-        this.bedrockInventory.forEach((pluginName, inventories) -> inventories.forEach(inventory -> names.add((pluginName + ":" + reference(inventory)).toLowerCase(Locale.ROOT))));
+        this.bedrockInventory.byPlugin().forEach((pluginName, inventories) -> inventories.forEach(inventory -> names.add((pluginName + ":" + reference(inventory)).toLowerCase(Locale.ROOT))));
         return Collections.unmodifiableSet(names);
     }
 
@@ -320,11 +312,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
 
     @Override
     public Collection<BedrockInventory<?,?,?>> getBedrockInventory() {
-        List<BedrockInventory<?,?,?>> allDialogs = new ArrayList<>();
-        for (List<BedrockInventory<?,?,?>> dialogList : this.bedrockInventory.values()) {
-            allDialogs.addAll(dialogList);
-        }
-        return Collections.unmodifiableCollection(allDialogs);
+        return Collections.unmodifiableCollection(this.bedrockInventory.all());
     }
 
     @Override

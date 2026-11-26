@@ -31,7 +31,7 @@ import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
 import fr.maxlego08.menu.inventory.zinv.ZInventory;
 import fr.maxlego08.menu.itemstack.FullSimilar;
 import fr.maxlego08.menu.loader.container.EmptyContainerInventoryTypeLoader;
-import fr.maxlego08.menu.registry.InventoryTypeRegistry;
+import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -131,10 +131,10 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
 
         ContainerInventorySetter inventory;
         if (!((objects[1]) instanceof Class<?> rawClass)) {
-            inventory = InventoryTypeRegistry.getInstance().get(inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
+            inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
         } else {
             if (rawClass == ZInventory.class) {
-                inventory = InventoryTypeRegistry.getInstance().get(inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
+                inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
             } else if (ZInventory.class.isAssignableFrom(rawClass)) {
                 try {
                     Class<? extends ZInventory> classz = (Class<? extends ZInventory>) rawClass;
@@ -143,10 +143,10 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
                     inventory = constructor.newInstance(pluginOwner, name, fileName, size, buttons);
                 } catch (Exception e) {
                     Logger.error(e);
-                    inventory = InventoryTypeRegistry.getInstance().get(inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
+                    inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
                 }
             } else {
-                inventory = InventoryTypeRegistry.getInstance().get(inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
+                inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
             }
         }
 

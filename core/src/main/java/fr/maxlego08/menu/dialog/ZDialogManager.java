@@ -19,6 +19,17 @@ import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.dialog.inventory.DialogListDialogInventory;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.dialog.DialogType;
+import fr.maxlego08.menu.dialog.loader.ConfirmationDialogInventoryTypeLoader;
+import fr.maxlego08.menu.dialog.loader.DialogInventoryTypeLoader;
+import fr.maxlego08.menu.dialog.loader.DialogListDialogInventoryTypeLoader;
+import fr.maxlego08.menu.dialog.loader.MultiActionDialogInventoryTypeLoader;
+import fr.maxlego08.menu.dialog.loader.NoticeDialogInventoryTypeLoader;
+import fr.maxlego08.menu.dialog.loader.ServerLinksDialogInventoryTypeLoader;
+import fr.maxlego08.menu.registry.CoreRegistries;
+import fr.maxlego08.menu.registry.FolderMenus;
+import fr.maxlego08.menu.registry.TypeLoader;
+import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.api.requirement.Requirement;
@@ -58,22 +69,17 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.temporal.TemporalAmount;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
-import java.util.stream.Stream;
 
 public class ZDialogManager implements DialogService, Listener {
     private final MenuPlugin menuPlugin;
     private final ConfigManagerInt configManager;
 
-    private final Map<String, List<AbstractDialogInventory>> dialogs = new ConcurrentHashMap<>();
+    private final FolderMenus<DialogInventory> dialogs;
     private final Map<UUID, DialogInventory> activeDialogs = new ConcurrentHashMap<>();
     private final DialogClicks clicks = new DialogClicks(System::currentTimeMillis);
 
@@ -83,6 +89,18 @@ public class ZDialogManager implements DialogService, Listener {
         this.menuPlugin = menuPlugin;
         this.configManager = configManager;
         this.paperComponent = ((ComponentMeta) menuPlugin.getMetaUpdater());
+        this.dialogs = new FolderMenus<>(menuPlugin, (ZRegistryManager) menuPlugin.getInventoryManager().getRegistries(), Registries.DIALOG, "dialogs",
+                file -> this.parse(menuPlugin, file, AbstractDialogInventory.class),
+                (dialog, key) -> {
+                    if (dialog instanceof AbstractDialogInventory abstractDialog) abstractDialog.setKey(key);
+                }, dialog -> {
+                });
+        WritableRegistry<TypeLoader<DialogInventoryTypeLoader<?>>> types = ((ZRegistryManager) menuPlugin.getInventoryManager().getRegistries()).writable(CoreRegistries.DIALOG_TYPE);
+        types.register(menuPlugin, new TypeLoader<>(TypeLoader.key(DialogType.NOTICE), new NoticeDialogInventoryTypeLoader()));
+        types.register(menuPlugin, new TypeLoader<>(TypeLoader.key(DialogType.CONFIRMATION), new ConfirmationDialogInventoryTypeLoader()));
+        types.register(menuPlugin, new TypeLoader<>(TypeLoader.key(DialogType.MULTI_ACTION), new MultiActionDialogInventoryTypeLoader()));
+        types.register(menuPlugin, new TypeLoader<>(TypeLoader.key(DialogType.SERVER_LINKS), new ServerLinksDialogInventoryTypeLoader()));
+        types.register(menuPlugin, new TypeLoader<>(TypeLoader.key(DialogType.DIALOG_LIST), new DialogListDialogInventoryTypeLoader()));
     }
 
     public void enable() {
@@ -115,11 +133,9 @@ public class ZDialogManager implements DialogService, Listener {
     public Optional<DialogInventory> getDialogOptional(String name) {
         // With enable-inventory-paths, a name without a plugin only names a dialog of zMenu, as for the inventories
         if (Configuration.enableInventoryPaths) return this.getDialog(this.menuPlugin, name);
-        for (List<AbstractDialogInventory> dialogList : this.dialogs.values()) {
-            for (AbstractDialogInventory dialog : dialogList) {
-                if (names(dialog, name)) {
-                    return Optional.of(dialog);
-                }
+        for (DialogInventory dialog : this.dialogs.all()) {
+            if (names(dialog, name)) {
+                return Optional.of(dialog);
             }
         }
         return Optional.empty();
@@ -132,56 +148,29 @@ public class ZDialogManager implements DialogService, Listener {
 
     @Override
     public Optional<DialogInventory> getDialog(Plugin plugin, String fileName) {
-        List<AbstractDialogInventory> pluginDialogs = this.dialogs.get(plugin.getName());
-        if (pluginDialogs == null) return Optional.empty();
-
-        return pluginDialogs.stream()
+        return this.dialogs.of(plugin).stream()
                 .filter(dialog -> names(dialog, fileName))
-                .map(dialog -> (DialogInventory) dialog)
                 .findFirst();
     }
 
     @Override
     public void deleteDialog(String name) {
         // Read as getDialog(String) reads it: with enable-inventory-paths, only a dialog of zMenu
-        Collection<List<AbstractDialogInventory>> lists = Configuration.enableInventoryPaths
-                ? List.of(this.dialogs.getOrDefault(this.menuPlugin.getName(), new ArrayList<>())) : this.dialogs.values();
-        for (List<AbstractDialogInventory> dialogList : lists) {
-            dialogList.removeIf(dialog ->
-                    names(dialog, name)
-            );
+        if (Configuration.enableInventoryPaths) {
+            this.dialogs.removeIf(this.menuPlugin, dialog -> names(dialog, name));
+        } else {
+            this.dialogs.removeEverywhereIf(dialog -> names(dialog, name));
         }
     }
 
     @Override
     public void deleteDialog(Plugin plugin) {
-        this.dialogs.remove(plugin.getName());
+        this.dialogs.removeAll(plugin);
     }
 
     @Override
     public void loadDialogs() {
-        File folder = new File(this.menuPlugin.getDataFolder(), "dialogs");
-        if (!folder.exists()) {
-            folder.mkdirs();
-            return;
-        }
-
-        try (Stream<Path> stream = Files.walk(Paths.get(folder.getPath()))) {
-            stream.skip(1)
-                    .map(Path::toFile)
-                    .filter(File::isFile)
-                    .filter(file -> file.getName().endsWith(".yml"))
-                    .forEach(file -> {
-                        try {
-                            this.loadInventory(this.menuPlugin, file);
-                        } catch (DialogException | InventoryException exception) {
-                            Logger.info("Failed to load dialog from file: " + file.getName(), Logger.LogType.WARNING);
-
-                        }
-                    });
-        } catch (IOException exception) {
-            Logger.info("Failed to load dialogs", Logger.LogType.WARNING);
-        }
+        this.dialogs.reload();
 
         this.validateDialogLists();
 
@@ -234,13 +223,8 @@ public class ZDialogManager implements DialogService, Listener {
     @Override
     public DialogInventory loadInventory(Plugin plugin, File file, Class<? extends DialogInventory> dialogClass)
             throws DialogException, InventoryException {
-        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
-
-        Loader<AbstractDialogInventory> loader = new DialogLoader(this.menuPlugin, this);
-        AbstractDialogInventory dialog = loader.load(configuration, "", file, dialogClass, plugin);
-
-        List<AbstractDialogInventory> dialogsList = this.dialogs.computeIfAbsent(plugin.getName(), k -> new ArrayList<>());
-        dialogsList.add(dialog);
+        AbstractDialogInventory dialog = this.parse(plugin, file, dialogClass);
+        if (!this.dialogs.add(plugin, dialog, file)) return null;
 
         if (Configuration.enableInformationMessage) {
             Logger.info(file.getPath() + " loaded successfully!");
@@ -249,9 +233,17 @@ public class ZDialogManager implements DialogService, Listener {
         return dialog;
     }
 
+    /**
+     * Reads a dialog file, without registering it anywhere.
+     */
+    private AbstractDialogInventory parse(Plugin plugin, File file, Class<? extends DialogInventory> dialogClass) throws InventoryException {
+        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
+        Loader<AbstractDialogInventory> loader = new DialogLoader(this.menuPlugin, this);
+        return loader.load(configuration, "", file, dialogClass, plugin);
+    }
+
     @Override
     public void reloadDialogs() {
-        this.dialogs.clear();
         this.activeDialogs.clear();
 
         this.loadDialogs();
@@ -407,11 +399,7 @@ public class ZDialogManager implements DialogService, Listener {
     }
     @Override
     public Collection<DialogInventory> getDialogs() {
-        List<DialogInventory> allDialogs = new ArrayList<>();
-        for (List<AbstractDialogInventory> dialogList : this.dialogs.values()) {
-            allDialogs.addAll(dialogList);
-        }
-        return Collections.unmodifiableCollection(allDialogs);
+        return Collections.unmodifiableCollection(this.dialogs.all());
     }
 
     @Override
@@ -423,7 +411,7 @@ public class ZDialogManager implements DialogService, Listener {
     public Set<String> getDialogNames() {
         // The plugin a dialog is loaded for is the key of the map: getPlugin() is always zMenu
         Set<String> names = new HashSet<>();
-        this.dialogs.forEach((pluginName, dialogList) -> dialogList.forEach(dialog -> names.add(pluginName + ":" + reference(dialog))));
+        this.dialogs.byPlugin().forEach((pluginName, dialogList) -> dialogList.forEach(dialog -> names.add(pluginName + ":" + reference(dialog))));
         return Collections.unmodifiableSet(names);
     }
 

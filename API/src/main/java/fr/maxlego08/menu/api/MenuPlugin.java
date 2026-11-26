@@ -16,6 +16,7 @@ import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.registry.AutoRegistration;
+import fr.maxlego08.menu.api.registry.RegistrationContext;
 import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
@@ -40,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 
 public interface MenuPlugin extends Plugin {
 
@@ -345,4 +347,28 @@ public interface MenuPlugin extends Plugin {
      * @throws IllegalArgumentException if {@code addon} is zMenu
      */
     @NotNull AutoRegistration registerAutoClasses(@NotNull Plugin addon);
+
+    /**
+     * Registers what an addon adds to zMenu through a {@link RegistrationContext} owned by the addon.
+     * <p>
+     * Called from the addon's {@code onLoad}, the callback runs once zMenu has registered its own types and before it reads
+     * its patterns, inventories, dialogs, Bedrock forms and commands, so those can use what the addon adds from their
+     * first load. Called later (from {@code onEnable}), it runs at once and the registries the addon gave a provider to
+     * are reloaded. Everything registered through the context is removed or undone when the addon disables.
+     * <pre>{@code
+     * @Override
+     * public void onLoad() {
+     *     MenuPlugin zMenu = (MenuPlugin) getServer().getPluginManager().getPlugin("zMenu");
+     *     zMenu.registerAddon(this, context -> {
+     *         context.registry(Registries.BUTTON).register(new MyButtonLoader(this));
+     *         context.registerAutoClasses();
+     *     });
+     * }
+     * }</pre>
+     *
+     * @param addon    your plugin
+     * @param callback what to register
+     * @throws IllegalArgumentException if {@code addon} is zMenu
+     */
+    void registerAddon(@NotNull Plugin addon, @NotNull Consumer<RegistrationContext> callback);
 }
