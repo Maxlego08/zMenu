@@ -39,6 +39,16 @@ public interface ItemStackService {
     MenuItem load(File file, Map<String, Object> map);
 
     /**
+     * Starts a new menu item from code, as a menu file would describe it:
+     * <pre>{@code
+     * MenuItem item = itemStackService.newItem().material("DIAMOND").displayName("<aqua>Shop").build();
+     * }</pre>
+     *
+     * @return a builder of an empty item
+     */
+    @NotNull MenuItemBuilder newItem();
+
+    /**
      * Turns an item into a menu item, with item components for every setting the item changes.
      * When a setting cannot be expressed, the whole item is kept as {@code base64:} so that nothing is lost.
      *

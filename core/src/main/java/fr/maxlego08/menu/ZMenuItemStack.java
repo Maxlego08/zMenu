@@ -12,6 +12,9 @@ import fr.maxlego08.menu.api.item.BuildContext;
 import fr.maxlego08.menu.api.item.ItemComponent;
 import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemBuilder;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.itemstack.ZMenuItemBuilder;
 import fr.maxlego08.menu.api.item.MenuItemRarity;
 import fr.maxlego08.menu.api.item.StaticCheck;
 import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
@@ -119,6 +122,71 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         this.path = path;
     }
 
+    /**
+     * @return a copy of this item: the same values, its own lists and maps, nothing cached
+     */
+    @NotNull
+    public ZMenuItemStack copy() {
+        ZMenuItemStack copy = new ZMenuItemStack(this.inventoryManager, this.filePath, this.path);
+        copy.itemComponents.addAll(this.itemComponents);
+        copy.material = this.material;
+        copy.targetPlayer = this.targetPlayer;
+        copy.amount = this.amount;
+        copy.amountType = this.amountType;
+        copy.url = this.url;
+        copy.data = this.data;
+        copy.tooltipStyle = this.tooltipStyle;
+        copy.durability = this.durability;
+        copy.potion = this.potion;
+        copy.lore = this.lore;
+        copy.displayName = this.displayName;
+        copy.isGlowing = this.isGlowing;
+        copy.modelID = this.modelID;
+        copy.itemModel = this.itemModel;
+        copy.equippedModel = this.equippedModel;
+        copy.clearDefaultAttributes = this.clearDefaultAttributes;
+        copy.attributeMergeStrategy = this.attributeMergeStrategy;
+        copy.banner = this.banner;
+        copy.firework = this.firework;
+        copy.leatherArmor = this.leatherArmor;
+        copy.centerName = this.centerName;
+        copy.centerLore = this.centerLore;
+        copy.loreType = this.loreType;
+        copy.maxStackSize = this.maxStackSize;
+        copy.maxDamage = this.maxDamage;
+        copy.damage = this.damage;
+        copy.repairCost = this.repairCost;
+        copy.unbreakableEnabled = this.unbreakableEnabled;
+        copy.unbreakableShowInTooltip = this.unbreakableShowInTooltip;
+        copy.fireResistant = this.fireResistant;
+        copy.hideTooltip = this.hideTooltip;
+        copy.hideAdditionalTooltip = this.hideAdditionalTooltip;
+        copy.enchantmentGlint = this.enchantmentGlint;
+        copy.enchantmentShowInTooltip = this.enchantmentShowInTooltip;
+        copy.attributeShowInTooltip = this.attributeShowInTooltip;
+        copy.itemRarity = this.itemRarity;
+        copy.trimConfiguration = this.trimConfiguration;
+        copy.translatedDisplayName = this.translatedDisplayName;
+        copy.translatedLore = this.translatedLore;
+        copy.flags = new ArrayList<>(this.flags);
+        copy.enchantments = new HashMap<>(this.enchantments);
+        copy.attributes = new ArrayList<>(this.attributes);
+        return copy;
+    }
+
+    /**
+     * The name of a component in logs: its loader's, or its class's for a component built from code without a loader.
+     */
+    private static String componentName(ItemComponent component) {
+        ItemComponentLoader loader = component.getParentLoader();
+        return loader == null ? component.getClass().getName() : loader.getComponentName();
+    }
+
+    @Override
+    public @NotNull MenuItemBuilder toBuilder() {
+        return new ZMenuItemBuilder(this.copy());
+    }
+
     public static ZMenuItemStack fromItemStack(MenuService manager, ItemStack itemStack) {
         return MenuItemStackFromItemStack.fromItemStack(manager, itemStack);
     }
@@ -183,12 +251,12 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         if (!this.itemComponents.isEmpty()) {
             for (ItemComponent metadata : this.itemComponents) {
                 try {
-                    performanceDebug.start("build.itemComponents.apply." + metadata.getParentLoader().getComponentName());
+                    performanceDebug.start("build.itemComponents.apply." + componentName(metadata));
                     metadata.apply(context, itemStack, player);
                     performanceDebug.end();
                 } catch (Exception e) {
                     if (Configuration.enableDebug) {
-                        Logger.info("Error while applying ItemComponent '" + metadata.getParentLoader().getComponentName() + "' for item " + this.path + " in file " + this.filePath + " (" + player + ")", Logger.LogType.ERROR);
+                        Logger.info("Error while applying ItemComponent '" + componentName(metadata) + "' for item " + this.path + " in file " + this.filePath + " (" + player + ")", Logger.LogType.ERROR);
                         Logger.error(e);
                     }
                 }
@@ -765,7 +833,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         this.lore = TextService.compileItemLines(lore);
     }
 
-    @Override
     public void setLoreTemplate(@NotNull TemplateList lore) {
         this.invalidateCache();
         this.lore = lore.style(template -> TextService.itemLineStyle(template.source()));
@@ -794,7 +861,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         this.displayName = displayName == null ? null : TextService.compileItemLine(displayName);
     }
 
-    @Override
     public void setDisplayNameTemplate(@Nullable Template displayName) {
         this.invalidateCache();
         this.displayName = displayName == null ? null : displayName.style(TextService.itemLineStyle(displayName.source()));
@@ -884,7 +950,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         return this.attributeMergeStrategy;
     }
 
-    @Override
     public void setAttributeMergeStrategy(AttributeMergeStrategy attributeMergeStrategy) {
         this.invalidateCache();
         this.attributeMergeStrategy = attributeMergeStrategy;
@@ -940,7 +1005,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         return this.tooltipStyle;
     }
 
-    @Override
     public void setToolTipStyle(String toolTipStyle) {
         this.invalidateCache();
         this.tooltipStyle = toolTipStyle;
@@ -973,13 +1037,11 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         }
     }
 
-    @Override
     public void setItemModel(NamespacedKey itemModel) {
         this.invalidateCache();
         this.itemModel = TextService.text(itemModel != null ? itemModel.toString() : null);
     }
 
-    @Override
     public void setItemModel(String itemModel) {
         this.invalidateCache();
         this.itemModel = TextService.text(itemModel);
@@ -1025,7 +1087,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         return this.amountType;
     }
 
-    @Override
     public void setAmountType(AmountType amountType) {
         this.invalidateCache();
         this.amountType = amountType;
@@ -1211,7 +1272,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         return this.equippedModel;
     }
 
-    @Override
     public void setEquippedModel(String equippedModel) {
         this.invalidateCache();
         this.equippedModel = equippedModel;
@@ -1222,7 +1282,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         return this.clearDefaultAttributes;
     }
 
-    @Override
     public void setClearDefaultAttributes(boolean clearDefaultAttributes) {
         this.invalidateCache();
         this.clearDefaultAttributes = clearDefaultAttributes;
@@ -1233,7 +1292,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         return Collections.unmodifiableCollection(this.itemComponents);
     }
 
-    @Override
     public void addItemComponent(@NotNull ItemComponent itemMetadata) {
         this.invalidateCache();
         this.itemComponents.add(itemMetadata);

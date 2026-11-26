@@ -713,6 +713,24 @@ This applies to every `Loader<T>`, including `TitleAnimationLoader` and the `Loa
 defaults from `withButtonDefaults` (the menu's when there are none). The class of the menu to build, given before as an
 `Object...` argument, is a constructor argument of zMenu's inventory loaders.
 
+### `MenuItem` is read-only: build items with `MenuItemBuilder`
+
+The setters of `MenuItem` (`setMaterial`, `setDisplayName`, `setLore`, `setAmount`, `setGlowing`, `setModelID`...,
+`setDisplayNameTemplate`, `setLoreTemplate`, and `addItemComponent`, 48 methods) are removed. A built item no longer
+changes: build a new one.
+
+| Before | Now |
+|---|---|
+| create an item and call its setters | `itemStackService.newItem().material("DIAMOND").displayName("<aqua>Shop")...build()` |
+| change an item: `item.setDisplayName("Other")` | `item.toBuilder().displayName("Other").build()`, a copy; `item` does not change |
+| `item.addItemComponent(component)` | `item.with(component)`, a copy |
+
+`MenuItemBuilder` has one method per removed setter, named without `set` (`setModelID` → `modelId`,
+`setToolTipStyle` → `tooltipStyle`, `addItemComponent` → `component`). A builder builds once. Items read from menu
+files are unchanged, and every getter stays.
+
+`ItemComponent#getParentLoader()` is `@Nullable`: a component built in code without a loader has none.
+
 ### Button loaders: `load(LoadContext)` and `buttonDefaults`
 
 `ButtonLoader` keeps `load(YamlConfiguration, String, DefaultButtonValue)`, and zMenu now calls

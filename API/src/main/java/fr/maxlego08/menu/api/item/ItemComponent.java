@@ -40,9 +40,9 @@ public abstract class ItemComponent {
     /**
      * Gets the parent loader that created this component.
      *
-     * @return The parent ItemComponentLoader.
+     * @return The parent ItemComponentLoader, or {@code null} for a component built in code without a loader.
      */
-    @NotNull
+    @Nullable
     public ItemComponentLoader getParentLoader() {
         return this.parentLoader;
     }

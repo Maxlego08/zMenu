@@ -1,5 +1,6 @@
 package fr.maxlego08.menu;
 
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.item.MenuItem;
@@ -99,12 +100,17 @@ class ItemCacheTest {
     }
 
     @Test
-    @DisplayName("Changing the item drops the kept build")
-    void setterClearsCache() throws Exception {
+    @DisplayName("A changed copy builds its own item, the original keeps its kept build")
+    void changedCopyBuildsItsOwnItem() throws Exception {
         MenuItem item = load("item:\n  material: DIAMOND\n  name: 'Fixed'\n");
         PlayerMock player = server.addPlayer();
         ItemStack before = item.build(player);
-        item.setDisplayName("Other");
-        assertNotSame(before, item.build(player));
+
+        MenuItem changed = item.toBuilder().displayName("Other").build();
+        ItemStack after = changed.build(player);
+
+        assertNotSame(before, after);
+        assertEquals("Other", PlainTextComponentSerializer.plainText().serialize(after.getItemMeta().displayName()));
+        assertSame(before, item.build(player), "the original is not changed");
     }
 }

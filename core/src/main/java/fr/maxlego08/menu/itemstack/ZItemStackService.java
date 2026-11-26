@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.itemstack;
 
+import fr.maxlego08.menu.ZMenuItemStack;
+import fr.maxlego08.menu.api.item.MenuItemBuilder;
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
@@ -100,5 +102,10 @@ public class ZItemStackService extends ZUtils implements ItemStackService {
     public Optional<ItemStackSimilar> getVerification(String name) {
         Key key = ZMenuKeys.tryParse(name);
         return key == null ? Optional.empty() : this.plugin.getInventoryManager().getRegistries().registry(Registries.ITEM_VERIFICATION).get(key);
+    }
+
+    @Override
+    public @NotNull MenuItemBuilder newItem() {
+        return new ZMenuItemBuilder(new ZMenuItemStack(this.plugin.getInventoryManager(), "code", ""));
     }
 }
