@@ -1,5 +1,6 @@
 package fr.maxlego08.menu;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.animation.ZAnimationManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
@@ -433,8 +434,8 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
         boolean isDeluxeMenu = configuration.contains("menu_title");
 
-        Loader<Menu> loader = isDeluxeMenu ? new InventoryDeluxeMenuLoader(this.plugin) : new InventoryLoader(this.plugin);
-        return loader.load(configuration, "", file, classz, plugin);
+        Loader<Menu> loader = isDeluxeMenu ? new InventoryDeluxeMenuLoader(this.plugin, classz) : new InventoryLoader(this.plugin, classz);
+        return loader.load(ZLoadContext.of(this.plugin, plugin, file, configuration));
     }
 
     private KeyedRegistry<Menu> inventoryRegistry() {

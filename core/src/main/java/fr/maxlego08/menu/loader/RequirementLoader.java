@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.common.utils.ClickTypeParser;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
@@ -11,6 +12,7 @@ import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.requirement.ZRequirement;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 import org.bukkit.event.inventory.ClickType;
 import org.jspecify.annotations.NonNull;
 
@@ -23,20 +25,27 @@ public class RequirementLoader implements Loader<Requirement> {
 
     private final MenuPlugin plugin;
 
+    private final List<ActionPattern> actionPatterns;
+
     public RequirementLoader(MenuPlugin plugin) {
+        this(plugin, List.of());
+    }
+
+    /**
+     * @param actionPatterns the action patterns of the menu being loaded, that the requirement's actions can use
+     */
+    public RequirementLoader(MenuPlugin plugin, List<ActionPattern> actionPatterns) {
+        this.actionPatterns = actionPatterns;
         this.plugin = plugin;
     }
 
     @Override
-    public Requirement load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
+    public Requirement load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
 
-        File file = (File) objects[0];
-        List<ActionPattern> actionPatterns = new ArrayList<>();
-        if (objects.length > 1) {
-            try {
-                actionPatterns = (List<ActionPattern>) objects[1];
-            } catch (ClassCastException ignored){}
-        }
+        File file = context.file();
+        List<ActionPattern> actionPatterns = this.actionPatterns;
         ButtonService buttonManager = this.plugin.getButtonManager();
         List<Permissible> permissibles = buttonManager.loadPermissible((List<Map<String, Object>>) configuration.getList(path + "requirements", configuration.getList(path + "requirement", new ArrayList<>())), path, file);
         List<Action> successActions = buttonManager.loadActions((List<Map<String, Object>>) configuration.getList(path + "success", new ArrayList<>()), path + "success", file, actionPatterns,true,false);

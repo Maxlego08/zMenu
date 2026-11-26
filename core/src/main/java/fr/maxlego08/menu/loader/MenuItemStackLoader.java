@@ -2,6 +2,7 @@ package fr.maxlego08.menu.loader;
 
 import fr.maxlego08.menu.ZMenuItemStack;
 import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.api.item.enchantment.Enchantments;
@@ -26,6 +27,7 @@ import org.bukkit.block.banner.Pattern;
 import org.bukkit.block.banner.PatternType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
@@ -53,12 +55,14 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
     /**
      * Load ItemStack
      */
-    public MenuItem load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) {
+    public MenuItem load(@NotNull LoadContext context) {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
         if (!path.isEmpty() && !path.endsWith("."))
             path = path + ".";
 
 
-        File file = (File) objects[0];
+        File file = context.file();
 
         ZMenuItemStack menuItemStack = new ZMenuItemStack(this.manager, file.getPath(), path);
 

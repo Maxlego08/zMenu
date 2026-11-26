@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.registry;
 
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.ZTitleAnimationManager;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
@@ -9,7 +10,6 @@ import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
 import net.kyori.adventure.key.Key;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +23,7 @@ class TitleAnimationRegistryTest {
     private static TitleAnimationLoader loader(String name) {
         return new TitleAnimationLoader(ZMenuKeys.parse(name)) {
             @Override
-            public TitleAnimation load(@NotNull YamlConfiguration configuration, @NotNull String path, Object... objects) {
+            public TitleAnimation load(@NotNull LoadContext context) {
                 return null;
             }
         };

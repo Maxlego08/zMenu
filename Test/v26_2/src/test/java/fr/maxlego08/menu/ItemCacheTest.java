@@ -1,5 +1,6 @@
 package fr.maxlego08.menu;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.text.TextService;
@@ -43,7 +44,7 @@ class ItemCacheTest {
     private static MenuItem load(String yaml) throws Exception {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.loadFromString(yaml);
-        return new MenuItemStackLoader(plugin.getInventoryManager()).load(configuration, "item.", new File("item-cache-test.yml"));
+        return new MenuItemStackLoader(plugin.getInventoryManager()).load(ZLoadContext.of(plugin, plugin, new File("item-cache-test.yml"), configuration).at("item."));
     }
 
     @Test

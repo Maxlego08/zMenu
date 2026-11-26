@@ -1,5 +1,8 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
+import fr.maxlego08.menu.api.config.load.ButtonDefaults;
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import com.cryptomorin.xseries.XSound;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
@@ -74,11 +77,14 @@ public class ButtonDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Lo
     }
 
     @Override
-    public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
-
+    public Button load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
+        String trimmed = path.endsWith(".") ? path.substring(0, path.length() - 1) : path;
+        String buttonName = trimmed.substring(trimmed.lastIndexOf('.') + 1);
         String buttonType = "NONE";
-        String buttonName = (String) objects[0];
-        DefaultButtonValue defaultButtonValue = objects.length == 2 ? (DefaultButtonValue) objects[1] : new DefaultButtonValue(this.inventorySize, new HashMap<>(), this.file);
+        DefaultButtonValue defaultButtonValue = context.buttonDefaults().map(ButtonDefaults::toValue)
+                .orElseGet(() -> new DefaultButtonValue(this.inventorySize, new HashMap<>(), this.file));
 
         ButtonService buttonManager = this.plugin.getButtonManager();
         Optional<ButtonLoader> optional = buttonManager.getLoader(buttonType);
@@ -90,7 +96,7 @@ public class ButtonDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Lo
         Loader<MenuItem> itemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
 
         ButtonLoader loader = optional.get();
-        Button button = loader.load(configuration, path, defaultButtonValue);
+        Button button = loader.load(context.withButtonDefaults(ButtonDefaults.from(defaultButtonValue)));
         button.setPlugin(this.plugin);
 
         int slot;
@@ -130,7 +136,7 @@ public class ButtonDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Lo
         button.setPage(page);
 
         String playerHead = this.translateItem(configuration, path, buttonName);
-        MenuItem itemStack = itemStackLoader.load(configuration, path, this.file);
+        MenuItem itemStack = itemStackLoader.load(context);
         button.setItemStack(itemStack);
         button.setButtonName(buttonName);
         if (playerHead != null) button.setPlayerHead(playerHead);

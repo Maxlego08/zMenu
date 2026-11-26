@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.serialization;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.api.item.MenuItem;
@@ -49,7 +50,7 @@ class ToolComponentTest {
     private MenuItem load(String toolYaml) throws Exception {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.loadFromString("item:\n  material: DIAMOND_PICKAXE\n  skip-first-cache: true\n  components:\n    tool:\n      " + toolYaml.replace("\n", "\n      "));
-        return new MenuItemStackLoader(plugin.getInventoryManager()).load(configuration, "item.", this.directory.resolve("item.yml").toFile());
+        return new MenuItemStackLoader(plugin.getInventoryManager()).load(ZLoadContext.of(plugin, plugin, this.directory.resolve("item.yml").toFile(), configuration).at("item."));
     }
 
     private ToolComponent tool(String toolYaml) throws Exception {

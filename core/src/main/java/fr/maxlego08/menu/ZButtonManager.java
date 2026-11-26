@@ -1,5 +1,6 @@
 package fr.maxlego08.menu;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
@@ -185,7 +186,7 @@ public class ZButtonManager extends ZUtils implements ButtonService {
     @Override
     public @NotNull Requirement loadRequirement(@NotNull YamlConfiguration configuration, @NotNull String path, @NotNull File file) throws InventoryException {
         Loader<Requirement> requirementLoader = new RequirementLoader(this.plugin);
-        return requirementLoader.load(configuration, path, file);
+        return requirementLoader.load(ZLoadContext.of(this.plugin, this.plugin, file, configuration).at(path));
     }
 
     @Override

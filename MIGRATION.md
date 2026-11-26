@@ -677,7 +677,59 @@ Read a value with the `name` given to `read`: a flag's value is stored under ano
 
 ## Buttons and items
 
-_Nothing yet._
+### Loaders take a `LoadContext`
+
+`Loader<T>#load(YamlConfiguration configuration, String path, Object... objects)` is now `load(LoadContext context)`.
+The context (`api.config.load`) gives everything the `Object...` arguments carried by position:
+
+| `LoadContext` | What it gives |
+|---|---|
+| `configuration()`, `path()` | the whole file and the section's path (ending with a dot), as before |
+| `section()` | the section itself |
+| `file()`, `owner()`, `plugin()` | the file, the plugin it belongs to, zMenu |
+| `registries()` | the registries |
+| `menu()`, `buttonDefaults()` | the menu being loaded and the defaults of its buttons, when there are |
+| `report()` | a `LoadReporter` (`warn`, `error`) that logs with the file and the path |
+| `child(key)`, `at(path)`, `withMenu`, `withButtonDefaults` | the context of another section |
+
+```java
+// Before
+public TitleAnimation load(YamlConfiguration configuration, String path, Object... objects) {
+    File file = (File) objects[0];
+    ...
+}
+
+// After
+public TitleAnimation load(LoadContext context) {
+    YamlConfiguration configuration = context.configuration();
+    String path = context.path();
+    File file = context.file();
+    ...
+}
+```
+
+This applies to every `Loader<T>`, including `TitleAnimationLoader` and the `Loader<Button>` of
+`ButtonService#getLoaderButton`: it names the button after the last key of the context's path and takes the button
+defaults from `withButtonDefaults` (the menu's when there are none). The class of the menu to build, given before as an
+`Object...` argument, is a constructor argument of zMenu's inventory loaders.
+
+### Button loaders: `load(LoadContext)` and `buttonDefaults`
+
+`ButtonLoader` keeps `load(YamlConfiguration, String, DefaultButtonValue)`, and zMenu now calls
+`ButtonLoader#load(LoadContext)`, which by default calls it with the context's file, path and a copy of the button
+defaults. The defaults are the immutable `ButtonDefaults` record (`from(DefaultButtonValue)`, `toValue()`).
+
+Changing the `DefaultButtonValue` given to `load` no longer changes the defaults zMenu reads afterwards (slot, page,
+permanent...). A type that changes them overrides `buttonDefaults(ButtonDefaults)`, called before `load`:
+
+```java
+@Override
+public @NotNull ButtonDefaults buttonDefaults(@NotNull ButtonDefaults defaults) {
+    DefaultButtonValue value = defaults.toValue();
+    value.setPermanent(true);
+    return ButtonDefaults.from(value);
+}
+```
 
 ## Storage and variables
 

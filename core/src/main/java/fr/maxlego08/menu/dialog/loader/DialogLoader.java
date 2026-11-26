@@ -1,5 +1,8 @@
 package fr.maxlego08.menu.dialog.loader;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.config.load.LoadContext;
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
@@ -38,8 +41,10 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
     }
 
     @Override
-    public AbstractDialogInventory load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
-        File file = (File) objects[0];
+    public AbstractDialogInventory load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
+        File file = context.file();
 
         String name = configuration.getString("name", "");
         String externalTitle = configuration.getString("external-title", configuration.getString("external_title", ""));
@@ -168,7 +173,7 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
         for (String key : section.getKeys(false)) {
             String path = sectionKey + "." + key + ".";
             try {
-                Button button = loader.load(configuration, path, key);
+                Button button = loader.load(ZLoadContext.of(this.menuPlugin, this.menuPlugin, file, configuration).at(path));
                 T typedButton = this.getButtonType(button, buttonClass, path, file);
 
                 if (postProcess != null) {

@@ -2,6 +2,7 @@ package fr.maxlego08.menu.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.action.data.ActionPlayerData;
 import fr.maxlego08.menu.api.action.data.ActionPlayerDataType;
@@ -9,6 +10,7 @@ import fr.maxlego08.menu.api.variable.VariableScope;
 import fr.maxlego08.menu.requirement.ZActionPlayerData;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Arrays;
@@ -36,8 +38,9 @@ public class ActionPlayerDataLoader implements Loader<ActionPlayerData> {
     }
 
     @Override
-    public ActionPlayerData load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects)
-            throws InventoryException {
+    public ActionPlayerData load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
 
         String typeString = configuration.getString(path + "type", "SET").toUpperCase(Locale.ROOT);
         ActionPlayerDataType type;

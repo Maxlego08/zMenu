@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.registry.FolderMenus;
 import fr.maxlego08.menu.registry.TypeLoader;
@@ -175,7 +176,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
     private BedrockInventory<?,?,?> parse(Plugin plugin, File file, Class<? extends BedrockInventory<?, ?, ?>> dialogClass) throws InventoryException {
         YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
         Loader<AbstractBedrockInventory<?,?,?>> loader = new BedrockLoader(this.menuPlugin, this);
-        return loader.load(configuration, "", file, dialogClass, plugin);
+        return loader.load(ZLoadContext.of(this.menuPlugin, plugin, file, configuration));
     }
 
     @Override

@@ -12,6 +12,8 @@ import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonOption;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.config.load.ButtonDefaults;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.event.ButtonLoadEvent;
 import fr.maxlego08.menu.api.exception.InventoryButtonException;
@@ -31,6 +33,7 @@ import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCacheEntry;
 import fr.maxlego08.menu.common.utils.yaml.YamlParser;
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.loader.permissible.PlaceholderPermissibleLoader;
 import fr.maxlego08.menu.requirement.permissible.ZPermissionPermissible;
 import fr.maxlego08.menu.requirement.permissible.ZPlaceholderPermissible;
@@ -40,6 +43,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
@@ -56,32 +60,55 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
     private final File file;
     private final int inventorySize;
     private final Map<Character, List<Integer>> matrix;
+    private final List<ActionPattern> actionPatterns;
 
     public ZButtonLoader(MenuPlugin plugin, File file, int inventorySize, Map<Character, List<Integer>> matrix) {
+        this(plugin, file, inventorySize, matrix, List.of());
+    }
+
+    /**
+     * @param actionPatterns the action patterns of the menu, that the buttons' actions can use
+     */
+    public ZButtonLoader(MenuPlugin plugin, File file, int inventorySize, Map<Character, List<Integer>> matrix, List<ActionPattern> actionPatterns) {
         super();
         this.plugin = plugin;
         this.file = file;
         this.inventorySize = inventorySize;
         this.matrix = matrix;
+        this.actionPatterns = actionPatterns;
     }
 
-    @Override
-    public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
+    /**
+     * A context on a section of a file read for this menu.
+     */
+    private LoadContext context(YamlConfiguration configuration, String path) {
+        return ZLoadContext.of(this.plugin, this.plugin, this.file, configuration).at(path);
+    }
 
+    /**
+     * Loads the button of a section, named after the section's key.
+     */
+    @Override
+    public Button load(@NotNull LoadContext context) throws InventoryException {
+        String path = context.path();
+        String trimmed = path.endsWith(".") ? path.substring(0, path.length() - 1) : path;
+        return this.load(context, trimmed.substring(trimmed.lastIndexOf('.') + 1));
+    }
+
+    /**
+     * Loads the button of a section.
+     *
+     * @param context    the section, with the button defaults (the menu's when it has none)
+     * @param buttonName the button's name
+     * @return the button
+     */
+    public Button load(@NotNull LoadContext context, @NotNull String buttonName) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
         String buttonType = configuration.getString(path + "type", "NONE");
-        String buttonName = (String) objects[0];
-        DefaultButtonValue defaultButtonValue = null;
-        List<ActionPattern> actionPatterns = new ArrayList<>();
-        for (Object o : objects) {
-            if (o instanceof DefaultButtonValue) {
-                defaultButtonValue = (DefaultButtonValue) o;
-            } else if (o instanceof List<?> lst && !lst.isEmpty() && lst.getFirst() instanceof ActionPattern) {
-                actionPatterns = (List<ActionPattern>) o;
-            }
-        }
-        if (defaultButtonValue == null) {
-            defaultButtonValue = new DefaultButtonValue(this.inventorySize, this.matrix, this.file);
-        }
+        DefaultButtonValue defaultButtonValue = context.buttonDefaults().map(ButtonDefaults::toValue)
+                .orElseGet(() -> new DefaultButtonValue(this.inventorySize, this.matrix, this.file));
+        List<ActionPattern> actionPatterns = this.actionPatterns;
 
         ConfigurationSection patternSection = configuration.getConfigurationSection(path + "pattern");
 
@@ -111,14 +138,14 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
             this.loadLocalPlaceholders(patternYamlConfiguration, mapPlaceholders);
 
             patternYamlConfiguration = YamlParser.parseConfiguration(patternYamlConfiguration, mapPlaceholders);
-            Button patternButton = this.load(patternYamlConfiguration, "button.", buttonName, actionPatterns);
+            Button patternButton = this.load(this.context(patternYamlConfiguration, "button."), buttonName);
             // Load view requirements for the pattern button (from main config)
             this.loadViewRequirements(patternButton, configuration, path, this.file);
 
             // Load else button from main config if present
             if (configuration.contains(path + "else")) {
                 DefaultButtonValue elseDefaultButtonValue = new DefaultButtonValue(this.inventorySize, this.matrix, this.file);
-                Button elseButton = this.load(configuration, path + "else.", buttonName + ".else", elseDefaultButtonValue, actionPatterns);
+                Button elseButton = this.load(this.context(configuration, path + "else.").withButtonDefaults(ButtonDefaults.from(elseDefaultButtonValue)), buttonName + ".else");
                 patternButton.setElseButton(elseButton);
                 if (elseButton != null) {
                     elseButton.setParentButton(patternButton);
@@ -138,7 +165,8 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
         Loader<MenuItem> itemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
 
         ButtonLoader loader = optional.get();
-        Button button = loader.load(configuration, path, defaultButtonValue);
+        defaultButtonValue = loader.buttonDefaults(ButtonDefaults.from(defaultButtonValue)).toValue();
+        Button button = loader.load(context.withButtonDefaults(ButtonDefaults.from(defaultButtonValue)));
 
         if (button == null) {
             throw new InventoryButtonException("Impossible to find the type " + buttonType + " for the button " + path + " in inventory " + this.file.getAbsolutePath());
@@ -205,7 +233,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
         button.setUpdateOnClick(configuration.getBoolean(path + "updateOnClick", configuration.getBoolean(path + "update-on-click", defaultButtonValue.isUpdateOnClick())));
         button.setCloseInventory(configuration.getBoolean(path + "closeInventory", configuration.getBoolean(path + "close-inventory", defaultButtonValue.isCloseInventory())));
 
-        ZMenuItemStack itemStack = (ZMenuItemStack) itemStackLoader.load(configuration, path + "item.", this.file);
+        ZMenuItemStack itemStack = (ZMenuItemStack) itemStackLoader.load(this.context(configuration, path + "item."));
         button.setItemStack(itemStack);
 
         button.setButtonName(buttonName);
@@ -234,7 +262,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
         if (configuration.contains(path + loadString)) {
 
             Loader<OpenLink> loaderLink = new OpenLinkLoader(this.plugin);
-            button.setOpenLink(loaderLink.load(configuration, path + loadString + "."));
+            button.setOpenLink(loaderLink.load(this.context(configuration, path + loadString + ".")));
 
         }
 
@@ -256,7 +284,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
         List<ActionPlayerData> actionPlayerDatas = new ArrayList<>();
         if (configuration.isConfigurationSection(path + "datas")) {
             for (String key : configuration.getConfigurationSection(path + "datas.").getKeys(false)) {
-                ActionPlayerData actionPlayerData = loaderActions.load(configuration, path + "datas." + key + ".");
+                ActionPlayerData actionPlayerData = loaderActions.load(this.context(configuration, path + "datas." + key + "."));
                 actionPlayerDatas.add(actionPlayerData);
             }
         }
@@ -305,7 +333,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
             elseDefaultButtonValue.setUpdateMasterButton(button.isUpdatedMasterButton());
             elseDefaultButtonValue.setUpdateOnClick(button.updateOnClick());
 
-            Button elseButton = this.load(configuration, path + "else.", buttonName + ".else", elseDefaultButtonValue, actionPatterns);
+            Button elseButton = this.load(this.context(configuration, path + "else.").withButtonDefaults(ButtonDefaults.from(elseDefaultButtonValue)), buttonName + ".else");
             button.setElseButton(elseButton);
 
             if (elseButton != null) {
@@ -443,10 +471,10 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
         }
         if (section == null) return;
 
-        Loader<Requirement> loader = new RequirementLoader(this.plugin);
+        Loader<Requirement> loader = new RequirementLoader(this.plugin, actionPatterns);
         List<Requirement> requirements = new ArrayList<>();
         for (String key : section.getKeys(false)) {
-            requirements.add(loader.load(configuration, path + sectionString + key + ".", file, actionPatterns));
+            requirements.add(loader.load(this.context(configuration, path + sectionString + key + ".")));
         }
         button.setClickRequirements(requirements);
     }
@@ -465,7 +493,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
         String requirementPath = configuration.isConfigurationSection(path + "view_requirement.") ? "view_requirement." : configuration.isConfigurationSection(path + "view-requirement.") ? "view-requirement." : null;
         if (requirementPath == null) return;
 
-        button.setViewRequirement(loader.load(configuration, path + requirementPath, file));
+        button.setViewRequirement(loader.load(this.context(configuration, path + requirementPath)));
     }
 
     /**
@@ -481,7 +509,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
         String requirementPath = configuration.isConfigurationSection(path + "refresh_requirements.") ? "refresh_requirements." : configuration.isConfigurationSection(path + "refresh-requirements.") ? "refresh-requirements." : null;
         if (requirementPath == null) return;
 
-        button.setRefreshRequirement(loader.load(configuration, path + requirementPath, file));
+        button.setRefreshRequirement(loader.load(this.context(configuration, path + requirementPath)));
     }
 
     /**

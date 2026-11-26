@@ -3,6 +3,8 @@ package fr.maxlego08.menu.api.button;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
+import fr.maxlego08.menu.api.config.load.ButtonDefaults;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -143,4 +145,31 @@ public abstract class ButtonLoader implements Keyed {
      */
     @Nullable
     public abstract Button load(@NotNull YamlConfiguration configuration, @NotNull String path, @NotNull DefaultButtonValue defaultButtonValue);
+
+    /**
+     * Loads a button from its section. zMenu calls this method; by default it calls
+     * {@link #load(YamlConfiguration, String, DefaultButtonValue)} with the context's file, path and a copy of its
+     * button defaults. Changing that copy does not change the defaults zMenu reads afterwards: change them in
+     * {@link #buttonDefaults(ButtonDefaults)} instead.
+     *
+     * @param context the button's section, with the menu's button defaults
+     * @return the button, or {@code null} if it cannot be loaded
+     */
+    @Nullable
+    public Button load(@NotNull LoadContext context) {
+        ButtonDefaults defaults = context.buttonDefaults().orElseThrow(() -> new IllegalArgumentException("a button is loaded with button defaults"));
+        return this.load(context.configuration(), context.path(), defaults.toValue());
+    }
+
+    /**
+     * The defaults of a button of this type, before its section is read: a type can change the menu's ones, as
+     * {@code next} and {@code previous} buttons are permanent unless their section says otherwise.
+     *
+     * @param defaults the menu's defaults
+     * @return the defaults for this button
+     */
+    @NotNull
+    public ButtonDefaults buttonDefaults(@NotNull ButtonDefaults defaults) {
+        return defaults;
+    }
 }

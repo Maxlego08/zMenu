@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.button.loader;
 
+import fr.maxlego08.menu.api.config.load.ButtonDefaults;
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
 import fr.maxlego08.menu.api.MenuPlugin;
@@ -38,7 +40,7 @@ public class SwitchLoader extends ButtonLoader {
             for (String key : section.getKeys(false)) {
 
                 try {
-                    var button = loader.load(configuration, path + "buttons." + key + ".", key, defaultButtonValue);
+                    var button = loader.load(ZLoadContext.of(this.plugin, this.plugin, defaultButtonValue.getFile(), configuration).at(path + "buttons." + key + ".").withButtonDefaults(ButtonDefaults.from(defaultButtonValue)), key);
                     switchCaseButtons.add(new SwitchCaseButton(key, button));
                 } catch (InventoryException exception) {
                     Logger.error(exception);

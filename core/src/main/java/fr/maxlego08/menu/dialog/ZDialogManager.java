@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.config.Loader;
@@ -239,7 +240,7 @@ public class ZDialogManager implements DialogService, Listener {
     private AbstractDialogInventory parse(Plugin plugin, File file, Class<? extends DialogInventory> dialogClass) throws InventoryException {
         YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
         Loader<AbstractDialogInventory> loader = new DialogLoader(this.menuPlugin, this);
-        return loader.load(configuration, "", file, dialogClass, plugin);
+        return loader.load(ZLoadContext.of(this.menuPlugin, plugin, file, configuration));
     }
 
     @Override

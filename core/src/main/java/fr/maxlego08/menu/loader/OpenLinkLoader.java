@@ -2,11 +2,13 @@ package fr.maxlego08.menu.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.option.OpenLink;
 import fr.maxlego08.menu.zcore.utils.ZOpenLink;
 import net.kyori.adventure.text.event.ClickEvent.Action;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
@@ -21,7 +23,9 @@ public class OpenLinkLoader implements Loader<OpenLink> {
     }
 
     @Override
-    public OpenLink load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
+    public OpenLink load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
 
         Action action = Action.valueOf(configuration.getString(path + "action", "OPEN_URL").toUpperCase(Locale.ROOT));
         String link = configuration.getString(path + "link");

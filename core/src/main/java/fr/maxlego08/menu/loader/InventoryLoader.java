@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.loader;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.registry.Registries;
@@ -38,6 +39,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.plugin.Plugin;
+import fr.maxlego08.menu.api.config.load.LoadContext;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
@@ -47,16 +51,27 @@ import java.util.*;
 public class InventoryLoader extends ZUtils implements Loader<Menu> {
 
     private final ZMenuPlugin plugin;
+    private final @Nullable Class<?> menuClass;
 
     public InventoryLoader(ZMenuPlugin plugin) {
+        this(plugin, null);
+    }
+
+    /**
+     * @param menuClass the class to build, a {@link ZInventory} subclass with zMenu's constructor, or {@code null} for the
+     *                  container type's own class
+     */
+    public InventoryLoader(ZMenuPlugin plugin, @Nullable Class<?> menuClass) {
         super();
         this.plugin = plugin;
+        this.menuClass = menuClass;
     }
 
     @Override
-    public Menu load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
-
-        File file = (File) objects[0];
+    public Menu load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
+        File file = context.file();
         var nameObject = configuration.get("name", configuration.get("title"));
         String name = "";
 
@@ -96,9 +111,8 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
         if (!matrix.isEmpty()) size = this.getInventorySizeByMatrix(configuration.getStringList("matrix"));
 
         List<Button> buttons = new ArrayList<>();
-        Loader<Button> loader = new ZButtonLoader(this.plugin, file, size, matrix);
-
         List<ActionPattern> actionPatterns = this.loadActionPatterns(configuration);
+        Loader<Button> loader = new ZButtonLoader(this.plugin, file, size, matrix, actionPatterns);
 
         Loader<MenuItem> menuItemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
 
@@ -107,7 +121,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
         if (section != null) {
             for (String buttonPath : section.getKeys(false)) {
                 try {
-                    buttons.add(loader.load(configuration, "items." + buttonPath + ".", buttonPath, actionPatterns));
+                    buttons.add(loader.load(context.at("items." + buttonPath + ".")));
                 } catch (Exception exception) {
                     if (Configuration.enableDebug) {
                         Logger.info("Error while loading button " + buttonPath + " in " + file.getAbsolutePath() + ": " + exception.getMessage(), Logger.LogType.ERROR);
@@ -120,17 +134,12 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
             }
         }
 
-        Plugin pluginOwner;
-        if (objects.length >= 3 && objects[2] instanceof Plugin) {
-            pluginOwner = (Plugin) objects[2];
-        } else {
-            pluginOwner = this.plugin;
-        }
+        Plugin pluginOwner = context.owner();
 
         String fileName = this.getFileNameWithoutExtension(file);
 
         ContainerInventorySetter inventory;
-        if (!((objects[1]) instanceof Class<?> rawClass)) {
+        if (!(this.menuClass instanceof Class<?> rawClass)) {
             inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
         } else {
             if (rawClass == ZInventory.class) {
@@ -221,7 +230,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
         try {
             String loadString = configuration.contains("fillItem") ? "fillItem" : configuration.contains("fill-item") ? "fill-item" : null;
             if (loadString != null) {
-                inventory.setFillItemStack(menuItemStackLoader.load(configuration, loadString + ".", file));
+                inventory.setFillItemStack(menuItemStackLoader.load(ZLoadContext.of(this.plugin, this.plugin, file, configuration).at(loadString + ".")));
                 inventory.setFillItemUseCache(configuration.getBoolean(loadString + ".use-cache",
                         configuration.getBoolean(loadString + ".useCache", true)));
             }
@@ -281,7 +290,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
         try {
             String loadString = configuration.contains("openWithItem") ? "openWithItem" : configuration.contains("open-with-item") ? "open-with-item" : null;
             if (loadString != null) {
-                MenuItem loadedItem = menuItemStackLoader.load(configuration, loadString + ".item.", file);
+                MenuItem loadedItem = menuItemStackLoader.load(ZLoadContext.of(this.plugin, this.plugin, file, configuration).at(loadString + ".item."));
 
                 List<String> actionStrings = configuration.getStringList(loadString + ".actions");
                 List<Action> actions = new ArrayList<>(actionStrings.size());
@@ -317,7 +326,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
         if (loadString != null) {
             if (configuration.contains(loadString) && configuration.isConfigurationSection(loadString + ".")) {
                 Loader<Requirement> requirementLoader = new RequirementLoader(this.plugin);
-                inventory.setOpenRequirement(requirementLoader.load(configuration, loadString + ".", file));
+                inventory.setOpenRequirement(requirementLoader.load(ZLoadContext.of(this.plugin, this.plugin, file, configuration).at(loadString + ".")));
             }
         }
     }
@@ -335,7 +344,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
             }
             if (titleAnimationLoader.isPresent()) {
                 TitleAnimationLoader animationLoader = titleAnimationLoader.get();
-                TitleAnimation titleAnimation = animationLoader.load(configuration, titleAnimationPath, file);
+                TitleAnimation titleAnimation = animationLoader.load(ZLoadContext.of(this.plugin, this.plugin, file, configuration).at(titleAnimationPath));
                 inventory.setTitleAnimation(titleAnimation);
             } else {
                 Logger.info("The title animation of " + file.getName() + " was ignored: no title animation provider " + (pluginName == null ? "is registered" : "named '" + pluginName + "' is registered (is PacketEvents installed?)") + ".", Logger.LogType.WARNING);

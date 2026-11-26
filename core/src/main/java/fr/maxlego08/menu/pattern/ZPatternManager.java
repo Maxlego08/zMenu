@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.pattern;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.config.Loader;
@@ -127,13 +128,13 @@ public class ZPatternManager implements PatternManager {
     @Nullable
     private Pattern parsePattern(@NotNull File file) throws InventoryException {
         Loader<Pattern> loader = new PatternLoader(this.plugin);
-        return loader.load(YamlConfiguration.loadConfiguration(file), "", file);
+        return loader.load(ZLoadContext.of(this.plugin, this.plugin, file, YamlConfiguration.loadConfiguration(file)));
     }
 
     @Nullable
     private ActionPattern parseActionPattern(@NotNull File file) throws InventoryException {
         Loader<ActionPattern> loader = new ActionPatternLoader(this.plugin);
-        return loader.load(YamlConfiguration.loadConfiguration(file), "", file);
+        return loader.load(ZLoadContext.of(this.plugin, this.plugin, file, YamlConfiguration.loadConfiguration(file)));
     }
 
     private boolean inFolder(File file, String folderName) {

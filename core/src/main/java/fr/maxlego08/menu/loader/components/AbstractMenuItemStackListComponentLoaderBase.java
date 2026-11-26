@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.loader.components;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.item.MenuItemStackConversion;
@@ -33,7 +34,7 @@ public abstract class AbstractMenuItemStackListComponentLoaderBase extends ItemC
             Map<String, Object> itemMap = (Map<String, Object>) rawMap;
             YamlConfiguration yamlConfiguration = new YamlConfiguration();
             yamlConfiguration.createSection("item", itemMap);
-            MenuItem menuItemStack = menuItemStackLoader.load(yamlConfiguration, "item.", file);
+            MenuItem menuItemStack = menuItemStackLoader.load(ZLoadContext.of(this.plugin, this.plugin, file, yamlConfiguration).at("item."));
             if (menuItemStack != null) {
                 itemStacks.add(menuItemStack);
             }
@@ -46,7 +47,7 @@ public abstract class AbstractMenuItemStackListComponentLoaderBase extends ItemC
         MenuItemStackLoader menuItemStackLoader = new MenuItemStackLoader(this.plugin.getInventoryManager());
         YamlConfiguration yamlConfiguration = new YamlConfiguration();
         yamlConfiguration.createSection("item", itemMap);
-        return menuItemStackLoader.load(yamlConfiguration, "item.", file);
+        return menuItemStackLoader.load(ZLoadContext.of(this.plugin, this.plugin, file, yamlConfiguration).at("item."));
     }
 
     /**

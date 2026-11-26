@@ -1,4 +1,6 @@
 package fr.maxlego08.menu.hooks.bedrock.loader;
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.menu.MenuOption;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.MenuPlugin;
@@ -30,8 +32,10 @@ public class BedrockLoader implements Loader<AbstractBedrockInventory<?,?,?>> {
     }
 
     @Override
-    public AbstractBedrockInventory<?,?,?> load(YamlConfiguration configuration, String path, Object... objects) throws InventoryException {
-        File file = (File) objects[0];
+    public AbstractBedrockInventory<?,?,?> load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
+        File file = context.file();
 
         String title = configuration.getString("name", "");
 

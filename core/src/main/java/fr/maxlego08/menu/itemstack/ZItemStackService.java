@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.itemstack;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.button.Button;
@@ -39,7 +40,7 @@ public class ZItemStackService extends ZUtils implements ItemStackService {
 
     @Override
     public MenuItem load(YamlConfiguration configuration, String path, File file) {
-        return new MenuItemStackLoader(this.plugin.getInventoryManager()).load(configuration, path, file);
+        return new MenuItemStackLoader(this.plugin.getInventoryManager()).load(ZLoadContext.of(this.plugin, this.plugin, file, configuration).at(path));
     }
 
     @Override

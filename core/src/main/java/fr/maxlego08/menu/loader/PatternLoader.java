@@ -3,6 +3,7 @@ package fr.maxlego08.menu.loader;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryButtonException;
 import fr.maxlego08.menu.api.exception.InventoryException;
@@ -13,6 +14,7 @@ import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
@@ -29,9 +31,11 @@ public class PatternLoader extends ZUtils implements Loader<Pattern> {
     }
 
     @Override
-    public Pattern load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
+    public Pattern load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
 
-        File file = (File) objects[0];
+        File file = context.file();
         String name = configuration.getString("name");
         boolean enableMultiPage = configuration.getBoolean("enableMultiPage", configuration.getBoolean("enable-multi-page", false));
 
@@ -63,7 +67,7 @@ public class PatternLoader extends ZUtils implements Loader<Pattern> {
 
         if (section != null) {
             for (String buttonPath : section.getKeys(false)) {
-                buttons.add(loader.load(configuration, "items." + buttonPath + ".", buttonPath));
+                buttons.add(loader.load(context.at("items." + buttonPath + ".")));
             }
         } else {
             if (Configuration.enableDebug) {

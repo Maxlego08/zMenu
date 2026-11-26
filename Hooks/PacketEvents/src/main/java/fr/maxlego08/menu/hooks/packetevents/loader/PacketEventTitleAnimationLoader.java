@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.hooks.packetevents.loader;
 
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimationLoader;
@@ -15,7 +16,7 @@ public class PacketEventTitleAnimationLoader extends TitleAnimationLoader {
     }
 
     @Override
-    public TitleAnimation load(@NotNull YamlConfiguration configuration, @NotNull String path, Object... objects) throws InventoryException {
-        return new PacketTitleAnimation(super.loadSettings(configuration, path));
+    public TitleAnimation load(@NotNull LoadContext context) throws InventoryException {
+        return new PacketTitleAnimation(super.loadSettings(context.configuration(), context.path()));
     }
 }

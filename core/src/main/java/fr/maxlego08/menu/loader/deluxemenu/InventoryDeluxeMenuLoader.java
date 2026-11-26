@@ -1,5 +1,8 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.command.CommandManager;
@@ -26,16 +29,26 @@ import java.util.*;
 public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Loader<Menu> {
 
     private final ZMenuPlugin plugin;
+    private final @Nullable Class<?> menuClass;
 
     public InventoryDeluxeMenuLoader(ZMenuPlugin plugin) {
+        this(plugin, null);
+    }
+
+    /**
+     * @param menuClass the class to build, as {@link fr.maxlego08.menu.loader.InventoryLoader#InventoryLoader(ZMenuPlugin, Class)}
+     */
+    public InventoryDeluxeMenuLoader(ZMenuPlugin plugin, @Nullable Class<?> menuClass) {
         super(new ArrayList<>());
         this.plugin = plugin;
+        this.menuClass = menuClass;
     }
 
     @Override
-    public Menu load(@NonNull YamlConfiguration configuration, @NonNull String path, Object... objects) throws InventoryException {
-
-        File file = (File) objects[0];
+    public Menu load(@NotNull LoadContext context) throws InventoryException {
+        YamlConfiguration configuration = context.configuration();
+        String path = context.path();
+        File file = context.file();
         String name = this.loadTitle(configuration);
 
         InventoryType inventoryType;
@@ -59,7 +72,7 @@ public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements
         if (section != null) {
             for (String buttonPath : section.getKeys(false)) {
                 try {
-                    buttons.add(loader.load(configuration, "items." + buttonPath + ".", buttonPath));
+                    buttons.add(loader.load(context.at("items." + buttonPath + ".")));
                 } catch (Exception exception) {
                     Logger.info(exception.getMessage(), Logger.LogType.ERROR);
                 }
@@ -100,17 +113,12 @@ public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements
             buttons.add(lastButton);
         }
 
-        Plugin pluginOwner;
-        if (objects.length >= 3 && objects[2] instanceof Plugin) {
-            pluginOwner = (Plugin) objects[2];
-        } else {
-            pluginOwner = this.plugin;
-        }
+        Plugin pluginOwner = context.owner();
 
         String fileName = this.getFileNameWithoutExtension(file);
 
         ContainerInventorySetter inventory;
-        if (!((objects[1]) instanceof Class<?> rawClass)) {
+        if (!(this.menuClass instanceof Class<?> rawClass)) {
             inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
         } else {
             if (rawClass == ZInventory.class) {

@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
@@ -78,10 +79,10 @@ public class DeluxeMenusConverter {
             return Result.failure(name, List.of(), "this is not a DeluxeMenus menu");
         }
 
-        InventoryDeluxeMenuLoader loader = new InventoryDeluxeMenuLoader(this.plugin);
+        InventoryDeluxeMenuLoader loader = new InventoryDeluxeMenuLoader(this.plugin, ZInventory.class);
         YamlConfiguration converted = new YamlConfiguration();
         try {
-            Menu inventory = loader.load(configuration, "", source, ZInventory.class, this.plugin);
+            Menu inventory = loader.load(ZLoadContext.of(this.plugin, this.plugin, source, configuration));
             inventory.serialize(converted);
         } catch (InventoryException | UnsupportedOperationException exception) {
             return Result.failure(name, loader.getWarnings(), exception.getMessage());

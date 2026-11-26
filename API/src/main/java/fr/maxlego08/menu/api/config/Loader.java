@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.api.config;
 
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -13,15 +13,13 @@ import org.jetbrains.annotations.NotNull;
 public interface Loader<T> {
 
     /**
-     * Loads an object from a YAML configuration.
+     * Loads an object from one section of a file.
      *
-     * @param configuration The YAML configuration to load the object from.
-     * @param path The path within the configuration to locate the object.
-     * @param objects Additional parameters that might be needed for loading.
+     * @param context the section, with the file, its owner, the menu being loaded and its button defaults
      * @return The loaded object.
      * @throws InventoryException If there is an error while loading the object.
      */
-    T load(@NotNull YamlConfiguration configuration, @NotNull String path, Object... objects) throws InventoryException;
+    T load(@NotNull LoadContext context) throws InventoryException;
 
     /**
      * Writes an object into a configuration section, in the same format {@link #load} reads.
