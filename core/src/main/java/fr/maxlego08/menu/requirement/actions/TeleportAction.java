@@ -3,7 +3,7 @@ package fr.maxlego08.menu.requirement.actions;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.loader.actions.TeleportLoader;
 import org.bukkit.Location;
@@ -35,7 +35,7 @@ public class TeleportAction extends Action {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         this.plugin.getScheduler().runAtEntity(player, w -> this.plugin.getScheduler().teleportAsync(player, this.location));
     }
 }

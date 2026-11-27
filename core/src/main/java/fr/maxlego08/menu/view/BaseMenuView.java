@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.inventory;
+package fr.maxlego08.menu.view;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
@@ -6,11 +6,13 @@ import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.menu.MenuListener;
-import fr.maxlego08.menu.api.menu.engine.BaseInventory;
-import fr.maxlego08.menu.api.menu.engine.InventoryResult;
-import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.view.InventoryResult;
+import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.view.CloseReason;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.ViewState;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -30,13 +32,13 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
-public abstract class VInventory extends ZUtils implements Cloneable, BaseInventory {
+public abstract class BaseMenuView extends ZUtils implements MenuView {
 
-    protected int id;
     protected MenuPlugin plugin;
-    protected final Map<Integer, ItemButton> items = new HashMap<>();
-    protected final Map<Integer, ItemButton> playerInventoryItems = new HashMap<>();
+    protected final Map<Integer, PlacedItem> items = new HashMap<>();
+    protected final Map<Integer, PlacedItem> playerInventoryItems = new HashMap<>();
     protected Player player;
     protected int page;
     protected Location openLocation;
@@ -45,17 +47,38 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
     protected Component title;
     protected boolean disableClick = true;
     protected boolean disablePlayerInventoryClick = true;
-    protected boolean isClickLimiterEnabled = true;
-    private TitleAnimation titleAnimation;
-    private PlayerTitleAnimation playerTitleAnimation;
-    private ClearInvType clearInvType = ClearInvType.DEFAULT;
+    private volatile PlayerTitleAnimation playerTitleAnimation;
 
-    private boolean isClose = false;
-    private boolean frozen = false;
+    private final AtomicReference<ViewState> state = new AtomicReference<>(ViewState.OPENING);
+    private volatile boolean frozen = false;
 
     @Override
-    public boolean isClose() {
-        return this.isClose;
+    public @NotNull ViewState state() {
+        return this.state.get();
+    }
+
+    /**
+     * Marks the view as shown to the player.
+     */
+    protected void markOpen() {
+        this.state.compareAndSet(ViewState.OPENING, ViewState.OPEN);
+    }
+
+    @Override
+    public final boolean close(@NotNull CloseReason reason) {
+        if (this.state.getAndSet(ViewState.CLOSED) == ViewState.CLOSED) return false;
+        PlayerTitleAnimation titleAnimation = this.playerTitleAnimation;
+        if (titleAnimation != null) titleAnimation.stop();
+        this.onClosed(reason);
+        return true;
+    }
+
+    /**
+     * Called once, when the view closes, whatever closed it.
+     *
+     * @param reason why the view closes
+     */
+    protected void onClosed(@NotNull CloseReason reason) {
     }
 
     @Override
@@ -71,15 +94,6 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
      */
     public void setFrozen(boolean frozen) {
         this.frozen = frozen;
-    }
-
-    public int getId() {
-        return this.id;
-    }
-
-    public VInventory setId(int id) {
-        this.id = id;
-        return this;
     }
 
     /**
@@ -109,22 +123,22 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
     }
 
     @Override
-    public ItemButton addItem(int slot, ItemStack itemStack) {
+    public PlacedItem addItem(int slot, ItemStack itemStack) {
         return this.addItem(false, slot, itemStack, true);
     }
 
     @Override
-    public ItemButton addItem(boolean inPlayerInventory, int slot, ItemStack itemStack) {
+    public PlacedItem addItem(boolean inPlayerInventory, int slot, ItemStack itemStack) {
         return this.addItem(inPlayerInventory, slot, itemStack, true);
     }
 
     @Override
-    public ItemButton addItem(int slot, ItemStack itemStack, boolean enableAntiDupe) {
+    public PlacedItem addItem(int slot, ItemStack itemStack, boolean enableAntiDupe) {
         return this.addItem(false, slot, itemStack, enableAntiDupe);
     }
 
     @Override
-    public ItemButton addItem(boolean inPlayerInventory, int slot, ItemStack itemStack, boolean enableAntiDupe) {
+    public PlacedItem addItem(boolean inPlayerInventory, int slot, ItemStack itemStack, boolean enableAntiDupe) {
 
         this.createDefaultInventory();
 
@@ -140,7 +154,7 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
             displayStack = this.plugin.getDupeManager().protectItem(displayStack);
         }
 
-        ItemButton button = new ItemButton(itemStack, slot, inPlayerInventory, this);
+        PlacedItem button = new PlacedItem(itemStack, slot, inPlayerInventory, this);
 
         boolean needCancel = false;
         for (MenuListener inventoryListener : this.plugin.getInventoryManager().getInventoryListeners()) {
@@ -168,9 +182,9 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
      */
     public void updateItem(boolean inPlayerInventory, int slot, @NotNull ItemStack itemStack, boolean enableAntiDupe) {
 
-        if (this.isClose) return;
+        if (this.isClosed()) return;
 
-        ItemButton button = (inPlayerInventory ? this.playerInventoryItems : this.items).get(slot);
+        PlacedItem button = (inPlayerInventory ? this.playerInventoryItems : this.items).get(slot);
         if (button == null) return;
 
         ItemStack displayStack = itemStack.clone();
@@ -214,17 +228,17 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
     }
 
     @Override
-    public @NonNull Map<Integer, ItemButton> getItems() {
+    public @NonNull Map<Integer, PlacedItem> getItems() {
         return this.items;
     }
 
     @Nullable
-    public ItemButton getItem(int slot) {
+    public PlacedItem getItem(int slot) {
         return this.items.get(slot);
     }
 
     @Override
-    public @NonNull Map<Integer, ItemButton> getPlayerInventoryItems() {
+    public @NonNull Map<Integer, PlacedItem> getPlayerInventoryItems() {
         return this.playerInventoryItems;
     }
 
@@ -281,21 +295,6 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
 
     public abstract InventoryResult openInventory(@NotNull MenuPlugin main, @NotNull MenuOpenRequest request) throws InventoryOpenException;
 
-    protected void onPreClose(InventoryCloseEvent event, MenuPlugin plugin, Player player) {
-        this.isClose = true;
-        if (this.playerTitleAnimation != null){
-            this.playerTitleAnimation.stop();
-        }
-        this.onClose(event, plugin, player);
-    }
-
-    protected void onClose(InventoryCloseEvent event, MenuPlugin plugin, Player player) {
-    }
-
-    protected void onInventorySwitch(InventoryCloseEvent event, Player player, VInventory newInventoryEngine) {
-        this.onPreClose(event, this.plugin, player);
-    }
-
     protected void onDrag(InventoryDragEvent event, MenuPlugin plugin, Player player) {
     }
 
@@ -305,16 +304,6 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
 
     public void setPlugin(MenuPlugin plugin) {
         this.plugin = plugin;
-    }
-
-    @Override
-    protected VInventory clone() {
-        try {
-            return this.getClass().newInstance();
-        } catch (InstantiationException | IllegalAccessException e) {
-            Logger.error(e);
-        }
-        return null;
     }
 
     public void postOpen(@NotNull MenuPlugin plugin, @NotNull MenuOpenRequest request) {
@@ -346,34 +335,18 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
     }
 
     @Override
-    public void setTitleAnimation(TitleAnimation animation){
-        this.titleAnimation = animation;
+    public @Nullable TitleAnimation getTitleAnimation() {
+        return null;
     }
 
     @Override
-    public TitleAnimation getTitleAnimation(){
-        return this.titleAnimation;
-    }
-
-    @Override
-    public void setClearInvType(ClearInvType clearInvType) {
-        if (clearInvType == null) return;
-        this.clearInvType = clearInvType;
-    }
-
-    @Override
-    public ClearInvType getClearInvType() {
-        return this.clearInvType;
-    }
-
-    @Override
-    public void setClickLimiterEnabled(boolean enabled) {
-        this.isClickLimiterEnabled = enabled;
+    public @NotNull ClearInvType getClearInvType() {
+        return ClearInvType.DEFAULT;
     }
 
     @Override
     public boolean isClickLimiterEnabled() {
-        return this.isClickLimiterEnabled;
+        return true;
     }
 
     public void onInventoryClick(InventoryClickEvent event, MenuPlugin plugin, Player player) {

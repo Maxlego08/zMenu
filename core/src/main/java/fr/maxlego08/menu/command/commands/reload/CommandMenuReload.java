@@ -45,7 +45,7 @@ public class CommandMenuReload extends SubCommand<ZMenuPlugin> {
         this.plugin.warnChangedFeatures();
         if (this.plugin.getInventoryHotReload() != null) this.plugin.getInventoryHotReload().update();
 
-        this.plugin.getVInventoryManager().close();
+        this.plugin.getMenuViewListener().close();
         PatternManager patternManager = this.plugin.getPatternManager();
         patternManager.loadActionsPatterns();
         patternManager.loadPatterns();

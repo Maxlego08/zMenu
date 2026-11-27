@@ -1,26 +1,24 @@
-package fr.maxlego08.menu.inventory;
+package fr.maxlego08.menu.view;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import fr.maxlego08.menu.ZCommandManager;
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.inventory.VInvManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.InventoryResult;
-import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.view.CloseReason;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.InventoryResult;
+import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.exception.InventoryAlreadyExistException;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
-import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.listener.ListenerAdapter;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Bukkit;
@@ -42,97 +40,22 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.function.Predicate;
 
-public class VInventoryManager extends ListenerAdapter implements VInvManager {
+public class MenuViewListener extends ListenerAdapter {
 
-    private final Map<Integer, Map<InventoryType, VInventory>> inventories = new HashMap<>();
     private final ZMenuPlugin plugin;
     private final Map<UUID, Long> cooldownClick = new HashMap<>();
     private static final int OUTSIDE_RAW_SLOT = -999;
     private final Cache<String, Long> clickErrorLastLog = CacheBuilder.newBuilder().maximumSize(500).build();
 
 
-    public VInventoryManager(ZMenuPlugin plugin) {
+    public MenuViewListener(ZMenuPlugin plugin) {
         super();
         this.plugin = plugin;
     }
 
-    public void registerInventory(EnumInventory enumInventory, VInventory inventory) {
-        this.registerInventory(enumInventory.getId(), InventoryType.CHEST, inventory);
-    }
-
-    public void registerInventory(int id, InventoryType type, VInventory inventory) {
-        Map<InventoryType, VInventory> typeMap = this.inventories.computeIfAbsent(id, k -> new EnumMap<>(InventoryType.class));
-        if (typeMap.containsKey(type)) {
-            throw new InventoryAlreadyExistException("Inventory with id " + inventory.getId() + " already exist !");
-        }
-        typeMap.put(type, inventory);
-    }
-
-    @Override
-    public @NotNull OpenResult createInventory(@NotNull EnumInventory enumInventory, @NotNull MenuOpenRequest request) {
-        return this.createInventory(enumInventory.getId(), request);
-    }
-
-    /**
-     * Opens a request in a new view: the registered view is cloned, so every open menu has its own one.
-     */
-    @Override
-    public @NotNull OpenResult createInventory(int id, @NotNull MenuOpenRequest request) {
-        Player player = request.player();
-        InventoryType type = request.menu() instanceof ContainerMenu containerInventory ? containerInventory.getType() : InventoryType.CHEST;
-
-        Optional<VInventory> optional = this.getInventoryOrDefault(id, type);
-        VInventory clonedInventory = optional.map(VInventory::clone).orElse(null);
-        if (clonedInventory == null) {
-            message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", id);
-            return OpenResult.FAILED;
-        }
-
-        clonedInventory.setId(id);
-        try {
-
-            this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryPreOpen(player, clonedInventory, request));
-
-            InventoryResult result = clonedInventory.preOpenInventory(this.plugin, request);
-            switch (result) {
-                case SUCCESS -> {
-                    this.plugin.getScheduler().runAtEntity(player, wrappedTask -> {
-                        clonedInventory.postOpen(this.plugin, request);
-
-                        Inventory spigotInventory = clonedInventory.getInventory();
-                        player.openInventory(spigotInventory);
-
-                        clonedInventory.onPostOpen(this.plugin, request);
-
-                        this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryPostOpen(player, clonedInventory));
-                    });
-                    return OpenResult.OPENED;
-                }
-                case SUCCESS_ASYNC -> {
-                    clonedInventory.postOpen(this.plugin, request);
-                    return OpenResult.OPENING;
-                }
-                case PERMISSION -> {
-                    return OpenResult.DENIED;
-                }
-                case ERROR -> {
-                    message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", id);
-                    return OpenResult.FAILED;
-                }
-                default -> {
-                    return OpenResult.FAILED;
-                }
-            }
-        } catch (InventoryOpenException exception) {
-            message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", id);
-            Logger.error(exception);
-            return OpenResult.FAILED;
-        }
-    }
-
     @Override
     protected void onInventoryOpen(InventoryOpenEvent event, Player player) {
-        if (event.getInventory().getHolder() instanceof VInventory inventory) {
+        if (event.getInventory().getHolder() instanceof BaseMenuView inventory) {
             inventory.setOpenLocation(player.getLocation().clone());
         }
     }
@@ -155,7 +78,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
 
         InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
 
-        if (holder instanceof VInventory inventory) {
+        if (holder instanceof BaseMenuView inventory) {
 
             if (inventory.isFrozen()) {
                 event.setCancelled(true);
@@ -172,7 +95,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
         }
     }
 
-    private void handleClick(boolean inPlayerInventory, Player player, VInventory inventory, InventoryClickEvent event) {
+    private void handleClick(boolean inPlayerInventory, Player player, BaseMenuView inventory, InventoryClickEvent event) {
 
         if (this.hasMovedTooFar(player, inventory)) {
             event.setCancelled(true);
@@ -188,7 +111,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
 
         this.cooldownClick.put(player.getUniqueId(), System.currentTimeMillis() +Configuration.cooldownClickMilliseconds);
 
-        ItemButton button = (inPlayerInventory ? inventory.getPlayerInventoryItems() : inventory.getItems()).getOrDefault(event.getSlot(), null);
+        PlacedItem button = (inPlayerInventory ? inventory.getPlayerInventoryItems() : inventory.getItems()).getOrDefault(event.getSlot(), null);
         if (button != null) {
 
             this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onButtonClick(player, button));
@@ -223,9 +146,9 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
      * <p>The first failure for a given button is logged with its stack trace, later ones inside the
      * cooldown window are dropped, so a repeated failure cannot flood the console or the disk.</p>
      */
-    private void logClickError(Player player, VInventory inventory, int slot, Exception exception) {
+    private void logClickError(Player player, BaseMenuView inventory, int slot, Exception exception) {
 
-        String key = inventory.getClass().getName() + '#' + inventory.getId() + '@' + slot;
+        String key = inventory.getClass().getName() + '#' + (inventory.getMenuInventory() == null ? "" : inventory.getMenuInventory().key().asString()) + '@' + slot;
         long now = System.currentTimeMillis();
         long cooldown = Configuration.clickErrorLogCooldownSeconds * 1000L;
 
@@ -247,34 +170,38 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
 
     @Override
     protected void onInventoryClose(InventoryCloseEvent event, Player player) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof BaseMenuView oldView)) return;
         if (player.isDead()) {
-            if (event.getView().getTopInventory().getHolder() instanceof InventoryDefault inventoryDefault) {
-                inventoryDefault.stopScheduledTasks();
-                this.plugin.getInventoryManager().session(player).clearIfShowing(inventoryDefault);
-            }
+            this.closeView(player, oldView, CloseReason.DEATH);
             return;
         }
-        InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (holder instanceof InventoryDefault oldInventoryEngine) {
-            this.plugin.getScheduler().runAtEntityLater(player, () -> {
-                Inventory newTop = player.getOpenInventory().getTopInventory();
-                InventoryHolder newHolder = newTop == null ? null : newTop.getHolder();
-                if (newHolder instanceof InventoryDefault newInventoryEngine) {
-                    this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventorySwitch(player, oldInventoryEngine, newInventoryEngine));
-                    oldInventoryEngine.onInventorySwitch(event, player, newInventoryEngine);
-                } else {
-                    this.plugin.getInventoryManager().session(player).clearIfShowing(oldInventoryEngine);
-                    this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryClose(player, oldInventoryEngine));
-                    oldInventoryEngine.onPreClose(event, this.plugin, player);
-                }
-            }, 1);
-        }
+        this.plugin.getScheduler().runAtEntityLater(player, () -> {
+            Inventory newTop = player.getOpenInventory().getTopInventory();
+            InventoryHolder newHolder = newTop == null ? null : newTop.getHolder();
+            if (newHolder instanceof MenuView newView) {
+                this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventorySwitch(player, oldView, newView));
+                oldView.close(CloseReason.SWITCH);
+            } else {
+                this.closeView(player, oldView, CloseReason.CLOSED);
+            }
+        }, 1);
+    }
+
+    /**
+     * Closes a view the player leaves the menus from: their session is emptied, the listeners told, then the view
+     * closed. Does nothing for a view already closed.
+     */
+    private void closeView(Player player, BaseMenuView view, CloseReason reason) {
+        if (view.isClosed()) return;
+        this.plugin.getInventoryManager().session(player).clearIfShowing(view);
+        this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryClose(player, view));
+        view.close(reason);
     }
 
     @Override
     protected void onInventoryDrag(InventoryDragEvent event, Player player) {
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (holder instanceof VInventory inventory) {
+        if (holder instanceof BaseMenuView inventory) {
             event.setCancelled(true);
             if (inventory.isFrozen()) return;
             inventory.onDrag(event, this.plugin, player);
@@ -284,7 +211,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     @Override
     public void onPickUp(EntityPickupItemEvent event, Player player) {
         InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-        if (holder instanceof InventoryEngine inventoryEngine) {
+        if (holder instanceof MenuView inventoryEngine) {
             if (inventoryEngine.getMenuInventory() instanceof ContainerMenu containerInventory && (containerInventory.shouldCancelItemPickup() || containerInventory.clearInventory())) {
                 event.setCancelled(true);
             }
@@ -294,8 +221,8 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     @Override
     protected void onDeath(PlayerDeathEvent event, Player player) {
         InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-        if (holder instanceof VInventory vInventory) {
-            if (vInventory instanceof InventoryDefault inventoryDefault) {
+        if (holder instanceof BaseMenuView vInventory) {
+            if (vInventory instanceof ContainerMenuView inventoryDefault) {
                 if (inventoryDefault.getMenuInventory() instanceof ContainerMenu containerInventory && containerInventory.clearInventory() && containerInventory.getClearInvType() == ClearInvType.DEFAULT) {
                     InventoriesPlayer inventoriesPlayer = this.plugin.getInventoriesPlayer();
                     Optional<InventoryPlayer> playerInventory = inventoriesPlayer.getPlayerInventory(player.getUniqueId());
@@ -334,6 +261,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
                     }
                 }
             }
+            this.closeView(player, vInventory, CloseReason.DEATH);
         }
     }
 
@@ -351,7 +279,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     protected void onDamage(EntityDamageEvent event, Player player) {
         if (!Configuration.closeInventoryOnDamage) return;
 
-        if (player.getOpenInventory().getTopInventory().getHolder() instanceof VInventory) {
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseMenuView) {
             this.closeGhostInventory(player);
         }
     }
@@ -361,7 +289,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
      */
     private void checkDistance(Player player) {
         if (!Configuration.closeInventoryOnMove) return;
-        if (player.getOpenInventory().getTopInventory().getHolder() instanceof VInventory inventory && this.hasMovedTooFar(player, inventory)) {
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseMenuView inventory && this.hasMovedTooFar(player, inventory)) {
             this.closeGhostInventory(player);
         }
     }
@@ -370,7 +298,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
      * @return true if the player is further than max-move-distance from where the inventory was opened.
      * Returns false when no opening location was captured, so a menu is never closed by mistake.
      */
-    private boolean hasMovedTooFar(Player player, VInventory inventory) {
+    private boolean hasMovedTooFar(Player player, BaseMenuView inventory) {
         if (!Configuration.closeInventoryOnMove) return false;
 
         Location openLocation = inventory.getOpenLocation();
@@ -387,32 +315,11 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
         this.plugin.getScheduler().runAtEntity(player, task -> player.closeInventory());
     }
 
-    /**
-     * @param id - Inventory I'd
-     * @return Optional - Allows returning the inventory in an optional
-     */
-    private Optional<VInventory> getInventory(int id) {
-        Map<InventoryType, VInventory> typeMap = this.inventories.get(id);
-        return typeMap == null ? Optional.empty() : Optional.ofNullable(typeMap.get(InventoryType.CHEST));
-    }
-
-    private Optional<VInventory> getInventoryOrDefault(int id, @NotNull InventoryType type) {
-        Map<InventoryType, VInventory> typeMap = this.inventories.get(id);
-        if (typeMap == null) {
-            return Optional.empty();
-        }
-        VInventory inventory = typeMap.get(type);
-        if (inventory == null) {
-            inventory = typeMap.get(InventoryType.CHEST);
-        }
-        return Optional.ofNullable(inventory);
-    }
-
     public void close() {
-        this.close(v -> !v.isClose());
+        this.close(v -> !v.isClosed());
     }
 
-    public void close(Predicate<VInventory> predicate) {
+    public void close(Predicate<MenuView> predicate) {
         if (!this.plugin.isEnabled()) {
             Bukkit.getOnlinePlayers().forEach(player -> this.needClose(player, predicate));
             return;
@@ -420,11 +327,11 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
         Bukkit.getOnlinePlayers().forEach(player -> this.plugin.getScheduler().runAtEntity(player, task -> this.needClose(player, predicate)));
     }
 
-    private void needClose(Player player, Predicate<VInventory> predicate) {
+    private void needClose(Player player, Predicate<MenuView> predicate) {
         var inventory = player.getOpenInventory().getTopInventory();
         if (inventory != null && inventory.getHolder() != null) {
             InventoryHolder holder = inventory.getHolder();
-            if (holder instanceof VInventory vInventory && predicate.test(vInventory)) {
+            if (holder instanceof BaseMenuView vInventory && predicate.test(vInventory)) {
                 if (player.isOnline()) {
                     player.closeInventory();
                 }
@@ -445,8 +352,8 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     @Override
     protected void onQuit(PlayerQuitEvent event, Player player) {
         Inventory topInventory = player.getOpenInventory().getTopInventory();
-        if (topInventory != null && topInventory.getHolder() instanceof VInventory vInventory) {
-            vInventory.onPreClose(null, this.plugin, player);
+        if (topInventory != null && topInventory.getHolder() instanceof BaseMenuView view) {
+            this.closeView(player, view, CloseReason.QUIT);
         }
         this.cooldownClick.remove(player.getUniqueId());
         this.plugin.getInventoryManager().removeSession(player.getUniqueId());

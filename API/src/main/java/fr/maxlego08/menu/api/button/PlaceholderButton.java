@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
@@ -77,7 +77,7 @@ public abstract class PlaceholderButton extends PermissibleButton {
      */
     @Override
     @Contract(pure = true)
-    public boolean checkPermission(@NotNull Player player, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public boolean checkPermission(@NotNull Player player, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
         // First check if player has permission
         if (!super.checkPermission(player, inventoryEngine, placeholders)) {
             return false;

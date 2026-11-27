@@ -4,7 +4,7 @@ import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
@@ -59,7 +59,7 @@ public class MenuNavigationTest extends MenuRuntimeTestBase {
 
         this.open(player, filled);
 
-        InventoryDefault view = view(player);
+        MenuView view = view(player);
         assertSame(filled, view.getMenuInventory());
         assertEquals("Filled title", PlainTextComponentSerializer.plainText().serialize(player.getOpenInventory().title()));
         assertEquals(9, top(player).getSize());
@@ -199,7 +199,7 @@ public class MenuNavigationTest extends MenuRuntimeTestBase {
 
         this.open(player, locked);
 
-        assertFalse(holder(player) instanceof InventoryDefault, "the menu is not opened");
+        assertFalse(holder(player) instanceof MenuView, "the menu is not opened");
         assertTrue(messages(player).stream().anyMatch(message -> message.contains("runtime denied")));
     }
 
@@ -209,12 +209,12 @@ public class MenuNavigationTest extends MenuRuntimeTestBase {
         this.open(player, this.main);
         this.click(player, 0);
         this.click(player, 17);
-        InventoryDefault before = view(player);
+        MenuView before = view(player);
 
         this.manager.reopen(player);
         this.ticks(2L);
 
-        InventoryDefault after = view(player);
+        MenuView after = view(player);
         assertNotSame(before, after, "a refresh builds a new view");
         assertSame(this.shop, after.getMenuInventory());
         assertEquals(2, after.getPage());

@@ -2,7 +2,7 @@ package fr.maxlego08.menu.dialog.action;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.dialog.button.DialogButton;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.dialog.option.ZDialogAction;
@@ -24,7 +24,7 @@ public class ZStaticOpenUrlDialogAction implements ZDialogAction {
     }
 
     @Override
-    public DialogAction build(@NotNull List<@NotNull DialogInput> inputs, @NotNull Player player, @NotNull MenuPlugin plugin, @NotNull InventoryEngine inventoryEngine, @Nullable DialogButton<?> button, @NotNull Placeholders placeholders) {
+    public DialogAction build(@NotNull List<@NotNull DialogInput> inputs, @NotNull Player player, @NotNull MenuPlugin plugin, @NotNull MenuView inventoryEngine, @Nullable DialogButton<?> button, @NotNull Placeholders placeholders) {
         return DialogAction.staticAction(ClickEvent.openUrl(this.url.render(placeholders.values(), player)));
     }
 }

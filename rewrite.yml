@@ -332,9 +332,25 @@ recipeList:
       oldFullyQualifiedTypeName: fr.maxlego08.menu.api.animation.TitleAnimationSettings
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.animation.title.TitleAnimationSettings
       ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.engine.InventoryEngine
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.view.MenuView
+      ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.engine.BaseInventory
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.view.MenuView
+      ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.engine.AnvilInventoryEngine
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.view.AnvilMenuView
+      ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.engine.ItemButton
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.view.PlacedItem
+      ignoreDefinition: false
   - org.openrewrite.java.ChangePackage:
       oldPackageName: fr.maxlego08.menu.api.engine
-      newPackageName: fr.maxlego08.menu.api.menu.engine
+      newPackageName: fr.maxlego08.menu.api.menu.view
       recursive: false
   - org.openrewrite.java.ChangePackage:
       oldPackageName: fr.maxlego08.menu.api.inventory.dialog

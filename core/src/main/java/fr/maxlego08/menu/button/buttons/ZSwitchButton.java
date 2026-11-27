@@ -2,7 +2,7 @@ package fr.maxlego08.menu.button.buttons;
 
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.type.SwitchButton;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.option.SwitchCaseButton;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.Placeholder;
@@ -51,7 +51,7 @@ public class ZSwitchButton extends SwitchButton {
     }
 
     @Override
-    public Button getDisplayButton(InventoryEngine inventoryEngine, Player player) {
+    public Button getDisplayButton(MenuView inventoryEngine, Player player) {
 
         if (this.buttons.isEmpty()) return super.getDisplayButton(inventoryEngine, player);
 

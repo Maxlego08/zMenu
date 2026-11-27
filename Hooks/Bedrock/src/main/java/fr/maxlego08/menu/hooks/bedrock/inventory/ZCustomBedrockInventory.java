@@ -3,7 +3,7 @@ package fr.maxlego08.menu.hooks.bedrock.inventory;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.bedrock.button.input.BedrockInputButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.MetaUpdater;
@@ -29,7 +29,7 @@ public class ZCustomBedrockInventory extends AbstractBedrockInventory<CustomForm
     }
 
     @Override
-    public CustomForm.Builder buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull InventoryEngine inventoryEngine) {
+    public CustomForm.Builder buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull MenuView inventoryEngine) {
         Placeholders placeholders = this.createPlaceholders(player);
         CustomForm.Builder builder = CustomForm.builder()
                 .title(this.getLegacyTitle(player, inventoryEngine, placeholders));

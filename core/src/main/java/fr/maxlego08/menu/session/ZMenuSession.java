@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.session;
 
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.menu.session.MenuSession;
 import org.jetbrains.annotations.NotNull;
@@ -41,7 +41,7 @@ public class ZMenuSession implements MenuSession {
     }
 
     @Override
-    public @NotNull Optional<InventoryEngine> currentView() {
+    public @NotNull Optional<MenuView> currentView() {
         return Optional.ofNullable(this.snapshot.view());
     }
 
@@ -64,7 +64,7 @@ public class ZMenuSession implements MenuSession {
      * @param maxPage its number of pages
      * @param history the menus before it
      */
-    public synchronized void opened(@NotNull Menu menu, @Nullable InventoryEngine view, int page, int maxPage, @NotNull MenuHistory history) {
+    public synchronized void opened(@NotNull Menu menu, @Nullable MenuView view, int page, int maxPage, @NotNull MenuHistory history) {
         this.snapshot = new Snapshot(menu, view, Math.max(1, page), Math.max(1, maxPage), history);
     }
 
@@ -82,7 +82,7 @@ public class ZMenuSession implements MenuSession {
      * @param view the view that closed
      * @return true when the session was cleared
      */
-    public synchronized boolean clearIfShowing(@NotNull InventoryEngine view) {
+    public synchronized boolean clearIfShowing(@NotNull MenuView view) {
         if (this.snapshot.view() != view) return false;
         this.snapshot = EMPTY;
         return true;
@@ -100,6 +100,6 @@ public class ZMenuSession implements MenuSession {
         this.snapshot = new Snapshot(menu, current.view(), current.page(), current.maxPage(), current.history().replace(oldMenu, newMenu));
     }
 
-    private record Snapshot(@Nullable Menu menu, @Nullable InventoryEngine view, int page, int maxPage, @NotNull MenuHistory history) {
+    private record Snapshot(@Nullable Menu menu, @Nullable MenuView view, int page, int maxPage, @NotNull MenuHistory history) {
     }
 }

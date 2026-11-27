@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.requirement.actions;
 
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
@@ -40,7 +40,7 @@ public class SetItemAction extends ActionHelper {
 
 
     @Override
-    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
         ItemStack itemStack = this.menuItemStack.build(player);
 
 
@@ -50,14 +50,14 @@ public class SetItemAction extends ActionHelper {
 
         for (int slot : this.slots) {
             if (this.inPlayerInventory) {
-                Map<Integer, ItemButton> playerInventoryItems = inventoryEngine.getPlayerInventoryItems();
+                Map<Integer, PlacedItem> playerInventoryItems = inventoryEngine.getPlayerInventoryItems();
                 if (playerInventoryItems.containsKey(slot)) {
                     playerInventoryItems.get(slot).updateDisplayItem(itemStack);
                 } else {
                     inventoryEngine.addItem(true, slot, itemStack, this.dupeProtection);
                 }
             } else {
-                Map<Integer, ItemButton> items = inventoryEngine.getItems();
+                Map<Integer, PlacedItem> items = inventoryEngine.getItems();
                 if (items.containsKey(slot)) {
                     items.get(slot).updateDisplayItem(itemStack);
                 } else {

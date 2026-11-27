@@ -15,7 +15,7 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
+import fr.maxlego08.menu.view.ContainerMenuView;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
@@ -137,7 +137,7 @@ public final class YamlCommandExecutor {
             this.plugin.getCommandManager().setPlayerArgument(finalTarget, name, value);
         });
 
-        InventoryDefault inventoryDefault = new InventoryDefault();
+        ContainerMenuView inventoryDefault = new ContainerMenuView();
         inventoryDefault.setPlugin(this.plugin);
 
         CommandExecution argumentExecutes = lastGiven == null ? null : lastGiven.executes();
@@ -164,7 +164,7 @@ public final class YamlCommandExecutor {
      * Runs the requirements, each running its {@code success} or {@code deny} actions without stopping the command, then
      * the actions.
      */
-    private void run(CommandExecution execution, Player target, InventoryDefault inventoryDefault, Placeholders placeholders) {
+    private void run(CommandExecution execution, Player target, ContainerMenuView inventoryDefault, Placeholders placeholders) {
         for (Requirement requirement : execution.requirements()) {
             requirement.execute(target, null, inventoryDefault, placeholders);
         }

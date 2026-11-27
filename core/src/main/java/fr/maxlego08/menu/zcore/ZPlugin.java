@@ -4,12 +4,11 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.exception.ListenerNullException;
-import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.maxlego08.menu.players.Data;
-import fr.maxlego08.menu.inventory.VInventory;
-import fr.maxlego08.menu.inventory.VInventoryManager;
+import fr.maxlego08.menu.view.MenuOpener;
+import fr.maxlego08.menu.view.MenuViewListener;
 import fr.maxlego08.menu.listener.ListenerAdapter;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.logger.Logger.LogType;
@@ -37,7 +36,8 @@ import java.util.List;
 public abstract class ZPlugin extends JavaPlugin {
     private final List<ListenerAdapter> listenerAdapters = new ArrayList<>();
     private final List<String> failedHooks = new ArrayList<>();
-    protected VInventoryManager vinventoryManager;
+    protected MenuViewListener menuViewListener;
+    protected MenuOpener menuOpener;
     private long enableTime;
     private Gson gson;
     private Persist persist;
@@ -112,8 +112,8 @@ public abstract class ZPlugin extends JavaPlugin {
     /**
      * @return the inventoryManager
      */
-    public VInventoryManager getVInventoryManager() {
-        return this.vinventoryManager;
+    public MenuViewListener getMenuViewListener() {
+        return this.menuViewListener;
     }
 
     /**
@@ -178,13 +178,10 @@ public abstract class ZPlugin extends JavaPlugin {
     }
 
     /**
-     * Register Inventory
-     *
-     * @param inventory  Inventory key
-     * @param vInventory VInventory
+     * @return what opens the views of chest-like menus
      */
-    protected void registerInventory(EnumInventory inventory, VInventory vInventory) {
-        this.vinventoryManager.registerInventory(inventory, vInventory);
+    public MenuOpener getMenuOpener() {
+        return this.menuOpener;
     }
 
     /**

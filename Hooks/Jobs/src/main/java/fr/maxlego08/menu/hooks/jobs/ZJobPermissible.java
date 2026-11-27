@@ -4,7 +4,7 @@ import com.gamingmesh.jobs.Jobs;
 import com.gamingmesh.jobs.container.Job;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.type.JobPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
@@ -27,7 +27,7 @@ public class ZJobPermissible extends JobPermissible {
     }
 
     @Override
-    public boolean hasPermission(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    public boolean hasPermission(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         Job job = Jobs.getJob(TextService.render(this.jobName, placeholders, player));
         if (job == null) {
             Logger.info("Job " + TextService.source(this.jobName) + " was not found !", Logger.LogType.ERROR);

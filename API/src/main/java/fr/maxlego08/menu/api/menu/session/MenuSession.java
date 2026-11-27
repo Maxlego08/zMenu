@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.menu.session;
 
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -42,7 +42,7 @@ public interface MenuSession {
      * @return the open chest view, when the current menu is a chest menu
      */
     @Contract(pure = true)
-    @NotNull Optional<InventoryEngine> currentView();
+    @NotNull Optional<MenuView> currentView();
 
     /**
      * @return the page of the current menu, 1 when no menu is open

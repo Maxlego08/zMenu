@@ -2,7 +2,7 @@ package fr.maxlego08.menu.requirement.permissible;
 
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.item.ItemSource;
 import fr.maxlego08.menu.api.requirement.type.RulePermissible;
 import fr.maxlego08.menu.api.rule.Rule;
@@ -38,7 +38,7 @@ public class ZRulePermissible extends RulePermissible {
     }
 
     @Override
-    public boolean hasPermission(@NonNull Player player, Button button, @NonNull InventoryEngine inventoryEngine, @NonNull Placeholders placeholders) {
+    public boolean hasPermission(@NonNull Player player, Button button, @NonNull MenuView inventoryEngine, @NonNull Placeholders placeholders) {
         if (this.itemSource == ItemSource.INVENTORY) {
             return this.checkInventory(player);
         }

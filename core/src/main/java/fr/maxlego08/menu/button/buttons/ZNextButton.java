@@ -2,7 +2,7 @@ package fr.maxlego08.menu.button.buttons;
 
 import fr.maxlego08.menu.api.button.type.NextButton;
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -27,7 +27,7 @@ public class ZNextButton extends NextButton {
     }
 
     @Override
-    public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull InventoryEngine inventory, int slot, @NonNull Placeholders placeholders) {
+    public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull MenuView inventory, int slot, @NonNull Placeholders placeholders) {
         super.onClick(player, event, inventory, slot, placeholders);
         int page = this.targetPage(event, inventory);
         if (page != inventory.getPage()) {
@@ -40,7 +40,7 @@ public class ZNextButton extends NextButton {
      * @param inventory the view
      * @return the page this button opens; the current page to do nothing
      */
-    protected int targetPage(@NonNull InventoryClickEvent event, @NonNull InventoryEngine inventory) {
+    protected int targetPage(@NonNull InventoryClickEvent event, @NonNull MenuView inventory) {
         if (inventory.getPage() >= inventory.getMaxPage()) return inventory.getPage();
         return event.isLeftClick() ? inventory.getPage() + 1 : inventory.getMaxPage();
     }
@@ -51,7 +51,7 @@ public class ZNextButton extends NextButton {
     }
 
     @Override
-    public boolean checkPermission(@NonNull Player player, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    public boolean checkPermission(@NonNull Player player, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         return inventory.getPage() < inventory.getMaxPage();
     }
 

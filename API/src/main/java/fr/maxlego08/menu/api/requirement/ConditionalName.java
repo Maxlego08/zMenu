@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.requirement;
 
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
@@ -70,7 +70,7 @@ public record ConditionalName(@NotNull String name,@NotNull List<Permissible> pe
      * @return true if the player has permission to access the menu, and false
      * otherwise.
      */
-    public boolean hasPermission(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine,@NotNull Placeholders placeholders) {
+    public boolean hasPermission(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine,@NotNull Placeholders placeholders) {
         for (Permissible permissible : this.permissibles) {
             if (!permissible.hasPermission(player, button, inventoryEngine, placeholders)) {
                 return false;

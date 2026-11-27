@@ -10,7 +10,7 @@ import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.key.Key;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.toast.ToastType;
 import fr.robie.minimessageflow.Template;
@@ -42,7 +42,7 @@ public class ToastAction extends Action {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventoryEngine, @NonNull Placeholders placeholders) {
+    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventoryEngine, @NonNull Placeholders placeholders) {
 
         String finalMaterial = TextService.render(this.material, placeholders, player);
         String finalModelParsed = TextService.render(this.modelId, placeholders, player);

@@ -11,8 +11,9 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.menu.MenuAttribute;
 import fr.maxlego08.menu.api.menu.MenuOption;
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.InventoryResult;
+import fr.maxlego08.menu.api.menu.view.CloseReason;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
@@ -28,7 +29,6 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.ZUtils;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.key.Key;
@@ -172,7 +172,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
-    public String getName(@NotNull Player player, InventoryEngine inventoryEngine, Placeholders placeholders) {
+    public String getName(@NotNull Player player, MenuView inventoryEngine, Placeholders placeholders) {
         ConditionalName selected = null;
         for (ConditionalName conditionalName : this.conditionalNames) {
             if ((selected == null || conditionalName.priority() > selected.priority()) && conditionalName.hasPermission(player, null, inventoryEngine, placeholders)) {
@@ -186,7 +186,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
-    public @NotNull Template getNameTemplate(@NotNull Player player, InventoryEngine inventoryEngine, Placeholders placeholders) {
+    public @NotNull Template getNameTemplate(@NotNull Player player, MenuView inventoryEngine, Placeholders placeholders) {
         return this.nameTemplates.computeIfAbsent(this.getName(player, inventoryEngine, placeholders), name -> TextService.get().flow().compile(name));
     }
 
@@ -375,7 +375,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
-    public @NotNull InventoryResult openInventory(@NotNull Player player, @NotNull InventoryEngine view) {
+    public @NotNull InventoryResult openInventory(@NotNull Player player, @NotNull MenuView view) {
         if (this.openRequirement != null && !this.openRequirement.execute(player, null, view, new Placeholders())) {
             return InventoryResult.PERMISSION;
         }
@@ -383,7 +383,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         InventoriesPlayer inventoriesPlayer = view.getPlugin().getInventoriesPlayer();
         InventoryHolder holder = player.getOpenInventory().getTopInventory() == null ? null : player.getOpenInventory().getTopInventory().getHolder();
 
-        if (holder instanceof InventoryDefault previous) {
+        if (holder instanceof MenuView previous) {
             this.clearPlayerInventoryButtons(player, previous);
             if (previous.getMenuInventory() instanceof ContainerMenu previousMenu && previousMenu.clearInventory() && !this.clearInventory) {
                 inventoriesPlayer.giveInventory(player);
@@ -401,35 +401,31 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
-    public void postOpenInventory(@NotNull Player player, @NotNull InventoryEngine view) {
+    public void postOpenInventory(@NotNull Player player, @NotNull MenuView view) {
     }
 
     @Override
-    public void closeInventory(@NotNull Player player, @NotNull InventoryEngine view) {
-        MenuPlugin menuPlugin = view.getPlugin();
-        menuPlugin.getScheduler().runAtEntityLater(player, task -> {
-            InventoryHolder newHolder = player.getOpenInventory().getTopInventory() == null ? null : player.getOpenInventory().getTopInventory().getHolder();
-            boolean switched = newHolder instanceof InventoryDefault;
-            if (!switched) {
-                List<ItemStack> sessionItems = this.clearInventory && this.clearInvType != ClearInvType.PACKET_EVENT ? this.collectSessionItems(player, view) : Collections.emptyList();
-                this.clearPlayerInventoryButtons(player, view);
-                if (this.clearInventory) {
-                    this.clearInvType.getOnInventoryClose().accept(menuPlugin.getInventoriesPlayer(), player);
-                    this.restoreSessionItems(player, sessionItems);
-                }
+    public void closeInventory(@NotNull Player player, @NotNull MenuView view, @NotNull CloseReason reason) {
+        if (reason == CloseReason.CLOSED) {
+            List<ItemStack> sessionItems = this.clearInventory && this.clearInvType != ClearInvType.PACKET_EVENT ? this.collectSessionItems(player, view) : Collections.emptyList();
+            this.clearPlayerInventoryButtons(player, view);
+            if (this.clearInventory) {
+                this.clearInvType.getOnInventoryClose().accept(view.getPlugin().getInventoriesPlayer(), player);
+                this.restoreSessionItems(player, sessionItems);
             }
-            this.runActions(this.closeActions, player, view, action -> !switched || !Configuration.skipCloseActionsOnInventorySwitch.contains(action.getType()));
-        }, 1);
+        }
+        boolean switched = reason == CloseReason.SWITCH;
+        this.runActions(this.closeActions, player, view, action -> !switched || !Configuration.skipCloseActionsOnInventorySwitch.contains(action.getType()));
     }
 
-    private void runActions(List<Action> actions, Player player, InventoryEngine view, java.util.function.Predicate<Action> filter) {
+    private void runActions(List<Action> actions, Player player, MenuView view, java.util.function.Predicate<Action> filter) {
         Placeholders placeholders = new Placeholders();
         for (Action action : actions) {
             if (filter.test(action) && action.preExecuteChain(player, null, view, placeholders) == ActionResult.STOP) break;
         }
     }
 
-    private void clearPlayerInventoryButtons(Player player, InventoryEngine view) {
+    private void clearPlayerInventoryButtons(Player player, MenuView view) {
         for (Button button : view.getButtons()) {
             if (!button.isPlayerInventory()) continue;
             for (int slot : button.getSlots()) {
@@ -438,7 +434,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         }
     }
 
-    private List<ItemStack> collectSessionItems(Player player, InventoryEngine view) {
+    private List<ItemStack> collectSessionItems(Player player, MenuView view) {
         Set<Integer> buttonSlots = new HashSet<>(view.getPlayerInventoryItems().keySet());
         for (Button button : view.getButtons()) {
             if (button.isPlayerInventory()) buttonSlots.addAll(button.getSlots());

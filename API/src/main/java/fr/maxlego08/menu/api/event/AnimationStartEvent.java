@@ -2,7 +2,7 @@ package fr.maxlego08.menu.api.event;
 
 import fr.maxlego08.menu.api.animation.slot.Animation;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -16,12 +16,12 @@ import org.jetbrains.annotations.NotNull;
 public class AnimationStartEvent extends CancelledMenuEvent {
 
     private final Player player;
-    private final InventoryEngine inventory;
+    private final MenuView inventory;
     private final Animation animation;
     private final AnimationPlayback playback;
     private boolean freeze;
 
-    public AnimationStartEvent(@NotNull Player player, @NotNull InventoryEngine inventory,
+    public AnimationStartEvent(@NotNull Player player, @NotNull MenuView inventory,
                                @NotNull Animation animation, @NotNull AnimationPlayback playback, boolean freeze) {
         this.player = player;
         this.inventory = inventory;
@@ -38,7 +38,7 @@ public class AnimationStartEvent extends CancelledMenuEvent {
 
     @Contract(pure = true)
     @NotNull
-    public InventoryEngine getInventory() {
+    public MenuView getInventory() {
         return this.inventory;
     }
 

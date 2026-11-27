@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -131,8 +131,8 @@ public abstract class MenuRuntimeTestBase {
         return top == null ? null : top.getHolder();
     }
 
-    protected static InventoryDefault view(PlayerMock player) {
-        return assertInstanceOf(InventoryDefault.class, holder(player), "a zMenu menu is open");
+    protected static MenuView view(PlayerMock player) {
+        return assertInstanceOf(MenuView.class, holder(player), "a zMenu menu is open");
     }
 
     protected static List<String> messages(PlayerMock player) {

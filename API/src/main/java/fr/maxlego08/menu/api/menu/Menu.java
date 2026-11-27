@@ -3,7 +3,7 @@ package fr.maxlego08.menu.api.menu;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.config.SectionSerializable;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
@@ -59,10 +59,10 @@ public interface Menu extends Keyed, SectionSerializable {
      *
      * @return The name of the inventory, translated to the player's language.
      */
-    String getName(@NotNull Player player, InventoryEngine inventoryEngine, Placeholders placeholders);
+    String getName(@NotNull Player player, MenuView inventoryEngine, Placeholders placeholders);
 
     /**
-     * The name shown to a player ({@link #getName(Player, InventoryEngine, Placeholders)}), compiled: rendered with the
+     * The name shown to a player ({@link #getName(Player, MenuView, Placeholders)}), compiled: rendered with the
      * menu's values for the player, font images already applied by the text engine. By default the name is compiled at
      * each call; zMenu's inventories compile each of their names once.
      *
@@ -71,7 +71,7 @@ public interface Menu extends Keyed, SectionSerializable {
      * @param placeholders    the menu's values, for a conditional name's requirements
      * @return the name, compiled
      */
-    default @NotNull Template getNameTemplate(@NotNull Player player, InventoryEngine inventoryEngine, Placeholders placeholders) {
+    default @NotNull Template getNameTemplate(@NotNull Player player, MenuView inventoryEngine, Placeholders placeholders) {
         return TextService.get().flow().compile(this.getName(player, inventoryEngine, placeholders));
     }
 

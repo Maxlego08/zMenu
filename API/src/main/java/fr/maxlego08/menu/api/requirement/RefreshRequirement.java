@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.requirement;
 
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -78,7 +78,7 @@ public interface RefreshRequirement {
      * @param placeholders The placeholders to use.
      * @return True if the requirement should refresh the item.
      */
-    boolean needRefresh(@NotNull Player player,@NotNull Button button,@NotNull InventoryEngine inventoryEngine,@NotNull Placeholders placeholders);
+    boolean needRefresh(@NotNull Player player,@NotNull Button button,@NotNull MenuView inventoryEngine,@NotNull Placeholders placeholders);
 
     /**
      * Checks if the requirement can be refreshed.
@@ -89,7 +89,7 @@ public interface RefreshRequirement {
      * @param placeholders The placeholders to use.
      * @return True if the requirement can be refreshed.
      */
-    boolean canRefresh(@NotNull Player player,@NotNull Button button,@NotNull InventoryEngine inventoryEngine,@NotNull Placeholders placeholders);
+    boolean canRefresh(@NotNull Player player,@NotNull Button button,@NotNull MenuView inventoryEngine,@NotNull Placeholders placeholders);
 
     /**
      * Writes this refresh requirement in the format the refresh requirement loader reads.

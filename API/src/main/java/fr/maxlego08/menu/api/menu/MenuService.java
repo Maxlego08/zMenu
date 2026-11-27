@@ -5,7 +5,7 @@ import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.animation.slot.AnimationManager;
 import fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader;
 import fr.maxlego08.menu.api.button.GenericPaginationButton;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
@@ -291,9 +291,9 @@ public interface MenuService extends Listener {
     /**
      * Retrieves a fake inventory for testing or simulation purposes.
      *
-     * @return An instance of {@link InventoryEngine} representing the fake inventory.
+     * @return An instance of {@link MenuView} representing the fake inventory.
      */
-    InventoryEngine getFakeInventory();
+    MenuView getFakeInventory();
 
     void registerInventoryListener(MenuListener inventoryListener);
 

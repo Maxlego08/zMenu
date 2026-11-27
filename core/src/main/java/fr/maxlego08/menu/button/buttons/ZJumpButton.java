@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.button.buttons;
 
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -27,12 +27,12 @@ public class ZJumpButton extends ZNextButton {
     }
 
     @Override
-    protected int targetPage(@NonNull InventoryClickEvent event, @NonNull InventoryEngine inventory) {
+    protected int targetPage(@NonNull InventoryClickEvent event, @NonNull MenuView inventory) {
         return this.page;
     }
 
     @Override
-    public boolean checkPermission(@NonNull Player player, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    public boolean checkPermission(@NonNull Player player, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         return this.page != inventory.getPage();
     }
 }

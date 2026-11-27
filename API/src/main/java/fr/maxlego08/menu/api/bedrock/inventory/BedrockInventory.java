@@ -2,7 +2,7 @@ package fr.maxlego08.menu.api.bedrock.inventory;
 
 import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.MetaUpdater;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface BedrockInventory<B extends FormBuilder<B, F, R>, F extends Form, R extends FormResponse> extends Menu {
-    B buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull InventoryEngine inventoryEngine);
+    B buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull MenuView inventoryEngine);
 
     InventoryReplacement getInventoryReplacement();
 

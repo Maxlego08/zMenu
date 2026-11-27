@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.command.commands.reload;
 
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.command.NameSuggestions;
 import fr.maxlego08.menu.api.menu.Menu;
@@ -8,7 +9,6 @@ import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
 import fr.robie.paperdispatch.command.SubCommand;
@@ -44,9 +44,9 @@ public class CommandMenuReloadInventory extends SubCommand<ZMenuPlugin> {
             }
 
             Menu inventory = optional.get();
-            this.plugin.getVInventoryManager().close(v -> {
-                InventoryDefault inventoryDefault = (InventoryDefault) v;
-                return !inventoryDefault.isClose() && inventoryDefault.getMenuInventory().equals(inventory);
+            this.plugin.getMenuViewListener().close(v -> {
+                MenuView inventoryDefault = (MenuView) v;
+                return !inventoryDefault.isClosed() && inventoryDefault.getMenuInventory().equals(inventory);
             });
             inventoryManager.reloadInventory(inventory);
             MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_INVENTORY_FILE, "%name%", inventoryName);
@@ -54,7 +54,7 @@ public class CommandMenuReloadInventory extends SubCommand<ZMenuPlugin> {
             return CommandResultType.SUCCESS;
         }
 
-        this.plugin.getVInventoryManager().close();
+        this.plugin.getMenuViewListener().close();
         inventoryManager.loadInventories();
         MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_INVENTORY, "%inventories%", inventoryManager.getInventories(this.plugin).size());
         return CommandResultType.SUCCESS;

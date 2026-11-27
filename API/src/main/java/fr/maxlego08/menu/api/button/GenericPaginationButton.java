@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.Pagination;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.Pagination;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -31,13 +31,13 @@ public abstract class GenericPaginationButton <T> extends GenericPaginateButton 
      */
     protected abstract void renderElement(
             @NotNull Player player,
-            @NotNull InventoryEngine inventory,
+            @NotNull MenuView inventory,
             int slot,
             @NotNull T element,
             @NotNull Placeholders placeholders);
 
     @Override
-    public final void onRender(@NotNull Player player, @NotNull InventoryEngine inventory) {
+    public final void onRender(@NotNull Player player, @NotNull MenuView inventory) {
         List<T> elements = this.getElements(player);
         Collection<Integer> slots = this.getSlots();
         int pageSize = slots.size();

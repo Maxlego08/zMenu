@@ -1,14 +1,13 @@
 package fr.maxlego08.menu.api.menu;
 
-import fr.maxlego08.menu.api.menu.engine.BaseInventory;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import org.bukkit.entity.Player;
 
 public interface MenuListener {
 
-    default boolean addItem(BaseInventory baseInventory, boolean inPlayerInventory, ItemButton itemButton, boolean enableAntiDupe){
+    default boolean addItem(MenuView baseInventory, boolean inPlayerInventory, PlacedItem itemButton, boolean enableAntiDupe){
         return false;
     }
 
@@ -18,27 +17,27 @@ public interface MenuListener {
      *
      * @return true if the listener displayed the item itself and the default placement must be skipped
      */
-    default boolean updateItem(BaseInventory baseInventory, boolean inPlayerInventory, ItemButton itemButton) {
+    default boolean updateItem(MenuView baseInventory, boolean inPlayerInventory, PlacedItem itemButton) {
         return false;
     }
 
-    default void onInventoryPreOpen(Player player, BaseInventory baseInventory, MenuOpenRequest request){
+    default void onInventoryPreOpen(Player player, MenuView baseInventory, MenuOpenRequest request){
 
     }
 
-    default void onInventoryPostOpen(Player player, BaseInventory baseInventory){
+    default void onInventoryPostOpen(Player player, MenuView baseInventory){
 
     }
 
-    default void onInventoryClose(Player player, BaseInventory baseInventory){
+    default void onInventoryClose(Player player, MenuView baseInventory){
 
     }
 
-    default void onButtonClick(Player player, ItemButton button){
+    default void onButtonClick(Player player, PlacedItem button){
 
     }
 
-    default void onInventorySwitch(Player player, InventoryEngine oldInventoryEngine, InventoryEngine newInventoryEngine) {
+    default void onInventorySwitch(Player player, MenuView oldInventoryEngine, MenuView newInventoryEngine) {
 
     }
 }

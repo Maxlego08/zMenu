@@ -2,8 +2,8 @@ package fr.maxlego08.menu.requirement.permissible;
 
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Permissible;
@@ -36,7 +36,7 @@ public class ZCheckInventoryPermissible extends Permissible {
     }
 
     @Override
-    public boolean hasPermission(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public boolean hasPermission(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
         ItemStack itemStackA;
         if (this.inSpigotInventory) {
             if (this.isInPlayerInventory) {
@@ -46,14 +46,14 @@ public class ZCheckInventoryPermissible extends Permissible {
                 itemStackA = spigotInventory.getItem(this.slot);
             }
         } else {
-            Map<Integer, ItemButton> items;
+            Map<Integer, PlacedItem> items;
             if (this.isInPlayerInventory) {
                 items = inventoryEngine.getPlayerInventoryItems();
             } else {
                 items = inventoryEngine.getItems();
             }
 
-            ItemButton itemButton = items.get(this.slot);
+            PlacedItem itemButton = items.get(this.slot);
             if (itemButton == null) {
                 return false;
             }

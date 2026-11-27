@@ -3,7 +3,7 @@ package fr.maxlego08.menu.requirement.actions;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.itemstack.ZBuildContext;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.item.ItemVerification;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -50,7 +50,7 @@ public class TakeItemAction extends Action {
     }
 
     @Override
-    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders
+    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders
     ) {
         if (this.menuItemStack == null) {
             this.debugLog("Menu item stack is null | player=%s", player.getName());

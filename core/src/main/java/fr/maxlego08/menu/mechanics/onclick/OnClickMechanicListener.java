@@ -3,7 +3,7 @@ package fr.maxlego08.menu.mechanics.onclick;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionResult;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import fr.maxlego08.menu.api.requirement.Requirement;
@@ -56,7 +56,7 @@ public class OnClickMechanicListener extends MechanicListener {
 
         if (isOnCooldown(itemId, player.getUniqueId(), mechanic.getCooldown())) return;
 
-        InventoryEngine inventory = this.plugin.getInventoryManager().getFakeInventory();
+        MenuView inventory = this.plugin.getInventoryManager().getFakeInventory();
         Placeholders placeholders = new Placeholders();
 
         for (Requirement requirement : mechanic.getClickRequirements()) {

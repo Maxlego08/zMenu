@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
@@ -85,7 +85,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @Override
-    public String getName(@NotNull Player player, InventoryEngine inventoryDefault, Placeholders placeholders) {
+    public String getName(@NotNull Player player, MenuView inventoryDefault, Placeholders placeholders) {
         ConditionalName chosen = this.chosenName(player, inventoryDefault, placeholders);
         TextTemplate text = chosen == null ? this.nameText
                 : this.conditionalTexts.computeIfAbsent(chosen, conditional -> TextService.get().flow().compileText(conditional.name()));
@@ -95,7 +95,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     /**
      * The conditional name of highest priority the player has, or null for the inventory's own name.
      */
-    private @Nullable ConditionalName chosenName(@NotNull Player player, InventoryEngine inventoryDefault, Placeholders placeholders) {
+    private @Nullable ConditionalName chosenName(@NotNull Player player, MenuView inventoryDefault, Placeholders placeholders) {
         if (!this.conditionalNames.isEmpty()) {
             Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(player, null, inventoryDefault, placeholders)).max(Comparator.comparingInt(ConditionalName::priority));
             if (optional.isPresent()) {
@@ -203,7 +203,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
         return placeholders;
     }
 
-    protected String getLegacyTitle(Player player, InventoryEngine inventoryEngine, Placeholders placeholders) {
+    protected String getLegacyTitle(Player player, MenuView inventoryEngine, Placeholders placeholders) {
         ConditionalName chosen = this.chosenName(player, inventoryEngine, placeholders);
         Template title = chosen == null ? this.name
                 : this.conditionalTemplates.computeIfAbsent(chosen, conditional -> TextService.get().flow().compile(conditional.name()));
@@ -259,7 +259,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @SuppressWarnings("unchecked")
-    protected <T extends Button> List<T> filterByViewRequirement(List<T> buttons, Player player, InventoryEngine inventoryEngine, Placeholders placeholders) {
+    protected <T extends Button> List<T> filterByViewRequirement(List<T> buttons, Player player, MenuView inventoryEngine, Placeholders placeholders) {
         List<T> visibleButtons = new ArrayList<>();
         for (T button : buttons) {
             Button masterParent = button.getMasterParentButton();
@@ -274,7 +274,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @SuppressWarnings("unchecked")
-    private <T extends Button> T getFirstVisibleButtonRecursive(T button, Player player, Placeholders placeholders, InventoryEngine inventoryEngine) {
+    private <T extends Button> T getFirstVisibleButtonRecursive(T button, Player player, Placeholders placeholders, MenuView inventoryEngine) {
         if (button.hasPermission()) {
             boolean hasPermission = button.checkPermission(player, inventoryEngine, placeholders);
             if (!hasPermission) {

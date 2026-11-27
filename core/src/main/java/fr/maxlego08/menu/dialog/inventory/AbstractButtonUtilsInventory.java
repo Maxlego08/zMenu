@@ -2,7 +2,7 @@ package fr.maxlego08.menu.dialog.inventory;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.dialog.button.DialogButton;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.dialog.DialogType;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -23,7 +23,7 @@ public abstract class AbstractButtonUtilsInventory extends AbstractDialogInvento
         super(plugin, name, fileName, externalTitle, dialogType);
     }
 
-    protected List<ActionButton> createActionButtons(List<DialogInput> inputs, List<ActionButtonRecord> actionButtonRecords, @NotNull MetaUpdater paperComponent, @NotNull Placeholders placeholders, @NotNull Player player, @NotNull InventoryEngine inventoryEngine, @Nullable DialogButton<?> button) {
+    protected List<ActionButton> createActionButtons(List<DialogInput> inputs, List<ActionButtonRecord> actionButtonRecords, @NotNull MetaUpdater paperComponent, @NotNull Placeholders placeholders, @NotNull Player player, @NotNull MenuView inventoryEngine, @Nullable DialogButton<?> button) {
         List<ActionButton> actionButtons = new ArrayList<>();
         for (ActionButtonRecord actionButtonRecord : actionButtonRecords) {
             ActionButton actionButton = this.createActionButton(actionButtonRecord, inputs, paperComponent, placeholders, player, inventoryEngine, button);
@@ -34,7 +34,7 @@ public abstract class AbstractButtonUtilsInventory extends AbstractDialogInvento
         return actionButtons;
     }
 
-    protected ActionButton createActionButton(ActionButtonRecord actionButtonRecord, List<DialogInput> inputs, @NotNull MetaUpdater paperComponent, @NotNull Placeholders placeholders, @NotNull Player player, @NotNull InventoryEngine inventoryEngine, @Nullable DialogButton<?> button) {
+    protected ActionButton createActionButton(ActionButtonRecord actionButtonRecord, List<DialogInput> inputs, @NotNull MetaUpdater paperComponent, @NotNull Placeholders placeholders, @NotNull Player player, @NotNull MenuView inventoryEngine, @Nullable DialogButton<?> button) {
         if (actionButtonRecord == null) {
             return null;
         }

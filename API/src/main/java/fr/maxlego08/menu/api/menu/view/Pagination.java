@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.menu.engine;
+package fr.maxlego08.menu.api.menu.view;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

@@ -18,7 +18,7 @@ import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.ZInventoryManager;
@@ -226,7 +226,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
                 return;
             }
 
-            InventoryEngine fakeInventory = this.inventoryManager.getFakeInventory();
+            MenuView fakeInventory = this.inventoryManager.getFakeInventory();
             FormBuilder formBuilder = bedrockInventory.buildForm(targetPlayer, this.metaUpdater, fakeInventory);
             Form form = this.withDefaultResultHandler(formBuilder, player, bedrockInventory);
 
@@ -255,7 +255,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
         builder.closedResultHandler((form) -> {
             this.activeBedrockInventory.remove(player.getUniqueId());
 
-            InventoryEngine fakeInventory = this.inventoryManager.getFakeInventory();
+            MenuView fakeInventory = this.inventoryManager.getFakeInventory();
             Placeholders closePlaceholders = new Placeholders();
             for (Action action : inventory.getCloseActions()) {
                 if (action.preExecuteChain(player, null, fakeInventory, closePlaceholders) == ActionResult.STOP) {
@@ -291,7 +291,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
 
     protected boolean checkRequirement(Requirement requirement, Player player) {
         if (requirement == null) return true;
-        InventoryEngine fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
+        MenuView fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
         Placeholders placeholder = new Placeholders();
         return requirement.execute(player, null, fakeInventory, placeholder);
     }

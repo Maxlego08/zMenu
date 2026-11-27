@@ -2,7 +2,7 @@ package fr.maxlego08.menu.api.requirement;
 
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
@@ -39,7 +39,7 @@ public abstract class Permissible {
      * @param placeholders    The placeholders that are currently active in the inventory.
      * @return True if the player has permission; otherwise, false.
      */
-    public abstract boolean hasPermission(@NotNull Player player, @Nullable Button button,@NotNull InventoryEngine inventoryEngine,@NotNull Placeholders placeholders);
+    public abstract boolean hasPermission(@NotNull Player player, @Nullable Button button,@NotNull MenuView inventoryEngine,@NotNull Placeholders placeholders);
 
     /**
      * Checks if the permissible is valid.

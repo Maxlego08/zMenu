@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.dialog.canvas;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -39,13 +39,13 @@ import java.util.regex.Pattern;
  * @param localResolved The texts holding one of the {@code local} placeholders, resolved in this context only.
  */
 public record CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasManager canvasManager, @NotNull Player player,
-                                  @NotNull InventoryEngine engine, @NotNull MetaUpdater metaUpdater,
+                                  @NotNull MenuView engine, @NotNull MetaUpdater metaUpdater,
                                   @NotNull Placeholders placeholders, @Nullable DialogInventory dialog, @NotNull Map<String, String> resolved,
                                   @NotNull Set<String> local, @NotNull Map<String, String> localResolved) {
 
     private static final Pattern PLACEHOLDER = Pattern.compile("%[^%\\s]+%");
 
-    public CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasManager canvasManager, @NotNull Player player, @NotNull InventoryEngine engine,
+    public CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasManager canvasManager, @NotNull Player player, @NotNull MenuView engine,
                                @NotNull MetaUpdater metaUpdater, @NotNull Placeholders placeholders, @Nullable DialogInventory dialog) {
         this(plugin, canvasManager, player, engine, metaUpdater, placeholders, dialog, new HashMap<>(), Set.of(), new HashMap<>());
     }

@@ -4,7 +4,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.type.ItemDragButton;
 import fr.maxlego08.menu.api.item.dupe.DupeManager;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.rule.Rule;
@@ -104,7 +104,7 @@ public class ZItemDragButton extends ItemDragButton {
     }
 
     @Override
-    public void onRender(Player player, InventoryEngine inventoryEngine) {
+    public void onRender(Player player, MenuView inventoryEngine) {
         if (inventoryEngine.getPage() == this.getPage() || this.isPermanent()) {
 
             int inventorySize = this.isPlayerInventory() ? 36 : inventoryEngine.getInventory().getSize();
@@ -123,7 +123,7 @@ public class ZItemDragButton extends ItemDragButton {
     }
 
     @Override
-    public void onInventoryClose(@NonNull Player player, @NonNull InventoryEngine inventory) {
+    public void onInventoryClose(@NonNull Player player, @NonNull MenuView inventory) {
         this.activeTasks.remove(player.getUniqueId());
         this.slots.forEach(slot -> {
             ItemStack itemStack = inventory.getInventory().getItem(slot);
@@ -146,7 +146,7 @@ public class ZItemDragButton extends ItemDragButton {
     }
 
     @Override
-    public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull InventoryEngine inventoryEngine, int slot, @NonNull Placeholders placeholders) {
+    public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull MenuView inventoryEngine, int slot, @NonNull Placeholders placeholders) {
 
         ItemStack clickedItem = event.getCurrentItem();
         ItemStack cursorItem = event.getCursor();
@@ -204,7 +204,7 @@ public class ZItemDragButton extends ItemDragButton {
         return (this.rule == null || this.rule.matches(new ZRuleContext(itemStack))) && (this.itemStackSimilar == null || this.itemStackSimilar.isSimilar(itemStack, this.checkItems.build(player)));
     }
 
-    protected void refreshInventory(@NotNull InventoryEngine inventoryEngine,@NotNull Player player,@NotNull Placeholders placeholders){
+    protected void refreshInventory(@NotNull MenuView inventoryEngine,@NotNull Player player,@NotNull Placeholders placeholders){
         this.scheduler.runAtLocationLater(player.getLocation(), () -> {
             for (Button button : inventoryEngine.getButtons()) {
                 if (button.isRefreshOnDrag())
@@ -216,7 +216,7 @@ public class ZItemDragButton extends ItemDragButton {
     /***
      * Credits Maxlego08
      * */
-    protected void errorItems(@NotNull InventoryEngine inventoryEngine,@NotNull Player player, int slot, @NonNull Placeholders placeholders){
+    protected void errorItems(@NotNull MenuView inventoryEngine,@NotNull Player player, int slot, @NonNull Placeholders placeholders){
         UUID playerUUID = player.getUniqueId();
         this.activeTasks.putIfAbsent(playerUUID, new HashMap<>()); // Initialiser la map pour ce joueur
         Map<Integer, Boolean> playerTasks = this.activeTasks.get(playerUUID);
@@ -235,7 +235,7 @@ public class ZItemDragButton extends ItemDragButton {
 
             try {
                 Inventory topInventory = player.getOpenInventory().getTopInventory();
-                if (topInventory.getHolder() instanceof InventoryEngine && topInventory.getHolder().equals(inventoryEngine)) {
+                if (topInventory.getHolder() instanceof MenuView && topInventory.getHolder().equals(inventoryEngine)) {
                     inventoryEngine.displayFinalButton(this, placeholders, slot);
                 }
             } finally {

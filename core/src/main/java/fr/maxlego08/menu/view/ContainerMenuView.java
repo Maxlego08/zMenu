@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.inventory.inventories;
+package fr.maxlego08.menu.view;
 
 import fr.maxlego08.menu.animation.compile.AnimationCompiler;
 import fr.maxlego08.menu.animation.compile.AnimationStep;
@@ -21,9 +21,12 @@ import fr.maxlego08.menu.api.event.AnimationStartEvent;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.InventoryResult;
-import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
+import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.view.CloseReason;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.InventoryResult;
+import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
@@ -36,7 +39,7 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.inventory.VInventory;
+import fr.maxlego08.menu.view.BaseMenuView;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
@@ -65,7 +68,7 @@ import java.util.function.Consumer;
 /**
  * @author Maxlego08
  */
-public class InventoryDefault extends VInventory implements InventoryEngine {
+public class ContainerMenuView extends BaseMenuView implements MenuView {
 
     private final Map<Integer, MenuTask> timers = new ConcurrentHashMap<>();
     private final Map<Integer, RenderedMeta> renderedMetas = new ConcurrentHashMap<>();
@@ -109,11 +112,6 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         this.perfDebug.end();
         if (result != InventoryResult.SUCCESS) {
             return result;
-        }
-
-        if (this.inventory instanceof ContainerMenu containerInventory) {
-            super.setClearInvType(containerInventory.getClearInvType());
-            super.setClickLimiterEnabled(containerInventory.isClickLimiterEnabled());
         }
 
         Collection<Pattern> patterns = this.inventory.getPatterns();
@@ -185,9 +183,6 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
                 }
                 this.perfDebug.end();
 
-
-                super.setTitleAnimation(containerInventory.getTitleAnimation());
-
                 // Display fill items
                 this.perfDebug.start("openInventory.fillItems");
                 FillItem fillItem = containerInventory.fillItem();
@@ -236,14 +231,32 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
     @Override
     public void postOpen(@NotNull MenuPlugin plugin, @NotNull MenuOpenRequest request) {
+        this.markOpen();
         this.inventory.postOpenInventory(request.player(), this);
     }
 
     @Override
-    protected void onClose(InventoryCloseEvent event, MenuPlugin plugin, Player player) {
+    protected void onClosed(@NotNull CloseReason reason) {
         this.stopScheduledTasks();
-        this.inventory.closeInventory(player, this);
+        Player player = this.getPlayer();
+        if (this.inventory == null || player == null) return;
+        this.inventory.closeInventory(player, this, reason);
         this.buttons.forEach(button -> button.onInventoryClose(player, this));
+    }
+
+    @Override
+    public @Nullable TitleAnimation getTitleAnimation() {
+        return this.inventory == null ? null : this.inventory.getTitleAnimation();
+    }
+
+    @Override
+    public @NotNull ClearInvType getClearInvType() {
+        return this.inventory == null ? ClearInvType.DEFAULT : this.inventory.getClearInvType();
+    }
+
+    @Override
+    public boolean isClickLimiterEnabled() {
+        return this.inventory == null || this.inventory.isClickLimiterEnabled();
     }
 
     public void stopScheduledTasks() {
@@ -404,7 +417,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             }
 
             this.perfDebug.start("addItem." + button.getName() + "[" + slot + "]");
-            ItemButton itemButton = this.addItem(button.isPlayerInventory(), slot, itemStack);
+            PlacedItem itemButton = this.addItem(button.isPlayerInventory(), slot, itemStack);
             this.perfDebug.end();
 
             this.buttonsByAnimationSlot.put(this.toAnimationSlot(button.isPlayerInventory(), slot), button);
@@ -453,7 +466,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
                 if (needRefresh || button.isUpdated()) {
                     long interval = refreshRequirement != null ? refreshRequirement.getUpdateInterval() : this.inventory.getUpdateInterval();
                     MenuTask timerTask = this.plugin.getScheduler().runAtEntityTimer(this.player, () -> {
-                        if (this.isClose()) {
+                        if (this.isClosed()) {
                             this.cancelTimers();
                             return;
                         }
@@ -535,7 +548,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
     @Override
     public void closeWithAnimation(@NotNull Runnable whenDone) {
-        if (this.isClose() || !(this.inventory instanceof ContainerMenu containerInventory)) {
+        if (this.isClosed() || !(this.inventory instanceof ContainerMenu containerInventory)) {
             whenDone.run();
             return;
         }
@@ -549,7 +562,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         this.stopAnimation();
 
         Runnable onEnd = () -> {
-            if (this.isClose()) return;
+            if (this.isClosed()) return;
             whenDone.run();
         };
 
@@ -649,7 +662,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
         running.timer = this.plugin.getScheduler().runAtEntityTimer(this.player, () -> {
 
-            if (this.isClose()) {
+            if (this.isClosed()) {
                 running.stop(false);
                 return;
             }
@@ -704,7 +717,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
          * Puts back whatever the animation is showing in a slot, over anything else written there.
          */
         private void redrawSlot(int slot) {
-            if (slot >= 0 && slot < this.drawnItems.length) InventoryDefault.this.setAnimationSlotItem(slot, this.drawnItems[slot]);
+            if (slot >= 0 && slot < this.drawnItems.length) ContainerMenuView.this.setAnimationSlotItem(slot, this.drawnItems[slot]);
         }
 
         /**
@@ -717,7 +730,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         private boolean isSlotAsDrawn(int slot) {
             if (slot < 0 || slot >= this.drawnItems.length) return true;
 
-            ItemStack current = InventoryDefault.this.getAnimationSlotItem(slot);
+            ItemStack current = ContainerMenuView.this.getAnimationSlotItem(slot);
             ItemStack expected = this.drawnItems[slot];
 
             if (current == null || current.getType().isAir()) return expected == null;
@@ -731,7 +744,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
          */
         private boolean replaceItemToReveal(int slot, ItemStack itemStack) {
             if (this.stopped.get() || slot < 0 || slot >= this.itemsToReveal.length) return false;
-            if (!InventoryDefault.this.slotsOwnedByAnimation.contains(slot)) return false;
+            if (!ContainerMenuView.this.slotsOwnedByAnimation.contains(slot)) return false;
 
             this.itemsToReveal[slot] = itemStack;
             return true;
@@ -747,7 +760,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
             int index = this.nextStepIndex.get();
             while (index < this.steps.size() && this.steps.get(index).time() <= elapsed) {
-                soundPlayed |= InventoryDefault.this.applyAnimationStep(this.steps.get(index), this.itemsToReveal, !soundPlayed);
+                soundPlayed |= ContainerMenuView.this.applyAnimationStep(this.steps.get(index), this.itemsToReveal, !soundPlayed);
                 index++;
             }
             this.nextStepIndex.set(index);
@@ -762,7 +775,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             if (this.stopped.get()) return;
 
             for (int index = this.nextStepIndex.getAndSet(this.steps.size()); index < this.steps.size(); index++) {
-                InventoryDefault.this.applyAnimationStep(this.steps.get(index), this.itemsToReveal, false);
+                ContainerMenuView.this.applyAnimationStep(this.steps.get(index), this.itemsToReveal, false);
             }
             this.stop(false);
         }
@@ -773,15 +786,15 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             if (this.timer != null) {
                 this.timer.cancel();
             }
-            if (InventoryDefault.this.runningAnimation == this) {
-                InventoryDefault.this.runningAnimation = null;
+            if (ContainerMenuView.this.runningAnimation == this) {
+                ContainerMenuView.this.runningAnimation = null;
             }
 
-            InventoryDefault.this.slotsOwnedByAnimation.clear();
-            InventoryDefault.this.setFrozen(false);
+            ContainerMenuView.this.slotsOwnedByAnimation.clear();
+            ContainerMenuView.this.setFrozen(false);
 
-            new AnimationEndEvent(InventoryDefault.this.player, InventoryDefault.this, this.animation, this.playback, completed).call();
-            InventoryDefault.this.runAnimationActions(this.endActions);
+            new AnimationEndEvent(ContainerMenuView.this.player, ContainerMenuView.this, this.animation, this.playback, completed).call();
+            ContainerMenuView.this.runAnimationActions(this.endActions);
 
             if (this.onEnd != null) this.onEnd.run();
         }
@@ -943,12 +956,12 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
          * @return milliseconds until the one after, or -1 when the cycle is over
          */
         private long showNextFrame() {
-            InventoryDefault menu = InventoryDefault.this;
+            ContainerMenuView menu = ContainerMenuView.this;
 
             List<Integer> owned = this.ownedSlots();
             if (owned.isEmpty()) return -1;
 
-            if (menu.isClose()) {
+            if (menu.isClosed()) {
                 this.releaseSlots(owned);
                 return -1;
             }
@@ -994,26 +1007,26 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
             List<Integer> owned = this.ownedSlots();
             for (int slot : owned) {
-                if (InventoryDefault.this.slotsOwnedByAnimation.contains(slot)) {
+                if (ContainerMenuView.this.slotsOwnedByAnimation.contains(slot)) {
                     this.paintedItem = null;
                     return;
                 }
             }
-            for (int slot : owned) InventoryDefault.this.setAnimationSlotItem(slot, lastFrame);
+            for (int slot : owned) ContainerMenuView.this.setAnimationSlotItem(slot, lastFrame);
         }
 
         private List<Integer> ownedSlots() {
             List<Integer> owned = new ArrayList<>(this.buttonSlots.size());
             for (int slot : this.buttonSlots) {
-                if (InventoryDefault.this.idleCycleBySlot.get(slot) == this) owned.add(slot);
+                if (ContainerMenuView.this.idleCycleBySlot.get(slot) == this) owned.add(slot);
             }
             return owned;
         }
 
         private void releaseSlots(List<Integer> owned) {
             for (int slot : owned) {
-                InventoryDefault.this.idleCycleBySlot.remove(slot, this);
-                InventoryDefault.this.idleTasksBySlot.remove(slot);
+                ContainerMenuView.this.idleCycleBySlot.remove(slot, this);
+                ContainerMenuView.this.idleTasksBySlot.remove(slot);
             }
         }
     }
@@ -1087,8 +1100,8 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     }
 
     @Override
-    public ItemButton addItem(boolean inPlayerInventory, int slot, ItemStack itemStack, boolean enableAntiDupe) {
-        ItemButton button = super.addItem(inPlayerInventory, slot, itemStack, enableAntiDupe);
+    public PlacedItem addItem(boolean inPlayerInventory, int slot, ItemStack itemStack, boolean enableAntiDupe) {
+        PlacedItem button = super.addItem(inPlayerInventory, slot, itemStack, enableAntiDupe);
         if (button == null || itemStack == null) return button;
 
         int animationSlot = this.toAnimationSlot(inPlayerInventory, slot);
@@ -1180,7 +1193,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             ItemStack[] lastBuiltAndProtected = this.lastBuiltAndProtectedBySource.get(source);
             if (lastBuiltAndProtected != null && lastBuiltAndProtected[0] == built) return lastBuiltAndProtected[1];
 
-            ItemStack protectedItem = InventoryDefault.this.plugin.getDupeManager().protectItem(built);
+            ItemStack protectedItem = ContainerMenuView.this.plugin.getDupeManager().protectItem(built);
             this.lastBuiltAndProtectedBySource.put(source, new ItemStack[]{built, protectedItem});
             return protectedItem;
         }

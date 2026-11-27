@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.menu.engine;
+package fr.maxlego08.menu.api.menu.view;
 
 import org.bukkit.GameMode;
 import org.bukkit.event.inventory.ClickType;
@@ -11,16 +11,16 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-public class ItemButton {
+public class PlacedItem {
 
     private final int slot;
     private ItemStack displayItem;
     private final Map<ClickType, Consumer<InventoryClickEvent>> onClickType = new HashMap<>();
     private final boolean inPlayerInventory;
-    private final BaseInventory baseInventory;
+    private final MenuView baseInventory;
     private Consumer<InventoryClickEvent> onClick;
 
-    public ItemButton(@NotNull ItemStack displayItem, int slot, boolean inPlayerInventory, @NotNull BaseInventory baseInventory) {
+    public PlacedItem(@NotNull ItemStack displayItem, int slot, boolean inPlayerInventory, @NotNull MenuView baseInventory) {
         this.displayItem = displayItem;
         this.slot = slot;
         this.inPlayerInventory = inPlayerInventory;
@@ -34,14 +34,14 @@ public class ItemButton {
 
     @Contract("_-> this")
     @NotNull
-    public ItemButton setClick(@NotNull Consumer<InventoryClickEvent> onClick) {
+    public PlacedItem setClick(@NotNull Consumer<InventoryClickEvent> onClick) {
         this.onClick = onClick;
         return this;
     }
 
     @Contract("_,_-> this")
     @NotNull
-    public ItemButton setClick(@NotNull ClickType clickType,@NotNull Consumer<InventoryClickEvent> onClick) {
+    public PlacedItem setClick(@NotNull ClickType clickType,@NotNull Consumer<InventoryClickEvent> onClick) {
         this.onClickType.put(clickType, onClick);
         return this;
     }
@@ -59,7 +59,7 @@ public class ItemButton {
      */
     @Contract("_-> this")
     @NotNull
-    public ItemButton setMiddleClick(@NotNull Consumer<InventoryClickEvent> onMiddleClick) {
+    public PlacedItem setMiddleClick(@NotNull Consumer<InventoryClickEvent> onMiddleClick) {
         this.onClickType.put(ClickType.MIDDLE, onMiddleClick);
         return this;
     }
@@ -72,14 +72,14 @@ public class ItemButton {
      */
     @Contract("_-> this")
     @NotNull
-    public ItemButton setDropClick(@NotNull Consumer<InventoryClickEvent> onDropClick) {
+    public PlacedItem setDropClick(@NotNull Consumer<InventoryClickEvent> onDropClick) {
         this.onClickType.put(ClickType.DROP, onDropClick);
         return this;
     }
 
     @Contract("_-> this")
     @NotNull
-    public ItemButton setLeftClick(@NotNull Consumer<InventoryClickEvent> onLeftClick) {
+    public PlacedItem setLeftClick(@NotNull Consumer<InventoryClickEvent> onLeftClick) {
         this.onClickType.put(ClickType.LEFT, onLeftClick);
         return this;
     }
@@ -105,21 +105,21 @@ public class ItemButton {
 
     @Contract("_-> this")
     @NotNull
-    public ItemButton setShiftLeftClick(@NotNull Consumer<InventoryClickEvent> onLeftClick) {
+    public PlacedItem setShiftLeftClick(@NotNull Consumer<InventoryClickEvent> onLeftClick) {
         this.onClickType.put(ClickType.SHIFT_LEFT, onLeftClick);
         return this;
     }
 
     @Contract("_-> this")
     @NotNull
-    public ItemButton setRightClick(@NotNull Consumer<InventoryClickEvent> onRightClick) {
+    public PlacedItem setRightClick(@NotNull Consumer<InventoryClickEvent> onRightClick) {
         this.onClickType.put(ClickType.RIGHT, onRightClick);
         return this;
     }
 
     @Contract("_-> this")
     @NotNull
-    public ItemButton setShiftRightClick(@NotNull Consumer<InventoryClickEvent> onRightClick) {
+    public PlacedItem setShiftRightClick(@NotNull Consumer<InventoryClickEvent> onRightClick) {
         this.onClickType.put(ClickType.SHIFT_RIGHT, onRightClick);
         return this;
     }
@@ -137,7 +137,7 @@ public class ItemButton {
 
     @Contract(pure = true)
     @NotNull
-    public BaseInventory getBaseInventory() {
+    public MenuView getBaseInventory() {
         return this.baseInventory;
     }
 

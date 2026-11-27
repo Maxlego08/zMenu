@@ -2,7 +2,7 @@ package fr.maxlego08.menu.hooks.luckperms;
 
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.type.LuckpermPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
 import net.luckperms.api.LuckPerms;
@@ -25,7 +25,7 @@ public class ZLuckPermPermissible extends LuckpermPermissible {
     }
 
     @Override
-    public boolean hasPermission(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    public boolean hasPermission(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         LuckPerms api = LuckPermsProvider.get();
         User user = api.getUserManager().getUser(player.getUniqueId());
         if (user == null) return false;

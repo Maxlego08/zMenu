@@ -1,7 +1,6 @@
 package fr.maxlego08.menu.common.utils;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.zcore.ZPlugin;
 import fr.maxlego08.menu.zcore.logger.Logger;

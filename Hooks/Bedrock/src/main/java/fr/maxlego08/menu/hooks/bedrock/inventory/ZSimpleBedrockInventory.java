@@ -2,7 +2,7 @@ package fr.maxlego08.menu.hooks.bedrock.inventory;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.bedrock.button.component.BedrockComponentButton;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -23,7 +23,7 @@ public class ZSimpleBedrockInventory extends AbstractBedrockComponentInventory<S
     }
 
     @Override
-    public SimpleForm.Builder buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull InventoryEngine inventoryEngine) {
+    public SimpleForm.Builder buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull MenuView inventoryEngine) {
         Placeholders placeholders = this.createPlaceholders(player);
         SimpleForm.Builder builder = SimpleForm.builder()
                 .title(this.getLegacyTitle(player, inventoryEngine, placeholders))

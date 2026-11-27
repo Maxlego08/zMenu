@@ -2,7 +2,7 @@ package fr.maxlego08.menu.loader.deluxemenu;
 
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
@@ -28,7 +28,7 @@ public class UnsupportedDeluxeMenusPermissible extends Permissible {
     }
 
     @Override
-    public boolean hasPermission(@NonNull Player player, Button button, @NonNull InventoryEngine inventoryEngine, @NonNull Placeholders placeholders) {
+    public boolean hasPermission(@NonNull Player player, Button button, @NonNull MenuView inventoryEngine, @NonNull Placeholders placeholders) {
         return false;
     }
 

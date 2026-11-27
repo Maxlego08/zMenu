@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.type.PermissionPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
@@ -73,7 +73,7 @@ public abstract class PermissibleButton extends PerformButton {
      * @return true if the player has permission, false otherwise
      */
     @Contract(pure = true)
-    public boolean checkPermission(@NotNull Player player, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public boolean checkPermission(@NotNull Player player, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
 
         if (!this.orPermissions.isEmpty()) {
             for (PermissionPermissible permission : this.orPermissions) {

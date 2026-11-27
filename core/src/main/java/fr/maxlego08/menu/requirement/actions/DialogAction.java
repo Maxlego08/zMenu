@@ -3,7 +3,7 @@ package fr.maxlego08.menu.requirement.actions;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.dialog.DialogService;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -34,7 +34,7 @@ public class DialogAction extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         inventory.getPlugin().getScheduler().runNextTick(w -> {
 
             Menu fromInventory = inventory.getMenuInventory();

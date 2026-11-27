@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.dialog.inventory;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.dialog.DialogType;
 import fr.maxlego08.menu.api.dialog.inventory.ConfirmationDialogInventory;
 import fr.maxlego08.menu.api.text.MetaUpdater;
@@ -101,7 +101,7 @@ public class ZConfirmationDialogInventory extends AbstractDialogInventory implem
     }
 
     @Override
-    public Dialog buildDialog(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public Dialog buildDialog(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
 
         List<DialogBody> dialogBodiesForPlayer = this.getDialogBodiesForPlayer(player, paperComponent, placeholders);
         List<DialogInput> dialogInputsForPlayer = this.getDialogInputsForPlayer(player, paperComponent, placeholders);

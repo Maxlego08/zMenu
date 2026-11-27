@@ -2,7 +2,7 @@ package fr.maxlego08.menu.button.buttons;
 
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -26,13 +26,13 @@ public class ZMainMenuButton extends ZHomeButton {
 
 
     @Override
-    public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull InventoryEngine inventory, int slot, @NonNull Placeholders placeholders) {
+    public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull MenuView inventory, int slot, @NonNull Placeholders placeholders) {
         super.onClick(player, event, inventory, slot, placeholders);
         this.inventoryManager.open(player, this.inventoryManager.findInventory(Configuration.mainMenu).map(Menu::key).orElse(ZMenuKeys.inventoryKey(Configuration.mainMenu)));
     }
 
     @Override
-    public boolean checkPermission(@NonNull Player player, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    public boolean checkPermission(@NonNull Player player, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         return true;
     }
 

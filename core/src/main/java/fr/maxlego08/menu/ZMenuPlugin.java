@@ -23,7 +23,6 @@ import fr.maxlego08.menu.api.item.component.ItemComponentService;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.common.placeholder.Placeholder;
@@ -61,9 +60,11 @@ import fr.maxlego08.menu.dialog.canvas.ZCanvasManager;
 import fr.maxlego08.menu.version.PaperProtocolClientVersionProvider;
 import fr.maxlego08.menu.text.PaperTextService;
 import fr.maxlego08.menu.inventory.InventoryHotReload;
-import fr.maxlego08.menu.inventory.VInventory;
-import fr.maxlego08.menu.inventory.VInventoryManager;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
+import fr.maxlego08.menu.registry.CoreRegistries;
+import fr.maxlego08.menu.view.MenuOpener;
+import fr.maxlego08.menu.view.ViewFactory;
+import fr.maxlego08.menu.view.MenuViewListener;
+import fr.maxlego08.menu.view.ContainerMenuView;
 import fr.maxlego08.menu.itemstack.ZItemStackService;
 import fr.maxlego08.menu.listener.ItemUpdaterListener;
 import fr.maxlego08.menu.pattern.ZPatternManager;
@@ -288,7 +289,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.loadGlobalPlaceholders();
 
-        this.vinventoryManager = new VInventoryManager(this);
+        this.menuViewListener = new MenuViewListener(this);
+        this.menuOpener = new MenuOpener(this);
 
         ServicesManager servicesManager = this.getServer().getServicesManager();
         servicesManager.register(TextService.class, TextService.get(), this, ServicePriority.Highest);
@@ -342,13 +344,12 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.runHooks(HookPhase.LATE_ENABLE);
 
-        this.registerInventory(EnumInventory.INVENTORY_DEFAULT, new InventoryDefault());
         this.commandManagerLib.trackCommand(this.commandMenu = new CommandMenu(this));
         this.commandManagerLib.flushRegistrations();
 
         /* Add Listener */
         this.safeHook("auto listeners", this::registerAutoListeners);
-        this.addListener(this.vinventoryManager);
+        this.addListener(this.menuViewListener);
         this.addListener(this.inventoriesPlayer);
         if (this.isFeatureEnabled(Feature.CUSTOM_ITEMS)) this.addListener(new ItemUpdaterListener(this.itemManager));
         this.addListener(this.inventoryManager);
@@ -574,7 +575,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.preDisable();
 
-        if (this.vinventoryManager != null) this.safeDisable("inventories", this.vinventoryManager::close);
+        if (this.menuViewListener != null) this.safeDisable("inventories", this.menuViewListener::close);
         this.safeDisable("player inventories", this.inventoriesPlayer::restoreAllInventories);
 
         if (this.inventoryHotReload != null) this.inventoryHotReload.stop();
@@ -940,8 +941,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         }
 
         @Override
-        public void registerInventory(int id, @NotNull InventoryType type, @NotNull VInventory inventory) {
-            ZMenuPlugin.this.vinventoryManager.registerInventory(id, type, inventory);
+        public void registerViewFactory(@NotNull ViewFactory factory) {
+            ZMenuPlugin.this.inventoryManager.getRegistries().writable(CoreRegistries.VIEW_FACTORY).registerOrReplace(ZMenuPlugin.this, factory);
         }
     }
 }

@@ -11,7 +11,7 @@ import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
 import fr.maxlego08.menu.api.dialog.option.DialogFallback;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
@@ -291,7 +291,7 @@ public class ZDialogManager implements DialogService, Listener {
                 return;
             }
 
-            InventoryEngine fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
+            MenuView fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
             Placeholders placeholders = new Placeholders();
             placeholders.register("player", player.getName());
             CanvasManager canvasManager = this.menuPlugin.getCanvasManager();
@@ -439,7 +439,7 @@ public class ZDialogManager implements DialogService, Listener {
 
     protected boolean checkRequirement(Requirement requirement, Player player) {
         if (requirement == null) return true;
-        InventoryEngine fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
+        MenuView fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
         Placeholders placeholder = new Placeholders();
         return requirement.execute(player, null, fakeInventory, placeholder);
     }

@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.website.sync;
 
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
 import com.google.gson.Gson;
@@ -13,7 +14,6 @@ import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.website.request.HttpRequest;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -1104,9 +1104,9 @@ public class LiveSyncManager extends ZUtils {
                 Optional<Menu> existing = this.findInventoryByFile(inventoryManager, target);
                 if (existing.isPresent()) {
                     Menu inventory = existing.get();
-                    this.plugin.getVInventoryManager().close(v -> {
-                        InventoryDefault inventoryDefault = (InventoryDefault) v;
-                        return !inventoryDefault.isClose() && inventoryDefault.getMenuInventory().equals(inventory);
+                    this.plugin.getMenuViewListener().close(v -> {
+                        MenuView inventoryDefault = (MenuView) v;
+                        return !inventoryDefault.isClosed() && inventoryDefault.getMenuInventory().equals(inventory);
                     });
                     inventoryManager.reloadInventory(inventory);
                 } else {

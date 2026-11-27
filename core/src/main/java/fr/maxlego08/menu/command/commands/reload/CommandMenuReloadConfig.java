@@ -35,7 +35,7 @@ public class CommandMenuReloadConfig extends SubCommand<ZMenuPlugin> {
 
         // Inventories are named when they are loaded, so they are loaded again when enable-inventory-paths changes
         if (Configuration.enableInventoryPaths != this.plugin.getInventoryManager().usesInventoryPaths()) {
-            this.plugin.getVInventoryManager().close();
+            this.plugin.getMenuViewListener().close();
             this.plugin.getInventoryManager().loadInventories();
         }
 

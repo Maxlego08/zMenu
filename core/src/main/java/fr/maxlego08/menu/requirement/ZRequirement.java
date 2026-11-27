@@ -3,7 +3,7 @@ package fr.maxlego08.menu.requirement;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -51,7 +51,7 @@ public class ZRequirement implements Requirement {
     }
 
     @Override
-    public boolean execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventoryDefault, @NonNull Placeholders placeholders) {
+    public boolean execute(@NonNull Player player, Button button, @NonNull MenuView inventoryDefault, @NonNull Placeholders placeholders) {
 
         AtomicBoolean earlyExit = new AtomicBoolean(false);
         int requirementSuccess = 0;

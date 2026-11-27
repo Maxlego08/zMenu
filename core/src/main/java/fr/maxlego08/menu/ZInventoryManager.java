@@ -24,7 +24,7 @@ import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.menu.session.MenuSession;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.session.ZMenuSession;
 import org.bukkit.inventory.Inventory;
 import fr.maxlego08.menu.api.event.ButtonLoaderRegisterEvent;
@@ -38,7 +38,6 @@ import fr.maxlego08.menu.api.loader.NoneLoader;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
@@ -62,12 +61,14 @@ import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCacheEntry;
 import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
 import fr.maxlego08.menu.common.utils.yaml.YamlParser;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
+import fr.maxlego08.menu.view.ContainerMenuView;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.type.MenuType;
 import fr.maxlego08.menu.inventory.zinv.AnvilMenuType;
 import fr.maxlego08.menu.inventory.zinv.ZContainerMenuBuilder;
 import fr.maxlego08.menu.inventory.zinv.ZMenuType;
+import fr.maxlego08.menu.registry.CoreRegistries;
+import fr.maxlego08.menu.view.ViewFactory;
 import fr.maxlego08.menu.loader.InventoryLoader;
 import fr.maxlego08.menu.loader.actions.BedrockLoader;
 import fr.maxlego08.menu.loader.actions.DialogLoader;
@@ -139,6 +140,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         WritableRegistry<MenuType> menuTypes = this.registries.writable(Registries.MENU_TYPE);
         menuTypes.register(plugin, ZMenuType.plain(InventoryType.CHEST));
         menuTypes.register(plugin, new AnvilMenuType());
+        this.registries.writable(CoreRegistries.VIEW_FACTORY).register(plugin, new ViewFactory(ZMenuType.defaultKey(InventoryType.CHEST), ContainerMenuView::new));
         this.registries.listen(Registries.TEXT_TAG, new TextTagSync());
         this.registries.listen(Registries.PERMISSIBLE, this.waitingInventoriesLoader(InventoryRequirementType.PERMISSIBLE));
         this.registries.listen(Registries.ACTION, this.waitingInventoriesLoader(InventoryRequirementType.ACTION));
@@ -601,7 +603,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             opened = opened.withCause(OpenCause.REFRESH);
         }
 
-        return this.plugin.getVInventoryManager().createInventory(EnumInventory.INVENTORY_DEFAULT, opened);
+        return this.plugin.getMenuOpener().open(opened);
     }
 
     @Override
@@ -831,7 +833,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
     private boolean isAlreadyOpen(Player player, Menu inventory) {
         Inventory top = player.getOpenInventory().getTopInventory();
-        return top != null && top.getHolder() instanceof InventoryDefault inventoryDefault && inventoryDefault.getMenuInventory() == inventory;
+        return top != null && top.getHolder() instanceof MenuView inventoryDefault && inventoryDefault.getMenuInventory() == inventory;
     }
 
     @Override
@@ -847,8 +849,8 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private void reopenIf(Player player, Predicate<Menu> predicate) {
         this.plugin.getScheduler().runAtEntity(player, w -> {
             ZMenuSession session = this.session(player);
-            Optional<InventoryEngine> view = session.currentView();
-            if (view.isEmpty() || view.get().isClose()) return;
+            Optional<MenuView> view = session.currentView();
+            if (view.isEmpty() || view.get().isClosed()) return;
             Menu menu = view.get().getMenuInventory();
             if (menu == null || !predicate.test(menu)) return;
             this.open(MenuOpenRequest.builder(player, menu).page(view.get().getPage()).history(session.history()).cause(OpenCause.REFRESH).build());
@@ -923,8 +925,8 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     }
 
     @Override
-    public InventoryDefault getFakeInventory() {
-        InventoryDefault inventoryDefault = new InventoryDefault();
+    public ContainerMenuView getFakeInventory() {
+        ContainerMenuView inventoryDefault = new ContainerMenuView();
         inventoryDefault.setPlugin(this.plugin);
         return inventoryDefault;
     }

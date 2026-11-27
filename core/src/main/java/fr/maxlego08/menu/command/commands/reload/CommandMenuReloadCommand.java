@@ -1,13 +1,13 @@
 package fr.maxlego08.menu.command.commands.reload;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.command.RegisteredCommand;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
 import fr.robie.paperdispatch.command.SubCommand;
@@ -45,9 +45,9 @@ public class CommandMenuReloadCommand extends SubCommand<ZMenuPlugin> {
 
             RegisteredCommand command = optional.get();
             String inventory = command.definition().executes() == null ? null : command.definition().executes().inventory();
-            this.plugin.getVInventoryManager().close(v -> {
-                InventoryDefault inventoryDefault = (InventoryDefault) v;
-                return !inventoryDefault.isClose() && inventory != null && this.plugin.getInventoryManager().matches(inventoryDefault.getMenuInventory(), inventory);
+            this.plugin.getMenuViewListener().close(v -> {
+                MenuView inventoryDefault = (MenuView) v;
+                return !inventoryDefault.isClosed() && inventory != null && this.plugin.getInventoryManager().matches(inventoryDefault.getMenuInventory(), inventory);
             });
 
             Message message = commandManager.reload(command) ? Message.RELOAD_COMMAND_FILE
@@ -57,7 +57,7 @@ public class CommandMenuReloadCommand extends SubCommand<ZMenuPlugin> {
             return CommandResultType.SUCCESS;
         }
 
-        this.plugin.getVInventoryManager().close();
+        this.plugin.getMenuViewListener().close();
         commandManager.loadCommands();
         MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_COMMAND);
 

@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.animation.slot.Animation;
 import fr.maxlego08.menu.api.animation.slot.AnimationHistory;
 import fr.maxlego08.menu.api.animation.slot.AnimationManager;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.RegistrationException;
 import fr.maxlego08.menu.api.registry.Registries;
@@ -141,13 +141,13 @@ public class ZAnimationManager implements AnimationManager {
 
     @Override
     public long play(@NotNull Player player, @NotNull Animation animation, @NotNull AnimationPlayback playback) {
-        InventoryEngine engine = this.getOpenEngine(player);
+        MenuView engine = this.getOpenEngine(player);
         return engine == null ? 0 : engine.playAnimation(animation, playback);
     }
 
     @Override
     public void stop(@NotNull Player player) {
-        InventoryEngine engine = this.getOpenEngine(player);
+        MenuView engine = this.getOpenEngine(player);
         if (engine != null) engine.stopAnimation();
     }
 
@@ -155,8 +155,8 @@ public class ZAnimationManager implements AnimationManager {
      * Gets the zMenu inventory the player is looking at, if any.
      */
     @Nullable
-    private InventoryEngine getOpenEngine(@NotNull Player player) {
+    private MenuView getOpenEngine(@NotNull Player player) {
         InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-        return holder instanceof InventoryEngine engine ? engine : null;
+        return holder instanceof MenuView engine ? engine : null;
     }
 }

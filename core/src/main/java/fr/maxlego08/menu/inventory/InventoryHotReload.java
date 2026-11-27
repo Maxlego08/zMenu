@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.inventory;
 
 import com.sun.nio.file.ExtendedWatchEventModifier;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
@@ -11,7 +12,6 @@ import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.session.ZMenuSession;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -568,7 +568,7 @@ public class InventoryHotReload {
         int viewers = 0;
         for (Player player : Bukkit.getOnlinePlayers()) {
             // On Folia the open inventory of a player can only be read from its own thread, the count is only for the log
-            if (this.getViewedInventory(player) instanceof InventoryDefault inventoryDefault && oldInventory.equals(inventoryDefault.getMenuInventory())) {
+            if (this.getViewedInventory(player) instanceof MenuView inventoryDefault && oldInventory.equals(inventoryDefault.getMenuInventory())) {
                 viewers++;
             }
             this.plugin.getScheduler().runAtEntity(player, task -> {
@@ -577,7 +577,7 @@ public class InventoryHotReload {
                 ZMenuSession session = this.plugin.getInventoryManager().session(player);
                 session.replace(oldInventory, newInventory);
 
-                if (!(this.getViewedInventory(player) instanceof InventoryDefault inventoryDefault) || inventoryDefault.isClose()) return;
+                if (!(this.getViewedInventory(player) instanceof MenuView inventoryDefault) || inventoryDefault.isClosed()) return;
                 if (!oldInventory.equals(inventoryDefault.getMenuInventory())) return;
 
                 debug("Reopening " + newInventory.getFileName() + " for " + player.getName() + " on page " + inventoryDefault.getPage());
@@ -598,7 +598,7 @@ public class InventoryHotReload {
     }
 
     private void closeInventory(Menu inventory) {
-        this.plugin.getVInventoryManager().close(v -> v instanceof InventoryDefault inventoryDefault && !inventoryDefault.isClose() && inventory.equals(inventoryDefault.getMenuInventory()));
+        this.plugin.getMenuViewListener().close(v -> v instanceof MenuView inventoryDefault && !inventoryDefault.isClosed() && inventory.equals(inventoryDefault.getMenuInventory()));
     }
 
     /**

@@ -3,7 +3,7 @@ package fr.maxlego08.menu.button.buttons;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.GenericPaginateButton;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -34,7 +34,7 @@ public abstract class PaginationButton extends Button {
     }
 
     @Nullable
-    protected GenericPaginateButton findPaginateButton(@NotNull InventoryEngine inventory, @NotNull Player player) {
+    protected GenericPaginateButton findPaginateButton(@NotNull MenuView inventory, @NotNull Player player) {
         for (Button button : inventory.getButtons()) {
             if (button instanceof GenericPaginateButton paginate && paginate.getContextId(player).equals(this.contextId)) {
                 return paginate;
@@ -43,7 +43,7 @@ public abstract class PaginationButton extends Button {
         return null;
     }
 
-    protected void onPageChange(@NotNull Player player, @NotNull InventoryEngine inventory, GenericPaginateButton paginateButton) {
+    protected void onPageChange(@NotNull Player player, @NotNull MenuView inventory, GenericPaginateButton paginateButton) {
         if (this.onlyRefreshButton) {
             org.bukkit.inventory.ItemStack air = new org.bukkit.inventory.ItemStack(org.bukkit.Material.AIR);
             for (int i : paginateButton.getSlots()) {

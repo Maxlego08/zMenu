@@ -8,8 +8,9 @@ import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuAttribute;
 import fr.maxlego08.menu.api.menu.MenuOptionTarget;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.InventoryResult;
+import fr.maxlego08.menu.api.menu.view.CloseReason;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
@@ -145,17 +146,23 @@ public interface ContainerMenu extends Menu {
      * Checks the open requirement, stores the player inventory and runs the open actions. Called by the view before it
      * is built.
      */
-    @NotNull InventoryResult openInventory(@NotNull Player player, @NotNull InventoryEngine view);
+    @NotNull InventoryResult openInventory(@NotNull Player player, @NotNull MenuView view);
 
     /**
      * Called by the view once it is shown.
      */
-    void postOpenInventory(@NotNull Player player, @NotNull InventoryEngine view);
+    void postOpenInventory(@NotNull Player player, @NotNull MenuView view);
 
     /**
-     * Gives the player inventory back and runs the close actions. Called by the view when it closes.
+     * Gives the player inventory back when they leave the menus, and runs the close actions. Called once by the view
+     * when it closes.
+     *
+     * @param player the player
+     * @param view   the view that closes
+     * @param reason why it closes: on a switch the inventory stays as the next menu set it, and the close actions of
+     *               {@code skip-close-actions-on-inventory-switch} are skipped
      */
-    void closeInventory(@NotNull Player player, @NotNull InventoryEngine view);
+    void closeInventory(@NotNull Player player, @NotNull MenuView view, @NotNull CloseReason reason);
 
     /**
      * @return a builder holding every value of this menu, to build a changed copy

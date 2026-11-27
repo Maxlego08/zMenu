@@ -2,7 +2,7 @@ package fr.maxlego08.menu.requirement.actions;
 
 import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.Message;
@@ -33,7 +33,7 @@ public class CurrencyWithdrawAction extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         this.withdraw(player, placeholders);
     }
 
@@ -44,7 +44,7 @@ public class CurrencyWithdrawAction extends ActionHelper {
      * by "give the reward", and the reward must not be handed over when the payment failed.</p>
      */
     @Override
-    protected ActionResult executeChain(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    protected ActionResult executeChain(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
 
         TransactionResult result = this.withdraw(player, placeholders);
         if (result == null) {
@@ -84,7 +84,7 @@ public class CurrencyWithdrawAction extends ActionHelper {
         if (!CurrencyWithdrawLoader.DEFAULT_REASON.equals(TextService.source(this.reason))) map.put("reason", TextService.source(this.reason));
     }
 
-    private void send(InventoryEngine inventory, Player player, Message message) {
+    private void send(MenuView inventory, Player player, Message message) {
         inventory.getPlugin().getMetaUpdater().sendMessage(player, message.getMessage());
     }
 

@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.api.menu.engine;
+package fr.maxlego08.menu.api.menu.view;
 
 public enum InventoryResult {
 

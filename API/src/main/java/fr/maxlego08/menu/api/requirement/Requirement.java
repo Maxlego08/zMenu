@@ -4,7 +4,7 @@ import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -64,7 +64,7 @@ public interface Requirement extends SectionSerializable {
      * @param placeholders The placeholders.
      * @return True if the player has permission.
      */
-    boolean execute(@NotNull Player player, @Nullable Button button,@NotNull InventoryEngine inventory,@NotNull Placeholders placeholders);
+    boolean execute(@NotNull Player player, @Nullable Button button,@NotNull MenuView inventory,@NotNull Placeholders placeholders);
 
     /**
      * Gets the list of clicks that will be used for the requirement.

@@ -6,9 +6,9 @@ import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.animation.slot.settings.ButtonAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.AnvilInventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.Pagination;
+import fr.maxlego08.menu.api.menu.view.AnvilMenuView;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.Pagination;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.option.OpenLink;
@@ -201,7 +201,7 @@ public abstract class Button extends PlaceholderButton {
     }
 
     @Contract(pure = true)
-    public void onRender(Player player, InventoryEngine inventoryEngine) {
+    public void onRender(Player player, MenuView inventoryEngine) {
         if (inventoryEngine.getPage() == this.getPage() || this.isPermanent()) {
 
             int inventorySize = this.isPlayerInventory() ? 36 : inventoryEngine.getInventory().getSize();
@@ -228,7 +228,7 @@ public abstract class Button extends PlaceholderButton {
      * @param inventory the inventory
      * @param slot      the slot
      */
-    public void onLeftClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onLeftClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
     }
 
     /**
@@ -239,10 +239,10 @@ public abstract class Button extends PlaceholderButton {
      * @param inventory the inventory
      * @param slot      the slot
      */
-    public void onRightClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onRightClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
     }
 
-    public void onAnvilTextChange(@NotNull Player player, AnvilInventoryEngine inventoryEngine, TextChange textChange, Placeholders placeholders) {}
+    public void onAnvilTextChange(@NotNull Player player, AnvilMenuView inventoryEngine, TextChange textChange, Placeholders placeholders) {}
 
     /**
      * Called when the middle mouse button is clicked
@@ -252,7 +252,7 @@ public abstract class Button extends PlaceholderButton {
      * @param inventory the inventory
      * @param slot      the slot
      */
-    public void onMiddleClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onMiddleClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
     }
 
     /**
@@ -261,11 +261,11 @@ public abstract class Button extends PlaceholderButton {
      * @param player    the player
      * @param inventory the inventory
      */
-    public void onInventoryClose(@NotNull Player player, @NotNull InventoryEngine inventory) {
+    public void onInventoryClose(@NotNull Player player, @NotNull MenuView inventory) {
     }
 
     @Contract(pure = true)
-    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot, @NotNull Placeholders placeholders) {
+    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot, @NotNull Placeholders placeholders) {
         AtomicBoolean isSuccess = this.handleClickCommon(player, inventory, event.getClick(), placeholders, true);
         this.options.forEach(option -> option.onClick(this, player, event, inventory, slot, isSuccess.get()));
 
@@ -281,7 +281,7 @@ public abstract class Button extends PlaceholderButton {
      * @param slot the slot
      * @param placeholders the placeholders
      */
-    public void onClick(@NotNull Player player, @NotNull InventoryEngine inventory, int slot, @NotNull Placeholders placeholders) {
+    public void onClick(@NotNull Player player, @NotNull MenuView inventory, int slot, @NotNull Placeholders placeholders) {
         ClickType clickType = ClickType.LEFT; // Default to left click for this method
         AtomicBoolean isSuccess = this.handleClickCommon(player, inventory, clickType, placeholders, false);
 
@@ -290,7 +290,7 @@ public abstract class Button extends PlaceholderButton {
         }
     }
 
-    private AtomicBoolean handleClickCommon(@NotNull Player player, @NotNull InventoryEngine inventory, @NotNull ClickType clickType, @NotNull Placeholders placeholders, boolean clickRequirementsCheck) {
+    private AtomicBoolean handleClickCommon(@NotNull Player player, @NotNull MenuView inventory, @NotNull ClickType clickType, @NotNull Placeholders placeholders, boolean clickRequirementsCheck) {
         if (this.closeInventory()) {
             player.closeInventory();
         }
@@ -349,7 +349,7 @@ public abstract class Button extends PlaceholderButton {
      * @param inventory    the inventory
      * @param placeholders the placeholders
      */
-    public void onInventoryOpen(@NotNull Player player, @NotNull InventoryEngine inventory, @NotNull Placeholders placeholders) {
+    public void onInventoryOpen(@NotNull Player player, @NotNull MenuView inventory, @NotNull Placeholders placeholders) {
 
     }
 
@@ -477,7 +477,7 @@ public abstract class Button extends PlaceholderButton {
         return this.viewRequirement != null || super.hasPermission();
     }
 
-    public boolean checkPermission(@NotNull Player player, @NotNull InventoryEngine inventory, @NotNull Placeholders placeholders) {
+    public boolean checkPermission(@NotNull Player player, @NotNull MenuView inventory, @NotNull Placeholders placeholders) {
         boolean permissionResult = super.checkPermission(player, inventory, placeholders);
 
         if (!permissionResult) return false;
@@ -506,7 +506,7 @@ public abstract class Button extends PlaceholderButton {
      * @param player           the player
      * @param inventoryDefault the inventory engine
      */
-    public void onDrag(@NotNull InventoryDragEvent event, @NotNull Player player, @NotNull InventoryEngine inventoryDefault) {
+    public void onDrag(@NotNull InventoryDragEvent event, @NotNull Player player, @NotNull MenuView inventoryDefault) {
     }
 
     /**
@@ -516,7 +516,7 @@ public abstract class Button extends PlaceholderButton {
      * @param player           the player
      * @param inventoryDefault the inventory engine
      */
-    public void onInventoryClick(@NotNull InventoryClickEvent event, @NotNull Player player, @NotNull InventoryEngine inventoryDefault) {
+    public void onInventoryClick(@NotNull InventoryClickEvent event, @NotNull Player player, @NotNull MenuView inventoryDefault) {
     }
 
     @Contract(pure = true)
@@ -658,7 +658,7 @@ public abstract class Button extends PlaceholderButton {
      *                  itself
      * @param <T>       the type of the elements
      */
-    protected <T> void paginate(@NotNull List<T> elements, @NotNull InventoryEngine inventory, @NotNull BiConsumer<Integer, T> consumer) {
+    protected <T> void paginate(@NotNull List<T> elements, @NotNull MenuView inventory, @NotNull BiConsumer<Integer, T> consumer) {
         Pagination<T> pagination = new Pagination<>();
         elements = pagination.paginate(elements, this.slots.size(), inventory.getPage());
 
@@ -706,7 +706,7 @@ public abstract class Button extends PlaceholderButton {
      * @param player          the player to display the button for
      * @return the button to display
      */
-    public Button getDisplayButton(InventoryEngine inventoryEngine, Player player) {
+    public Button getDisplayButton(MenuView inventoryEngine, Player player) {
         return this;
     }
 

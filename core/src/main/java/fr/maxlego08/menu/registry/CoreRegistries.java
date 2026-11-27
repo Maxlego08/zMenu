@@ -8,7 +8,10 @@ import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryType;
 import fr.maxlego08.menu.dialog.loader.DialogInventoryTypeLoader;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.inventory.zinv.ZMenuType;
+import fr.maxlego08.menu.view.ContainerMenuView;
+import fr.maxlego08.menu.view.ViewFactory;
 import net.kyori.adventure.key.Key;
 import org.bukkit.event.inventory.InventoryType;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +32,26 @@ public final class CoreRegistries {
     public static final RegistryType<TypeLoader<DialogInventoryTypeLoader<?>>> DIALOG_TYPE =
             (RegistryType) RegistryType.createOpen(ZMenuKeys.key("dialog_type"), TypeLoader.class);
 
+    /**
+     * How the view of each menu type is created ({@code zmenu:chest}; NMS registers {@code zmenu:anvil}).
+     */
+    public static final RegistryType<ViewFactory> VIEW_FACTORY = RegistryType.createOpen(ZMenuKeys.key("view_factory"), ViewFactory.class);
+
     private CoreRegistries() {
+    }
+
+    /**
+     * @param plugin zMenu
+     * @param menu   a chest-like menu
+     * @return the factory of its menu type, else of its inventory type, else the chest one
+     */
+    @NotNull
+    public static ViewFactory viewFactory(@NotNull MenuPlugin plugin, @NotNull ContainerMenu menu) {
+        KeyedRegistry<ViewFactory> registry = plugin.getInventoryManager().getRegistries().registry(VIEW_FACTORY);
+        return registry.get(menu.menuType().key())
+                .or(() -> registry.get(ZMenuType.defaultKey(menu.getType())))
+                .or(() -> registry.get(ZMenuType.defaultKey(InventoryType.CHEST)))
+                .orElseGet(() -> new ViewFactory(ZMenuType.defaultKey(InventoryType.CHEST), ContainerMenuView::new));
     }
 
     /**

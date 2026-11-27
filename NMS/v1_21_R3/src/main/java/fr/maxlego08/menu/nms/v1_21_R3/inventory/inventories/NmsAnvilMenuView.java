@@ -3,15 +3,15 @@ package fr.maxlego08.menu.nms.v1_21_R3.inventory.inventories;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.AnvilInventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.view.AnvilMenuView;
+import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.type.AnvilMenu;
 import fr.maxlego08.menu.api.menu.option.TextChange;
 import fr.maxlego08.menu.api.menu.option.TextChangeType;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.inventory.VInventory;
-import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
+import fr.maxlego08.menu.api.menu.view.CloseReason;
+import fr.maxlego08.menu.view.ContainerMenuView;
 import fr.maxlego08.menu.nms.v1_21_R3.network.NMSMenuPacketListener;
 import fr.maxlego08.menu.nms.v1_21_R3.network.PacketQueue;
 import net.minecraft.network.protocol.Packet;
@@ -22,12 +22,12 @@ import net.minecraft.world.item.ItemStack;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class AnvilInventoryDefault extends InventoryDefault implements AnvilInventoryEngine {
+public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView {
     private PacketQueue<Packet<? super ServerGamePacketListener>> incomingPackets;
     private String currentText = "";
     private volatile int containerId;
@@ -72,7 +72,7 @@ public class AnvilInventoryDefault extends InventoryDefault implements AnvilInve
 
                     Placeholders placeholders = new Placeholders();
 
-                    ItemButton item = this.getItem(2);
+                    PlacedItem item = this.getItem(2);
 
                     if (item != null) {
                         ItemStack nmsCopy = CraftItemStack.asNMSCopy(item.getDisplayItem());
@@ -116,20 +116,20 @@ public class AnvilInventoryDefault extends InventoryDefault implements AnvilInve
     }
 
     @Override
-    protected void onClose(InventoryCloseEvent event, MenuPlugin plugin, Player player) {
-        NMSMenuPacketListener.get().stopRedirecting(player, ServerboundRenameItemPacket.class);
-        this.incomingPackets.cancel();
-        super.onClose(event, plugin, player);
+    protected void onClosed(@NotNull CloseReason reason) {
+        if (this.incomingPackets != null) this.incomingPackets.cancel();
+        Player player = this.getPlayer();
+        if (player != null && !this.anotherAnvilIsOpen(player)) {
+            NMSMenuPacketListener.get().stopRedirecting(player, ServerboundRenameItemPacket.class);
+        }
+        super.onClosed(reason);
     }
 
-    @Override
-    protected void onInventorySwitch(InventoryCloseEvent event, Player player, VInventory newInventoryEngine) {
-        // Don't
-        if (!(newInventoryEngine instanceof AnvilInventoryEngine)) {
-            this.onClose(event, this.plugin, player);
-        } else {
-            this.incomingPackets.cancel();
-            super.onClose(event, this.plugin, player);
-        }
+    /**
+     * The next anvil menu redirects the rename packets itself: stopping the redirect would stop its one.
+     */
+    private boolean anotherAnvilIsOpen(Player player) {
+        Inventory top = player.getOpenInventory().getTopInventory();
+        return top != null && top.getHolder() instanceof AnvilMenuView other && other != this;
     }
 }

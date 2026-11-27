@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.button;
 
 import fr.maxlego08.menu.api.config.Loader;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.MenuService;
 import org.bukkit.configuration.ConfigurationSection;
@@ -63,7 +63,7 @@ public interface ButtonOption {
      * @param slot The slot number where the click occurred.
      * @param isSuccess Indicates whether the action associated with the button was successful.
      */
-    void onClick(Button button, Player player, InventoryClickEvent event, InventoryEngine inventoryEngine, int slot, boolean isSuccess);
+    void onClick(Button button, Player player, InventoryClickEvent event, MenuView inventoryEngine, int slot, boolean isSuccess);
 
     /**
      * Writes the keys this option reads in {@link #loadButton}. Every button holds every registered

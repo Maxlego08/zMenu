@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.requirement;
 
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -66,7 +66,7 @@ public class ZRefreshRequirement implements RefreshRequirement {
     }
 
     @Override
-    public boolean needRefresh(@NonNull Player player, @NonNull Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    public boolean needRefresh(@NonNull Player player, @NonNull Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         for (Permissible permissible : this.enablePermissibles) {
             if (!permissible.hasPermission(player, button, inventory, placeholders)) {
                 return false;
@@ -76,7 +76,7 @@ public class ZRefreshRequirement implements RefreshRequirement {
     }
 
     @Override
-    public boolean canRefresh(@NonNull Player player, @NonNull Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    public boolean canRefresh(@NonNull Player player, @NonNull Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         for (Permissible permissible : this.permissibles) {
             if (!permissible.hasPermission(player, button, inventory, placeholders)) {
                 return false;

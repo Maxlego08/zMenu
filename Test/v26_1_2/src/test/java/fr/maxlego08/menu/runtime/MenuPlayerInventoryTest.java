@@ -2,16 +2,17 @@ package fr.maxlego08.menu.runtime;
 
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -119,16 +120,18 @@ public class MenuPlayerInventoryTest extends MenuRuntimeTestBase {
     }
 
     @Test
-    @Disabled("B9 of the menu runtime rewrite: a death closes the menu without running its close")
     public void dyingRunsTheCloseActions() throws IOException {
         Menu menu = this.clearing("clear_f");
         PlayerMock player = this.playerWithDirt();
         this.open(player, menu);
+        MenuView view = view(player);
         messages(player);
 
         player.setHealth(0);
         this.ticks(3L);
 
-        assertTrue(messages(player).stream().anyMatch(message -> message.contains("runtime clear_f closed")));
+        assertTrue(view.isClosed(), "the death closed the view");
+        List<String> messages = messages(player);
+        assertTrue(messages.stream().anyMatch(message -> message.contains("runtime clear_f closed")), messages.toString());
     }
 }

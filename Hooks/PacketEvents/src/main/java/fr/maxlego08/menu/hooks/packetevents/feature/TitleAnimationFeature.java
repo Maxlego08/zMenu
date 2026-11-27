@@ -4,10 +4,10 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOpenWindow;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
-import fr.maxlego08.menu.api.menu.engine.BaseInventory;
 import fr.maxlego08.menu.hooks.packetevents.animation.PacketPlayerTitleAnimation;
 import fr.maxlego08.menu.hooks.packetevents.animation.PacketTitleAnimation;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSession;
@@ -49,7 +49,7 @@ public class TitleAnimationFeature {
         this.runInventoryTask(player, () -> {
             Inventory topInventory = player.getOpenInventory().getTopInventory();
             boolean started = false;
-            if (topInventory != null && topInventory.getHolder() instanceof BaseInventory baseInventory && baseInventory.getTitleAnimation() != null) {
+            if (topInventory != null && topInventory.getHolder() instanceof MenuView baseInventory && baseInventory.getTitleAnimation() != null) {
                 TitleAnimation titleAnimation = baseInventory.getTitleAnimation();
                 Inventory inventory = baseInventory.getInventory();
                 PlayerTitleAnimation playerTitleAnimation = titleAnimation.playTitleAnimation(this.plugin, containerId, inventory.getType(), inventory.getSize(), wrapper);
@@ -82,7 +82,7 @@ public class TitleAnimationFeature {
         this.runInventoryTask(player, () -> {
             Inventory topInventory = player.getOpenInventory().getTopInventory();
             if (topInventory == null) return;
-            if (topInventory.getHolder() instanceof BaseInventory) {
+            if (topInventory.getHolder() instanceof MenuView) {
                 session.clearAnimation();
             }
         });
@@ -105,7 +105,7 @@ public class TitleAnimationFeature {
             Inventory topInventory = player.getOpenInventory().getTopInventory();
             if (topInventory == null) return;
             InventoryHolder holder = topInventory.getHolder();
-            if (holder instanceof BaseInventory baseInventory && baseInventory.getPlayerTitleAnimation() instanceof PacketPlayerTitleAnimation playerTitleAnimation) {
+            if (holder instanceof MenuView baseInventory && baseInventory.getPlayerTitleAnimation() instanceof PacketPlayerTitleAnimation playerTitleAnimation) {
                 playerTitleAnimation.setWrapperPlayServerWindowItems(wrapper);
             }
         });

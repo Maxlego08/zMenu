@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.dialog.button.InputButton;
 import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
 import fr.maxlego08.menu.api.dialog.option.DialogFallback;
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import io.papermc.paper.dialog.Dialog;
@@ -19,7 +19,7 @@ import java.util.Map;
 
 public interface DialogInventory extends Menu {
 
-    Dialog buildDialog(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders);
+    Dialog buildDialog(@NotNull Player player, @NotNull MetaUpdater paperComponent, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders);
 
     @NotNull
     String getExternalTitle();

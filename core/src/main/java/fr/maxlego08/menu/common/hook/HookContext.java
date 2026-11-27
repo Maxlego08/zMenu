@@ -4,7 +4,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.version.ClientVersionProvider;
-import fr.maxlego08.menu.inventory.VInventory;
+import fr.maxlego08.menu.view.ViewFactory;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryType;
 import org.jetbrains.annotations.NotNull;
@@ -36,11 +36,9 @@ public interface HookContext {
     <T> void registerService(@NotNull Class<T> serviceClass, @NotNull T service);
 
     /**
-     * Registers the inventory engine used for the menus of the given id and Bukkit inventory type.
+     * Registers how the view of a menu type is created, replacing zMenu's one for that type.
      *
-     * @param id        the inventory id, see {@link fr.maxlego08.menu.api.menu.option.EnumInventory}
-     * @param type      the Bukkit inventory type
-     * @param inventory the inventory engine
+     * @param factory the factory, keyed by the menu type it shows
      */
-    void registerInventory(int id, @NotNull InventoryType type, @NotNull VInventory inventory);
+    void registerViewFactory(@NotNull ViewFactory factory);
 }

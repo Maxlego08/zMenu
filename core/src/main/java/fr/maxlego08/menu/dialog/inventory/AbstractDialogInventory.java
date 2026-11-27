@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.dialog.button.DialogButton;
 import fr.maxlego08.menu.api.dialog.button.InputButton;
 import fr.maxlego08.menu.api.dialog.DialogRenderContext;
 import fr.maxlego08.menu.api.dialog.option.DialogFallback;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.dialog.DialogType;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
@@ -92,7 +92,7 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
     }
 
     @Override
-    public String getName(@NotNull Player player, InventoryEngine inventoryDefault, Placeholders placeholders) {
+    public String getName(@NotNull Player player, MenuView inventoryDefault, Placeholders placeholders) {
         if (!this.conditionalNames.isEmpty()) {
             Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(player, null, inventoryDefault, placeholders)).max(Comparator.comparingInt(ConditionalName::priority));
 

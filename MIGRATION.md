@@ -879,6 +879,34 @@ public void load(LoadContext context, MenuOptionTarget target) {
 }
 ```
 
+## The view of an open menu: `MenuView`
+
+The runtime side of an open menu is one interface, `api.menu.view.MenuView`, which merges `InventoryEngine` and
+`BaseInventory`. The `api.menu.engine` package is now `api.menu.view` (the OpenRewrite recipe migrates the names).
+
+| Before | After |
+|---|---|
+| `api.menu.engine.InventoryEngine`, `api.menu.engine.BaseInventory` | `api.menu.view.MenuView` |
+| `api.menu.engine.AnvilInventoryEngine` | `api.menu.view.AnvilMenuView` |
+| `api.menu.engine.ItemButton` | `api.menu.view.PlacedItem` |
+| `api.menu.engine.InventoryResult`, `Pagination` | same names in `api.menu.view` |
+| `BaseInventory#isClose()` | `MenuView#isClosed()`, or `state()` (`ViewState.OPENING`, `OPEN`, `CLOSED`) |
+| `BaseInventory#setTitleAnimation`, `setClearInvType`, `setClickLimiterEnabled` | removed: the view reads them from its `ContainerMenu` |
+| `MenuListener` methods taking `BaseInventory` | the same taking `MenuView` |
+| `ContainerMenu#closeInventory(Player, MenuView)` | `closeInventory(Player, MenuView, CloseReason)` |
+| `api.menu.option.EnumInventory` | removed |
+
+A view closes once, through `MenuView#close(CloseReason)` (`CLOSED`, `SWITCH`, `DEATH`, `QUIT`): it stops its tasks,
+gives the player inventory back when they leave the menus, and runs the close actions. A second call does nothing and
+returns `false`.
+
+In core (for addons that depend on it, like zMenu's NMS module): `VInventory` is `view.BaseMenuView`,
+`InventoryDefault` is `view.ContainerMenuView`, `VInventoryManager` is split into `view.MenuOpener` (opens) and
+`view.MenuViewListener` (events; `ZPlugin#getMenuViewListener()`). The views of a menu type are created by a
+`view.ViewFactory` registered in `CoreRegistries.VIEW_FACTORY` (or `HookContext#registerViewFactory`), replacing
+`registerInventory(int id, InventoryType, VInventory)` and the reflective `clone()`. A view overrides
+`onClosed(CloseReason)` instead of `onClose(InventoryCloseEvent, …)` and `onInventorySwitch(…)`.
+
 ## Storage and variables
 
 _Nothing yet._

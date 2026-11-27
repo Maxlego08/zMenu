@@ -2,7 +2,7 @@ package fr.maxlego08.menu.api.action;
 
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
@@ -42,7 +42,7 @@ public abstract class Action {
      * @param inventoryEngine The inventory engine managing the inventory.
      * @param placeholders    Placeholders
      */
-    protected abstract void execute(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders);
+    protected abstract void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders);
 
     /**
      * Runs the action, ignoring whether the ones after it should still run.
@@ -51,7 +51,7 @@ public abstract class Action {
      * iterating a list of actions should prefer {@link #preExecuteChain} so that an action which
      * failed a precondition can stop the rest of the list.</p>
      */
-    public void preExecute(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public void preExecute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
         this.preExecuteChain(player, button, inventoryEngine, placeholders);
     }
 
@@ -68,7 +68,7 @@ public abstract class Action {
      * @param placeholders    Placeholders
      * @return Whether the remaining actions of the list should run.
      */
-    public ActionResult preExecuteChain(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public ActionResult preExecuteChain(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
         placeholders.register("player", player.getName());
         if (this.chance < 100 && Math.random() > (this.chance / 100.0f)) {
             for (Action denyChanceAction : this.denyChanceActions) {
@@ -97,7 +97,7 @@ public abstract class Action {
      * @param placeholders    Placeholders
      * @return Whether the remaining actions of the list should run.
      */
-    protected ActionResult executeChain(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    protected ActionResult executeChain(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
         this.execute(player, button, inventoryEngine, placeholders);
         return ActionResult.CONTINUE;
     }

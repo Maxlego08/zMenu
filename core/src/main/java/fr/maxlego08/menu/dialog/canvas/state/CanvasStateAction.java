@@ -5,7 +5,7 @@ import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -88,7 +88,7 @@ public final class CanvasStateAction extends Action {
     }
 
     @Override
-    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
         CanvasManager canvasManager = this.plugin.getCanvasManager();
         if (canvasManager == null) return;
         String dialogName = this.dialog == null ? placeholders.get(CanvasStateActions.DIALOG_PLACEHOLDER) : TextService.render(this.dialog, placeholders, player);

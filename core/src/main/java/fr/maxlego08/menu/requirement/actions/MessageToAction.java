@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.requirement.actions;
 
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.TextTemplate;
@@ -21,7 +21,7 @@ public class MessageToAction extends MessageAction {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         String parsedPlayer = TextService.render(this.targetPlayer, placeholders, player);
         Player target = Bukkit.getPlayerExact(parsedPlayer);
         super.execute(target == null ? player : target, button, inventory, placeholders);

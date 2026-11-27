@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.button.buttons;
 
 import fr.maxlego08.menu.api.button.type.PreviousButton;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
@@ -24,7 +24,7 @@ public class ZPreviousButton extends PreviousButton {
     }
 
     @Override
-    public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull InventoryEngine inventory, int slot, @NonNull Placeholders placeholders) {
+    public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull MenuView inventory, int slot, @NonNull Placeholders placeholders) {
         super.onClick(player, event, inventory, slot, placeholders);
         if (inventory.getPage() != 1) {
             this.inventoryManager.openPage(player, event.isLeftClick() ? inventory.getPage() - 1 : 1);
@@ -37,7 +37,7 @@ public class ZPreviousButton extends PreviousButton {
     }
 
     @Override
-    public boolean checkPermission(@NonNull Player player, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
+    public boolean checkPermission(@NonNull Player player, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
         return inventory.getPage() != 1;
     }
 }

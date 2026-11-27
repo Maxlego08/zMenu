@@ -66,7 +66,7 @@ class AnimationActionsTest {
     private static final class TestAction extends Action {
         @Override
         protected void execute(org.bukkit.entity.Player player, fr.maxlego08.menu.api.button.Button button,
-                               fr.maxlego08.menu.api.menu.engine.InventoryEngine inventory,
+                               fr.maxlego08.menu.api.menu.view.MenuView inventory,
                                Placeholders placeholders) {
         }
     }
