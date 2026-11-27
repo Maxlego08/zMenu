@@ -50,7 +50,7 @@ public class DialogBooleanInput extends VanillaDialogInput {
         String key = this.key;
         Values values = placeholders.values();
 
-        Component label = this.getLabelTemplate().render(values, player);
+        Component label = this.getLabel().render(values, player);
         boolean initialValue = this.getInitialValueSupplierX().map(Supplier::get).orElseGet(() -> Boolean.parseBoolean(this.initialValue.render(values, player)));
 
         String onTrueText = this.onTrueText.render(values, player);

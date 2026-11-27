@@ -8,20 +8,18 @@ import org.jetbrains.annotations.NotNull;
 
 public abstract class VanillaDialogInput extends InputButton {
     protected final DialogInputType dialogInputType;
-    protected final String label;
-    protected final Template labelTemplate;
+    protected final Template label;
 
     protected VanillaDialogInput(@NotNull DialogInputType dialogInputType,@NotNull String label) {
         this.dialogInputType = dialogInputType;
-        this.label = label;
-        this.labelTemplate = TextService.get().flow().compile(label);
+        this.label = TextService.get().flow().compile(label);
     }
 
     public @NotNull DialogInputType getInputType() {
         return this.dialogInputType;
     }
 
-    public @NotNull Template getLabelTemplate() {
-        return this.labelTemplate;
+    public @NotNull Template getLabel() {
+        return this.label;
     }
 }

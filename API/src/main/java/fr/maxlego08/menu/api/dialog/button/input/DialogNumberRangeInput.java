@@ -61,7 +61,7 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
 
         Values values = placeholders.values();
 
-        Component label = this.getLabelTemplate().render(values, player);
+        Component label = this.getLabel().render(values, player);
         String labelFormat = this.labelFormat.render(values, player);
 
         float start = this.start;
@@ -79,7 +79,7 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
 
         if (initialValue > end || initialValue < start) {
             if (Configuration.enableDebug) {
-                LOGGER.info("The initial value of the number range input is out of bounds. Start: " + start + ", End: " + end + ", Initial Value: " + initialValue + ". Setting to middle value.");
+                LOGGER.info("The initial value of the number range input is out of bounds. Start: {}, End: {}, Initial Value: {}. Setting to middle value.", start, end, initialValue);
             }
             initialValue = (start + end) / 2;
         }

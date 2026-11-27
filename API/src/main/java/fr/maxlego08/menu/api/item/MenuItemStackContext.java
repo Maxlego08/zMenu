@@ -1,15 +1,18 @@
 package fr.maxlego08.menu.api.item;
 
-import fr.maxlego08.menu.api.item.ItemComponent;
 import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
 import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
 import fr.maxlego08.menu.api.item.meta.*;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.text.LoreType;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
+import fr.robie.minimessageflow.TextTemplate;
 import org.bukkit.NamespacedKey;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -347,4 +350,43 @@ public interface MenuItemStackContext {
      * @return the collection of item components.
      */
     Collection<@NotNull ItemComponent> getItemComponents();
+
+    @Nullable
+    TextTemplate getDurability();
+
+    default int parseDurability(Player player) {
+        return this.parseDurability(player, new Placeholders());
+    }
+
+    int parseDurability(OfflinePlayer offlinePlayer, Placeholders placeholders);
+
+    /**
+     * Parses the configured amount for the provided player.
+     *
+     * @param player the player context.
+     * @return the parsed amount.
+     */
+    default int parseAmount(Player player) {
+        return this.parseAmount(player, new Placeholders());
+    }
+
+    /**
+     * Parses the configured amount for the provided player using placeholders.
+     *
+     * @param player       the player context.
+     * @param placeholders placeholder values to apply.
+     * @return the parsed amount.
+     */
+    default int parseAmount(Player player, Placeholders placeholders) {
+        return this.parseAmount((OfflinePlayer) player, placeholders);
+    }
+
+    /**
+     * Parses the configured amount for the provided offline player using placeholders.
+     *
+     * @param offlinePlayer the offline player context.
+     * @param placeholders  placeholder values to apply.
+     * @return the parsed amount.
+     */
+    int parseAmount(OfflinePlayer offlinePlayer, Placeholders placeholders);
 }

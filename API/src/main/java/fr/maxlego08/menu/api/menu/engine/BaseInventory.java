@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -55,8 +56,8 @@ public interface BaseInventory extends InventoryHolder {
     ItemButton addItem(boolean inPlayerInventory, int slot, @Nullable ItemStack itemStack, boolean enableAntiDupe);
 
     @Contract(pure = true)
-    @Nullable
-    String getGuiName();
+    @NotNull
+    Component getTitle();
 
     @Contract(pure = true)
     @NotNull Inventory getInventory();

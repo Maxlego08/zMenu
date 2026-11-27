@@ -36,7 +36,7 @@ public class DialogSingleOptionInput extends VanillaDialogInput {
         Placeholders placeholders = context.getPlaceholders();
 
         Values values = placeholders.values();
-        Component label = this.getLabelTemplate().render(values, player);
+        Component label = this.getLabel().render(values, player);
         List<SingleOptionDialogInput.OptionEntry> finalOptions = new ArrayList<>(this.singleOptions.size());
         for (SingleOption option : this.singleOptions) {
             finalOptions.add(SingleOptionDialogInput.OptionEntry.create(

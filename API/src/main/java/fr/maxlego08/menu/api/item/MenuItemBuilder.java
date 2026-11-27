@@ -2,14 +2,11 @@ package fr.maxlego08.menu.api.item;
 
 import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
 import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
-import fr.maxlego08.menu.api.item.meta.Banner;
-import fr.maxlego08.menu.api.item.meta.Firework;
-import fr.maxlego08.menu.api.item.meta.LeatherArmor;
-import fr.maxlego08.menu.api.item.meta.Potion;
-import fr.maxlego08.menu.api.item.meta.TrimConfiguration;
+import fr.maxlego08.menu.api.item.meta.*;
 import fr.maxlego08.menu.api.text.LoreType;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
@@ -27,6 +24,8 @@ import java.util.Map;
 public interface MenuItemBuilder {
 
     @NotNull MenuItemBuilder material(String material);
+
+    @NotNull MenuItemBuilder material(Material material);
 
     @NotNull MenuItemBuilder targetPlayer(String targetPlayer);
 

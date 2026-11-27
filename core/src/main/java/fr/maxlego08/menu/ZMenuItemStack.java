@@ -2,43 +2,32 @@ package fr.maxlego08.menu;
 
 import com.google.common.collect.ArrayListMultimap;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.meta.AttributeUtil;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.itemstack.ZBuildContext;
-import fr.maxlego08.menu.api.item.enchantment.Enchantments;
-import fr.maxlego08.menu.api.text.font.FontImage;
-import fr.maxlego08.menu.api.item.AmountType;
-import fr.maxlego08.menu.api.item.BuildContext;
-import fr.maxlego08.menu.api.item.ItemComponent;
-import fr.maxlego08.menu.api.item.MaterialLoader;
-import fr.maxlego08.menu.api.item.MenuItem;
-import fr.maxlego08.menu.api.item.MenuItemBuilder;
-import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
-import fr.maxlego08.menu.itemstack.ZMenuItemBuilder;
-import fr.maxlego08.menu.api.item.MenuItemRarity;
-import fr.maxlego08.menu.api.item.StaticCheck;
+import fr.maxlego08.menu.api.item.*;
 import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
 import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
-import fr.maxlego08.menu.api.item.meta.Banner;
-import fr.maxlego08.menu.api.item.meta.Firework;
-import fr.maxlego08.menu.api.item.meta.LeatherArmor;
-import fr.maxlego08.menu.api.item.meta.Potion;
-import fr.maxlego08.menu.api.item.meta.TrimConfiguration;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.enchantment.Enchantments;
+import fr.maxlego08.menu.api.item.meta.*;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.api.text.LoreType;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
+import fr.maxlego08.menu.api.text.font.FontImage;
+import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
+import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
+import fr.maxlego08.menu.itemstack.ZBuildContext;
+import fr.maxlego08.menu.itemstack.ZMenuItemBuilder;
+import fr.maxlego08.menu.meta.AttributeUtil;
+import fr.maxlego08.menu.zcore.logger.Logger;
+import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;
-import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
-import fr.maxlego08.menu.common.utils.ZUtils;
-import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
-import fr.maxlego08.menu.zcore.logger.Logger;
-import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.pointer.Pointered;
 import org.bukkit.*;
@@ -50,6 +39,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.*;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -68,7 +58,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     private AmountType amountType = AmountType.SET;
     private @Nullable TextTemplate url;
     private @Nullable TextTemplate data;
-    private String tooltipStyle;
+    private @Nullable TextTemplate tooltipStyle;
     private @Nullable TextTemplate durability;
     private Potion potion;
     private TemplateList lore = TemplateList.of(List.of());
@@ -79,7 +69,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     private boolean isGlowing;
     private ResolvableInt modelID;
     private @Nullable TextTemplate itemModel;
-    private String equippedModel;
+    private TextTemplate equippedModel;
     private Map<Enchantment, Integer> enchantments = new HashMap<>();
     private boolean clearDefaultAttributes = false;
     private List<AttributeWrapper> attributes = new ArrayList<>();
@@ -419,7 +409,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         }
 
         if (this.durability != null) {
-            int dura = this.parseDura(offlinePlayer == null ? player : offlinePlayer, placeholders);
+            int dura = this.parseDurability(offlinePlayer == null ? player : offlinePlayer, placeholders);
             itemStack.setDurability((short) dura);
         }
 
@@ -593,7 +583,8 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
      * It was compiled when it was set; a text without placeholders is given as it is. A viewer that is an offline player (not an
      * audience) is read through PlaceholderAPI's offline API as before.
      */
-    private @Nullable String dataText(@Nullable TextTemplate template, @NotNull Placeholders placeholders, @Nullable OfflinePlayer viewer) {
+    @Contract("null, _, _ -> null; !null, _, _ -> !null")
+    private String dataText(TextTemplate template, @NotNull Placeholders placeholders, @Nullable OfflinePlayer viewer) {
         if (template == null) {
             return null;
         }
@@ -674,7 +665,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         }
 
         if (this.tooltipStyle != null) {
-            String[] tooltipstyleSplit = this.tooltipStyle.split(":", 2);
+            String[] tooltipstyleSplit = this.dataText(this.tooltipStyle, placeholders, player).split(":", 2);
             if (tooltipstyleSplit.length == 2) {
                 itemMeta.setTooltipStyle(new NamespacedKey(tooltipstyleSplit[0], tooltipstyleSplit[1]));
             }
@@ -687,7 +678,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         }
 
         if (this.equippedModel != null) {
-            var equippedModelSplit = this.equippedModel.split(":", 2);
+            var equippedModelSplit = this.dataText(this.equippedModel, placeholders, player).split(":", 2);
             if (equippedModelSplit.length == 2) {
                 var equippable = itemMeta.getEquippable();
                 equippable.setModel(new NamespacedKey(equippedModelSplit[0], equippedModelSplit[1]));
@@ -780,21 +771,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     public String getDura() {
         return source(this.durability);
-    }
-
-    @Override
-    public int parseDura(Player player) {
-        return this.parseDura(player, new Placeholders());
-    }
-
-    @Override
-    public int parseDura(OfflinePlayer offlinePlayer, Placeholders placeholders) {
-        int amount = 1;
-        try {
-            amount = Integer.parseInt(this.dataText(this.durability, placeholders, offlinePlayer));
-        } catch (Exception ignored) {
-        }
-        return amount;
     }
 
     /**
@@ -1002,12 +978,12 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     @Override
     public String getToolTipStyle() {
-        return this.tooltipStyle;
+        return source(this.tooltipStyle);
     }
 
     public void setToolTipStyle(String toolTipStyle) {
         this.invalidateCache();
-        this.tooltipStyle = toolTipStyle;
+        this.tooltipStyle = toolTipStyle != null ? TextService.text(toolTipStyle) : null;
     }
 
     @Override
@@ -1055,21 +1031,6 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     @Override
     public String getPath() {
         return this.path;
-    }
-
-    @Override
-    public int parseAmount(Player player) {
-        return this.parseAmount(player, new Placeholders());
-    }
-
-    @Override
-    public int parseAmount(Player player, Placeholders placeholders) {
-        int amount = 1;
-        try {
-            amount = Integer.parseInt(this.dataText(this.amount, placeholders, player));
-        } catch (Exception ignored) {
-        }
-        return amount;
     }
 
     @Override
@@ -1269,12 +1230,12 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     @Override
     public String getEquippedModel() {
-        return this.equippedModel;
+        return this.equippedModel != null ? this.equippedModel.source() : null;
     }
 
     public void setEquippedModel(String equippedModel) {
         this.invalidateCache();
-        this.equippedModel = equippedModel;
+        this.equippedModel = equippedModel != null ? TextService.text(equippedModel) : null;
     }
 
     @Override
@@ -1290,6 +1251,21 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     @Override
     public Collection<@NotNull ItemComponent> getItemComponents() {
         return Collections.unmodifiableCollection(this.itemComponents);
+    }
+
+    @Override
+    public @Nullable TextTemplate getDurability() {
+        return this.durability;
+    }
+
+    @Override
+    public int parseDurability(OfflinePlayer offlinePlayer, Placeholders placeholders) {
+        int amount = 1;
+        try {
+            amount = Integer.parseInt(Objects.requireNonNull(this.dataText(this.durability, placeholders, offlinePlayer)));
+        } catch (Exception ignored) {
+        }
+        return amount;
     }
 
     public void addItemComponent(@NotNull ItemComponent itemMetadata) {

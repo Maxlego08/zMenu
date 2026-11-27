@@ -25,11 +25,7 @@ public class DialogTextInput extends VanillaDialogInput {
     private final int width;
     private final boolean labelVisible;
     private final Supplier<String> defaultTextSupplier;
-    private final String defaultText;
-    /**
-     * {@link #defaultText} compiled once, read as text: the input shows it as written.
-     */
-    private final TextTemplate defaultTextTemplate;
+    private final TextTemplate defaultText;
     private final Integer maxLength;
     private final Integer multilineMaxLines;
     private final Integer multilineHeight; // Value between 1 and 512 — Height of input.
@@ -47,8 +43,7 @@ public class DialogTextInput extends VanillaDialogInput {
         this.width = Math.clamp(width, 1, 1024);
         this.labelVisible = textVisible;
         this.defaultTextSupplier = null;
-        this.defaultText = defaultValue;
-        this.defaultTextTemplate = TextService.get().flow().compileText(defaultValue == null ? "" : defaultValue);
+        this.defaultText = TextService.get().flow().compileText(defaultValue == null ? "" : defaultValue);
         this.maxLength = maxLength;
         this.multilineMaxLines = multilineMaxLines != null ? Math.max(multilineMaxLines, 1) : null;
         this.multilineHeight = multilineHeight != null ? Math.clamp(multilineHeight, 1, 512) : null;
@@ -56,6 +51,10 @@ public class DialogTextInput extends VanillaDialogInput {
 
     public Optional<Supplier<String>> getDefaultTextSupplierX() {
         return Optional.ofNullable(this.defaultTextSupplier);
+    }
+
+    public TextTemplate getDefaultText() {
+        return this.defaultText;
     }
 
     @Override
@@ -67,7 +66,7 @@ public class DialogTextInput extends VanillaDialogInput {
         Optional<Supplier<String>> defaultTextSupplierX = this.getDefaultTextSupplierX();
         String defaultText = defaultTextSupplierX.isPresent()
                 ? TextService.get().flow().formatText(defaultTextSupplierX.get().get(), values, player)
-                : this.defaultTextTemplate.render(values, player);
+                : this.defaultText.render(values, player);
 
         int maxLength = this.maxLength != null ? this.maxLength : defaultText.length();
         int multilineMaxLines = this.multilineMaxLines;
@@ -84,6 +83,6 @@ public class DialogTextInput extends VanillaDialogInput {
             }
             defaultText = defaultText.substring(0, maxLength);
         }
-        return DialogInput.text(this.key, this.width, this.getLabelTemplate().render(values, player), this.labelVisible, defaultText, maxLength, multilineOptions);
+        return DialogInput.text(this.key, this.width, this.getLabel().render(values, player), this.labelVisible, defaultText, maxLength, multilineOptions);
     }
 }

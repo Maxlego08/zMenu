@@ -4,11 +4,11 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.exception.InventoryOpenException;
+import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.engine.BaseInventory;
 import fr.maxlego08.menu.api.menu.engine.InventoryResult;
 import fr.maxlego08.menu.api.menu.engine.ItemButton;
-import fr.maxlego08.menu.api.exception.InventoryOpenException;
-import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.api.text.MetaUpdater;
@@ -30,7 +30,6 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Supplier;
 
 public abstract class VInventory extends ZUtils implements Cloneable, BaseInventory {
 
@@ -43,8 +42,7 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
     protected Location openLocation;
     protected MenuOpenRequest request;
     protected Inventory inventory;
-    protected String guiName;
-    private Supplier<String> guiNameSupplier;
+    protected Component title;
     protected boolean disableClick = true;
     protected boolean disablePlayerInventoryClick = true;
     protected boolean isClickLimiterEnabled = true;
@@ -84,50 +82,19 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
         return this;
     }
 
-    protected void createInventory(String name) {
-        this.createInventory(name, 54);
-    }
-
-    protected void createInventory(String name, int size) {
-        this.guiName = name;
-        this.guiNameSupplier = null;
-        this.inventory = Bukkit.createInventory(this, size, name);
-    }
-
-    protected void createInventory(String name, InventoryType inventoryType) {
-        this.guiName = name;
-        this.guiNameSupplier = null;
-        this.inventory = Bukkit.createInventory(this, inventoryType, name);
-    }
-
-    protected void createMetaInventory(String name, int size) {
-        this.guiName = name;
-        this.guiNameSupplier = null;
-        this.inventory = this.plugin.getMetaUpdater().createInventory(name, size, this);
-    }
-
-    protected void createMetaInventory(String name, InventoryType inventoryType) {
-        this.guiName = name;
-        this.guiNameSupplier = null;
-        this.inventory = this.plugin.getMetaUpdater().createInventory(name, inventoryType, this);
-    }
-
     /**
-     * Creates the inventory with a title already formatted. {@link #getGuiName()} gives the title as text, built from
-     * {@code name} the first time it is asked for.
+     * Creates the inventory with a title already formatted. {@link #getTitle()} gives the title as component.
      */
-    protected void createMetaInventory(@NotNull Component title, @NotNull Supplier<String> name, int size) {
-        this.guiName = null;
-        this.guiNameSupplier = name;
+    protected void createMetaInventory(@NotNull Component title, int size) {
+        this.title = title;
         this.inventory = this.paperMetaUpdater().createInventory(title, size, this);
     }
 
     /**
-     * Creates the inventory with a title already formatted, as {@link #createMetaInventory(Component, Supplier, int)}.
+     * Creates the inventory with a title already formatted, as {@link #createMetaInventory(Component, int)}.
      */
-    protected void createMetaInventory(@NotNull Component title, @NotNull Supplier<String> name, @NotNull InventoryType inventoryType) {
-        this.guiName = null;
-        this.guiNameSupplier = name;
+    protected void createMetaInventory(@NotNull Component title, @NotNull InventoryType inventoryType) {
+        this.title = title;
         this.inventory = this.paperMetaUpdater().createInventory(title, inventoryType, this);
     }
 
@@ -298,12 +265,8 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
         return this.request;
     }
 
-    public String getGuiName() {
-        if (this.guiName == null && this.guiNameSupplier != null) {
-            this.guiName = this.guiNameSupplier.get();
-            this.guiNameSupplier = null;
-        }
-        return this.guiName;
+    public @NotNull Component getTitle() {
+        return this.title;
     }
 
     protected InventoryResult preOpenInventory(@NotNull MenuPlugin main, @NotNull MenuOpenRequest request) throws InventoryOpenException {

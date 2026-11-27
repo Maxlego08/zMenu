@@ -1,28 +1,22 @@
 package fr.maxlego08.menu.itemstack;
 
+import fr.maxlego08.menu.ZMenuItemStack;
+import fr.maxlego08.menu.api.item.*;
 import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
 import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
-import fr.maxlego08.menu.api.item.meta.Banner;
-import fr.maxlego08.menu.api.item.meta.Firework;
-import fr.maxlego08.menu.api.item.meta.LeatherArmor;
-import fr.maxlego08.menu.api.item.meta.Potion;
-import fr.maxlego08.menu.api.item.meta.TrimConfiguration;
+import fr.maxlego08.menu.api.item.meta.*;
 import fr.maxlego08.menu.api.text.LoreType;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 import java.util.Map;
-import fr.maxlego08.menu.ZMenuItemStack;
-import fr.maxlego08.menu.api.item.ItemComponent;
-import fr.maxlego08.menu.api.item.AmountType;
-import fr.maxlego08.menu.api.item.MenuItem;
-import fr.maxlego08.menu.api.item.MenuItemBuilder;
-import fr.maxlego08.menu.api.item.MenuItemRarity;
 
 /**
  * Builds a {@link ZMenuItemStack}: every method calls the setter of the same name on the item being built.
@@ -43,6 +37,12 @@ public final class ZMenuItemBuilder implements MenuItemBuilder {
     @Override
     public @NotNull MenuItemBuilder material(String material) {
         this.item().setMaterial(material);
+        return this;
+    }
+
+    @Override
+    public @NotNull MenuItemBuilder material(Material material) {
+        this.item().setMaterial(material.name());
         return this;
     }
 

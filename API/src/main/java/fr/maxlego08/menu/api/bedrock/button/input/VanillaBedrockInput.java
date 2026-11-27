@@ -8,15 +8,10 @@ import org.jetbrains.annotations.NotNull;
 
 public abstract class VanillaBedrockInput extends BedrockInputButton {
     private final BedrockComponentType type;
-    protected final String text;
-    /**
-     * {@link #text} compiled once.
-     */
     private final transient Template textTemplate;
 
     protected VanillaBedrockInput(@NotNull BedrockComponentType type, @NotNull String text) {
         this.type = type;
-        this.text = text;
         this.textTemplate = TextService.get().flow().compile(text);
     }
 

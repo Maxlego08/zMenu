@@ -1,30 +1,11 @@
 package fr.maxlego08.menu.api.item;
 
 import fr.maxlego08.menu.api.config.SectionSerializable;
-import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
-import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
-import fr.maxlego08.menu.api.item.meta.Banner;
-import fr.maxlego08.menu.api.item.meta.Firework;
-import fr.maxlego08.menu.api.item.meta.LeatherArmor;
-import fr.maxlego08.menu.api.item.meta.Potion;
-import fr.maxlego08.menu.api.item.meta.TrimConfiguration;
-import fr.maxlego08.menu.api.text.LoreType;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.robie.minimessageflow.Template;
-import fr.robie.minimessageflow.TemplateList;
-import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.OfflinePlayer;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 public interface MenuItem extends MenuItemStackContext, SectionSerializable {
 
@@ -66,40 +47,6 @@ public interface MenuItem extends MenuItemStackContext, SectionSerializable {
      * @return The built item stack.
      */
     ItemStack build(Player player, boolean useCache, Placeholders placeholders);
-
-    String getDura();
-
-    int parseDura(Player player);
-
-    int parseDura(OfflinePlayer offlinePlayer, Placeholders placeholders);
-
-    Potion getPotion();
-
-    /**
-     * Parses the configured amount for the provided player.
-     *
-     * @param player the player context.
-     * @return the parsed amount.
-     */
-    int parseAmount(Player player);
-
-    /**
-     * Parses the configured amount for the provided player using placeholders.
-     *
-     * @param player       the player context.
-     * @param placeholders placeholder values to apply.
-     * @return the parsed amount.
-     */
-    int parseAmount(Player player, Placeholders placeholders);
-
-    /**
-     * Parses the configured amount for the provided offline player using placeholders.
-     *
-     * @param offlinePlayer the offline player context.
-     * @param placeholders  placeholder values to apply.
-     * @return the parsed amount.
-     */
-    int parseAmount(OfflinePlayer offlinePlayer, Placeholders placeholders);
 
     /**
      * Writes this item in the format the item loader reads.

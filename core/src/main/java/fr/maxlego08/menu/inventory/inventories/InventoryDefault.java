@@ -36,7 +36,6 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.inventory.VInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
@@ -62,7 +61,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * @author Maxlego08
@@ -180,11 +178,10 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
                 boolean chest = containerInventory.getType() == InventoryType.CHEST && containerInventory instanceof ChestMenu;
                 int size = chest ? ((ChestMenu) containerInventory).size() : 0;
                 Component title = inventoryName.render(placeholders.values(), targetPlayer);
-                Supplier<String> name = () -> TextService.get().flow().formatText(inventoryName.source(), placeholders.values(), targetPlayer);
                 if (chest) {
-                    super.createMetaInventory(title, name, size);
+                    super.createMetaInventory(title, size);
                 } else {
-                    super.createMetaInventory(title, name, containerInventory.getType());
+                    super.createMetaInventory(title, containerInventory.getType());
                 }
                 this.perfDebug.end();
 
