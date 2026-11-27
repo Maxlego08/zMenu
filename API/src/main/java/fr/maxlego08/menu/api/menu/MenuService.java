@@ -8,7 +8,10 @@ import fr.maxlego08.menu.api.button.GenericPaginationButton;
 import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
+import fr.maxlego08.menu.api.menu.session.MenuSession;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
@@ -23,6 +26,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * <p>Inventory Management:</p>
@@ -177,40 +181,124 @@ public interface MenuService extends Listener {
     void deleteInventories(Plugin plugin);
 
     /**
-     * Opens an inventory for a player.
+     * Opens a menu. This is the only way menus are opened: every other {@code open} method builds a request and
+     * calls this one. Fires {@link fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent}, whose listeners may change
+     * or cancel the request, then updates the player's {@link MenuSession}.
      *
-     * @param player    Player to whom the inventory must be opened.
-     * @param inventory The inventory to be opened.
+     * @param request what to open
+     * @return what came of it
      */
-    void openInventory(Player player, Menu inventory);
+    @NotNull OpenResult open(@NotNull MenuOpenRequest request);
 
     /**
-     * Opens an inventory for a player on a specific page.
+     * Opens a menu on page 1, with an empty history.
      *
-     * @param player    Player to whom the inventory must be opened.
-     * @param inventory The inventory to be opened.
-     * @param page      Inventory page.
+     * @param player the player
+     * @param menu   the menu
+     * @return what came of it
      */
-    void openInventory(Player player, Menu inventory, int page);
+    default @NotNull OpenResult open(@NotNull Player player, @NotNull Menu menu) {
+        return this.open(MenuOpenRequest.of(player, menu));
+    }
 
     /**
-     * Opens an inventory for a player on a specific page with old inventories.
+     * Opens a menu on a page, with an empty history.
      *
-     * @param player         Player to whom the inventory must be opened.
-     * @param inventory      The inventory to be opened.
-     * @param page           Inventory page.
-     * @param oldInventories List of old inventories.
+     * @param player the player
+     * @param menu   the menu
+     * @param page   the page, from 1
+     * @return what came of it
      */
-    void openInventory(Player player, Menu inventory, int page, List<Menu> oldInventories);
+    default @NotNull OpenResult open(@NotNull Player player, @NotNull Menu menu, int page) {
+        return this.open(MenuOpenRequest.builder(player, menu).page(page).build());
+    }
 
     /**
-     * Opens an inventory for a player on a specific page with its old inventories.
+     * Opens a menu by its key. When it does not exist, the player's inventory is closed and they are told so.
      *
-     * @param player    Player to whom the inventory must be opened.
-     * @param inventory The inventory to be opened.
-     * @param page      Inventory page.
+     * @param player the player
+     * @param key    the key of the menu
+     * @return what came of it, {@link OpenResult#FAILED} for an unknown menu
      */
-    void openInventoryWithOldInventories(Player player, Menu inventory, int page);
+    default @NotNull OpenResult open(@NotNull Player player, @NotNull Key key) {
+        return this.open(player, key, 1);
+    }
+
+    /**
+     * Opens a menu by its key on a page. When it does not exist, the player's inventory is closed and they are told
+     * so.
+     *
+     * @param player the player
+     * @param key    the key of the menu
+     * @param page   the page, from 1
+     * @return what came of it, {@link OpenResult#FAILED} for an unknown menu
+     */
+    @NotNull OpenResult open(@NotNull Player player, @NotNull Key key, int page);
+
+    /**
+     * Opens a menu from the one the player sees: the current menu and page are added to the history, so "back"
+     * returns to them.
+     *
+     * @param player the player
+     * @param menu   the menu to open
+     * @param page   its page, from 1
+     * @return what came of it
+     */
+    default @NotNull OpenResult openFromCurrent(@NotNull Player player, @NotNull Menu menu, int page) {
+        return this.open(MenuOpenRequest.builder(player, menu).page(page).history(this.session(player).historyForNextMenu()).build());
+    }
+
+    /**
+     * Opens another page of the menu the player sees, keeping the history.
+     *
+     * @param player the player
+     * @param page   the page, from 1
+     * @return what came of it, {@link OpenResult#FAILED} when no menu is open
+     */
+    @NotNull OpenResult openPage(@NotNull Player player, int page);
+
+    /**
+     * Opens the previous menu of the history, on the page the player left it.
+     *
+     * @param player the player
+     * @return what came of it, {@link OpenResult#FAILED} when the history is empty
+     */
+    @NotNull OpenResult back(@NotNull Player player);
+
+    /**
+     * Opens the first menu of the history on page 1 and clears the history.
+     *
+     * @param player the player
+     * @return what came of it, {@link OpenResult#FAILED} when the history is empty
+     */
+    @NotNull OpenResult home(@NotNull Player player);
+
+    /**
+     * Opens the menu the player sees again, on the same page with the same history.
+     *
+     * @param player the player
+     */
+    void reopen(@NotNull Player player);
+
+    /**
+     * Opens the menu the player sees again when it belongs to a plugin.
+     *
+     * @param player the player
+     * @param plugin the plugin that owns the menu
+     */
+    void reopen(@NotNull Player player, @NotNull Plugin plugin);
+
+    /**
+     * @param player the player
+     * @return the session of the player, created when they have none
+     */
+    @NotNull MenuSession session(@NotNull Player player);
+
+    /**
+     * @param playerId the player
+     * @return the session of the player, when they have one
+     */
+    @NotNull Optional<MenuSession> findSession(@NotNull UUID playerId);
 
     /**
      * Loads inventories of the plugin.
@@ -218,59 +306,11 @@ public interface MenuService extends Listener {
     void loadInventories();
 
     /**
-     * Opens an inventory by its key. When it does not exist, the player's inventory is closed and
-     * they are told so.
-     *
-     * @param player Player who will open the inventory.
-     * @param key    the key of the inventory
-     */
-    void openInventory(Player player, @NotNull Key key);
-
-    /**
-     * Opens an inventory by its key, on a page.
-     *
-     * @param player Player who will open the inventory.
-     * @param key    the key of the inventory
-     * @param page   The page number of the inventory to open.
-     */
-    void openInventory(Player player, @NotNull Key key, int page);
-
-    /**
      * Reloads the configuration of an inventory.
      *
      * @param inventory The inventory that needs to be reloaded.
      */
     void reloadInventory(Menu inventory);
-
-    /**
-     * Gets the current open inventory of a player.
-     *
-     * @param player Player whose inventory is checked.
-     * @return Optional of inventory.
-     */
-    Optional<Menu> getCurrentPlayerInventory(Player player);
-
-    /**
-     * Opens the player’s current inventory again.
-     *
-     * @param player The player.
-     */
-    void updateInventory(Player player);
-
-    /**
-     * Opens the player’s current inventory again if the plugin is the same.
-     *
-     * @param player The player.
-     * @param plugin The plugin.
-     */
-    void updateInventory(Player player, Plugin plugin);
-
-    /**
-     * Opens the player's inventory with the Player's current page.
-     *
-     * @param player The player.
-     */
-    void updateInventoryCurrentPage(Player player);
 
     /**
      * Retrieves a fake inventory for testing or simulation purposes.

@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.nms.v1_21_R3.inventory.inventories;
 
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.engine.AnvilInventoryEngine;
@@ -42,11 +43,11 @@ public class AnvilInventoryDefault extends InventoryDefault implements AnvilInve
     }
 
     @Override
-    protected void onPostOpen(Player player, MenuPlugin plugin, int page, Object[] objects) {
+    protected void onPostOpen(@NotNull MenuPlugin plugin, @NotNull MenuOpenRequest request) {
 
-        this.containerId = ((CraftPlayer) player).getHandle().containerMenu.containerId;
+        this.containerId = ((CraftPlayer) request.player()).getHandle().containerMenu.containerId;
 
-        super.onPostOpen(player, plugin, page, objects);
+        super.onPostOpen(plugin, request);
     }
 
     @Override
@@ -55,7 +56,8 @@ public class AnvilInventoryDefault extends InventoryDefault implements AnvilInve
     }
 
     @Override
-    public void postOpen(MenuPlugin plugin, Player player, int page, Object[] objects) {
+    public void postOpen(@NotNull MenuPlugin plugin, @NotNull MenuOpenRequest request) {
+        Player player = request.player();
         this.incomingPackets = PacketQueue.<Packet<? super ServerGamePacketListener>>builder()
                 .on(ServerboundRenameItemPacket.class, packet -> {
                     if (!(this.getMenuInventory() instanceof AnvilInventory anvilInventory)) return;
@@ -110,7 +112,7 @@ public class AnvilInventoryDefault extends InventoryDefault implements AnvilInve
 
         NMSMenuPacketListener.get().redirectIncoming(player, ServerboundRenameItemPacket.class, this.incomingPackets);
 
-        super.postOpen(plugin, player, page, objects);
+        super.postOpen(plugin, request);
     }
 
     @Override

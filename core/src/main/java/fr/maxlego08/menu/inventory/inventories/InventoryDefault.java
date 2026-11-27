@@ -4,6 +4,7 @@ import fr.maxlego08.menu.animation.compile.AnimationCompiler;
 import fr.maxlego08.menu.animation.compile.AnimationStep;
 import fr.maxlego08.menu.animation.compile.CompiledAnimation;
 import fr.maxlego08.menu.animation.compile.StepAction;
+import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.animation.slot.*;
@@ -15,18 +16,20 @@ import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.IdleFrame;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.InventoryResult;
-import fr.maxlego08.menu.api.menu.engine.ItemButton;
-import fr.maxlego08.menu.api.menu.engine.OpenCause;
 import fr.maxlego08.menu.api.event.AnimationEndEvent;
 import fr.maxlego08.menu.api.event.AnimationStartEvent;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
-import fr.maxlego08.menu.api.menu.type.ChestInventory;
-import fr.maxlego08.menu.api.menu.type.ContainerInventory;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.api.menu.engine.InventoryResult;
+import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenCause;
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
+import fr.maxlego08.menu.api.menu.type.ChestInventory;
+import fr.maxlego08.menu.api.menu.type.ContainerInventory;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
@@ -87,7 +90,6 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     private volatile Placeholders openPlaceholders = new Placeholders();
     private PerformanceDebug perfDebug;
     private Menu inventory;
-    private List<Menu> oldInventories = new ArrayList<>();
     private List<Button> buttons = Collections.emptyList();
     private int maxPage = 1;
     private boolean openAsync = false;
@@ -95,9 +97,11 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     private List<Button> updatedButtons = Collections.emptyList();
 
     @Override
-    public InventoryResult openInventory(MenuPlugin main, Player player, int page, Object... args) throws InventoryOpenException {
+    public InventoryResult openInventory(@NotNull MenuPlugin main, @NotNull MenuOpenRequest request) throws InventoryOpenException {
 
-        this.inventory = (Menu) args[0];
+        Player player = request.player();
+        int page = request.page();
+        this.inventory = request.menu();
         this.perfDebug = PerformanceDebug.create("inventory:" + this.inventory.getFileName());
 
         this.perfDebug.start("openInventory.permissionCheck");
@@ -112,23 +116,21 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             super.setClickLimiterEnabled(containerInventory.isClickLimiterEnabled());
         }
 
-        this.oldInventories = this.extractOldInventories(args);
-
         Collection<Pattern> patterns = this.inventory.getPatterns();
 
         this.perfDebug.start("openInventory.getMaxPage");
-        this.maxPage = Math.max(1, this.inventory.getMaxPage(patterns, player, args));
+        this.maxPage = Math.max(1, this.inventory.getMaxPage(patterns, player));
         this.perfDebug.end();
 
         List<Button> computedButtons = new ArrayList<>();
         this.perfDebug.start("openInventory.sortPatterns");
         for (Pattern pattern : patterns) {
-            computedButtons.addAll(this.inventory.sortPatterns(pattern, page, args));
+            computedButtons.addAll(this.inventory.sortPatterns(pattern, page));
         }
         this.perfDebug.end();
 
         this.perfDebug.start("openInventory.sortButtons");
-        computedButtons.addAll(this.inventory.sortButtons(page, args));
+        computedButtons.addAll(this.inventory.sortButtons(page));
         this.perfDebug.end();
         this.buttons = computedButtons;
 
@@ -149,7 +151,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         this.updatedButtons = clickableUpdates;
         this.useSharedIdleTimer = idleButtons > 0 && idleButtons >= Configuration.sharedIdleTimerThreshold;
         this.openAsync = async;
-        this.plugin.getInventoryManager().getPaginationManager().setMenuPage(player.getUniqueId(), page, this.maxPage);
+        ((ZInventoryManager) this.plugin.getInventoryManager()).session(player).opened(this.inventory, this, page, this.maxPage, request.history());
 
         var scheduler = this.plugin.getScheduler();
         Consumer<MenuTask> runnable = w -> {
@@ -234,8 +236,8 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     }
 
     @Override
-    public void postOpen(MenuPlugin plugin, Player player, int page, Object[] objects) {
-        this.inventory.postOpenInventory(player, this);
+    public void postOpen(@NotNull MenuPlugin plugin, @NotNull MenuOpenRequest request) {
+        this.inventory.postOpenInventory(request.player(), this);
     }
 
     @Override
@@ -492,7 +494,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         SlotAnimationSettings settings = containerInventory.getSlotAnimation();
         if (settings == null) return;
 
-        if (this.getOpenCause() == OpenCause.REFRESH) return;
+        if (this.getOpenCause().keepsTheMenu()) return;
 
         AnimationPlayMode playMode = settings.play();
         boolean tracksPlays = playMode.isOnce() || settings.cooldown() > 0;
@@ -1185,16 +1187,9 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         }
     }
 
-    /**
-     * Gets why this inventory was opened. The cause is passed among the opening arguments by the
-     * inventory manager, and is missing when the inventory is opened by older API calls.
-     */
-    private OpenCause getOpenCause() {
-        if (this.args == null) return OpenCause.OPEN;
-        for (Object arg : this.args) {
-            if (arg instanceof OpenCause openCause) return openCause;
-        }
-        return OpenCause.OPEN;
+    @Override
+    public @NotNull OpenCause getOpenCause() {
+        return this.request == null ? OpenCause.OPEN : this.request.cause();
     }
 
     /**
@@ -1256,8 +1251,8 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     }
 
     @Override
-    public @NonNull List<Menu> getOldInventories() {
-        return this.oldInventories == null ? new ArrayList<>() : this.oldInventories;
+    public @NotNull MenuHistory getHistory() {
+        return this.request == null ? MenuHistory.empty() : this.request.history();
     }
 
     private int inventorySize() {
@@ -1408,15 +1403,6 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             }
             return true;
         }
-    }
-
-    private List<Menu> extractOldInventories(Object[] args) {
-        if (args.length < 2 || !(args[1] instanceof List<?> inventories)) {
-            return new ArrayList<>();
-        }
-        @SuppressWarnings("unchecked")
-        List<Menu> castedInventories = (List<Menu>) inventories;
-        return new ArrayList<>(castedInventories);
     }
 
     private Player getTargetPlayer() {

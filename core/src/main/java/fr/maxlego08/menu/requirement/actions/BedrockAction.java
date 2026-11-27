@@ -38,15 +38,13 @@ public class BedrockAction extends ActionHelper {
         inventory.getPlugin().getScheduler().runNextTick(w -> {
 
             Menu fromInventory = inventory.getMenuInventory();
-            List<Menu> oldInventories = inventory.getOldInventories();
 
             String dialogName = TextService.render(this.bedrockInventory, placeholders, player);
             Optional<? extends BedrockInventory<?, ?, ?>> optional = this.plugin == null ? this.bedrockManager.getBedrockInventory(dialogName) : this.bedrockManager.getBedrockInventory(this.plugin, dialogName);
             if (optional.isPresent()) {
-                oldInventories.add(fromInventory);
 
                 this.inventoryArgument.process(player);
-                this.bedrockManager.openBedrockInventory(player, optional.get(), oldInventories);
+                this.bedrockManager.openBedrockInventory(player, optional.get(), inventory.getPlugin().getInventoryManager().session(player).historyForNextMenu());
             } else {
                 MessageUtils.message(inventory.getPlugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromInventory.getFileName(), "%toName%", TextService.source(this.bedrockInventory), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
             }

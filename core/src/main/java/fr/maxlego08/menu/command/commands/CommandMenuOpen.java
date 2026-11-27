@@ -106,7 +106,7 @@ public class CommandMenuOpen extends SubCommand<ZMenuPlugin> {
             }
         }
 
-        this.inventoryManager.openInventory(player, optionalInventory.get(), page);
+        this.inventoryManager.open(player, optionalInventory.get(), page);
 
         return CommandResultType.SUCCESS;
     }

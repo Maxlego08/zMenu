@@ -11,6 +11,8 @@ import fr.maxlego08.menu.api.menu.engine.InventoryResult;
 import fr.maxlego08.menu.api.menu.engine.ItemButton;
 import fr.maxlego08.menu.api.exception.InventoryAlreadyExistException;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.type.ContainerInventory;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.api.menu.option.EnumInventory;
@@ -66,80 +68,65 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
         typeMap.put(type, inventory);
     }
 
-    /**
-     * Allows you to open an inventory
-     *
-     * @param enumInventory - Inventory enum for get the ID
-     * @param player        - Player that will open the inventory
-     * @param page          - The inventory page
-     * @param objects       - The arguments used to make the inventory work
-     */
     @Override
-    public void createInventory(EnumInventory enumInventory, Player player, int page, Object... objects) {
-        this.createInventory(enumInventory.getId(), player, page, objects);
+    public @NotNull OpenResult createInventory(@NotNull EnumInventory enumInventory, @NotNull MenuOpenRequest request) {
+        return this.createInventory(enumInventory.getId(), request);
     }
 
     /**
-     * Allows you to open an inventory When opening the inventory will be cloned
-     *
-     * @param id      - Inventory ID
-     * @param player  - Player that will open the inventory
-     * @param page    - The inventory page
-     * @param objects - The arguments used to make the inventory work
+     * Opens a request in a new view: the registered view is cloned, so every open menu has its own one.
      */
     @Override
-    public void createInventory(int id, Player player, int page, Object... objects) {
-        ContainerInventory containerInventory = (ContainerInventory) objects[0];
+    public @NotNull OpenResult createInventory(int id, @NotNull MenuOpenRequest request) {
+        Player player = request.player();
+        InventoryType type = request.menu() instanceof ContainerInventory containerInventory ? containerInventory.getType() : InventoryType.CHEST;
 
-        Optional<VInventory> optional = this.getInventoryOrDefault(id, containerInventory.getType());
-
-        if (optional.isEmpty()) {
-            message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", id);
-            return;
-        }
-
-        VInventory inventory = optional.get();
-
-        // We need to clone the object to have one object per open inventory.
-        // An inventory will remain open for several seconds, during this time
-        // the inventories of the inventory must be correctly saved according to
-        // the player.
-        VInventory clonedInventory = inventory.clone();
-
+        Optional<VInventory> optional = this.getInventoryOrDefault(id, type);
+        VInventory clonedInventory = optional.map(VInventory::clone).orElse(null);
         if (clonedInventory == null) {
             message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", id);
-            return;
+            return OpenResult.FAILED;
         }
 
         clonedInventory.setId(id);
         try {
 
-            this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryPreOpen(player, clonedInventory, page, objects));
+            this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryPreOpen(player, clonedInventory, request));
 
-            InventoryResult result = clonedInventory.preOpenInventory(this.plugin, player, page, objects);
-            if (result == InventoryResult.SUCCESS) {
+            InventoryResult result = clonedInventory.preOpenInventory(this.plugin, request);
+            switch (result) {
+                case SUCCESS -> {
+                    this.plugin.getScheduler().runAtEntity(player, wrappedTask -> {
+                        clonedInventory.postOpen(this.plugin, request);
 
-                this.plugin.getScheduler().runAtEntity(player, wrappedTask -> {
-                    clonedInventory.postOpen(this.plugin, player, page, objects);
+                        Inventory spigotInventory = clonedInventory.getInventory();
+                        player.openInventory(spigotInventory);
 
-                    Inventory spigotInventory = clonedInventory.getInventory();
-                    player.openInventory(spigotInventory);
+                        clonedInventory.onPostOpen(this.plugin, request);
 
-                    clonedInventory.onPostOpen(player, this.plugin, page, objects);
-
-                    this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryPostOpen(player, clonedInventory));
-                });
-
-            } else if (result == InventoryResult.SUCCESS_ASYNC) {
-
-                clonedInventory.postOpen(this.plugin, player, page, objects);
-            } else if (result == InventoryResult.ERROR) {
-
-                message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", id);
+                        this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryPostOpen(player, clonedInventory));
+                    });
+                    return OpenResult.OPENED;
+                }
+                case SUCCESS_ASYNC -> {
+                    clonedInventory.postOpen(this.plugin, request);
+                    return OpenResult.OPENING;
+                }
+                case PERMISSION -> {
+                    return OpenResult.DENIED;
+                }
+                case ERROR -> {
+                    message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", id);
+                    return OpenResult.FAILED;
+                }
+                default -> {
+                    return OpenResult.FAILED;
+                }
             }
         } catch (InventoryOpenException exception) {
             message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", id);
             Logger.error(exception);
+            return OpenResult.FAILED;
         }
     }
 
@@ -263,17 +250,20 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
         if (player.isDead()) {
             if (event.getView().getTopInventory().getHolder() instanceof InventoryDefault inventoryDefault) {
                 inventoryDefault.stopScheduledTasks();
+                this.plugin.getInventoryManager().session(player).clearIfShowing(inventoryDefault);
             }
             return;
         }
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
         if (holder instanceof InventoryDefault oldInventoryEngine) {
             this.plugin.getScheduler().runAtEntityLater(player, () -> {
-                InventoryHolder newHolder = player.getOpenInventory().getTopInventory().getHolder();
+                Inventory newTop = player.getOpenInventory().getTopInventory();
+                InventoryHolder newHolder = newTop == null ? null : newTop.getHolder();
                 if (newHolder instanceof InventoryDefault newInventoryEngine) {
                     this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventorySwitch(player, oldInventoryEngine, newInventoryEngine));
                     oldInventoryEngine.onInventorySwitch(event, player, newInventoryEngine);
                 } else {
+                    this.plugin.getInventoryManager().session(player).clearIfShowing(oldInventoryEngine);
                     this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryClose(player, oldInventoryEngine));
                     oldInventoryEngine.onPreClose(event, this.plugin, player);
                 }
@@ -459,6 +449,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
             vInventory.onPreClose(null, this.plugin, player);
         }
         this.cooldownClick.remove(player.getUniqueId());
+        this.plugin.getInventoryManager().removeSession(player.getUniqueId());
         this.plugin.getInventoryManager().getPaginationManager().removePlayerStates(player.getUniqueId());
         this.plugin.getInventoryManager().getAnimationManager().getHistory().unload(player.getUniqueId());
         if (this.plugin.getCommandManager() instanceof ZCommandManager commandManager) {

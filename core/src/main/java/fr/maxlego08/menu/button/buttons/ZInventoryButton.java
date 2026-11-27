@@ -64,7 +64,6 @@ public class ZInventoryButton extends InventoryButton {
         super.onClick(player, event, inventory, slot, placeholders);
 
         Menu fromInventory = inventory.getMenuInventory();
-        List<Menu> oldInventories = inventory.getOldInventories();
 
         Optional<Menu> optional = this.pluginName == null ? this.inventoryManager.findInventory(this.inventoryName) : this.inventoryManager.findInventory(this.pluginName + ":" + this.inventoryName);
         if (optional.isEmpty()) {
@@ -73,12 +72,10 @@ public class ZInventoryButton extends InventoryButton {
             return;
         }
 
-        oldInventories.add(fromInventory);
-
         this.inventoryArgument.process(player,placeholders);
 
         Menu toInventory = optional.get();
-        this.inventoryManager.openInventory(player, toInventory, this.toPage, oldInventories);
+        this.inventoryManager.openFromCurrent(player, toInventory, this.toPage);
     }
 
 }

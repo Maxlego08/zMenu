@@ -7,6 +7,9 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenCause;
+import fr.maxlego08.menu.session.ZMenuSession;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -569,24 +572,16 @@ public class InventoryHotReload {
                 viewers++;
             }
             this.plugin.getScheduler().runAtEntity(player, task -> {
-                if (!player.isOnline() || !(this.getViewedInventory(player) instanceof InventoryDefault inventoryDefault) || inventoryDefault.isClose()) {
-                    return;
-                }
+                if (!player.isOnline()) return;
 
-                List<Menu> oldInventories = inventoryDefault.getOldInventories();
-                if (oldInventories.contains(oldInventory)) {
-                    try {
-                        oldInventories.replaceAll(inventory -> inventory.equals(oldInventory) ? newInventory : inventory);
-                    } catch (UnsupportedOperationException ignored) {
-                    }
-                }
+                ZMenuSession session = this.plugin.getInventoryManager().session(player);
+                session.replace(oldInventory, newInventory);
 
+                if (!(this.getViewedInventory(player) instanceof InventoryDefault inventoryDefault) || inventoryDefault.isClose()) return;
                 if (!oldInventory.equals(inventoryDefault.getMenuInventory())) return;
 
-                List<Menu> previousInventories = new ArrayList<>(oldInventories);
-                previousInventories.replaceAll(inventory -> inventory.equals(oldInventory) ? newInventory : inventory);
                 debug("Reopening " + newInventory.getFileName() + " for " + player.getName() + " on page " + inventoryDefault.getPage());
-                inventoryManager.openInventory(player, newInventory, Math.max(1, inventoryDefault.getPage()), previousInventories);
+                inventoryManager.open(MenuOpenRequest.builder(player, newInventory).page(inventoryDefault.getPage()).history(session.history()).cause(OpenCause.RELOAD).build());
             });
         }
         return viewers;

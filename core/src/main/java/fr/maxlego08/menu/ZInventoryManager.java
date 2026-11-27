@@ -19,7 +19,14 @@ import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.item.enchantment.Enchantments;
-import fr.maxlego08.menu.api.menu.engine.OpenCause;
+import fr.maxlego08.menu.api.menu.open.OpenCause;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenResult;
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
+import fr.maxlego08.menu.api.menu.session.MenuSession;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
+import fr.maxlego08.menu.session.ZMenuSession;
+import org.bukkit.inventory.Inventory;
 import fr.maxlego08.menu.api.event.ButtonLoaderRegisterEvent;
 import fr.maxlego08.menu.api.event.InventoryLoadEvent;
 import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
@@ -114,7 +121,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private final Map<String, List<Menu>> inventories = new ConcurrentHashMap<>();
     private final List<MenuListener> inventoryListeners = new ArrayList<>();
     private final ZMenuPlugin plugin;
-    private final Map<UUID, Menu> currentInventories = new ConcurrentHashMap<>();
+    private final Map<UUID, ZMenuSession> sessions = new ConcurrentHashMap<>();
 
     private final Map<Key, Menu> otherInventories = new ConcurrentHashMap<>();
 
@@ -593,46 +600,68 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     }
 
     @Override
-    public void openInventory(Player player, Menu inventory) {
-        this.openInventory(player, inventory, 1, new ArrayList<>());
-    }
+    public @NotNull OpenResult open(@NotNull MenuOpenRequest request) {
 
-    @Override
-    public void openInventory(Player player, Menu inventory, int page) {
-        this.openInventory(player, inventory, page, new ArrayList<>());
-    }
+        PlayerOpenInventoryEvent event = new PlayerOpenInventoryEvent(request);
+        event.call();
+        if (event.isCancelled()) return OpenResult.CANCELLED;
 
-    @Override
-    public void openInventoryWithOldInventories(Player player, Menu inventory, int page) {
-
-        List<Menu> oldInventories = new ArrayList<>();
-
-
-        var topInventory = player.getOpenInventory().getTopInventory();
-        if (topInventory != null && topInventory.getHolder() instanceof InventoryDefault inventoryDefault) {
-            Menu fromInventory = inventoryDefault.getMenuInventory();
-            oldInventories = inventoryDefault.getOldInventories();
-            oldInventories.add(fromInventory);
+        MenuOpenRequest opened = event.getRequest();
+        if (opened.cause().equals(OpenCause.OPEN) && this.isAlreadyOpen(opened.player(), opened.menu())) {
+            opened = opened.withCause(OpenCause.REFRESH);
         }
 
-        this.openInventory(player, inventory, page, oldInventories);
+        return this.plugin.getVInventoryManager().createInventory(EnumInventory.INVENTORY_DEFAULT, opened);
     }
 
     @Override
-    public void openInventory(Player player, Menu inventory, int page, List<Menu> oldInventories) {
+    public @NotNull OpenResult openPage(@NotNull Player player, int page) {
+        ZMenuSession session = this.session(player);
+        Optional<Menu> menu = session.currentMenu();
+        if (menu.isEmpty()) return OpenResult.FAILED;
+        return this.open(MenuOpenRequest.builder(player, menu.get()).page(page).history(session.history()).cause(OpenCause.PAGE).build());
+    }
 
-        PlayerOpenInventoryEvent playerOpenInventoryEvent = new PlayerOpenInventoryEvent(player, inventory, page, oldInventories);
-        playerOpenInventoryEvent.call();
+    @Override
+    public @NotNull OpenResult back(@NotNull Player player) {
+        MenuHistory history = this.session(player).history();
+        Optional<MenuHistory.Entry> previous = history.last();
+        if (previous.isEmpty()) return OpenResult.FAILED;
+        MenuHistory.Entry entry = previous.get();
+        return this.open(MenuOpenRequest.builder(player, entry.menu()).page(entry.page()).history(history.pop()).cause(OpenCause.BACK).build());
+    }
 
-        if (playerOpenInventoryEvent.isCancelled()) return;
+    @Override
+    public @NotNull OpenResult home(@NotNull Player player) {
+        Optional<MenuHistory.Entry> first = this.session(player).history().first();
+        if (first.isEmpty()) return OpenResult.FAILED;
+        return this.open(MenuOpenRequest.builder(player, first.get().menu()).cause(OpenCause.HOME).build());
+    }
 
-        page = playerOpenInventoryEvent.getPage();
-        oldInventories = playerOpenInventoryEvent.getOldInventories();
+    @Override
+    public @NotNull ZMenuSession session(@NotNull Player player) {
+        return this.sessions.computeIfAbsent(player.getUniqueId(), ZMenuSession::new);
+    }
 
-        OpenCause cause = this.isAlreadyOpen(player, inventory) ? OpenCause.REFRESH : OpenCause.OPEN;
+    @Override
+    public @NotNull Optional<MenuSession> findSession(@NotNull UUID playerId) {
+        return Optional.ofNullable(this.sessions.get(playerId));
+    }
 
-        this.currentInventories.put(player.getUniqueId(), inventory);
-        this.createInventory(this.plugin, player, EnumInventory.INVENTORY_DEFAULT, page, inventory, oldInventories, cause);
+    /**
+     * @return the session of every player who has one
+     */
+    public @NotNull Collection<ZMenuSession> getSessions() {
+        return Collections.unmodifiableCollection(this.sessions.values());
+    }
+
+    /**
+     * Forgets the session of a player, when they quit.
+     *
+     * @param playerId the player
+     */
+    public void removeSession(@NotNull UUID playerId) {
+        this.sessions.remove(playerId);
     }
 
     public void loadButtons() {
@@ -694,33 +723,27 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     @Override
     public void loadInventories() {
 
-        this.paginationManager.clearMenuPages();
         this.inventoryLoadRequirements.removeIf(requirement -> requirement.getPlugin() == this.plugin);
 
         this.logReport(this.registries.reload(Registries.INVENTORY));
     }
 
     @Override
-    public void openInventory(Player player, @NotNull Key key) {
-        this.openInventory(player, key, 1);
-    }
-
-    @Override
-    public void openInventory(Player player, @NotNull Key key, int page) {
-        this.openOrTell(player, this.getInventory(key), key.value(), key.namespace(), page);
+    public @NotNull OpenResult open(@NotNull Player player, @NotNull Key key, int page) {
+        return this.openOrTell(player, this.getInventory(key), key.value(), key.namespace(), page);
     }
 
     /**
      * Opens the inventory, or closes the player's one and tells them it does not exist.
      */
-    private void openOrTell(Player player, Optional<Menu> optional, String name, String pluginName, int page) {
+    private OpenResult openOrTell(Player player, Optional<Menu> optional, String name, String pluginName, int page) {
         if (optional.isEmpty()) {
             player.closeInventory();
             message(this.plugin, player, Message.INVENTORY_NOT_FOUND, "%name%", name, "%toName%", name, "%plugin%", pluginName);
-            return;
+            return OpenResult.FAILED;
         }
 
-        this.openInventory(player, optional.get(), page);
+        return this.open(player, optional.get(), page);
     }
 
     @Override
@@ -766,11 +789,6 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
         return this.loadInventory(plugin, file, classz);
 
-    }
-
-    @Override
-    public Optional<Menu> getCurrentPlayerInventory(Player player) {
-        return Optional.ofNullable(this.currentInventories.getOrDefault(player.getUniqueId(), null));
     }
 
     public void sendInventories(CommandSender sender) {
@@ -833,39 +851,28 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     }
 
     private boolean isAlreadyOpen(Player player, Menu inventory) {
-        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-        return holder instanceof InventoryDefault inventoryDefault && inventoryDefault.getMenuInventory() == inventory;
+        Inventory top = player.getOpenInventory().getTopInventory();
+        return top != null && top.getHolder() instanceof InventoryDefault inventoryDefault && inventoryDefault.getMenuInventory() == inventory;
     }
 
     @Override
-    public void updateInventory(Player player) {
-        this.plugin.getScheduler().runAtEntity(player, w -> {
-            InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-            if (holder instanceof InventoryDefault inventoryDefault) {
-                this.openInventory(player, inventoryDefault.getMenuInventory(), inventoryDefault.getPage(), inventoryDefault.getOldInventories());
-            }
-        });
+    public void reopen(@NotNull Player player) {
+        this.reopenIf(player, menu -> true);
     }
 
     @Override
-    public void updateInventoryCurrentPage(Player player) {
-        this.plugin.getScheduler().runAtEntity(player, w -> {
-            InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-            if (holder instanceof InventoryDefault inventoryDefault) {
-                this.openInventory(player, inventoryDefault.getMenuInventory(), this.paginationManager.getMenuPage(player.getUniqueId()), inventoryDefault.getOldInventories());
-            }
-        });
+    public void reopen(@NotNull Player player, @NotNull Plugin plugin) {
+        this.reopenIf(player, menu -> menu.getPlugin() == plugin);
     }
 
-    @Override
-    public void updateInventory(Player player, Plugin plugin) {
+    private void reopenIf(Player player, Predicate<Menu> predicate) {
         this.plugin.getScheduler().runAtEntity(player, w -> {
-            InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-            if (holder instanceof InventoryDefault inventoryDefault) {
-                if (inventoryDefault.getMenuInventory().getPlugin() == plugin) {
-                    this.openInventory(player, inventoryDefault.getMenuInventory(), inventoryDefault.getPage(), inventoryDefault.getOldInventories());
-                }
-            }
+            ZMenuSession session = this.session(player);
+            Optional<InventoryEngine> view = session.currentView();
+            if (view.isEmpty() || view.get().isClose()) return;
+            Menu menu = view.get().getMenuInventory();
+            if (menu == null || !predicate.test(menu)) return;
+            this.open(MenuOpenRequest.builder(player, menu).page(view.get().getPage()).history(session.history()).cause(OpenCause.REFRESH).build());
         });
     }
 
@@ -918,7 +925,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     @EventHandler
     public void onQuid(PlayerQuitEvent event) {
         UUID uniqueId = event.getPlayer().getUniqueId();
-        this.currentInventories.remove(uniqueId);
+        this.removeSession(uniqueId);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -929,7 +936,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             OpenWithItem openWithItem = inventory.getOpenWithItem();
             if (openWithItem != null && openWithItem.shouldTrigger(event)) {
                 event.setCancelled(true);
-                this.openInventory(event.getPlayer(), inventory);
+                this.open(event.getPlayer(), inventory);
                 return;
             }
         }

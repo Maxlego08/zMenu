@@ -1169,7 +1169,7 @@ public class LiveSyncManager extends ZUtils {
         // runs on the global one).
         this.plugin.getScheduler().runAtEntity(player, w -> {
             try {
-                inventoryManager.openInventory(player, inventory);
+                inventoryManager.open(player, inventory);
                 this.success("Inventory '" + label + "' opened for " + player.getName() + ".");
                 message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_OPENED, "%name%", label, "%player%", player.getName());
             } catch (Exception exception) {

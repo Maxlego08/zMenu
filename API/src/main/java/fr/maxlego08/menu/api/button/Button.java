@@ -450,18 +450,6 @@ public abstract class Button extends PlaceholderButton {
         return name == null ? null : name.source();
     }
 
-    /**
-     * Called when the back button is clicked
-     *
-     * @param player         the player
-     * @param event          the inventory click event
-     * @param inventory      the inventory
-     * @param oldInventories the old inventories
-     * @param toInventory    the to inventory
-     * @param slot           the slot
-     */
-    public void onBackClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, @NotNull List<Menu> oldInventories, @NotNull Menu toInventory, int slot) {
-    }
 
     @Contract(pure = true)
     @Nullable

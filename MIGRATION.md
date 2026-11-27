@@ -749,6 +749,58 @@ public @NotNull ButtonDefaults buttonDefaults(@NotNull ButtonDefaults defaults) 
 }
 ```
 
+## Opening menus and the player session
+
+Menus are opened with a typed `MenuOpenRequest` (`api.menu.open`) instead of positional `Object...` arguments, and
+each player has a `MenuSession` (`api.menu.session`) holding the menu they see, its page and the menus they came
+through (`MenuHistory`, immutable, each entry with its page). The session is the single source of truth: buttons and
+actions no longer copy and change lists of menus.
+
+```java
+// Before
+List<Menu> oldInventories = inventoryEngine.getOldInventories();
+oldInventories.add(inventoryEngine.getMenuInventory());
+menuService.openInventory(player, target, 1, oldInventories);
+
+// After
+menuService.openFromCurrent(player, target, 1);
+
+// Or, with every option
+menuService.open(MenuOpenRequest.builder(player, target)
+        .page(2)
+        .history(menuService.session(player).historyForNextMenu())
+        .cause(OpenCause.OPEN)
+        .build());
+```
+
+| Before | After |
+|---|---|
+| `MenuService#openInventory(Player, Menu)`, `(Player, Menu, int)`, `(Player, Key)`, `(Player, Key, int)` | `open(...)` with the same arguments; returns an `OpenResult` |
+| `MenuService#openInventory(Player, Menu, int, List<Menu>)` | `open(MenuOpenRequest)` |
+| `MenuService#openInventoryWithOldInventories(Player, Menu, int)` | `openFromCurrent(Player, Menu, int)` |
+| going back by removing the last menu of `getOldInventories()` | `MenuService#back(Player)`: the previous menu, on the page the player left it |
+| going home by opening `getOldInventories().getFirst()` with an empty list | `MenuService#home(Player)` |
+| opening another page of the same menu with its old inventories | `MenuService#openPage(Player, int)` |
+| `MenuService#updateInventory(Player)`, `updateInventory(Player, Plugin)` | `reopen(Player)`, `reopen(Player, Plugin)` |
+| `MenuService#updateInventoryCurrentPage(Player)` | `reopen(Player)` |
+| `MenuService#getCurrentPlayerInventory(Player)` | `session(player).currentMenu()` |
+| `PaginationManager#getMenuPage(UUID)`, `getMenuMaxPage(UUID)`, `setMenuPage(UUID, int, int)` | `findSession(uuid)` then `page()`, `maxPage()`; zMenu sets them when a menu opens |
+| `InventoryEngine#getOldInventories()` (a live, changeable list) | `getHistory()` (the history the view was opened with) or `session(player).history()` |
+| `BaseInventory#getArgs()` | `getOpenRequest()` |
+| `api.menu.engine.OpenCause` (enum `OPEN`, `REFRESH`) | `api.menu.open.OpenCause` (`OPEN`, `REFRESH`, `PAGE`, `BACK`, `HOME`, `RELOAD`, or your own with `OpenCause.of(key)`); `InventoryEngine#getOpenCause()` |
+| `Menu#getMaxPage(Collection<Pattern>, Player, Object...)`, `sortButtons(int, Object...)`, `sortPatterns(Pattern, int, Object...)` | the same without the `Object...` |
+| `MenuListener#onInventoryPreOpen(Player, BaseInventory, int, Object...)` | `onInventoryPreOpen(Player, BaseInventory, MenuOpenRequest)` |
+| `DialogService#openDialog(Player, DialogInventory, List<Menu>)`, `BedrockService#openBedrockInventory(Player, BedrockInventory, List<Menu>)` | the same with a `MenuHistory` (`session(player).historyForNextMenu()` to come back to the current menu) |
+| `Button#onBackClick(...)` | listen to `PlayerOpenInventoryEvent` and check `getCause() == OpenCause.BACK` |
+
+`PlayerOpenInventoryEvent` holds the request: `getRequest()`/`setRequest(...)`, plus `getPage`/`setPage`,
+`getHistory`/`setHistory` and `getCause()`. `getOldInventories()`/`setOldInventories(...)` are removed. Dialogs and
+Bedrock forms now use the page and history a listener sets.
+
+The session is emptied when the player leaves the menus (closes the last one, dies, opens an inventory that is not a
+zMenu one) and removed when they quit, so `back` after leaving does nothing. The `jump` button keeps the history like
+`next` and `previous` (it used to clear it), and `back` returns to the page the player was on (it used to open page 1).
+
 ## Storage and variables
 
 _Nothing yet._

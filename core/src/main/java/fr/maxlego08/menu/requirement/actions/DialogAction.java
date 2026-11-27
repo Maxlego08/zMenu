@@ -38,15 +38,13 @@ public class DialogAction extends ActionHelper {
         inventory.getPlugin().getScheduler().runNextTick(w -> {
 
             Menu fromInventory = inventory.getMenuInventory();
-            List<Menu> oldInventories = inventory.getOldInventories();
 
             String dialogName = TextService.render(this.dialog, placeholders, player);
             Optional<DialogInventory> optional = this.plugin == null ? this.dialogManager.getDialog(dialogName) : this.dialogManager.getDialog(this.plugin, dialogName);
             if (optional.isPresent()) {
-                oldInventories.add(fromInventory);
 
                 this.inventoryArgument.process(player,placeholders);
-                this.dialogManager.openDialog(player, optional.get(), oldInventories);
+                this.dialogManager.openDialog(player, optional.get(), inventory.getPlugin().getInventoryManager().session(player).historyForNextMenu());
             } else {
                 MessageUtils.message(inventory.getPlugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromInventory.getFileName(), "%toName%", TextService.source(this.dialog), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
             }

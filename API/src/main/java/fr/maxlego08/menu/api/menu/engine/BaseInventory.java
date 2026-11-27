@@ -3,6 +3,7 @@ package fr.maxlego08.menu.api.menu.engine;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -60,9 +61,12 @@ public interface BaseInventory extends InventoryHolder {
     @Contract(pure = true)
     @NotNull Inventory getInventory();
 
+    /**
+     * @return the request this inventory was opened with, null before it is opened
+     */
     @Contract(pure = true)
     @Nullable
-    Object[] getArgs();
+    MenuOpenRequest getOpenRequest();
 
     @Contract(pure = true)
     int getPage();

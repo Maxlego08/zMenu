@@ -39,7 +39,7 @@ public class BedrockReplacementListener implements Listener {
                         BedrockInventory<?, ?, ?> bedrockInventory = optionalBedrockInventory.get();
                         if (triggers(inventoryReplacement, event.getPage())) {
                             event.setCancelled(true);
-                            this.bedrockManager.openBedrockInventory(event.getPlayer(), bedrockInventory, event.getOldInventories());
+                            this.bedrockManager.openBedrockInventory(event.getPlayer(), bedrockInventory, event.getHistory());
                         }
                     }
                     case CHEST -> {
@@ -50,7 +50,7 @@ public class BedrockReplacementListener implements Listener {
                         Menu chestInventory = optionalInventory.get();
                         if (triggers(inventoryReplacement, event.getPage())) {
                             event.setCancelled(true);
-                            this.inventoryManager.openInventory(event.getPlayer(), chestInventory, event.getPage(), event.getOldInventories());
+                            this.inventoryManager.open(event.getRequest().withMenu(chestInventory));
                         }
                     }
 

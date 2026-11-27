@@ -126,29 +126,26 @@ public interface Menu extends Keyed, SectionSerializable {
      *
      * @param patterns Pattern list
      * @param player   The player for whom the page count is determined.
-     * @param objects  Additional elements.
      * @return The maximum number of pages.
      */
-    int getMaxPage(Collection<Pattern> patterns, Player player, Object... objects);
+    int getMaxPage(Collection<Pattern> patterns, Player player);
 
     /**
      * Sorts the buttons based on the current page and additional elements.
      *
      * @param page    The current page.
-     * @param objects Additional elements.
      * @return A list of sorted buttons.
      */
-    List<Button> sortButtons(int page, Object... objects);
+    List<Button> sortButtons(int page);
 
     /**
      * Sorts the pattern buttons based on the current page and additional elements.
      *
      * @param pattern The pattern
      * @param page    The current page.
-     * @param objects Additional elements.
      * @return A list of sorted buttons.
      */
-    List<Button> sortPatterns(Pattern pattern, int page, Object... objects);
+    List<Button> sortPatterns(Pattern pattern, int page);
 
     /**
      * Opens the inventory for a player and returns the result of the operation.

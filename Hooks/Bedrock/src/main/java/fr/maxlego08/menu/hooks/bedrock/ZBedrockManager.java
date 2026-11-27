@@ -21,7 +21,10 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.exception.DialogFileNotFound;
 import fr.maxlego08.menu.api.exception.InventoryException;
@@ -194,19 +197,22 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
 
     @Override
     public void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory) {
-        this.openBedrockInventory(player, bedrockInventory, new ArrayList<>());
+        this.openBedrockInventory(player, bedrockInventory, MenuHistory.empty());
     }
 
     @Override
-    public void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory, List<Menu> oldInventories) {
+    public void openBedrockInventory(Player player, BedrockInventory<?,?,?> requestedInventory, MenuHistory requestedHistory) {
         if (!this.isBedrockPlayer(player)){
             this.menuPlugin.getMetaUpdater().sendMessage(player, Message.BEDROCK_OPEN_ERROR_NOT_BEDROCK_PLAYER.getMessage());
             return;
         }
 
-        PlayerOpenInventoryEvent playerOpenInventoryEvent = new PlayerOpenInventoryEvent(player, bedrockInventory, 1, oldInventories);
+        PlayerOpenInventoryEvent playerOpenInventoryEvent = new PlayerOpenInventoryEvent(MenuOpenRequest.builder(player, requestedInventory).history(requestedHistory).build());
         playerOpenInventoryEvent.call();
         if (playerOpenInventoryEvent.isCancelled()) return;
+
+        BedrockInventory<?, ?, ?> bedrockInventory = playerOpenInventoryEvent.getInventory() instanceof BedrockInventory<?, ?, ?> changed ? changed : requestedInventory;
+        MenuHistory history = playerOpenInventoryEvent.getHistory();
 
         Player targetPlayer = Bukkit.getPlayer(bedrockInventory.getTargetPlayerNameTemplate() == null ? player.getName()
                 : bedrockInventory.getTargetPlayerNameTemplate().render(Placeholder.empty(), player));
@@ -224,6 +230,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
             FormBuilder formBuilder = bedrockInventory.buildForm(targetPlayer, this.metaUpdater, fakeInventory);
             Form form = this.withDefaultResultHandler(formBuilder, player, bedrockInventory);
 
+            ((ZInventoryManager) this.inventoryManager).session(player).opened(bedrockInventory, null, 1, 1, history);
             FloodgateApi.getInstance().sendForm(player.getUniqueId(), form);
 
             Placeholders openPlaceholders = new Placeholders();

@@ -2,6 +2,7 @@ package fr.maxlego08.menu.placeholder;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.session.MenuSession;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.ZUtils;
@@ -15,6 +16,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 import java.time.ZoneId;
 
 public class MenuPlaceholders extends ZUtils {
@@ -27,10 +29,10 @@ public class MenuPlaceholders extends ZUtils {
 
         placeholder.register("test", (a, b) -> "&ctest");
         
-        placeholder.register("player_page", (player, s) -> String.valueOf(paginationManager.getMenuPage(player.getUniqueId())));
-        placeholder.register("player_next_page", (player, s) -> String.valueOf(paginationManager.getMenuPage(player.getUniqueId()) + 1));
-        placeholder.register("player_previous_page", (player, s) -> String.valueOf(Math.max(0, paginationManager.getMenuPage(player.getUniqueId()) - 1)));
-        placeholder.register("player_max_page", (player, s) -> String.valueOf(paginationManager.getMenuMaxPage(player.getUniqueId())));
+        placeholder.register("player_page", (player, s) -> String.valueOf(this.menuPage(inventoryManager, player.getUniqueId())));
+        placeholder.register("player_next_page", (player, s) -> String.valueOf(this.menuPage(inventoryManager, player.getUniqueId()) + 1));
+        placeholder.register("player_previous_page", (player, s) -> String.valueOf(Math.max(0, this.menuPage(inventoryManager, player.getUniqueId()) - 1)));
+        placeholder.register("player_max_page", (player, s) -> String.valueOf(inventoryManager.findSession(player.getUniqueId()).filter(session -> session.currentMenu().isPresent()).map(MenuSession::maxPage).orElse(0)));
         
         placeholder.register("pagination_page_", (player, contextId) -> {
             if (paginationManager == null) return "0";
@@ -75,12 +77,7 @@ public class MenuPlaceholders extends ZUtils {
         
         placeholder.register("player_previous_inventories", (playeofflinePlayer, s) -> {
             if (playeofflinePlayer.isOnline()) {
-                Player player = playeofflinePlayer.getPlayer();
-                if (player == null) return "0";
-                InventoryHolder inventoryHolder = player.getOpenInventory().getTopInventory().getHolder();
-                if (inventoryHolder instanceof InventoryDefault inventoryDefault) {
-                    return String.valueOf(inventoryDefault.getOldInventories().size());
-                }
+                return String.valueOf(inventoryManager.findSession(playeofflinePlayer.getUniqueId()).map(session -> session.history().size()).orElse(0));
             }
             return "0";
         });
@@ -126,5 +123,12 @@ public class MenuPlaceholders extends ZUtils {
             }
             return String.valueOf(count);
         });
+    }
+
+    /**
+     * @return the page of the menu the player sees, 0 when they see none
+     */
+    private int menuPage(MenuService inventoryManager, UUID playerId) {
+        return inventoryManager.findSession(playerId).filter(session -> session.currentMenu().isPresent()).map(MenuSession::page).orElse(0);
     }
 }

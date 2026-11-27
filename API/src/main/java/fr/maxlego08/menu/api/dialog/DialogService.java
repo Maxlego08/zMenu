@@ -12,6 +12,8 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
+
 import java.io.File;
 import java.time.temporal.TemporalAmount;
 import java.util.Collection;
@@ -50,7 +52,7 @@ public interface DialogService {
 
     //Optional<DialogBuilder> getDialogBuilder(DialogBodyType type);
 
-    void openDialog(Player player, DialogInventory dialogInventory, List<Menu> oldInventories);
+    void openDialog(Player player, DialogInventory dialogInventory, MenuHistory history);
 
     Collection<DialogInventory> getDialogs();
 

@@ -4,6 +4,8 @@ import fr.maxlego08.menu.api.animation.slot.Animation;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.open.OpenCause;
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -13,9 +15,20 @@ import java.util.List;
 
 public interface InventoryEngine extends BaseInventory {
 
+    /**
+     * @return the menus the player came through before this one, as they were when this view was opened; the
+     * player's {@link fr.maxlego08.menu.api.menu.session.MenuSession} holds the live history
+     */
     @Contract(pure = true)
     @NotNull
-    List<Menu> getOldInventories();
+    MenuHistory getHistory();
+
+    /**
+     * @return why this view was opened
+     */
+    @Contract(pure = true)
+    @NotNull
+    OpenCause getOpenCause();
 
     @Contract(pure = true)
     @NotNull

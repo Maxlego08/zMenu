@@ -9,6 +9,7 @@ import fr.maxlego08.menu.api.menu.engine.InventoryResult;
 import fr.maxlego08.menu.api.menu.engine.ItemButton;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.menu.MenuListener;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.common.utils.ZUtils;
@@ -40,7 +41,7 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
     protected Player player;
     protected int page;
     protected Location openLocation;
-    protected Object[] args;
+    protected MenuOpenRequest request;
     protected Inventory inventory;
     protected String guiName;
     private Supplier<String> guiNameSupplier;
@@ -293,8 +294,8 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
     }
 
     @Override
-    public Object[] getArgs() {
-        return this.args;
+    public @Nullable MenuOpenRequest getOpenRequest() {
+        return this.request;
     }
 
     public String getGuiName() {
@@ -305,17 +306,17 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
         return this.guiName;
     }
 
-    protected InventoryResult preOpenInventory(@NotNull MenuPlugin main, Player player, int page, Object... args) throws InventoryOpenException {
+    protected InventoryResult preOpenInventory(@NotNull MenuPlugin main, @NotNull MenuOpenRequest request) throws InventoryOpenException {
 
-        this.page = page;
-        this.args = args;
-        this.player = player;
+        this.request = request;
+        this.page = request.page();
+        this.player = request.player();
         this.plugin = main;
 
-        return this.openInventory(main, player, page, args);
+        return this.openInventory(main, request);
     }
 
-    public abstract InventoryResult openInventory(MenuPlugin main, Player player, int page, Object... args) throws InventoryOpenException;
+    public abstract InventoryResult openInventory(@NotNull MenuPlugin main, @NotNull MenuOpenRequest request) throws InventoryOpenException;
 
     protected void onPreClose(InventoryCloseEvent event, MenuPlugin plugin, Player player) {
         this.isClose = true;
@@ -353,10 +354,10 @@ public abstract class VInventory extends ZUtils implements Cloneable, BaseInvent
         return null;
     }
 
-    public void postOpen(MenuPlugin plugin, Player player, int page, Object[] objects) {
+    public void postOpen(@NotNull MenuPlugin plugin, @NotNull MenuOpenRequest request) {
     }
 
-    protected void onPostOpen(Player player, MenuPlugin plugin, int page, Object[] objects) {}
+    protected void onPostOpen(@NotNull MenuPlugin plugin, @NotNull MenuOpenRequest request) {}
 
     @Override
     public @NotNull Inventory getInventory() {

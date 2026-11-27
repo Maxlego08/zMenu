@@ -59,17 +59,17 @@ public interface BedrockInventory<B extends FormBuilder<B, F, R>, F extends Form
     }
 
     @Override
-    default int getMaxPage(Collection<Pattern> patterns, Player player, Object... objects) {
+    default int getMaxPage(Collection<Pattern> patterns, Player player) {
         return 1;
     }
 
     @Override
-    default List<Button> sortButtons(int page, Object... objects) {
+    default List<Button> sortButtons(int page) {
         return Collections.emptyList();
     }
 
     @Override
-    default List<Button> sortPatterns(Pattern pattern, int page, Object... objects) {
+    default List<Button> sortPatterns(Pattern pattern, int page) {
         return Collections.emptyList();
     }
 

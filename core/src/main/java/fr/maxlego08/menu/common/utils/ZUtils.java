@@ -224,20 +224,6 @@ public abstract class ZUtils extends MessageUtils {
         return (items.size() / a) + 1;
     }
 
-
-    /**
-     * Creates an inventory for the specified plugin and player with the given inventory type, page number, and additional objects.
-     *
-     * @param plugin    the MenuPlugin for which the inventory is created
-     * @param player    the Player for whom the inventory is created
-     * @param inventory the type of EnumInventory to be created
-     * @param page      the page number of the inventory
-     * @param objects   additional objects to be passed for inventory creation
-     */
-    protected void createInventory(MenuPlugin plugin, Player player, EnumInventory inventory, int page, Object... objects) {
-        ((ZPlugin) plugin).getVInventoryManager().createInventory(inventory, player, page, objects);
-    }
-
     /**
      * Checks if the given permissible has the specified permission.
      *

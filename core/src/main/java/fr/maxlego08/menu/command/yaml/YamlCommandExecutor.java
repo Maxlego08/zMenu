@@ -152,7 +152,7 @@ public final class YamlCommandExecutor {
         if (inventory != null) {
             Optional<Menu> menu = this.plugin.getInventoryManager().findInventory(inventory);
             if (menu.isPresent()) {
-                this.plugin.getInventoryManager().openInventory(target, menu.get());
+                this.plugin.getInventoryManager().open(target, menu.get());
             } else {
                 Logger.info("The command /" + String.join(" ", this.labels) + " opens the inventory " + inventory + ", which does not exist.", Logger.LogType.WARNING);
             }

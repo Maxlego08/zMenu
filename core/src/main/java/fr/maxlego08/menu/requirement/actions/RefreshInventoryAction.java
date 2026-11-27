@@ -14,7 +14,7 @@ public class RefreshInventoryAction extends Action {
     @Override
     protected void execute(@NonNull Player player, Button button, @NonNull InventoryEngine inventory, @NonNull Placeholders placeholders) {
         if (button != null) {
-            inventory.getPlugin().getInventoryManager().updateInventory(player);
+            inventory.getPlugin().getInventoryManager().reopen(player);
         }
     }
 

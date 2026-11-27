@@ -57,17 +57,15 @@ public class InventoryAction extends ActionHelper {
         inventory.getPlugin().getScheduler().runAtEntity(player, w -> {
 
             Menu fromInventory = inventory.getMenuInventory();
-            List<Menu> oldInventories = inventory.getOldInventories();
 
             String inventoryName = TextService.render(this.inventory, placeholders, player);
             Optional<Menu> optional = this.plugin == null ? this.inventoryManager.findInventory(inventoryName) : this.inventoryManager.findInventory(this.plugin + ":" + inventoryName);
             if (optional.isPresent()) {
 
                 int page = this.stringPage == null ? this.intPage : this.getInt(this.papi(placeholders.parse(this.stringPage), player));
-                oldInventories.add(fromInventory);
 
                 this.inventoryArgument.process(player,placeholders);
-                inventory.closeWithAnimation(() -> this.inventoryManager.openInventory(player, optional.get(), page, oldInventories));
+                inventory.closeWithAnimation(() -> this.inventoryManager.openFromCurrent(player, optional.get(), page));
 
             } else {
                 MessageUtils.message(inventory.getPlugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromInventory.getFileName(), "%toName%", TextService.source(this.inventory), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);

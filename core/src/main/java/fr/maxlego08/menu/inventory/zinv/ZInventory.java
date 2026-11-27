@@ -188,7 +188,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
     }
 
     @Override
-    public int getMaxPage(Collection<Pattern> patterns, Player player, Object... objects) {
+    public int getMaxPage(Collection<Pattern> patterns, Player player) {
         List<Button> buttons = new ArrayList<>(this.buttons);
         patterns.forEach(pattern -> buttons.addAll(pattern.buttons()));
 
@@ -233,7 +233,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
     }
 
     @Override
-    public List<Button> sortButtons(int page, Object... objects) {
+    public List<Button> sortButtons(int page) {
         List<Button> sorted = new ArrayList<>();
         for (Button button : this.buttons) {
             int size = button.isPlayerInventory() ? 36 : this.size;
@@ -246,7 +246,7 @@ public class ZInventory extends ZUtils implements ContainerInventorySetter {
     }
 
     @Override
-    public List<Button> sortPatterns(Pattern pattern, int page, Object... objects) {
+    public List<Button> sortPatterns(Pattern pattern, int page) {
         if (!pattern.enableMultiPage()) return new ArrayList<>(pattern.buttons());
         List<Button> sorted = new ArrayList<>();
         for (Button button : pattern.buttons()) {

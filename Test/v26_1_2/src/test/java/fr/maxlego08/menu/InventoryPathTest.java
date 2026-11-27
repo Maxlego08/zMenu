@@ -447,18 +447,18 @@ public class InventoryPathTest {
         PlayerMock viewer = server.addPlayer();
 
         assertSame(admin, this.inventoryManager.findInventory("paths_admin/paths_shop").orElseThrow());
-        this.inventoryManager.openInventory(viewer, admin.key(), 2);
+        this.inventoryManager.open(viewer, admin.key(), 2);
         assertSame(admin, opened.getInventory());
         assertSame(viewer, opened.getPlayer());
         assertEquals(2, opened.getPage());
 
         opened = null;
-        this.inventoryManager.openInventory(viewer, admin.key());
+        this.inventoryManager.open(viewer, admin.key());
         assertSame(admin, opened.getInventory());
 
         opened = null;
         while (viewer.nextMessage() != null) ;
-        this.inventoryManager.openInventory(viewer, ZMenuKeys.inventoryKey("paths_shop"), 1);
+        this.inventoryManager.open(viewer, ZMenuKeys.inventoryKey("paths_shop"), 1);
         assertNull(opened);
         assertTrue(String.valueOf(viewer.nextMessage()).contains("paths_shop"), "the usual inventory not found message");
     }

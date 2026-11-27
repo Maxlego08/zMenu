@@ -400,7 +400,7 @@ public class ZStorageManager implements StorageManager {
         if (!this.isEnable() || !Configuration.enablePlayerOpenInventoryLogs) return;
 
         List<String> previousInventories = new ArrayList<>();
-        for (Menu oldInventory : event.getOldInventories()) {
+        for (Menu oldInventory : event.getHistory().menus()) {
             if (oldInventory != null) previousInventories.add(oldInventory.getFileName());
         }
         this.cache.add(new InventoryOpenRecord(event.getPlayer().getUniqueId(), event.getInventory().getPlugin().getName(),

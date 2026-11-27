@@ -28,7 +28,7 @@ public class ZMainMenuButton extends ZHomeButton {
     @Override
     public void onClick(@NonNull Player player, @NonNull InventoryClickEvent event, @NonNull InventoryEngine inventory, int slot, @NonNull Placeholders placeholders) {
         super.onClick(player, event, inventory, slot, placeholders);
-        this.inventoryManager.openInventory(player, this.inventoryManager.findInventory(Configuration.mainMenu).map(Menu::key).orElse(ZMenuKeys.inventoryKey(Configuration.mainMenu)));
+        this.inventoryManager.open(player, this.inventoryManager.findInventory(Configuration.mainMenu).map(Menu::key).orElse(ZMenuKeys.inventoryKey(Configuration.mainMenu)));
     }
 
     @Override

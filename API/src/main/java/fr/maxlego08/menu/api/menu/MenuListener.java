@@ -3,6 +3,7 @@ package fr.maxlego08.menu.api.menu;
 import fr.maxlego08.menu.api.menu.engine.BaseInventory;
 import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
 import fr.maxlego08.menu.api.menu.engine.ItemButton;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import org.bukkit.entity.Player;
 
 public interface MenuListener {
@@ -21,7 +22,7 @@ public interface MenuListener {
         return false;
     }
 
-    default void onInventoryPreOpen(Player player, BaseInventory baseInventory, int page, Object... objects){
+    default void onInventoryPreOpen(Player player, BaseInventory baseInventory, MenuOpenRequest request){
 
     }
 

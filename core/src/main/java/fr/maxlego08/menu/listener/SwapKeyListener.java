@@ -24,11 +24,11 @@ public class SwapKeyListener implements Listener {
 
             if (Configuration.useSwapItemOffHandKeyToOpenMainMenuNeedsShift) {
                 if (player.isSneaking()) {
-                    inventoryManager.openInventory(player, inventoryManager.findInventory(Configuration.mainMenu).map(Menu::key).orElse(ZMenuKeys.inventoryKey(Configuration.mainMenu)));
+                    inventoryManager.open(player, inventoryManager.findInventory(Configuration.mainMenu).map(Menu::key).orElse(ZMenuKeys.inventoryKey(Configuration.mainMenu)));
                     event.setCancelled(true);
                 }
             } else {
-                inventoryManager.openInventory(player, inventoryManager.findInventory(Configuration.mainMenu).map(Menu::key).orElse(ZMenuKeys.inventoryKey(Configuration.mainMenu)));
+                inventoryManager.open(player, inventoryManager.findInventory(Configuration.mainMenu).map(Menu::key).orElse(ZMenuKeys.inventoryKey(Configuration.mainMenu)));
                 event.setCancelled(true);
             }
         }

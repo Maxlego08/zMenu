@@ -21,6 +21,7 @@
   * A command named `zm` or `zmenu` is refused instead of replacing `/zm`; with two commands of the same name, the last one loaded wins. The "Loading N commands" startup line is gone.
   * API: `CommandManager` works on `CommandNodeDefinition` (`api.command.node`) and `RegisteredCommand`; addons register commands from code with `CommandManager#register(plugin, definition)` and build them with `CommandNodeDefinition.builder(name)`, and add argument types with `CommandArgumentType.of(type, factory, reader)`. `Command`, `CommandArgument`, `CommandArgumentValidator`, `@AutoCommandArgumentValidator` and `Registries.COMMAND_ARGUMENT_VALIDATOR` are removed (see `MIGRATION.md`).
 * API: loaders read a `LoadContext` (`api.config.load`) instead of `YamlConfiguration, String path, Object...`: the file, its owner, the menu being loaded, the button defaults (`ButtonDefaults`, immutable) and a `LoadReporter` that logs with the file and the path. `Loader<T>#load(LoadContext)` replaces the old signature; `ButtonLoader#load(LoadContext)` is what zMenu calls, and `ButtonLoader#buttonDefaults(ButtonDefaults)` is where a button type changes its defaults (see `MIGRATION.md`).
+* API: menus open through a typed `MenuOpenRequest` (`MenuService#open`) instead of `Object...` arguments, and each player has a `MenuSession` holding the menu they see, its page and their `MenuHistory` (immutable, each entry with its page), emptied when they leave the menus. `openFromCurrent`, `openPage`, `back`, `home` and `reopen` replace the `openInventory` overloads, `openInventoryWithOldInventories`, `updateInventory*` and the hand-made lists of old inventories; `OpenCause` is an open set (`OPEN`, `REFRESH`, `PAGE`, `BACK`, `HOME`, `RELOAD`) and `PlayerOpenInventoryEvent` holds the request (see `MIGRATION.md`).
 * API: `MenuItem` is read-only: its 48 setters are removed. Items are built from code with `ItemStackService#newItem()` and `MenuItemBuilder`, and changed as copies with `MenuItem#toBuilder()` and `with(ItemComponent)` (see `MIGRATION.md`). An item component built in code without a loader is now applied instead of failing silently.
 * zMenu now needs Paper 1.21.4 or newer. The code for older servers is removed: the item components written with the old item meta, the old toast format and the anvil version check. API: `ItemComponentLoader#fromItemMeta` and `CompatibilityUtil` are removed (see `MIGRATION.md`).
 * `Potion#getEffects()` now returns the effects of the potion instead of failing.
@@ -145,6 +146,11 @@
 * `/zm reload command` reports again whether the commands were reloaded, and names a command it cannot find.
 * The `block` argument type of custom commands was registered as a second `material` type and could never be used; it now exists and accepts only materials that are blocks.
 * Without PlaceholderAPI, a `%` typed into a dialog input could come out as an invisible character in item names and lores; every placeholder path now restores it.
+* The `back` and `home` buttons kept their target menu in the button, shared by every player, so two players opening the same menu could be sent to each other's previous menu. They now read the history of the player who clicks.
+* The `jump` button opened the next page then its own page, two openings for one click, and dropped the menu history; it opens its page once and keeps the history like `next` and `previous`.
+* `back` returns to the page the player left instead of page 1.
+* The menu a player sees (`getCurrentPlayerInventory`, now `MenuService#session(player).currentMenu()`) is forgotten when they leave the menus, instead of only when they quit; it was also recorded for a menu its open requirement refused.
+* `back` now works from a dialog or a Bedrock form opened from a menu (the `back` action used to find nothing there), and dialogs and Bedrock forms use the page and the history a `PlayerOpenInventoryEvent` listener sets.
 
 ## Internal Changes
 

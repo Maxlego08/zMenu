@@ -7,6 +7,8 @@ import fr.maxlego08.menu.api.menu.Menu;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
+
 import java.io.File;
 import java.util.Collection;
 import java.util.List;
@@ -39,7 +41,7 @@ public interface BedrockService {
 
     void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory);
 
-    void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory, List<Menu> oldInventories);
+    void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory, MenuHistory history);
 
     Collection<BedrockInventory<?,?,?>> getBedrockInventory();
 
