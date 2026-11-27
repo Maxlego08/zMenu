@@ -13,7 +13,7 @@ import fr.maxlego08.menu.api.exception.InventoryAlreadyExistException;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
-import fr.maxlego08.menu.api.menu.type.ContainerInventory;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.api.menu.option.EnumInventory;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
@@ -79,7 +79,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     @Override
     public @NotNull OpenResult createInventory(int id, @NotNull MenuOpenRequest request) {
         Player player = request.player();
-        InventoryType type = request.menu() instanceof ContainerInventory containerInventory ? containerInventory.getType() : InventoryType.CHEST;
+        InventoryType type = request.menu() instanceof ContainerMenu containerInventory ? containerInventory.getType() : InventoryType.CHEST;
 
         Optional<VInventory> optional = this.getInventoryOrDefault(id, type);
         VInventory clonedInventory = optional.map(VInventory::clone).orElse(null);
@@ -285,7 +285,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
     public void onPickUp(EntityPickupItemEvent event, Player player) {
         InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
         if (holder instanceof InventoryEngine inventoryEngine) {
-            if (inventoryEngine.getMenuInventory() instanceof ContainerInventory containerInventory && (containerInventory.shouldCancelItemPickup() || containerInventory.cleanInventory())) {
+            if (inventoryEngine.getMenuInventory() instanceof ContainerMenu containerInventory && (containerInventory.shouldCancelItemPickup() || containerInventory.clearInventory())) {
                 event.setCancelled(true);
             }
         }
@@ -296,7 +296,7 @@ public class VInventoryManager extends ListenerAdapter implements VInvManager {
         InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
         if (holder instanceof VInventory vInventory) {
             if (vInventory instanceof InventoryDefault inventoryDefault) {
-                if (inventoryDefault.getMenuInventory() instanceof ContainerInventory containerInventory && containerInventory.clearInventory() && containerInventory.getClearInvType() == ClearInvType.DEFAULT) {
+                if (inventoryDefault.getMenuInventory() instanceof ContainerMenu containerInventory && containerInventory.clearInventory() && containerInventory.getClearInvType() == ClearInvType.DEFAULT) {
                     InventoriesPlayer inventoriesPlayer = this.plugin.getInventoriesPlayer();
                     Optional<InventoryPlayer> playerInventory = inventoriesPlayer.getPlayerInventory(player.getUniqueId());
                     inventoriesPlayer.clearInventorie(player.getUniqueId());

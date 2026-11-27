@@ -12,6 +12,8 @@ import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.menu.session.MenuSession;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
+import fr.maxlego08.menu.api.menu.type.MenuType;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
@@ -52,41 +54,15 @@ public interface MenuService extends Listener {
     Menu loadInventoryOrSaveResource(Plugin plugin, String fileName) throws InventoryException;
 
     /**
-     * Loads an inventory. The plugin will retrieve the resource of
-     * your plugin to save it if it does not exist. You must add the class of
-     * your plugin as a parameter. More information about custom class <a href="https://docs.zmenu.dev/api/create-inventory#load-custom-inventory">here</a>
+     * Starts a chest-like menu built from code. The menu is not registered: open it directly, or load it from a file
+     * to have it registered.
      *
-     * @param plugin   The plugin loading the inventory.
-     * @param fileName Name of the file where the inventory is located.
-     * @param classz   Class that will be used for the inventory; by default, it will be ZInventory.
-     * @return New {@link Menu}. Null if the loading of the inventory has been disabled in the config.
-     * @throws InventoryException Error loading inventory.
+     * @param type     its type, from {@link fr.maxlego08.menu.api.registry.Registries#MENU_TYPE}
+     * @param owner    the plugin it belongs to
+     * @param fileName the name it is known by, its key is built from it and the owner
+     * @return a builder with the defaults of a menu file
      */
-    Menu loadInventoryOrSaveResource(Plugin plugin, String fileName, Class<? extends Menu> classz) throws InventoryException;
-
-    /**
-     * Loads an inventory from a file. You must add the class of
-     * your plugin as a parameter. More information about custom class <a href="https://docs.zmenu.dev/api/create-inventory#load-custom-inventory">here</a>
-     *
-     * @param plugin   The plugin loading the inventory.
-     * @param fileName Name of the file where the inventory is located.
-     * @param classz   Class that will be used for the inventory; by default, it will be ZInventory.
-     * @return New {@link Menu}.
-     * @throws InventoryException Error loading inventory.
-     */
-    Menu loadInventory(Plugin plugin, String fileName, Class<? extends Menu> classz) throws InventoryException;
-
-    /**
-     * Loads an inventory from a file. You must add the class of
-     * your plugin as a parameter.
-     *
-     * @param plugin The plugin loading the inventory.
-     * @param file   File where the inventory is located.
-     * @param classz Class that will be used for the inventory; by default, it will be ZInventory.
-     * @return New {@link Menu}.
-     * @throws InventoryException Error loading inventory.
-     */
-    Menu loadInventory(Plugin plugin, File file, Class<? extends Menu> classz) throws InventoryException;
+    @NotNull ContainerMenu.Builder newContainerMenu(@NotNull MenuType type, @NotNull Plugin owner, @NotNull String fileName);
 
     /**
      * Loads an inventory from a file. You must add the class of

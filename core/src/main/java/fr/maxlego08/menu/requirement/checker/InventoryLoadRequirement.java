@@ -13,14 +13,12 @@ public class InventoryLoadRequirement {
 
     private final Plugin plugin;
     private final YamlConfiguration configuration;
-    private final Class<? extends Menu> classz;
     private final File file;
     private final Map<InventoryRequirementType, List<String>> requirements = new HashMap<>();
 
-    public InventoryLoadRequirement(Plugin plugin, YamlConfiguration configuration, Class<? extends Menu> classz, File file) {
+    public InventoryLoadRequirement(Plugin plugin, YamlConfiguration configuration, File file) {
         this.plugin = plugin;
         this.configuration = configuration;
-        this.classz = classz;
         this.file = file;
         for (InventoryRequirementType value : InventoryRequirementType.values()) {
             this.requirements.put(value, new ArrayList<>());
@@ -43,12 +41,6 @@ public class InventoryLoadRequirement {
     @NotNull
     public YamlConfiguration getConfiguration() {
         return this.configuration;
-    }
-
-    @Contract(pure = true)
-    @NotNull
-    public Class<? extends Menu> getClassz() {
-        return this.classz;
     }
 
     public void addRequirement(@NotNull InventoryRequirementType inventoryRequirementType, @NotNull String name) {
@@ -105,7 +97,6 @@ public class InventoryLoadRequirement {
         return "InventoryLoadRequirement{" +
                 "plugin=" + this.plugin +
                 ", configuration=" + this.configuration +
-                ", classz=" + this.classz +
                 ", file=" + this.file +
                 ", requirements=" + this.requirements +
                 '}';

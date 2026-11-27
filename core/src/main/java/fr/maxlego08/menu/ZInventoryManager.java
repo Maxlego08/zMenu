@@ -44,13 +44,7 @@ import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
-import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
-import fr.maxlego08.menu.loader.container.AnvilInventoryTypeLoader;
-import fr.maxlego08.menu.loader.container.ChestInventoryLoader;
-import fr.maxlego08.menu.loader.container.ContainerInventoryTypeLoader;
 import fr.maxlego08.menu.registry.AddonRegistrations;
-import fr.maxlego08.menu.registry.CoreRegistries;
-import fr.maxlego08.menu.registry.TypeLoader;
 import fr.maxlego08.menu.text.TextTagSync;
 import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
@@ -69,8 +63,11 @@ import fr.maxlego08.menu.common.utils.cache.YamlFileCacheEntry;
 import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
 import fr.maxlego08.menu.common.utils.yaml.YamlParser;
 import fr.maxlego08.menu.inventory.inventories.InventoryDefault;
-import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
-import fr.maxlego08.menu.inventory.zinv.ZInventory;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
+import fr.maxlego08.menu.api.menu.type.MenuType;
+import fr.maxlego08.menu.inventory.zinv.AnvilMenuType;
+import fr.maxlego08.menu.inventory.zinv.ZContainerMenuBuilder;
+import fr.maxlego08.menu.inventory.zinv.ZMenuType;
 import fr.maxlego08.menu.loader.InventoryLoader;
 import fr.maxlego08.menu.loader.actions.BedrockLoader;
 import fr.maxlego08.menu.loader.actions.DialogLoader;
@@ -139,9 +136,9 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.animationManager = new ZAnimationManager(plugin, this.registries);
         this.addonRegistrations = new AddonRegistrations(plugin, this.registries);
         this.registries.provider(Registries.INVENTORY, ZMenuKeys.NAMESPACE, this::provideInventories);
-        WritableRegistry<TypeLoader<ContainerInventoryTypeLoader<? extends ContainerInventorySetter>>> containerTypes = this.registries.writable(CoreRegistries.CONTAINER_TYPE);
-        containerTypes.register(plugin, new TypeLoader<>(TypeLoader.key(InventoryType.ANVIL), new AnvilInventoryTypeLoader()));
-        containerTypes.register(plugin, new TypeLoader<>(TypeLoader.key(InventoryType.CHEST), new ChestInventoryLoader()));
+        WritableRegistry<MenuType> menuTypes = this.registries.writable(Registries.MENU_TYPE);
+        menuTypes.register(plugin, ZMenuType.plain(InventoryType.CHEST));
+        menuTypes.register(plugin, new AnvilMenuType());
         this.registries.listen(Registries.TEXT_TAG, new TextTagSync());
         this.registries.listen(Registries.PERMISSIBLE, this.waitingInventoriesLoader(InventoryRequirementType.PERMISSIBLE));
         this.registries.listen(Registries.ACTION, this.waitingInventoriesLoader(InventoryRequirementType.ACTION));
@@ -245,24 +242,19 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     }
 
     @Override
-    public Menu loadInventory(Plugin plugin, File file) throws InventoryException {
-        return this.loadInventory(plugin, file, ZInventory.class);
+    public @NotNull ContainerMenu.Builder newContainerMenu(@NotNull MenuType type, @NotNull Plugin owner, @NotNull String fileName) {
+        return new ZContainerMenuBuilder(type, owner, fileName);
     }
 
     @Override
     public Menu loadInventory(Plugin plugin, String fileName) throws InventoryException {
-        return this.loadInventory(plugin, fileName, ZInventory.class);
-    }
-
-    @Override
-    public Menu loadInventory(Plugin plugin, String fileName, Class<? extends Menu> classz) throws InventoryException {
 
         File file = new File(plugin.getDataFolder(), fileName);
         if (!file.exists()) {
             throw new InventoryFileNotFound("Cannot find " + plugin.getDataFolder().getAbsolutePath() + "/" + fileName);
         }
 
-        return this.loadInventory(plugin, file, classz);
+        return this.loadInventory(plugin, file);
     }
 
     /**
@@ -270,13 +262,12 @@ public class ZInventoryManager extends ZUtils implements MenuService {
      * inventory registry; one of another plugin goes in the maps kept for other plugins.
      */
     @Override
-    public Menu loadInventory(Plugin plugin, File file, Class<? extends Menu> classz) throws InventoryException {
+    public Menu loadInventory(Plugin plugin, File file) throws InventoryException {
 
-        Menu inventory = this.parseInventory(plugin, file, classz);
+        Menu inventory = this.parseInventory(plugin, file, plugin == this.plugin && this.inventoryPaths);
         if (inventory == null) return null;
 
         if (plugin == this.plugin) {
-            if (this.inventoryPaths) this.applyInventoryPath(inventory, file);
             ReloadReport report = this.registries.update(Registries.INVENTORY, ZMenuKeys.NAMESPACE, editor -> {
                 editor.remove(inventory.key());
                 editor.register(inventory);
@@ -306,10 +297,9 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
         for (File file : this.inventoryFiles()) {
             try {
-                Menu inventory = this.parseInventory(this.plugin, file, ZInventory.class);
+                Menu inventory = this.parseInventory(this.plugin, file, paths);
                 if (inventory == null) continue;
 
-                if (paths) this.applyInventoryPath(inventory, file);
                 if (next.contains(inventory.key())) {
                     context.warn(inventory.key(), file.getPath() + " has the same name as another inventory, it is not loaded");
                     continue;
@@ -335,11 +325,9 @@ public class ZInventoryManager extends ZUtils implements MenuService {
      * {@code admin/shop}, when its file is in a sub folder. A file of the folder itself or of
      * {@code specify-path-menus} keeps the key of its file name.
      */
-    private void applyInventoryPath(Menu inventory, File file) {
+    private @Nullable Key inventoryPathKey(File file) {
         String path = ZMenuKeys.inventoryPath(new File(this.plugin.getDataFolder(), "inventories"), file);
-        if (path == null || !(inventory instanceof ContainerInventorySetter setter)) return;
-
-        setter.setKey(ZMenuKeys.inventoryPathKey(path));
+        return path == null ? null : ZMenuKeys.inventoryPathKey(path);
     }
 
     /**
@@ -391,10 +379,11 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     /**
      * Reads an inventory file, without registering it anywhere.
      *
+     * @param pathKey true to key a menu of a sub folder by its path ({@code enable-inventory-paths})
      * @return the inventory, or null if it is disabled or waits for a requirement
      */
     @Nullable
-    private Menu parseInventory(Plugin plugin, File file, Class<? extends Menu> classz) throws InventoryException {
+    private Menu parseInventory(Plugin plugin, File file, boolean pathKey) throws InventoryException {
 
         Optional<YamlFileCacheEntry> yamlFileEntry;
         try {
@@ -422,7 +411,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         }
 
         InventoryRequirementChecker checker = new InventoryRequirementChecker(this.plugin);
-        Optional<InventoryLoadRequirement> optional = checker.canLoadInventory(configuration, plugin, file, classz);
+        Optional<InventoryLoadRequirement> optional = checker.canLoadInventory(configuration, plugin, file);
         if (optional.isPresent()) {
 
             if (Configuration.enableInformationMessage) {
@@ -441,7 +430,8 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
         boolean isDeluxeMenu = configuration.contains("menu_title");
 
-        Loader<Menu> loader = isDeluxeMenu ? new InventoryDeluxeMenuLoader(this.plugin, classz) : new InventoryLoader(this.plugin, classz);
+        Key key = pathKey ? this.inventoryPathKey(file) : null;
+        Loader<Menu> loader = isDeluxeMenu ? new InventoryDeluxeMenuLoader(this.plugin, key) : new InventoryLoader(this.plugin, key);
         return loader.load(ZLoadContext.of(this.plugin, plugin, file, configuration));
     }
 
@@ -779,17 +769,6 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         return this.loadInventory(plugin, file);
     }
 
-    @Override
-    public Menu loadInventoryOrSaveResource(Plugin plugin, String resourceName, Class<? extends Menu> classz) throws InventoryException {
-
-        File file = new File(plugin.getDataFolder(), resourceName);
-        if (!file.exists()) {
-            plugin.saveResource(resourceName, false);
-        }
-
-        return this.loadInventory(plugin, file, classz);
-
-    }
 
     public void sendInventories(CommandSender sender) {
 
@@ -933,7 +912,8 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         if (event.getItem() == null) return;
 
         for (Menu inventory : this.getInventories()) {
-            OpenWithItem openWithItem = inventory.getOpenWithItem();
+            if (!(inventory instanceof ContainerMenu containerMenu)) continue;
+            OpenWithItem openWithItem = containerMenu.getOpenWithItem();
             if (openWithItem != null && openWithItem.shouldTrigger(event)) {
                 event.setCancelled(true);
                 this.open(event.getPlayer(), inventory);
@@ -962,7 +942,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
                 }
 
                 try {
-                    this.loadInventory(inventoryLoadRequirement.getPlugin(), inventoryLoadRequirement.getFile(), inventoryLoadRequirement.getClassz());
+                    this.loadInventory(inventoryLoadRequirement.getPlugin(), inventoryLoadRequirement.getFile());
                 } catch (InventoryException exception) {
                     Logger.error(exception);
                 } finally {

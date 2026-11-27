@@ -1,24 +1,17 @@
 package fr.maxlego08.menu.api.bedrock.inventory;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.InventoryResult;
 import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
-import fr.maxlego08.menu.api.menu.option.OpenWithItem;
-import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryType;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.util.FormBuilder;
 import org.geysermc.cumulus.response.FormResponse;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -32,65 +25,11 @@ public interface BedrockInventory<B extends FormBuilder<B, F, R>, F extends Form
     @NotNull
     BedrockType getBedrockType();
 
-    //TODO getOpenWithItem not implemented but need
-    @Override
-    default OpenWithItem getOpenWithItem() {
-        return null;
-    }
-
     /**
-     * Set unUsed méthod of Inventory Interface, don't used in BedrockInventory
-     *
+     * Bedrock forms have no translated names.
      */
-
-    @Override
-    default Collection<Button> getButtons() {
-        return Collections.emptyList();
-    }
-
-    @Override
-    default Collection<Pattern> getPatterns() {
-        return Collections.emptyList();
-    }
-
-    @Override
-    default <T extends Button> List<T> getButtons(Class<T> type) {
-        return Collections.emptyList();
-    }
-
-    @Override
-    default int getMaxPage(Collection<Pattern> patterns, Player player) {
-        return 1;
-    }
-
-    @Override
-    default List<Button> sortButtons(int page) {
-        return Collections.emptyList();
-    }
-
-    @Override
-    default List<Button> sortPatterns(Pattern pattern, int page) {
-        return Collections.emptyList();
-    }
-
-    @Override
-    default InventoryResult openInventory(Player player, InventoryEngine InventoryEngine) {
-        return null;
-    }
-
-    @Override
-    default void postOpenInventory(Player player, InventoryEngine InventoryEngine) {}
-
-    @Override
-    default void closeInventory(Player player, InventoryEngine InventoryEngine) {}
-
-    @Override
-    default int getUpdateInterval() {
-        return 0;
-    }
-
     @Override
     default Map<String, String> getTranslatedNames() {
-        return null;
+        return Map.of();
     }
 }

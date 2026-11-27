@@ -61,7 +61,7 @@ public final class ZRegistryManager implements RegistryManager {
         this.create(Registries.INVENTORY);
         this.create(Registries.DIALOG);
         this.create(Registries.BEDROCK_INVENTORY);
-        this.create(CoreRegistries.CONTAINER_TYPE);
+        this.create(Registries.MENU_TYPE);
         this.create(CoreRegistries.DIALOG_TYPE);
         this.create(Registries.ANIMATION);
         this.create(Registries.PERMISSIBLE);
@@ -74,7 +74,7 @@ public final class ZRegistryManager implements RegistryManager {
         this.create(Registries.COMMAND_ARGUMENT_TYPE);
         this.create(Registries.MECHANIC);
         this.create(Registries.BUTTON_OPTION);
-        this.create(Registries.INVENTORY_OPTION);
+        this.create(Registries.MENU_OPTION);
         this.create(Registries.GLYPH_PROVIDER);
         this.create(Registries.CANVAS_PACK_TARGET);
         this.create(Registries.CANVAS_ELEMENT);

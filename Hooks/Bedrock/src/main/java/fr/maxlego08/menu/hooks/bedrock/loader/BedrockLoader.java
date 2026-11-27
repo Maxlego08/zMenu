@@ -13,13 +13,10 @@ import fr.maxlego08.menu.hooks.bedrock.BedrockRegistries;
 import fr.maxlego08.menu.hooks.bedrock.ZBedrockManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.Plugin;
 
 import java.io.File;
-import java.lang.reflect.Constructor;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 
 public class BedrockLoader implements Loader<AbstractBedrockInventory<?,?,?>> {
@@ -72,29 +69,10 @@ public class BedrockLoader implements Loader<AbstractBedrockInventory<?,?,?>> {
         bedrockInventory.setFile(file);
         bedrockInventory.setTargetPlayerNamePlaceholder(configuration.getString(path + "target-player-name-placeholder", configuration.getString(path + "target_player_name_placeholder", "%player_name%")));
 
-        List<MenuOption> inventoryOptions = this.menuPlugin.getInventoryManager().getRegistries().registry(Registries.INVENTORY_OPTION).stream().map(type -> this.createInstance(type.plugin(), type.optionClass())).filter(Objects::nonNull).toList();
-        for (MenuOption inventoryOption : inventoryOptions) {
-            inventoryOption.loadInventory(bedrockInventory, file, configuration, this.menuPlugin.getInventoryManager(), this.menuPlugin.getButtonManager());
+        for (MenuOption option : this.menuPlugin.getInventoryManager().getRegistries().registry(Registries.MENU_OPTION)) {
+            option.load(context, bedrockInventory);
         }
         return bedrockInventory;
-    }
-
-    /**
-     * Loads InventoryOption
-     */
-    private MenuOption createInstance(Plugin plugin, Class<? extends MenuOption> aClass) {
-        try {
-            Constructor<? extends MenuOption> constructor = aClass.getConstructor(Plugin.class);
-            return constructor.newInstance(plugin);
-        } catch (NoSuchMethodException ignored) {
-            try {
-                return aClass.newInstance();
-            } catch (InstantiationException | IllegalAccessException e) {
-                return null;
-            }
-        } catch (Exception ignored) {
-            return null;
-        }
     }
 
     protected Requirement loadRequirement(YamlConfiguration configuration, String path, File file) throws InventoryException {

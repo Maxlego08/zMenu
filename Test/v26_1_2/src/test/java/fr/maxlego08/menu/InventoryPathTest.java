@@ -9,6 +9,7 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.animation.slot.AnimationHistory;
 import fr.maxlego08.menu.command.NameSuggestions;
@@ -379,7 +380,7 @@ public class InventoryPathTest {
         assertEquals("Admin", opened.getInventory().getName());
 
         opened = null;
-        Button button = this.find("paths_menu").orElseThrow().getButtons(InventoryButton.class).getFirst();
+        Button button = ((ContainerMenu) this.find("paths_menu").orElseThrow()).getButtons(InventoryButton.class).getFirst();
         InventoryClickEvent event = new InventoryClickEvent(viewer.openInventory(server.createInventory(null, 9)), InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL);
         button.onClick(viewer, event, this.inventoryManager.getFakeInventory(), 0, new Placeholders());
         server.getScheduler().performTicks(2L);
@@ -431,7 +432,7 @@ public class InventoryPathTest {
         assertEquals(3, opened.getPage());
         assertEquals("steve", plugin.getCommandManager().getPlayerArgument(viewer, "target").orElse(null));
 
-        Button button = this.find("paths_menu").orElseThrow().getButtons(InventoryButton.class).getFirst();
+        Button button = ((ContainerMenu) this.find("paths_menu").orElseThrow()).getButtons(InventoryButton.class).getFirst();
         InventoryClickEvent event = new InventoryClickEvent(viewer.openInventory(server.createInventory(null, 9)), InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL);
         button.onClick(viewer, event, this.inventoryManager.getFakeInventory(), 0, new Placeholders());
         server.getScheduler().performTicks(2L);
@@ -472,7 +473,7 @@ public class InventoryPathTest {
         Menu admin = this.find("paths_admin/paths_shop").orElseThrow();
         Menu player = this.find("paths_player/paths_shop").orElseThrow();
 
-        assertTrue(admin.getOpenWithItem() != null, "what /zmenu giveopenitem paths_admin/paths_shop gives");
+        assertTrue(((ContainerMenu) admin).getOpenWithItem() != null, "what /zmenu giveopenitem paths_admin/paths_shop gives");
         assertTrue(this.inventoryManager.matches(admin, "paths_admin/paths_shop"));
         assertFalse(this.inventoryManager.matches(admin, "paths_shop"));
         assertFalse(this.inventoryManager.matches(admin, "paths_player/paths_shop"));

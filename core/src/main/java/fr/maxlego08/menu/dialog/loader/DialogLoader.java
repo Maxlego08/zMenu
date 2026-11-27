@@ -23,11 +23,9 @@ import fr.maxlego08.menu.dialog.inventory.AbstractDialogInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
-import java.lang.reflect.Constructor;
 import java.util.*;
 import java.util.function.BiConsumer;
 
@@ -124,29 +122,10 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
         dialogInventory.setFile(file);
         dialogInventory.setTargetPlayerNamePlaceholder(configuration.getString(path + "target-player-name-placeholder", configuration.getString(path + "target_player_name_placeholder", "%player_name%")));
 
-        List<MenuOption> inventoryOptions = this.menuPlugin.getInventoryManager().getRegistries().registry(Registries.INVENTORY_OPTION).stream().map(type -> this.createInstance(type.plugin(), type.optionClass())).filter(Objects::nonNull).toList();
-        for (MenuOption inventoryOption : inventoryOptions) {
-            inventoryOption.loadInventory(dialogInventory, file, configuration, this.menuPlugin.getInventoryManager(), this.menuPlugin.getButtonManager());
+        for (MenuOption option : this.menuPlugin.getInventoryManager().getRegistries().registry(Registries.MENU_OPTION)) {
+            option.load(context, dialogInventory);
         }
         return dialogInventory;
-    }
-
-    /**
-     * Loads InventoryOption
-     */
-    private MenuOption createInstance(Plugin plugin, Class<? extends MenuOption> aClass) {
-        try {
-            Constructor<? extends MenuOption> constructor = aClass.getConstructor(Plugin.class);
-            return constructor.newInstance(plugin);
-        } catch (NoSuchMethodException ignored) {
-            try {
-                return aClass.newInstance();
-            } catch (InstantiationException | IllegalAccessException e) {
-                return null;
-            }
-        } catch (Exception ignored) {
-            return null;
-        }
     }
 
     /**

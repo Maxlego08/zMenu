@@ -1,65 +1,52 @@
 package fr.maxlego08.menu.api.menu;
 
-import fr.maxlego08.menu.api.button.ButtonService;
-import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.config.load.LoadContext;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import net.kyori.adventure.key.Keyed;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.io.File;
-
-public interface MenuOption {
+/**
+ * Reads extra keys of every menu file, registered in {@link fr.maxlego08.menu.api.registry.Registries#MENU_OPTION}.
+ * One instance is shared by every menu: it keeps no state and writes what it reads into the target.
+ *
+ * <pre>{@code
+ * public final class CooldownOption implements MenuOption {
+ *     public Key key() { return new NamespacedKey(plugin, "cooldown"); }
+ *
+ *     public void load(LoadContext context, MenuOptionTarget target) {
+ *         if (context.configuration().contains("cooldown")) {
+ *             target.attribute(COOLDOWN, context.configuration().getInt("cooldown"));
+ *         }
+ *     }
+ *
+ *     public void serialize(Menu menu, ConfigurationSection section) {
+ *         menu.attribute(COOLDOWN).ifPresent(value -> section.set("cooldown", value));
+ *     }
+ * }
+ * }</pre>
+ *
+ * @since 1.2.0.0
+ */
+public interface MenuOption extends Keyed {
 
     /**
-     * Returns the name of this option.
-     * This name is used to identify the option in the configuration file.
-     * The name is case-sensitive.
+     * Reads this option's keys of a menu file.
      *
-     * @return The name of this option.
+     * @param context the file being loaded, at the root of the menu
+     * @param target  what the option may add to the menu; a chest menu's target is a
+     *                {@link fr.maxlego08.menu.api.menu.type.ContainerMenu.Builder}
+     * @throws InventoryException when the keys are wrong; the menu is not loaded then
      */
-    String getName();
+    void load(@NotNull LoadContext context, @NotNull MenuOptionTarget target) throws InventoryException;
 
     /**
-     * Loads the given inventory from the given configuration file
+     * Writes the keys this option reads. Every option is asked for every menu, used or not, so the default writes
+     * nothing.
      *
-     * @param inventory           the inventory to load
-     * @param file                the file that the configuration is loaded from
-     * @param configuration       the configuration to load the inventory from
-     * @param inventoryManager    the inventory manager to use for inventory operations
-     * @param buttonManager       the button manager to use for button-related operations
+     * @param menu    the menu being written
+     * @param section the section of the menu
      */
-    void loadInventory(Menu inventory, File file, YamlConfiguration configuration, MenuService inventoryManager, ButtonService buttonManager);
-
-    /**
-     * Writes the keys this option reads in {@link #loadInventory}. Every registered option is asked
-     * for every inventory, used or not, so the default writes nothing instead of refusing to serialize.
-     *
-     * @param inventory The inventory being serialized.
-     * @param section   The section of the inventory.
-     */
-    default void serialize(Menu inventory, ConfigurationSection section) {
+    default void serialize(@NotNull Menu menu, @NotNull ConfigurationSection section) {
     }
-
-    /**
-     * Creates a registered option, with its {@code (Plugin)} constructor or its no-argument one.
-     *
-     * @return The option, or null if it cannot be created.
-     */
-    static @Nullable MenuOption create(@NotNull Plugin plugin, @NotNull Class<? extends MenuOption> optionClass) {
-        try {
-            return optionClass.getConstructor(Plugin.class).newInstance(plugin);
-        } catch (NoSuchMethodException ignored) {
-            try {
-                return optionClass.getConstructor().newInstance();
-            } catch (ReflectiveOperationException exception) {
-                return null;
-            }
-        } catch (Exception exception) {
-            return null;
-        }
-    }
-
 }

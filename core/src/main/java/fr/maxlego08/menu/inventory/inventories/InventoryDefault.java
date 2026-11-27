@@ -28,8 +28,9 @@ import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
-import fr.maxlego08.menu.api.menu.type.ChestInventory;
-import fr.maxlego08.menu.api.menu.type.ContainerInventory;
+import fr.maxlego08.menu.api.menu.type.ChestMenu;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
+import fr.maxlego08.menu.api.menu.type.FillItem;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
@@ -89,7 +90,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     private volatile RunningAnimation runningAnimation;
     private volatile Placeholders openPlaceholders = new Placeholders();
     private PerformanceDebug perfDebug;
-    private Menu inventory;
+    private ContainerMenu inventory;
     private List<Button> buttons = Collections.emptyList();
     private int maxPage = 1;
     private boolean openAsync = false;
@@ -101,7 +102,8 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
         Player player = request.player();
         int page = request.page();
-        this.inventory = request.menu();
+        if (!(request.menu() instanceof ContainerMenu containerMenu)) return InventoryResult.ERROR;
+        this.inventory = containerMenu;
         this.perfDebug = PerformanceDebug.create("inventory:" + this.inventory.getFileName());
 
         this.perfDebug.start("openInventory.permissionCheck");
@@ -111,7 +113,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             return result;
         }
 
-        if (this.inventory instanceof ContainerInventory containerInventory) {
+        if (this.inventory instanceof ContainerMenu containerInventory) {
             super.setClearInvType(containerInventory.getClearInvType());
             super.setClickLimiterEnabled(containerInventory.isClickLimiterEnabled());
         }
@@ -119,18 +121,18 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
         Collection<Pattern> patterns = this.inventory.getPatterns();
 
         this.perfDebug.start("openInventory.getMaxPage");
-        this.maxPage = Math.max(1, this.inventory.getMaxPage(patterns, player));
+        this.maxPage = Math.max(1, this.inventory.maxPage(player));
         this.perfDebug.end();
 
         List<Button> computedButtons = new ArrayList<>();
         this.perfDebug.start("openInventory.sortPatterns");
         for (Pattern pattern : patterns) {
-            computedButtons.addAll(this.inventory.sortPatterns(pattern, page));
+            computedButtons.addAll(this.inventory.patternButtonsOn(pattern, page));
         }
         this.perfDebug.end();
 
         this.perfDebug.start("openInventory.sortButtons");
-        computedButtons.addAll(this.inventory.sortButtons(page));
+        computedButtons.addAll(this.inventory.buttonsOn(page));
         this.perfDebug.end();
         this.buttons = computedButtons;
 
@@ -173,10 +175,10 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
             Player targetPlayer = this.getTargetPlayer();
             this.perfDebug.end();
 
-            if (this.inventory instanceof ContainerInventory containerInventory) {
+            if (this.inventory instanceof ContainerMenu containerInventory) {
                 this.perfDebug.start("openInventory.createMetaInventory");
-                boolean chest = containerInventory.getType() == InventoryType.CHEST && containerInventory instanceof ChestInventory;
-                int size = chest ? ((ChestInventory) containerInventory).size() : 0;
+                boolean chest = containerInventory.getType() == InventoryType.CHEST && containerInventory instanceof ChestMenu;
+                int size = chest ? ((ChestMenu) containerInventory).size() : 0;
                 Component title = inventoryName.render(placeholders.values(), targetPlayer);
                 Supplier<String> name = () -> TextService.get().flow().formatText(inventoryName.source(), placeholders.values(), targetPlayer);
                 if (chest) {
@@ -191,9 +193,9 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
                 // Display fill items
                 this.perfDebug.start("openInventory.fillItems");
-                MenuItem fillItemStack = containerInventory.getFillItemStack();
-                if (fillItemStack != null) {
-                    ItemStack builtItem = fillItemStack.build(player, containerInventory.isFillItemUseCache());
+                FillItem fillItem = containerInventory.fillItem();
+                if (fillItem != null) {
+                    ItemStack builtItem = fillItem.item().build(player, fillItem.useCache());
                     if (builtItem != null) {
                         ItemStack[] contents = super.getInventory().getContents();
                         for (int slot = 0; slot < contents.length; slot++) {
@@ -489,7 +491,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
      * Plays the opening animation of the inventory, if it has one and this open is a genuine one.
      */
     private void playOpenAnimation() {
-        if (!(this.inventory instanceof ContainerInventory containerInventory)) return;
+        if (!(this.inventory instanceof ContainerMenu containerInventory)) return;
 
         SlotAnimationSettings settings = containerInventory.getSlotAnimation();
         if (settings == null) return;
@@ -536,7 +538,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
 
     @Override
     public void closeWithAnimation(@NotNull Runnable whenDone) {
-        if (this.isClose() || !(this.inventory instanceof ContainerInventory containerInventory)) {
+        if (this.isClose() || !(this.inventory instanceof ContainerMenu containerInventory)) {
             whenDone.run();
             return;
         }
@@ -1256,7 +1258,7 @@ public class InventoryDefault extends VInventory implements InventoryEngine {
     }
 
     private int inventorySize() {
-        return this.inventory instanceof ContainerInventory containerInventory ? containerInventory.size() : 9;
+        return this.inventory instanceof ContainerMenu containerInventory ? containerInventory.size() : 9;
     }
 
     @Override

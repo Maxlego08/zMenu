@@ -4,6 +4,7 @@ import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.command.NameSuggestions;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
@@ -70,8 +71,7 @@ public class CommandMenuGiveOpenItem extends SubCommand<ZMenuPlugin> {
             return CommandResultType.SUCCESS;
         }
 
-        Menu inventory = optional.get();
-        if (inventory.getOpenWithItem() == null) {
+        if (!(optional.get() instanceof ContainerMenu inventory) || inventory.getOpenWithItem() == null) {
             MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_ERROR, "%name%", inventoryName);
             return CommandResultType.SUCCESS;
         } else {

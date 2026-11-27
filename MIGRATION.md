@@ -801,6 +801,84 @@ The session is emptied when the player leaves the menus (closes the last one, di
 zMenu one) and removed when they quit, so `back` after leaving does nothing. The `jump` button keeps the history like
 `next` and `previous` (it used to clear it), and `back` returns to the page the player was on (it used to open page 1).
 
+## Immutable menus: `ContainerMenu`, `MenuType`, `MenuOption`
+
+Chest-like menus are immutable and built with a builder. The setters are gone; change a menu with `toBuilder()`,
+which gives a copy. The container types are renamed:
+
+| Before | After |
+|---|---|
+| `api.menu.type.ContainerInventory` | `api.menu.type.ContainerMenu` |
+| `api.menu.type.ChestInventory` | `api.menu.type.ChestMenu` |
+| `api.menu.type.AnvilInventory` | `api.menu.type.AnvilMenu` (`getRenameRequirements()` reads the `AnvilMenu.RENAME_REQUIREMENTS` attribute) |
+| `ContainerInventory#setTitleAnimation`, `setSlotAnimation`, `setCloseAnimation`, `Menu#setInventoryReplacement` | the builder: `titleAnimation`, `openAnimation`, `closeAnimation`, `replacement` |
+| `ContainerInventory#getFillItemStack()`, `isFillItemUseCache()` | `fillItem()`, a `FillItem(item, useCache)` record |
+| `ContainerInventory#cleanInventory()` | `clearInventory()` |
+
+`Menu` only keeps what every menu has (chest menus, dialogs, Bedrock forms). These moved to `ContainerMenu`, so dialogs
+and Bedrock forms no longer stub them:
+
+| Before (`Menu`) | After (`ContainerMenu`) |
+|---|---|
+| `getButtons()`, `getButtons(Class)`, `getPatterns()`, `getUpdateInterval()`, `getOpenWithItem()` | the same |
+| `getMaxPage(Collection<Pattern>, Player)` | `maxPage(Player)` |
+| `sortButtons(int)`, `sortPatterns(Pattern, int)` | `buttonsOn(int)`, `patternButtonsOn(Pattern, int)` |
+| `openInventory`, `postOpenInventory`, `closeInventory` | the same (called by the chest view) |
+
+```java
+// Before
+if (menu.getOpenWithItem() != null) { ... }
+
+// After
+if (menu instanceof ContainerMenu container && container.getOpenWithItem() != null) { ... }
+```
+
+Building a menu from code:
+
+```java
+MenuType chest = menuService.getRegistries().registry(Registries.MENU_TYPE).get(ZMenuKeys.key("chest")).orElseThrow();
+ContainerMenu menu = menuService.newContainerMenu(chest, plugin, "shop")
+        .name("<gold>Shop")
+        .size(27)
+        .buttons(buttons)
+        .build();
+menuService.open(player, menu);
+```
+
+**Custom menu classes.** `MenuService#loadInventory(Plugin, String|File, Class<? extends Menu>)` and
+`loadInventoryOrSaveResource(Plugin, String, Class)` are removed, with the reflective `(Plugin, String, String, int, List)`
+constructor zMenu called. Register a `MenuType` instead (registry `Registries.MENU_TYPE`): it reads its own keys into
+the builder, and a menu file picks it with `menu-type: <key>`. Without `menu-type`, a file uses `zmenu:<inventory type>`
+(`zmenu:chest`, `zmenu:anvil`), or a plain type for an inventory type nothing is registered for.
+
+```java
+public final class ShopType implements MenuType {
+    public Key key() { return new NamespacedKey(plugin, "shop"); }
+    public InventoryType inventoryType() { return InventoryType.CHEST; }
+    public void load(LoadContext context, ContainerMenu.Builder builder) {
+        builder.attribute(DISCOUNT, context.configuration().getDouble("discount"));
+    }
+}
+```
+
+**Options.** `MenuOption` is `Keyed` and registered as an instance in `Registries.MENU_OPTION` (was `INVENTORY_OPTION`
+holding `MenuOptionType`s whose class zMenu built by reflection). It reads a `LoadContext` into a `MenuOptionTarget`
+(conditional names, attributes) instead of changing the menu through setters; for a chest menu the target is the
+`ContainerMenu.Builder`. Data without a dedicated field goes in a `MenuAttribute<T>`, read back with
+`Menu#attribute(attribute)`.
+
+```java
+// Before
+public void loadInventory(Menu inventory, File file, YamlConfiguration configuration, MenuService menus, ButtonService buttons) {
+    if (inventory instanceof ContainerInventory container) container.setSlotAnimation(...);
+}
+
+// After
+public void load(LoadContext context, MenuOptionTarget target) {
+    if (target instanceof ContainerMenu.Builder builder) builder.openAnimation(...);
+}
+```
+
 ## Storage and variables
 
 _Nothing yet._

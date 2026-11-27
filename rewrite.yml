@@ -21,8 +21,16 @@ recipeList:
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.MenuOption
       ignoreDefinition: false
   - org.openrewrite.java.ChangeType:
-      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.InventoryOptionType
-      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.MenuOptionType
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.inventory.ContainerInventory
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.type.ContainerMenu
+      ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.inventory.ChestInventory
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.type.ChestMenu
+      ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.inventory.AnvilInventory
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.type.AnvilMenu
       ignoreDefinition: false
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: fr.maxlego08.menu.api.ButtonManager

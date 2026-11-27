@@ -24,6 +24,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import fr.maxlego08.menu.api.menu.MenuAttribute;
+import fr.maxlego08.menu.api.menu.MenuOptionTarget;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -31,7 +34,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F extends Form, R extends FormResponse> implements BedrockInventory<B, F, R> {
+public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F extends Form, R extends FormResponse> implements BedrockInventory<B, F, R>, MenuOptionTarget {
 
     protected final MenuPlugin menuPlugin;
     private final String fileName;
@@ -45,6 +48,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
 
     private final List<Requirement> actions = new ArrayList<>();
     private final List<ConditionalName> conditionalNames = new ArrayList<>();
+    private final Map<MenuAttribute<?>, Object> attributes = new ConcurrentHashMap<>();
     private @Nullable TextTemplate targetPlayerName;
     private Requirement openRequirement;
     private InventoryReplacement inventoryReplacement;
@@ -135,6 +139,24 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
 
     public void setInventoryReplacement(InventoryReplacement replacement) {
         this.inventoryReplacement = replacement;
+    }
+
+    @Override
+    public @NotNull MenuOptionTarget conditionalName(@NotNull ConditionalName conditionalName) {
+        this.conditionalNames.add(conditionalName);
+        return this;
+    }
+
+    @Override
+    public <T> @NotNull MenuOptionTarget attribute(@NotNull MenuAttribute<T> attribute, @NotNull T value) {
+        this.attributes.put(attribute, attribute.cast(value));
+        return this;
+    }
+
+    @Override
+    public <T> @NotNull Optional<T> attribute(@NotNull MenuAttribute<T> attribute) {
+        Object value = this.attributes.get(attribute);
+        return value == null ? Optional.empty() : Optional.of(attribute.cast(value));
     }
 
     @Override

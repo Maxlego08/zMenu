@@ -13,6 +13,7 @@ import fr.maxlego08.menu.api.text.TextTag;
 import fr.maxlego08.menu.api.text.placeholder.AutoPlaceholder;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.dialog.ZDialogManager;
+import fr.maxlego08.menu.inventory.zinv.ZMenuType;
 import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.registry.TypeLoader;
 import fr.maxlego08.menu.registry.ZRegistryManager;
@@ -164,8 +165,8 @@ public class FolderRegistriesTest {
 
     @Test
     public void typeLoadersAreRegistered() {
-        assertTrue(registries.registry(CoreRegistries.CONTAINER_TYPE).contains(TypeLoader.key(InventoryType.CHEST)));
-        assertTrue(registries.registry(CoreRegistries.CONTAINER_TYPE).contains(TypeLoader.key(InventoryType.ANVIL)));
+        assertTrue(registries.registry(Registries.MENU_TYPE).contains(ZMenuType.defaultKey(InventoryType.CHEST)));
+        assertTrue(registries.registry(Registries.MENU_TYPE).contains(ZMenuType.defaultKey(InventoryType.ANVIL)));
         for (DialogType type : List.of(DialogType.NOTICE, DialogType.CONFIRMATION, DialogType.MULTI_ACTION, DialogType.SERVER_LINKS, DialogType.DIALOG_LIST)) {
             assertTrue(registries.registry(CoreRegistries.DIALOG_TYPE).contains(TypeLoader.key(type)), type.name());
         }

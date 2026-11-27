@@ -18,6 +18,7 @@ import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.api.item.custom.mechanic.Mechanic;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryType;
@@ -147,7 +148,7 @@ class RegistryNameTest {
         YamlFileCache.clearCache();
         this.inventoryManager.loadInventories();
 
-        Menu inventory = this.inventoryManager.findInventory(fileName).orElseThrow();
+        ContainerMenu inventory = (ContainerMenu) this.inventoryManager.findInventory(fileName).orElseThrow();
         assertTrue(inventory.getButtons().contains(button), "the menu uses the button named " + name);
     }
 

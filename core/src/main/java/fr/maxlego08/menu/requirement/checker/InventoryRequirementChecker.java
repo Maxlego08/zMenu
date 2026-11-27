@@ -33,12 +33,11 @@ public class InventoryRequirementChecker extends ConfigurationChecker {
      * @param configuration the configuration to check
      * @param plugin        the plugin that owns the configuration
      * @param file          the file where the configuration is stored
-     * @param classz        the class of the inventory to load
      * @return an empty optional if the configuration can be loaded, or an optional containing an inventory load requirement otherwise
      */
-    public Optional<InventoryLoadRequirement> canLoadInventory(YamlConfiguration configuration, Plugin plugin, File file, Class<? extends Menu> classz) {
+    public Optional<InventoryLoadRequirement> canLoadInventory(YamlConfiguration configuration, Plugin plugin, File file) {
 
-        InventoryLoadRequirement inventoryLoadRequirement = new InventoryLoadRequirement(plugin, configuration, classz, file);
+        InventoryLoadRequirement inventoryLoadRequirement = new InventoryLoadRequirement(plugin, configuration, file);
 
         this.checkPatterns(configuration, inventoryLoadRequirement);
         this.checkOpenRequirement(configuration, inventoryLoadRequirement);

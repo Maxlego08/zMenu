@@ -2,6 +2,7 @@ package fr.maxlego08.menu.runtime;
 
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -91,7 +92,7 @@ public class MenuPlayerInventoryTest extends MenuRuntimeTestBase {
     public void aPlayerInventoryButtonIsShownInThePlayerInventoryAndRemovedWhenThePlayerLeaves() throws IOException {
         Menu menu = this.load("player_button", "size: 9\nname: \"Player button\"\nclear-inventory: true\n"
                 + "items:\n  hand:\n    slot: 0\n" + item("GOLD_INGOT"));
-        Button button = menu.getButtons().iterator().next();
+        Button button = ((ContainerMenu) menu).getButtons().iterator().next();
         button.setPlayerInventory(true);
         PlayerMock player = this.playerWithDirt();
 

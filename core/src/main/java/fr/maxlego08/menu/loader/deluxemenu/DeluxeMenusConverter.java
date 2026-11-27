@@ -4,7 +4,6 @@ import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.inventory.zinv.ZInventory;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
@@ -79,7 +78,7 @@ public class DeluxeMenusConverter {
             return Result.failure(name, List.of(), "this is not a DeluxeMenus menu");
         }
 
-        InventoryDeluxeMenuLoader loader = new InventoryDeluxeMenuLoader(this.plugin, ZInventory.class);
+        InventoryDeluxeMenuLoader loader = new InventoryDeluxeMenuLoader(this.plugin);
         YamlConfiguration converted = new YamlConfiguration();
         try {
             Menu inventory = loader.load(ZLoadContext.of(this.plugin, this.plugin, source, configuration));

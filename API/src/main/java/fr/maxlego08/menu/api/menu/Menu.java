@@ -2,14 +2,9 @@ package fr.maxlego08.menu.api.menu;
 
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.animation.title.TitleAnimation;
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.menu.engine.InventoryEngine;
-import fr.maxlego08.menu.api.menu.engine.InventoryResult;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
-import fr.maxlego08.menu.api.menu.option.OpenWithItem;
-import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -20,21 +15,20 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
- * The `Inventory` interface defines the structure and behavior of inventory-related operations.
+ * What every menu has, whatever shows it: a chest-like inventory ({@link fr.maxlego08.menu.api.menu.type.ContainerMenu}),
+ * a dialog or a Bedrock form.
  * <br>
  * Documentation: <a href="https://docs.zmenu.dev/api/create-inventory">Inventory documentation</a>
- * <p>This class encapsulates information about an inventory, including its size, buttons, patterns, and associated requirements.</p>
  */
 public interface Menu extends Keyed, SectionSerializable {
 
@@ -65,7 +59,7 @@ public interface Menu extends Keyed, SectionSerializable {
      *
      * @return The name of the inventory, translated to the player's language.
      */
-    String getName(@NotNull Player player, InventoryEngine InventoryEngine, Placeholders placeholders);
+    String getName(@NotNull Player player, InventoryEngine inventoryEngine, Placeholders placeholders);
 
     /**
      * The name shown to a player ({@link #getName(Player, InventoryEngine, Placeholders)}), compiled: rendered with the
@@ -92,92 +86,11 @@ public interface Menu extends Keyed, SectionSerializable {
     String getFileName();
 
     /**
-     * Returns a collection of buttons present in the inventory.
-     *
-     * @return A collection of buttons. This collection contains all the buttons present in the inventory, including the ones in the patterns.
-     */
-    Collection<Button> getButtons();
-
-    /**
-     * Returns a collection of patterns associated with the inventory.
-     *
-     * @return A collection of patterns. This collection contains all the patterns associated with the inventory.
-     */
-    Collection<Pattern> getPatterns();
-
-    /**
-     * Returns a list of buttons of a specific type.
-     *
-     * @param type The class type of the button.
-     * @param <T>  The button type.
-     * @return A list of buttons with the specified type.
-     */
-    <T extends Button> List<T> getButtons(Class<T> type);
-
-    /**
      * Returns the plugin from which the inventory originates.
      *
      * @return The plugin.
      */
     Plugin getPlugin();
-
-    /**
-     * Returns the maximum number of pages for the inventory.
-     *
-     * @param patterns Pattern list
-     * @param player   The player for whom the page count is determined.
-     * @return The maximum number of pages.
-     */
-    int getMaxPage(Collection<Pattern> patterns, Player player);
-
-    /**
-     * Sorts the buttons based on the current page and additional elements.
-     *
-     * @param page    The current page.
-     * @return A list of sorted buttons.
-     */
-    List<Button> sortButtons(int page);
-
-    /**
-     * Sorts the pattern buttons based on the current page and additional elements.
-     *
-     * @param pattern The pattern
-     * @param page    The current page.
-     * @return A list of sorted buttons.
-     */
-    List<Button> sortPatterns(Pattern pattern, int page);
-
-    /**
-     * Opens the inventory for a player and returns the result of the operation.
-     *
-     * @param player          The player opening the inventory.
-     * @param InventoryEngine The inventory to be opened.
-     * @return The result of the inventory opening.
-     */
-    InventoryResult openInventory(Player player, InventoryEngine InventoryEngine);
-
-    /**
-     * Performs post-opening actions for the inventory.
-     *
-     * @param player          The player for whom post-opening actions are performed.
-     * @param InventoryEngine The default inventory object.
-     */
-    void postOpenInventory(Player player, InventoryEngine InventoryEngine);
-
-    /**
-     * Closes the inventory for a player.
-     *
-     * @param player          The player closing the inventory.
-     * @param InventoryEngine The inventory to be closed.
-     */
-    void closeInventory(Player player, InventoryEngine InventoryEngine);
-
-    /**
-     * Returns the interval for updating buttons in the inventory.
-     *
-     * @return The update interval.
-     */
-    int getUpdateInterval();
 
     /**
      * Returns the configuration file associated with the inventory.
@@ -194,19 +107,11 @@ public interface Menu extends Keyed, SectionSerializable {
     Requirement getOpenRequirement();
 
     /**
-     * Returns the item that can be used to open the inventory. (Left or rick click)
-     *
-     * @return The OpenWithItem
-     */
-    OpenWithItem getOpenWithItem();
-
-    /**
      * Returns the translated name of the inventory.
      *
      * @return The translated name, a map of locale to translated name.
      */
     Map<String, String> getTranslatedNames();
-
 
     /**
      * Retrieves a list of all conditional names associated with this inventory.
@@ -242,7 +147,16 @@ public interface Menu extends Keyed, SectionSerializable {
     @Nullable
     InventoryReplacement getInventoryReplacement();
 
-    void setInventoryReplacement(InventoryReplacement inventoryReplacement);
+    /**
+     * Reads a value an addon kept on this menu.
+     *
+     * @param attribute the attribute
+     * @param <T>       the type of the value
+     * @return the value, when the menu has one
+     */
+    default <T> @NotNull Optional<T> attribute(@NotNull MenuAttribute<T> attribute) {
+        return Optional.empty();
+    }
 
     /**
      * Writes this inventory in the format the inventory loader reads.

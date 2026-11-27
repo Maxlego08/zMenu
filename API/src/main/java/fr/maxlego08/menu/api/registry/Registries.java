@@ -19,7 +19,8 @@ import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.MenuOptionType;
+import fr.maxlego08.menu.api.menu.MenuOption;
+import fr.maxlego08.menu.api.menu.type.MenuType;
 import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.PermissibleLoader;
@@ -90,9 +91,16 @@ public final class Registries {
     public static final RegistryType<ButtonOptionType> BUTTON_OPTION = RegistryType.createOpen(ZMenuKeys.key("button_option"), ButtonOptionType.class);
 
     /**
-     * The options added to every inventory, such as zMenuPlus's conditional names.
+     * The options read from every menu file (chest menus, dialogs, Bedrock forms), such as zMenuPlus's conditional
+     * names and slot animations.
      */
-    public static final RegistryType<MenuOptionType> INVENTORY_OPTION = RegistryType.createOpen(ZMenuKeys.key("inventory_option"), MenuOptionType.class);
+    public static final RegistryType<MenuOption> MENU_OPTION = RegistryType.createOpen(ZMenuKeys.key("menu_option"), MenuOption.class);
+
+    /**
+     * The kinds of chest-like menus, {@code zmenu:chest} and {@code zmenu:anvil} built in, chosen by a menu file's
+     * {@code menu-type} or its inventory {@code type}.
+     */
+    public static final RegistryType<MenuType> MENU_TYPE = RegistryType.createOpen(ZMenuKeys.key("menu_type"), MenuType.class);
 
     /**
      * The sources of the images a dialog canvas can draw, by the prefix of a glyph reference:

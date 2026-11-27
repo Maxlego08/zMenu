@@ -32,9 +32,13 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
-import java.util.*;
+import fr.maxlego08.menu.api.menu.MenuAttribute;
+import fr.maxlego08.menu.api.menu.MenuOptionTarget;
 
-public abstract class AbstractDialogInventory implements DialogInventory {
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+public abstract class AbstractDialogInventory implements DialogInventory, MenuOptionTarget {
 
     protected final MenuPlugin menuPlugin;
     private final String fileName;
@@ -54,6 +58,7 @@ public abstract class AbstractDialogInventory implements DialogInventory {
     private List<InputButton> inputButtons = new ArrayList<>();
 
     private final List<ConditionalName> conditionalNames = new ArrayList<>();
+    private final Map<MenuAttribute<?>, Object> attributes = new ConcurrentHashMap<>();
     private @Nullable TextTemplate targetPlayerName;
     private Requirement openRequirement;
     private @Nullable Key key;
@@ -219,9 +224,26 @@ public abstract class AbstractDialogInventory implements DialogInventory {
         return this.inventoryReplacement;
     }
 
-    @Override
     public void setInventoryReplacement(InventoryReplacement inventoryReplacement) {
         this.inventoryReplacement = inventoryReplacement;
+    }
+
+    @Override
+    public @NotNull MenuOptionTarget conditionalName(@NotNull ConditionalName conditionalName) {
+        this.conditionalNames.add(conditionalName);
+        return this;
+    }
+
+    @Override
+    public <T> @NotNull MenuOptionTarget attribute(@NotNull MenuAttribute<T> attribute, @NotNull T value) {
+        this.attributes.put(attribute, attribute.cast(value));
+        return this;
+    }
+
+    @Override
+    public <T> @NotNull Optional<T> attribute(@NotNull MenuAttribute<T> attribute) {
+        Object value = this.attributes.get(attribute);
+        return value == null ? Optional.empty() : Optional.of(attribute.cast(value));
     }
 
     @Override

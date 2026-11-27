@@ -5,7 +5,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.engine.AnvilInventoryEngine;
 import fr.maxlego08.menu.api.menu.engine.ItemButton;
-import fr.maxlego08.menu.api.menu.type.AnvilInventory;
+import fr.maxlego08.menu.api.menu.type.AnvilMenu;
 import fr.maxlego08.menu.api.menu.option.TextChange;
 import fr.maxlego08.menu.api.menu.option.TextChangeType;
 import fr.maxlego08.menu.api.requirement.Requirement;
@@ -60,7 +60,7 @@ public class AnvilInventoryDefault extends InventoryDefault implements AnvilInve
         Player player = request.player();
         this.incomingPackets = PacketQueue.<Packet<? super ServerGamePacketListener>>builder()
                 .on(ServerboundRenameItemPacket.class, packet -> {
-                    if (!(this.getMenuInventory() instanceof AnvilInventory anvilInventory)) return;
+                    if (!(this.getMenuInventory() instanceof AnvilMenu anvilInventory)) return;
 
                     TextChange textChange = this.updateText(packet.getName());
 

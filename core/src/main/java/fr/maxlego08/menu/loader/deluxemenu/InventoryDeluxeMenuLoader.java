@@ -11,37 +11,33 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.inventory.setter.ContainerInventorySetter;
-import fr.maxlego08.menu.inventory.zinv.ZInventory;
-import fr.maxlego08.menu.loader.container.EmptyContainerInventoryTypeLoader;
+import fr.maxlego08.menu.inventory.zinv.ZContainerMenuBuilder;
 import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.plugin.Plugin;
-import org.jspecify.annotations.NonNull;
 
 import java.io.File;
-import java.lang.reflect.Constructor;
 import java.util.*;
 
 public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements Loader<Menu> {
 
     private final ZMenuPlugin plugin;
-    private final @Nullable Class<?> menuClass;
+    private final @Nullable Key key;
 
     public InventoryDeluxeMenuLoader(ZMenuPlugin plugin) {
         this(plugin, null);
     }
 
     /**
-     * @param menuClass the class to build, as {@link fr.maxlego08.menu.loader.InventoryLoader#InventoryLoader(ZMenuPlugin, Class)}
+     * @param key the key of the menu, null for the one of its file name
      */
-    public InventoryDeluxeMenuLoader(ZMenuPlugin plugin, @Nullable Class<?> menuClass) {
+    public InventoryDeluxeMenuLoader(ZMenuPlugin plugin, @Nullable Key key) {
         super(new ArrayList<>());
         this.plugin = plugin;
-        this.menuClass = menuClass;
+        this.key = key;
     }
 
     @Override
@@ -113,47 +109,23 @@ public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements
             buttons.add(lastButton);
         }
 
-        Plugin pluginOwner = context.owner();
-
-        String fileName = this.getFileNameWithoutExtension(file);
-
-        ContainerInventorySetter inventory;
-        if (!(this.menuClass instanceof Class<?> rawClass)) {
-            inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
-        } else {
-            if (rawClass == ZInventory.class) {
-                inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
-            } else if (ZInventory.class.isAssignableFrom(rawClass)) {
-                try {
-                    Class<? extends ZInventory> classz = (Class<? extends ZInventory>) rawClass;
-                    Constructor<? extends ZInventory> constructor = classz.getDeclaredConstructor(Plugin.class, String.class, String.class, int.class, List.class);
-                    constructor.setAccessible(true);
-                    inventory = constructor.newInstance(pluginOwner, name, fileName, size, buttons);
-                } catch (Exception e) {
-                    Logger.error(e);
-                    inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
-                }
-            } else {
-                inventory = CoreRegistries.containerType(this.plugin, inventoryType).orElseGet(EmptyContainerInventoryTypeLoader::new).load(this.plugin, pluginOwner, name, fileName, size, buttons, configuration, path, file);
-            }
-        }
-
-
+        ZContainerMenuBuilder builder = new ZContainerMenuBuilder(CoreRegistries.menuType(this.plugin, inventoryType, null), context.owner(), this.getFileNameWithoutExtension(file));
+        if (this.key != null) builder.key(this.key);
 
         int updateInterval = configuration.getInt(path + "update_interval", 10);
-        inventory.setUpdateInterval((updateInterval <= 0 ? 10 : updateInterval) * 1000);
-        inventory.setClearInventory(false);
-        inventory.setFile(file);
-        inventory.setTargetPlayerNamePlaceholder("%player_name%");
-
         MenuService inventoryManager = this.plugin.getInventoryManager();
         CommandManager commandManager = this.plugin.getCommandManager();
-        inventory.setOpenActions(this.loadActions(inventoryManager, commandManager, this.plugin, configuration.getStringList("open_commands"), file));
-        inventory.setCloseActions(this.loadActions(inventoryManager, commandManager, this.plugin, configuration.getStringList("close_commands"), file));
+        builder.name(name)
+                .size(size)
+                .file(file)
+                .buttons(buttons)
+                .updateInterval((updateInterval <= 0 ? 10 : updateInterval) * 1000)
+                .openActions(this.loadActions(inventoryManager, commandManager, this.plugin, configuration.getStringList("open_commands"), file))
+                .closeActions(this.loadActions(inventoryManager, commandManager, this.plugin, configuration.getStringList("close_commands"), file));
 
         ConfigurationSection openRequirementSection = configuration.getConfigurationSection("open_requirement");
         if (openRequirementSection != null) {
-            inventory.setOpenRequirement(this.loadRequirement(inventoryManager, commandManager, this.plugin, new ArrayList<>(), openRequirementSection, Configuration.allClicksType, file));
+            builder.openRequirement(this.loadRequirement(inventoryManager, commandManager, this.plugin, new ArrayList<>(), openRequirementSection, Configuration.allClicksType, file));
         }
 
         if (configuration.getBoolean("refresh", false)) this.warn(file, "refresh is not converted, only the items with update: true are refreshed");
@@ -164,7 +136,7 @@ public class InventoryDeluxeMenuLoader extends DeluxeMenuCommandUtils implements
             Logger.info("The inventory " + file.getPath() + " is a DeluxeMenus configuration! It is advisable to redo your configuration with zMenu!", Logger.LogType.WARNING);
         }
 
-        return inventory;
+        return builder.build();
     }
 
     private String loadTitle(YamlConfiguration configuration) {
