@@ -142,6 +142,7 @@
 
 ## Fixes
 
+* Menus with an `open-async` button no longer create their inventory or place the fill items off the main thread: items are built in the background, then written and shown on the player's thread. Their opening now ends like any other, so `MenuListener#onInventoryPostOpen` is called, the view is marked open only once it is shown, and a view closed while it was being built is never shown. Refreshes of such a menu no longer wait a tick.
 * `/zm dialog open` suggested a dialog loaded by another plugin as `zMenu:name`, which did not open it; it is now suggested with its own plugin. The dialog and bedrock suggestions no longer keep a deleted one.
 * A saved inventory given back to a player when the server stops is now removed from the database, so the player no longer gets the same items a second time on their next join.
 * Database writes now run one at a time, in the order they were made. A saved inventory could be deleted before it was written, leaving a copy that was given back again later, and a player data value removed right after a change could come back.

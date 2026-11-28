@@ -31,7 +31,6 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 /**
  * Builds the buttons of a {@link ContainerMenuView}: the button to show (else buttons, permissions, custom renders),
@@ -75,67 +74,86 @@ final class ButtonRenderer extends ZUtils {
                     this.buildButton(elseButton, placeholders);
                 }
             } else {
-                if (button.hasCustomRender()) {
-                    this.view.perfDebug.start("onRender." + button.getName());
-                    button.onRender(targetPlayer, this.view);
-                    this.view.perfDebug.end();
-                } else {
-                    this.displayButton(button, placeholders);
-                }
+                this.render(button, targetPlayer, placeholders);
             }
 
         } else {
-            if (button.hasCustomRender()) {
-                this.view.perfDebug.start("onRender." + button.getName());
-                button.onRender(targetPlayer, this.view);
-                this.view.perfDebug.end();
-            } else {
-                this.displayButton(button, placeholders);
-            }
+            this.render(button, targetPlayer, placeholders);
         }
+    }
+
+    private void render(Button button, Player targetPlayer, Placeholders placeholders) {
+        if (!button.hasCustomRender()) {
+            this.displayButton(button, placeholders);
+            return;
+        }
+        this.onViewThread(() -> {
+            this.view.perfDebug.start("onRender." + button.getName());
+            button.onRender(targetPlayer, this.view);
+            this.view.perfDebug.end();
+        });
+    }
+
+    /**
+     * Runs a write now, or queues it in the render plan while an asynchronous opening is being built.
+     */
+    private void onViewThread(Runnable write) {
+        RenderPlan plan = this.view.renderPlan;
+        if (plan != null) plan.add(write);
+        else write.run();
     }
 
     void displayButton(@NotNull Button button, @NotNull Placeholders placeholders) {
         final Player targetPlayer = this.view.getTargetPlayer();
-        var scheduler = this.view.plugin.getScheduler();
-        Consumer<MenuTask> runnable;
         if (button.hasSpecialRender()) {
-            runnable = w -> {
+            this.onViewThread(() -> {
                 this.view.perfDebug.start("specialRender." + button.getName());
                 button.onRender(targetPlayer, this.view);
                 this.view.perfDebug.end();
-            };
-
-        } else {
-            runnable = w -> {
-                this.view.perfDebug.start("getRealSlot." + button.getName());
-                int slot;
-                if (button.isPlayerInventory()) {
-                    slot = button.getRealSlot(36, this.view.page);
-                } else {
-                    slot = button.getRealSlot(this.view.inventorySize(), this.view.page);
-                }
-
-                this.view.perfDebug.end();
-                this.displayFinalButton(button, placeholders, slot);
-            };
-
+            });
+            return;
         }
-        if (this.view.openAsync) scheduler.runAtEntity(this.view.player, runnable);
-        else runnable.accept(null);
+
+        this.view.perfDebug.start("getRealSlot." + button.getName());
+        int slot = button.getRealSlot(button.isPlayerInventory() ? 36 : this.view.inventorySize(), this.view.page);
+        this.view.perfDebug.end();
+
+        RenderPlan plan = this.view.renderPlan;
+        if (plan == null) {
+            this.displayFinalButton(button, placeholders, slot);
+            return;
+        }
+
+        ItemStack itemStack = this.buildItem(button, targetPlayer, placeholders);
+        if (itemStack != null) plan.add(() -> this.placeButton(button, placeholders, itemStack, slot));
     }
 
     void displayFinalButton(@NotNull Button button, @NotNull Placeholders placeholders, int... slots) {
-        final Player targetPlayer = this.view.getTargetPlayer();
+        ItemStack itemStack = this.buildItem(button, this.view.getTargetPlayer(), placeholders);
+        if (itemStack != null) this.placeButton(button, placeholders, itemStack, slots);
+    }
 
+    /**
+     * Builds the item of a button. Safe off the player's thread, where an asynchronous opening calls it.
+     *
+     * @return the item, null when the button built none
+     */
+    private ItemStack buildItem(Button button, Player targetPlayer, Placeholders placeholders) {
         this.view.perfDebug.start("getCustomItemStack." + button.getName());
         ItemStack itemStack = button.getCustomItemStack(targetPlayer, button.isUseCache(), placeholders);
         this.view.perfDebug.end();
         if (itemStack == null) {
             Logger.info("The button " + button.getName() + " of " + this.view.inventory.getFileName() + " built no item, it is not shown", Logger.LogType.ERROR);
-            return;
         }
+        return itemStack;
+    }
 
+    /**
+     * Places the built item of a button in its slots, with its click handlers, refresh timer and idle animation. On the
+     * player's thread.
+     */
+    private void placeButton(Button button, Placeholders placeholders, ItemStack itemStack, int... slots) {
+        final Player targetPlayer = this.view.getTargetPlayer();
         int maxSlotSize = button.isPlayerInventory() ? 36 : this.view.inventorySize();
 
         if (button.getPlayerHead() != null && itemStack.getItemMeta() instanceof SkullMeta) {

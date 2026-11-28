@@ -23,9 +23,9 @@ import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.type.ChestMenu;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.type.FillItem;
-import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.view.BaseMenuView;
+import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
@@ -39,7 +39,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.*;
-import java.util.function.Consumer;
 
 /**
  * @author Maxlego08
@@ -57,7 +56,8 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     ContainerMenu inventory;
     private List<Button> buttons = Collections.emptyList();
     private int maxPage = 1;
-    boolean openAsync = false;
+    volatile RenderPlan renderPlan;
+    private volatile Runnable whenRendered;
 
     List<Button> updatedButtons = Collections.emptyList();
 
@@ -111,86 +111,107 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         }
         this.updatedButtons = clickableUpdates;
         this.idleAnimator.useSharedTimer(idleButtons > 0 && idleButtons >= Configuration.sharedIdleTimerThreshold);
-        this.openAsync = async;
         ((ZInventoryManager) this.plugin.getInventoryManager()).session(player).opened(this.inventory, this, page, this.maxPage, request.history());
 
-        var scheduler = this.plugin.getScheduler();
-        Consumer<MenuTask> runnable = w -> {
-            Placeholders placeholders = new Placeholders();
-            this.openPlaceholders = placeholders;
-            this.targetPlayer = null;
-
-            placeholders.register("page", String.valueOf(page));
-            placeholders.register("maxPage", String.valueOf(this.maxPage));
-            placeholders.register("max-page", String.valueOf(this.maxPage));
-
-            this.perfDebug.start("openInventory.onInventoryOpen");
-            for (Button button : this.buttons) {
-                button.onInventoryOpen(player, this, placeholders);
-            }
-            this.perfDebug.end();
-
-            this.perfDebug.start("openInventory.resolveInventoryName");
-            Template inventoryName = this.inventory.getNameTemplate(MenuContext.of(this, player, null, placeholders, MenuTrigger.OPEN));
-            Player targetPlayer = this.getTargetPlayer();
-            this.perfDebug.end();
-
-            if (this.inventory instanceof ContainerMenu containerInventory) {
-                this.perfDebug.start("openInventory.createMetaInventory");
-                boolean chest = containerInventory.getType() == InventoryType.CHEST && containerInventory instanceof ChestMenu;
-                int size = chest ? ((ChestMenu) containerInventory).size() : 0;
-                Component title = inventoryName.render(placeholders.values(), targetPlayer);
-                if (chest) {
-                    super.createMetaInventory(title, size);
-                } else {
-                    super.createMetaInventory(title, containerInventory.getType());
-                }
-                this.perfDebug.end();
-
-                // Display fill items
-                this.perfDebug.start("openInventory.fillItems");
-                FillItem fillItem = containerInventory.fillItem();
-                if (fillItem != null) {
-                    ItemStack builtItem = fillItem.item().build(player, fillItem.useCache());
-                    if (builtItem != null) {
-                        ItemStack[] contents = super.getInventory().getContents();
-                        for (int slot = 0; slot < contents.length; slot++) {
-                            this.addItem(slot, builtItem.clone());
-                        }
-                    }
-                }
-                this.perfDebug.end();
-            }
-
-
-            // Display buttons
-            for (Button button : this.buttons) {
-                this.perfDebug.start("buildButton." + button.getName());
-                this.buildButton(button, placeholders);
-                this.perfDebug.end();
-            }
-
-            if (this.openAsync) {
-                scheduler.runAtEntity(player, w2 -> {
-                    this.slotAnimator.playOpenAnimation();
-                    player.openInventory(this.getInventory());
-                });
-            } else {
-                this.slotAnimator.playOpenAnimation();
-            }
-
+        if (!async) {
+            this.render(player, page, null);
+            this.slotAnimator.playOpenAnimation();
             this.perfDebug.printSummary();
-        };
-
-        if (this.openAsync) {
-
-            scheduler.runAsync(runnable);
-            return InventoryResult.SUCCESS_ASYNC;
-        } else {
-
-            runnable.accept(null);
             return InventoryResult.SUCCESS;
         }
+
+        RenderPlan plan = new RenderPlan();
+        this.renderPlan = plan;
+        var scheduler = this.plugin.getScheduler();
+        scheduler.runAsync(w -> {
+            try {
+                this.render(player, page, plan);
+            } catch (RuntimeException exception) {
+                this.renderPlan = null;
+                Logger.error(exception);
+                return;
+            }
+            scheduler.runAtEntity(player, w2 -> this.applyRenderPlan(plan));
+        });
+        return InventoryResult.SUCCESS_ASYNC;
+    }
+
+    /**
+     * Sets what shows the view to the player once an asynchronous opening has been applied.
+     */
+    void whenRendered(@NotNull Runnable whenRendered) {
+        this.whenRendered = whenRendered;
+    }
+
+    /**
+     * Builds the view: the open placeholders, the title, the fill items and the buttons. With a plan, this runs off the
+     * player's thread and every write goes in the plan; without, it writes as it goes.
+     */
+    private void render(Player player, int page, @Nullable RenderPlan plan) {
+        Placeholders placeholders = new Placeholders();
+        this.openPlaceholders = placeholders;
+        this.targetPlayer = null;
+
+        placeholders.register("page", String.valueOf(page));
+        placeholders.register("maxPage", String.valueOf(this.maxPage));
+        placeholders.register("max-page", String.valueOf(this.maxPage));
+
+        this.perfDebug.start("openInventory.onInventoryOpen");
+        for (Button button : this.buttons) {
+            button.onInventoryOpen(player, this, placeholders);
+        }
+        this.perfDebug.end();
+
+        this.perfDebug.start("openInventory.resolveInventoryName");
+        Template inventoryName = this.inventory.getNameTemplate(MenuContext.of(this, player, null, placeholders, MenuTrigger.OPEN));
+        Component title = inventoryName.render(placeholders.values(), this.getTargetPlayer());
+        this.perfDebug.end();
+
+        this.perfDebug.start("openInventory.fillItems");
+        FillItem fillItem = this.inventory.fillItem();
+        ItemStack builtFill = fillItem == null ? null : fillItem.item().build(player, fillItem.useCache());
+        this.perfDebug.end();
+
+        Runnable createInventory = () -> {
+            this.perfDebug.start("openInventory.createMetaInventory");
+            if (this.inventory.getType() == InventoryType.CHEST && this.inventory instanceof ChestMenu chestMenu) {
+                super.createMetaInventory(title, chestMenu.size());
+            } else {
+                super.createMetaInventory(title, this.inventory.getType());
+            }
+            this.perfDebug.end();
+
+            if (builtFill == null) return;
+            int size = super.getInventory().getSize();
+            for (int slot = 0; slot < size; slot++) {
+                this.addItem(slot, builtFill.clone());
+            }
+        };
+        if (plan == null) createInventory.run();
+        else plan.add(createInventory);
+
+        for (Button button : this.buttons) {
+            this.perfDebug.start("buildButton." + button.getName());
+            this.buildButton(button, placeholders);
+            this.perfDebug.end();
+        }
+    }
+
+    /**
+     * Writes what an asynchronous opening prepared and shows the view, on the player's thread. Nothing is written when
+     * the view was closed, or the player left, in the meantime.
+     */
+    private void applyRenderPlan(RenderPlan plan) {
+        this.renderPlan = null;
+        Player player = this.player;
+        if (this.isClosed() || player == null || !player.isOnline()) return;
+
+        plan.apply();
+        this.slotAnimator.playOpenAnimation();
+        this.perfDebug.printSummary();
+
+        Runnable show = this.whenRendered;
+        if (show != null) show.run();
     }
 
     @Override

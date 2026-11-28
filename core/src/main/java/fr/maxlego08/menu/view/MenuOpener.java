@@ -44,21 +44,21 @@ public final class MenuOpener {
         try {
             listeners.forEach(listener -> listener.onInventoryPreOpen(player, view, request));
 
+            Runnable show = () -> {
+                view.postOpen(this.plugin, request);
+                player.openInventory(view.getInventory());
+                view.onPostOpen(this.plugin, request);
+                listeners.forEach(listener -> listener.onInventoryPostOpen(player, view));
+            };
+            view.whenRendered(show);
+
             InventoryResult result = view.preOpenInventory(this.plugin, request);
             return switch (result) {
                 case SUCCESS -> {
-                    this.plugin.getScheduler().runAtEntity(player, task -> {
-                        view.postOpen(this.plugin, request);
-                        player.openInventory(view.getInventory());
-                        view.onPostOpen(this.plugin, request);
-                        listeners.forEach(listener -> listener.onInventoryPostOpen(player, view));
-                    });
+                    this.plugin.getScheduler().runAtEntity(player, task -> show.run());
                     yield OpenResult.OPENED;
                 }
-                case SUCCESS_ASYNC -> {
-                    view.postOpen(this.plugin, request);
-                    yield OpenResult.OPENING;
-                }
+                case SUCCESS_ASYNC -> OpenResult.OPENING;
                 case PERMISSION -> OpenResult.DENIED;
                 case ERROR -> {
                     MessageUtils.message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", menu.key().asString());
