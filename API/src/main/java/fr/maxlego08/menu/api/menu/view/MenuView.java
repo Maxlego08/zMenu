@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.text.Placeholders;
 import net.kyori.adventure.text.Component;
@@ -188,7 +188,7 @@ public interface MenuView extends InventoryHolder {
 
     @Contract(pure = true)
     @NotNull
-    ClearInvType getClearInvType();
+    ClearInventoryMode getClearInventoryMode();
 
     @Contract(pure = true)
     boolean isClickLimiterEnabled();

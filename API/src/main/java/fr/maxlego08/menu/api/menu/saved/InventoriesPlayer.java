@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.menu.saved;
 
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
@@ -25,10 +26,14 @@ public interface InventoriesPlayer extends Listener {
     /**
      * Saves the player's inventory to be stored temporarily (cached only in memory)
      * @param player Player
+     * @param mode   how the slots are emptied
      */
-    void storeInventoryTemporary(@NonNull Player player);
+    void storeInventoryTemporary(@NonNull Player player, @NotNull ClearInventoryMode mode);
 
-    void storeInventoryTemporaryOrClear(@NotNull Player player);
+    /**
+     * Empties the inventory again with a mode that keeps the items, or stores it temporarily when nothing is stored.
+     */
+    void storeInventoryTemporaryOrClear(@NotNull Player player, @NotNull ClearInventoryMode mode);
 
     /**
      * Allows giving the inventory back to the player

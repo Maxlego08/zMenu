@@ -76,7 +76,7 @@ public class PacketUtils implements PacketManager {
         HiddenInventoryFeature hiddenInventoryFeature = new HiddenInventoryFeature(this.plugin, this.sessions);
         ClickLimiterFeature clickLimiterFeature = new ClickLimiterFeature(this.plugin);
 
-        hiddenInventoryFeature.installClearCallbacks();
+        hiddenInventoryFeature.registerClearInventoryMode();
         this.inventoryBridge = new PacketInventoryBridge(this.sessions, hiddenInventoryFeature, clickLimiterFeature, titleAnimationFeature);
 
         PacketRouter router = new PacketRouter(this.sessions, this.titleFeature, titleAnimationFeature, hiddenInventoryFeature, clickLimiterFeature);

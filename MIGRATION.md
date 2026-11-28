@@ -948,6 +948,27 @@ Build a context yourself with `MenuContext.of(view, player, button, placeholders
 actions work without a view (from a dialog, `back` returns to the chest menu); `refresh`, `refresh-slot`, `set-item`
 do nothing without one, and `check-inventory` fails.
 
+## Clearing the player inventory: `ClearInventoryMode`
+
+The `ClearInvType` enum is replaced by `ClearInventoryMode` (`api.menu.option`), a registry of modes,
+`Registries.CLEAR_INVENTORY_MODE`. zMenu registers `zmenu:default` (`ClearInventoryMode.DEFAULT`), the PacketEvents hook
+`zmenu:packet_event`. Menu files keep `clear-inventory-type: PACKET_EVENT` (read as `zmenu:packet_event`, case ignored);
+a mode nobody registered falls back to the default. An addon adds its own mode by registering an instance:
+
+```java
+menuService.getRegistries().writable(Registries.CLEAR_INVENTORY_MODE).register(plugin, new MyMode());
+```
+
+| Before | After |
+|---|---|
+| `ClearInvType.DEFAULT`, `ClearInvType.PACKET_EVENT` | `ClearInventoryMode.DEFAULT`; the packet mode is the hook's, compare with `storesInventory()` or the key |
+| `ClearInvType#setOnInventoryClose`, `setOnButtonClear`, `setRemoveItem` (changing the shared constant) | implement `restore`, `clearButtonSlot`, `hideSlot` in your own mode |
+| `getRequiredPlugin()`, `hasRequiredPlugin()` | register the mode only when its plugin is there |
+| `ContainerMenu#getClearInvType()`, `MenuView#getClearInvType()` | `getClearInventoryMode()` |
+| `ContainerMenu.Builder#clearInvType(ClearInvType)` | `clearInventoryMode(ClearInventoryMode)` |
+| `InventoriesPlayer#storeInventoryTemporary(Player)`, `storeInventoryTemporaryOrClear(Player)` | the same with the `ClearInventoryMode` that empties the slots |
+| `InventoryPlayer#clearInventory(Player)` | `clearInventory(Player, ClearInventoryMode)` |
+
 ## Storage and variables
 
 _Nothing yet._

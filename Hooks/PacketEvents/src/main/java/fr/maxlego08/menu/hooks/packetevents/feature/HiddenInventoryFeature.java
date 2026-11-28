@@ -6,7 +6,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSession;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSessionStore;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Hides the player inventory with packets for menus using {@link ClearInvType#PACKET_EVENT}.
+ * Hides the player inventory with packets for menus using {@link PacketClearInventoryMode}.
  * <p>
  * The real items stay in the player inventory on the server. Every slot zMenu changes is kept in the
  * player's {@link PacketSession}, and every outgoing packet that carries a player slot is rewritten from
@@ -40,14 +40,12 @@ public class HiddenInventoryFeature {
         this.sessions = sessions;
     }
 
-    public void installClearCallbacks() {
-        ClearInvType packetEvent = ClearInvType.PACKET_EVENT;
-        packetEvent.setOnButtonClear((player, slot) -> this.showNow(player, slot, new ItemStack(Material.AIR)));
-        packetEvent.setOnInventoryClose((inventoriesPlayer, player) -> {
-            this.reveal(player);
-            inventoriesPlayer.clearInventorie(player.getUniqueId());
-        });
-        packetEvent.setRemoveItem((player, slot, playerInventory) -> this.showLater(player, slot, new ItemStack(Material.AIR)));
+    /**
+     * Registers {@code zmenu:packet_event}, which menus choose with {@code clear-inventory-type: packet_event}.
+     */
+    public void registerClearInventoryMode() {
+        this.plugin.getInventoryManager().getRegistries().writable(Registries.CLEAR_INVENTORY_MODE)
+                .register(this.plugin, new PacketClearInventoryMode(this));
     }
 
     public void showNow(@NotNull Player player, int slot, @NotNull ItemStack itemStack) {

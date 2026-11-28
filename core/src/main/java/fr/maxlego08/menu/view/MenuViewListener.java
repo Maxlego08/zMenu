@@ -7,14 +7,8 @@ import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
-import fr.maxlego08.menu.api.exception.InventoryAlreadyExistException;
-import fr.maxlego08.menu.api.exception.InventoryOpenException;
-import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
-import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import fr.maxlego08.menu.common.utils.Message;
@@ -35,7 +29,6 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -223,7 +216,7 @@ public class MenuViewListener extends ListenerAdapter {
         InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
         if (holder instanceof BaseMenuView vInventory) {
             if (vInventory instanceof ContainerMenuView inventoryDefault) {
-                if (inventoryDefault.getMenuInventory() instanceof ContainerMenu containerInventory && containerInventory.clearInventory() && containerInventory.getClearInvType() == ClearInvType.DEFAULT) {
+                if (inventoryDefault.getMenuInventory() instanceof ContainerMenu containerInventory && containerInventory.clearInventory() && containerInventory.getClearInventoryMode().storesInventory()) {
                     InventoriesPlayer inventoriesPlayer = this.plugin.getInventoriesPlayer();
                     Optional<InventoryPlayer> playerInventory = inventoriesPlayer.getPlayerInventory(player.getUniqueId());
                     inventoriesPlayer.clearInventorie(player.getUniqueId());

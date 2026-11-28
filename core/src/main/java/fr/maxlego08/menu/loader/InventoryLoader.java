@@ -17,7 +17,7 @@ import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuOption;
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
@@ -99,7 +99,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
                 .buttons(this.loadButtons(context, size, matrix))
                 .updateInterval(configuration.getInt(path + "update-interval", configuration.getInt(path + "updateInterval", 1000)))
                 .clearInventory(configuration.getBoolean(path + "clear-inventory", configuration.getBoolean(path + "clearInventory", false)))
-                .clearInvType(this.readClearInvType(configuration, file))
+                .clearInventoryMode(this.readClearInventoryMode(configuration, file))
                 .cancelItemPickup(configuration.getBoolean(path + "cancel-item-pickup", configuration.getBoolean(path + "cancelItemPickup", false)))
                 .targetPlayerNamePlaceholder(configuration.getString(path + "target-player-name-placeholder", configuration.getString(path + "target_player_name_placeholder", "%player_name%")))
                 .clickLimiter(configuration.getBoolean(path + "click-limiter-enabled", true))
@@ -185,19 +185,21 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
         return buttons;
     }
 
-    private ClearInvType readClearInvType(YamlConfiguration configuration, File file) {
-        String clearInvTypeStr = configuration.getString("clear-inventory-type", "DEFAULT");
+    private ClearInventoryMode readClearInventoryMode(YamlConfiguration configuration, File file) {
+        String value = configuration.getString("clear-inventory-type");
+        if (value == null || value.isBlank()) return ClearInventoryMode.DEFAULT;
         try {
-            ClearInvType clearInvType = ClearInvType.valueOf(clearInvTypeStr.toUpperCase(Locale.ROOT));
-            if (clearInvType.hasRequiredPlugin() && !this.plugin.getServer().getPluginManager().isPluginEnabled(clearInvType.getRequiredPlugin())) {
-                return ClearInvType.DEFAULT;
-            }
-            return clearInvType;
-        } catch (Exception exception) {
-            if (Configuration.enableDebug) {
-                Logger.info("Clear inventory type " + clearInvTypeStr + " is not valid in " + file.getAbsolutePath(), Logger.LogType.ERROR);
-            }
-            return ClearInvType.DEFAULT;
+            return this.plugin.getInventoryManager().getRegistries().registry(Registries.CLEAR_INVENTORY_MODE)
+                    .get(ClearInventoryMode.parseKey(value))
+                    .orElseGet(() -> {
+                        if (Configuration.enableDebug) {
+                            Logger.info("Clear inventory type " + value + " is not registered, " + file.getAbsolutePath() + " uses the default", Logger.LogType.ERROR);
+                        }
+                        return ClearInventoryMode.DEFAULT;
+                    });
+        } catch (IllegalArgumentException exception) {
+            Logger.info("Clear inventory type " + value + " is not a valid key in " + file.getAbsolutePath(), Logger.LogType.ERROR);
+            return ClearInventoryMode.DEFAULT;
         }
     }
 

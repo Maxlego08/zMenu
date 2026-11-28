@@ -62,6 +62,7 @@ public final class ZRegistryManager implements RegistryManager {
         this.create(Registries.DIALOG);
         this.create(Registries.BEDROCK_INVENTORY);
         this.create(Registries.MENU_TYPE);
+        this.create(Registries.CLEAR_INVENTORY_MODE);
         this.create(CoreRegistries.VIEW_FACTORY);
         this.create(CoreRegistries.DIALOG_TYPE);
         this.create(Registries.ANIMATION);

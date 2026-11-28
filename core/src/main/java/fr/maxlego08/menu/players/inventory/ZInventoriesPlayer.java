@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.players.inventory;
 
 import fr.maxlego08.menu.ZMenuPlugin;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import fr.maxlego08.menu.common.utils.Message;
@@ -49,23 +50,23 @@ public class ZInventoriesPlayer implements InventoriesPlayer {
     }
 
     @Override
-    public void storeInventoryTemporary(@NonNull Player player) {
+    public void storeInventoryTemporary(@NonNull Player player, @NotNull ClearInventoryMode mode) {
         if (this.hasSavedInventory(player.getUniqueId())) {
             return;
         }
 
         ZInventoryPlayer inventoryPlayer = new ZInventoryPlayer(this.plugin);
-        inventoryPlayer.storeInventory(player, true);
+        inventoryPlayer.storeInventory(player, mode);
         this.inventories.put(player.getUniqueId(), inventoryPlayer);
     }
 
     @Override
-    public void storeInventoryTemporaryOrClear(@NotNull Player player) {
+    public void storeInventoryTemporaryOrClear(@NotNull Player player, @NotNull ClearInventoryMode mode) {
         Optional<InventoryPlayer> playerInventory = this.getPlayerInventory(player.getUniqueId());
         if (playerInventory.isPresent()) {
-            playerInventory.get().clearInventory(player);
+            playerInventory.get().clearInventory(player, mode);
         } else {
-            this.storeInventoryTemporary(player);
+            this.storeInventoryTemporary(player, mode);
         }
     }
 

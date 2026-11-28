@@ -2,7 +2,6 @@ package fr.maxlego08.menu.inventory.zinv;
 
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.context.MenuTrigger;
-import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
@@ -16,7 +15,7 @@ import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
@@ -79,7 +78,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     private final FillItem fillItem;
     private final int updateInterval;
     private final boolean clearInventory;
-    private final ClearInvType clearInvType;
+    private final ClearInventoryMode clearInventoryMode;
     private final boolean cancelItemPickup;
     private final boolean clickLimiter;
     private final TextTemplate targetPlayerName;
@@ -109,7 +108,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         this.fillItem = builder.fillItem();
         this.updateInterval = builder.updateInterval();
         this.clearInventory = builder.clearInventory();
-        this.clearInvType = builder.clearInvType();
+        this.clearInventoryMode = builder.clearInventoryMode();
         this.cancelItemPickup = builder.cancelItemPickup();
         this.clickLimiter = builder.clickLimiter();
         this.targetPlayerName = TextService.text(builder.targetPlayerNamePlaceholder());
@@ -137,7 +136,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
                 .fillItem(this.fillItem)
                 .updateInterval(this.updateInterval)
                 .clearInventory(this.clearInventory)
-                .clearInvType(this.clearInvType)
+                .clearInventoryMode(this.clearInventoryMode)
                 .cancelItemPickup(this.cancelItemPickup)
                 .clickLimiter(this.clickLimiter)
                 .targetPlayerNamePlaceholder(this.getTargetPlayerNamePlaceholder())
@@ -302,8 +301,8 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
-    public @NotNull ClearInvType getClearInvType() {
-        return this.clearInvType;
+    public @NotNull ClearInventoryMode getClearInventoryMode() {
+        return this.clearInventoryMode;
     }
 
     @Override
@@ -391,12 +390,12 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
             if (previous.getMenuInventory() instanceof ContainerMenu previousMenu && previousMenu.clearInventory() && !this.clearInventory) {
                 inventoriesPlayer.giveInventory(player);
             } else if (this.clearInventory) {
-                if (this.clearInvType == ClearInvType.DEFAULT) inventoriesPlayer.storeInventory(player);
-                else inventoriesPlayer.storeInventoryTemporaryOrClear(player);
+                if (this.clearInventoryMode.storesInventory()) inventoriesPlayer.storeInventory(player);
+                else inventoriesPlayer.storeInventoryTemporaryOrClear(player, this.clearInventoryMode);
             }
         } else if (this.clearInventory) {
-            if (this.clearInvType == ClearInvType.DEFAULT) inventoriesPlayer.storeInventory(player);
-            else inventoriesPlayer.storeInventoryTemporary(player);
+            if (this.clearInventoryMode.storesInventory()) inventoriesPlayer.storeInventory(player);
+            else inventoriesPlayer.storeInventoryTemporary(player, this.clearInventoryMode);
         }
 
         this.runActions(this.openActions, MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.OPEN), action -> true);
@@ -410,10 +409,10 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     @Override
     public void closeInventory(@NotNull Player player, @NotNull MenuView view, @NotNull CloseReason reason) {
         if (reason == CloseReason.CLOSED) {
-            List<ItemStack> sessionItems = this.clearInventory && this.clearInvType != ClearInvType.PACKET_EVENT ? this.collectSessionItems(player, view) : Collections.emptyList();
+            List<ItemStack> sessionItems = this.clearInventory && this.clearInventoryMode.storesInventory() ? this.collectSessionItems(player, view) : Collections.emptyList();
             this.clearPlayerInventoryButtons(player, view);
             if (this.clearInventory) {
-                this.clearInvType.getOnInventoryClose().accept(view.getPlugin().getInventoriesPlayer(), player);
+                this.clearInventoryMode.restore(player, view.getPlugin().getInventoriesPlayer());
                 this.restoreSessionItems(player, sessionItems);
             }
         }
@@ -431,7 +430,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         for (Button button : view.getButtons()) {
             if (!button.isPlayerInventory()) continue;
             for (int slot : button.getSlots()) {
-                if (slot >= 0 && slot < PLAYER_INVENTORY_SIZE) this.clearInvType.getOnButtonClear().accept(player, slot);
+                if (slot >= 0 && slot < PLAYER_INVENTORY_SIZE) this.clearInventoryMode.clearButtonSlot(player, slot);
             }
         }
     }
@@ -481,7 +480,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
 
         if (this.updateInterval != 1000) section.set("update-interval", this.updateInterval);
         if (this.clearInventory) section.set("clear-inventory", true);
-        if (this.clearInvType != ClearInvType.DEFAULT) section.set("clear-inventory-type", this.clearInvType.name());
+        if (this.clearInventoryMode != ClearInventoryMode.DEFAULT) section.set("clear-inventory-type", this.clearInventoryMode.key().asString());
         if (this.cancelItemPickup) section.set("cancel-item-pickup", true);
         if (!"%player_name%".equals(this.getTargetPlayerNamePlaceholder())) {
             section.set("target-player-name-placeholder", this.getTargetPlayerNamePlaceholder());

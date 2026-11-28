@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.MenuAttribute;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
@@ -47,7 +47,7 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
     private FillItem fillItem;
     private int updateInterval = 1000;
     private boolean clearInventory;
-    private ClearInvType clearInvType = ClearInvType.DEFAULT;
+    private ClearInventoryMode clearInventoryMode = ClearInventoryMode.DEFAULT;
     private boolean cancelItemPickup;
     private boolean clickLimiter = true;
     private String targetPlayerNamePlaceholder = "%player_name%";
@@ -195,13 +195,13 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
         return this;
     }
 
-    public @NotNull ClearInvType clearInvType() {
-        return this.clearInvType;
+    public @NotNull ClearInventoryMode clearInventoryMode() {
+        return this.clearInventoryMode;
     }
 
     @Override
-    public @NotNull ZContainerMenuBuilder clearInvType(@NotNull ClearInvType clearInvType) {
-        this.clearInvType = Objects.requireNonNull(clearInvType, "clearInvType");
+    public @NotNull ZContainerMenuBuilder clearInventoryMode(@NotNull ClearInventoryMode clearInventoryMode) {
+        this.clearInventoryMode = Objects.requireNonNull(clearInventoryMode, "clearInventoryMode");
         return this;
     }
 

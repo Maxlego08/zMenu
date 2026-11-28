@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.MenuListener;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.hooks.packetevents.feature.PacketClearInventoryMode;
 import fr.maxlego08.menu.hooks.packetevents.feature.ClickLimiterFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.HiddenInventoryFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.TitleAnimationFeature;
@@ -34,7 +34,7 @@ public class PacketInventoryBridge implements MenuListener {
     @Override
     public boolean addItem(MenuView baseInventory, boolean inPlayerInventory, PlacedItem itemButton, boolean enableAntiDupe) {
         Player player = baseInventory.getPlayer();
-        if (baseInventory.getClearInvType() == ClearInvType.PACKET_EVENT && inPlayerInventory && player != null) {
+        if (PacketClearInventoryMode.isUsedBy(baseInventory) && inPlayerInventory && player != null) {
             this.hiddenInventoryFeature.showLater(player, itemButton.getSlot(), itemButton.getDisplayItem());
             return true;
         }
@@ -44,7 +44,7 @@ public class PacketInventoryBridge implements MenuListener {
     @Override
     public boolean updateItem(MenuView baseInventory, boolean inPlayerInventory, PlacedItem itemButton) {
         Player player = baseInventory.getPlayer();
-        if (baseInventory.getClearInvType() == ClearInvType.PACKET_EVENT && inPlayerInventory && player != null) {
+        if (PacketClearInventoryMode.isUsedBy(baseInventory) && inPlayerInventory && player != null) {
             this.hiddenInventoryFeature.update(player, itemButton.getSlot(), itemButton.getDisplayItem());
             return true;
         }
@@ -54,9 +54,8 @@ public class PacketInventoryBridge implements MenuListener {
     @Override
     public void onInventoryPreOpen(Player player, MenuView baseInventory, MenuOpenRequest request) {
         ContainerMenu container = request.menu() instanceof ContainerMenu containerInventory ? containerInventory : null;
-        ClearInvType clearInvType = container == null ? null : container.getClearInvType();
         TitleAnimation titleAnimation = container == null ? null : container.getTitleAnimation();
-        this.hiddenInventoryFeature.onMenuPreOpen(player, clearInvType == ClearInvType.PACKET_EVENT);
+        this.hiddenInventoryFeature.onMenuPreOpen(player, container != null && container.getClearInventoryMode() instanceof PacketClearInventoryMode);
         this.titleAnimationFeature.onMenuPreOpen(this.sessions.getOrCreate(player.getUniqueId()), titleAnimation);
     }
 
@@ -76,7 +75,7 @@ public class PacketInventoryBridge implements MenuListener {
 
     @Override
     public void onButtonClick(Player player, PlacedItem button) {
-        if (button.isInPlayerInventory() && button.getBaseInventory().getClearInvType() == ClearInvType.PACKET_EVENT) {
+        if (button.isInPlayerInventory() && PacketClearInventoryMode.isUsedBy(button.getBaseInventory())) {
             this.hiddenInventoryFeature.showNow(player, button.getSlot(), button.getDisplayItem());
         }
     }

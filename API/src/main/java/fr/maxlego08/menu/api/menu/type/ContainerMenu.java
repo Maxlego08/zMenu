@@ -11,7 +11,7 @@ import fr.maxlego08.menu.api.menu.MenuOptionTarget;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
@@ -118,8 +118,11 @@ public interface ContainerMenu extends Menu {
     @Contract(pure = true)
     boolean clearInventory();
 
+    /**
+     * @return how the player inventory is emptied while the menu is open, when {@link #clearInventory()}
+     */
     @Contract(pure = true)
-    @NotNull ClearInvType getClearInvType();
+    @NotNull ClearInventoryMode getClearInventoryMode();
 
     @Contract(pure = true)
     boolean shouldCancelItemPickup();
@@ -203,7 +206,7 @@ public interface ContainerMenu extends Menu {
 
         @NotNull Builder clearInventory(boolean clearInventory);
 
-        @NotNull Builder clearInvType(@NotNull ClearInvType clearInvType);
+        @NotNull Builder clearInventoryMode(@NotNull ClearInventoryMode clearInventoryMode);
 
         @NotNull Builder cancelItemPickup(boolean cancelItemPickup);
 

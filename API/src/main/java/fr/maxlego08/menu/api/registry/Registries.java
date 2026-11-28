@@ -20,6 +20,7 @@ import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuOption;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.type.MenuType;
 import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
@@ -100,6 +101,12 @@ public final class Registries {
      * The kinds of chest-like menus, {@code zmenu:chest} and {@code zmenu:anvil} built in, chosen by a menu file's
      * {@code menu-type} or its inventory {@code type}.
      */
+    /**
+     * How a menu with {@code clear-inventory} empties the player inventory: {@code zmenu:default} built in,
+     * {@code zmenu:packet_event} with PacketEvents. Chosen by a menu file's {@code clear-inventory-type}.
+     */
+    public static final RegistryType<ClearInventoryMode> CLEAR_INVENTORY_MODE = RegistryType.createOpen(ZMenuKeys.key("clear_inventory_mode"), ClearInventoryMode.class);
+
     public static final RegistryType<MenuType> MENU_TYPE = RegistryType.createOpen(ZMenuKeys.key("menu_type"), MenuType.class);
 
     /**

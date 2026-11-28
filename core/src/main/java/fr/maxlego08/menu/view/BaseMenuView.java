@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.ViewState;
@@ -21,7 +21,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
@@ -340,8 +339,8 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
     }
 
     @Override
-    public @NotNull ClearInvType getClearInvType() {
-        return ClearInvType.DEFAULT;
+    public @NotNull ClearInventoryMode getClearInventoryMode() {
+        return ClearInventoryMode.DEFAULT;
     }
 
     @Override

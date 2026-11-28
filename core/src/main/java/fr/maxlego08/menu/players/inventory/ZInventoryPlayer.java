@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.players.inventory;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
 import org.bukkit.entity.Player;
@@ -26,13 +26,14 @@ public class ZInventoryPlayer implements InventoryPlayer {
 
     @Override
     public void storeInventory(@NonNull Player player) {
-        this.storeInventory(player, false);
+        this.storeInventory(player, ClearInventoryMode.DEFAULT);
     }
 
-    public void storeInventory(@NonNull Player player, boolean temporary) {
-        ClearInvType clearInvType = temporary ? ClearInvType.PACKET_EVENT : ClearInvType.DEFAULT;
-
-        this.temporary = temporary;
+    /**
+     * Stores the inventory and empties it with a mode; a mode that does not store the inventory keeps it in memory only.
+     */
+    public void storeInventory(@NonNull Player player, @NonNull ClearInventoryMode clearInvType) {
+        this.temporary = !clearInvType.storesInventory();
         PlayerInventory playerInventory = player.getInventory();
         ItemStack[] content = playerInventory.getContents();
         for (int slot = 0; slot != this.MAX_INVENTORY_SIZE; slot++) {
@@ -42,23 +43,19 @@ public class ZInventoryPlayer implements InventoryPlayer {
     }
 
     @Override
-    public void clearInventory(@NonNull Player player) {
-        ClearInvType clearInvType = ClearInvType.PACKET_EVENT;
-        var removeItem = clearInvType.getRemoveItem();
-
-        PlayerInventory playerInventory = player.getInventory();
+    public void clearInventory(@NonNull Player player, @NonNull ClearInventoryMode mode) {
         for (int slot = 0; slot != this.MAX_INVENTORY_SIZE; slot++) {
-            removeItem.accept(player, slot, playerInventory);
+            mode.hideSlot(player, slot);
         }
-        removeItem.accept(player, 40, playerInventory);
+        mode.hideSlot(player, 40);
     }
 
-    private void clear(int slot, PlayerInventory playerInventory, ItemStack[] content, Player player, boolean save, ClearInvType clearInvType) {
+    private void clear(int slot, PlayerInventory playerInventory, ItemStack[] content, Player player, boolean save, ClearInventoryMode clearInvType) {
         ItemStack itemStack = content[slot];
         if (itemStack != null && save) {
             this.items.put(slot, ItemStackUtils.serializeItemStack(itemStack));
         }
-        clearInvType.getRemoveItem().accept(player, slot, playerInventory);
+        clearInvType.hideSlot(player, slot);
     }
 
     @Override

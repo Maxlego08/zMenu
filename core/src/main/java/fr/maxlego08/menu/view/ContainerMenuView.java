@@ -10,7 +10,7 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
-import fr.maxlego08.menu.api.menu.option.ClearInvType;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
@@ -235,8 +235,8 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     }
 
     @Override
-    public @NotNull ClearInvType getClearInvType() {
-        return this.inventory == null ? ClearInvType.DEFAULT : this.inventory.getClearInvType();
+    public @NotNull ClearInventoryMode getClearInventoryMode() {
+        return this.inventory == null ? ClearInventoryMode.DEFAULT : this.inventory.getClearInventoryMode();
     }
 
     @Override

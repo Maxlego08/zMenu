@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.menu.saved;
 
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +21,10 @@ public interface InventoryPlayer {
      */
     void storeInventory(@NotNull Player player);
 
-    void clearInventory(@NonNull Player player);
+    /**
+     * Empties the player inventory with a mode, keeping what is stored.
+     */
+    void clearInventory(@NonNull Player player, @NotNull ClearInventoryMode mode);
 
     /**
      * Allows giving the inventory back to the player
