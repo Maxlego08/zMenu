@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.action;
 
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.dialog.button.DialogButton;
 import fr.maxlego08.menu.api.menu.view.MenuView;
@@ -77,7 +78,7 @@ public class ZCustomClickDialogAction implements ZDialogAction {
             }
 
             for (Requirement requirement : this.requirements) {
-                requirement.execute(clicker, button, inventoryEngine, placeholders);
+                requirement.execute(plugin.getInventoryManager().context(clicker, null, placeholders, MenuTrigger.DIALOG));
             }
 
         }, this.usageLimit, this.actionDurationLimit);

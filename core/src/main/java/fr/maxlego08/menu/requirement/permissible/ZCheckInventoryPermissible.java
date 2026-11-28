@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.requirement.permissible;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
@@ -36,7 +36,11 @@ public class ZCheckInventoryPermissible extends Permissible {
     }
 
     @Override
-    public boolean hasPermission(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
+    public boolean hasPermission(@NotNull MenuContext context) {
+        Player player = context.player();
+        MenuView inventoryEngine = context.view().orElse(null);
+        if (inventoryEngine == null && !(this.inSpigotInventory && this.isInPlayerInventory)) return false;
+        Placeholders placeholders = context.placeholders();
         ItemStack itemStackA;
         if (this.inSpigotInventory) {
             if (this.isInPlayerInventory) {
@@ -65,7 +69,7 @@ public class ZCheckInventoryPermissible extends Permissible {
             return false;
         }
 
-        if (this.requirePlayerItem && inventoryEngine.getPlugin().getDupeManager().isDupeItem(itemStackA)) {
+        if (this.requirePlayerItem && context.plugin().getDupeManager().isDupeItem(itemStackA)) {
             return false;
         }
 

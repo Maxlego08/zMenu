@@ -1,11 +1,10 @@
 package fr.maxlego08.menu.requirement.actions;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NonNull;
@@ -23,7 +22,8 @@ public class ConnectAction extends Action {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
         ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("Connect");
         out.writeUTF(this.server);

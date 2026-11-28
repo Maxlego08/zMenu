@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.hooks.shopkeepers;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import com.nisovin.shopkeepers.api.ShopkeepersAPI;
 import com.nisovin.shopkeepers.api.shopkeeper.Shopkeeper;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.hooks.shopkeepers.loader.ShopkeeperLoader;
@@ -29,7 +29,9 @@ public class ShopkeeperAction extends Action {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
         Optional<? extends Shopkeeper> optional = ShopkeepersAPI.getShopkeeperRegistry().getShopkeepersByName(TextService.render(this.shopName, placeholders, player)).findFirst();
         if (optional.isPresent()) {
             optional.get().openTradingWindow(player);

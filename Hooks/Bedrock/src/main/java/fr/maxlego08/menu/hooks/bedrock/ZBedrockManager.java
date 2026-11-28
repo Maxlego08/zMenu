@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.registry.FolderMenus;
@@ -14,7 +15,6 @@ import fr.maxlego08.menu.hooks.bedrock.loader.inventory.SimpleBedrockInventoryTy
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
@@ -226,19 +226,14 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
                 return;
             }
 
-            MenuView fakeInventory = this.inventoryManager.getFakeInventory();
+            MenuView fakeInventory = this.inventoryManager.detachedView();
             FormBuilder formBuilder = bedrockInventory.buildForm(targetPlayer, this.metaUpdater, fakeInventory);
             Form form = this.withDefaultResultHandler(formBuilder, player, bedrockInventory);
 
             ((ZInventoryManager) this.inventoryManager).session(player).opened(bedrockInventory, null, 1, 1, history);
             FloodgateApi.getInstance().sendForm(player.getUniqueId(), form);
 
-            Placeholders openPlaceholders = new Placeholders();
-            for (Action action : bedrockInventory.getOpenActions()) {
-                if (action.preExecuteChain(player, null, fakeInventory, openPlaceholders) == ActionResult.STOP) {
-                    break;
-                }
-            }
+            Action.runAll(bedrockInventory.getOpenActions(), this.inventoryManager.context(player, bedrockInventory, new Placeholders(), MenuTrigger.OPEN));
 
             this.activeBedrockInventory.put(player.getUniqueId(), bedrockInventory);
         } catch (Exception e) {
@@ -255,13 +250,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
         builder.closedResultHandler((form) -> {
             this.activeBedrockInventory.remove(player.getUniqueId());
 
-            MenuView fakeInventory = this.inventoryManager.getFakeInventory();
-            Placeholders closePlaceholders = new Placeholders();
-            for (Action action : inventory.getCloseActions()) {
-                if (action.preExecuteChain(player, null, fakeInventory, closePlaceholders) == ActionResult.STOP) {
-                    break;
-                }
-            }
+            Action.runAll(inventory.getCloseActions(), this.inventoryManager.context(player, inventory, new Placeholders(), MenuTrigger.CLOSE));
         });
         return builder.build();
     }
@@ -291,9 +280,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
 
     protected boolean checkRequirement(Requirement requirement, Player player) {
         if (requirement == null) return true;
-        MenuView fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
-        Placeholders placeholder = new Placeholders();
-        return requirement.execute(player, null, fakeInventory, placeholder);
+        return requirement.execute(this.menuPlugin.getInventoryManager().context(player, null, new Placeholders(), MenuTrigger.BEDROCK));
     }
     
     @Override

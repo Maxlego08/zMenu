@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.view;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.animation.compile.AnimationCompiler;
 import fr.maxlego08.menu.animation.compile.AnimationStep;
 import fr.maxlego08.menu.animation.compile.CompiledAnimation;
@@ -167,7 +169,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
             this.perfDebug.end();
 
             this.perfDebug.start("openInventory.resolveInventoryName");
-            Template inventoryName = this.inventory.getNameTemplate(player, this, placeholders);
+            Template inventoryName = this.inventory.getNameTemplate(MenuContext.of(this, player, null, placeholders, MenuTrigger.OPEN));
             Player targetPlayer = this.getTargetPlayer();
             this.perfDebug.end();
 
@@ -460,7 +462,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
                 RefreshRequirement refreshRequirement = button.hasRefreshRequirement() ? button.getRefreshRequirement() : null;
                 this.perfDebug.start("refreshCheck." + button.getName() + "[" + slot + "]");
-                boolean needRefresh = refreshRequirement != null && refreshRequirement.needRefresh(this.player, button, this, new Placeholders());
+                boolean needRefresh = refreshRequirement != null && refreshRequirement.needRefresh(MenuContext.of(this, this.player, button, new Placeholders(), MenuTrigger.RENDER));
                 this.perfDebug.end();
 
                 if (needRefresh || button.isUpdated()) {
@@ -475,7 +477,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
                             return;
                         }
 
-                        if (refreshRequirement != null && refreshRequirement.canRefresh(this.player, button, this, new Placeholders())) {
+                        if (refreshRequirement != null && refreshRequirement.canRefresh(MenuContext.of(this, this.player, button, new Placeholders(), MenuTrigger.RENDER))) {
                             this.cancel(slot);
                             this.updateItemMeta(itemStack, button, refreshRequirement, slot, placeholders);
                         } else if (button.isUpdated()) {
@@ -613,7 +615,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         if (!context.roll(settings.chance())) return 0;
 
         Requirement requirement = settings.requirement();
-        if (requirement != null && !requirement.execute(this.player, null, this, new Placeholders())) return 0;
+        if (requirement != null && !requirement.execute(MenuContext.of(this, this.player, null, new Placeholders(), MenuTrigger.ANIMATION))) return 0;
 
         AnimationVariant variant = context.pickVariant(settings.variants());
         if (variant != null) settings = variant.settings();
@@ -1124,7 +1126,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
         this.plugin.getScheduler().runAtEntity(this.player, w -> {
             Placeholders placeholders = new Placeholders();
-            actions.forEach(action -> action.preExecute(this.player, null, this, placeholders));
+            actions.forEach(action -> action.preExecute(MenuContext.of(this, this.player, null, placeholders, MenuTrigger.ANIMATION)));
         });
     }
 

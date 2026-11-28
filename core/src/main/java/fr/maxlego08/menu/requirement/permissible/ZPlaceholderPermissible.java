@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.requirement.permissible;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.PlaceholderAction;
 import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -68,9 +68,11 @@ public class ZPlaceholderPermissible extends PlaceholderPermissible {
      */
 
     @Override
-    public boolean hasPermission(@NonNull Player player, Button button, @NonNull MenuView inventoryEngine, @NonNull Placeholders placeholders) {
+    public boolean hasPermission(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
 
-        MenuPlugin plugin = inventoryEngine.getPlugin();
+        MenuPlugin plugin = context.plugin();
         String valueAsString;
         String resultAsString;
 

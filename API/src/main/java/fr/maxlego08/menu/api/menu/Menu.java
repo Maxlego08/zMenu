@@ -3,18 +3,16 @@ package fr.maxlego08.menu.api.menu;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.config.SectionSerializable;
-import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -55,24 +53,24 @@ public interface Menu extends Keyed, SectionSerializable {
     String getName();
 
     /**
-     * Returns the translated name of the inventory.
+     * Returns the name shown to a player: the conditional name whose requirements pass, else the name translated to
+     * the player's language.
      *
-     * @return The name of the inventory, translated to the player's language.
+     * @param context the player opening the menu, with the menu's values
+     * @return The name of the inventory, for this player.
      */
-    String getName(@NotNull Player player, MenuView inventoryEngine, Placeholders placeholders);
+    String getName(@NotNull MenuContext context);
 
     /**
-     * The name shown to a player ({@link #getName(Player, MenuView, Placeholders)}), compiled: rendered with the
-     * menu's values for the player, font images already applied by the text engine. By default the name is compiled at
-     * each call; zMenu's inventories compile each of their names once.
+     * The name shown to a player ({@link #getName(MenuContext)}), compiled: rendered with the menu's values for the
+     * player, font images already applied by the text engine. By default the name is compiled at each call; zMenu's
+     * inventories compile each of their names once.
      *
-     * @param player          the player
-     * @param inventoryEngine the inventory being opened
-     * @param placeholders    the menu's values, for a conditional name's requirements
+     * @param context the player opening the menu, with the menu's values
      * @return the name, compiled
      */
-    default @NotNull Template getNameTemplate(@NotNull Player player, MenuView inventoryEngine, Placeholders placeholders) {
-        return TextService.get().flow().compile(this.getName(player, inventoryEngine, placeholders));
+    default @NotNull Template getNameTemplate(@NotNull MenuContext context) {
+        return TextService.get().flow().compile(this.getName(context));
     }
 
     /**

@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.ActionHelper;
@@ -29,7 +29,9 @@ public class CurrencyDepositAction extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
         this.currencies.deposit(player.getUniqueId(), new BigDecimal(TextService.render(this.amount, placeholders, player)), this.economyName == null ? "default" : this.economyName, TextService.render(this.reason, placeholders, player));
     }
 

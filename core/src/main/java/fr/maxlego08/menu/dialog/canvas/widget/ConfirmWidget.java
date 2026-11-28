@@ -118,11 +118,11 @@ public final class ConfirmWidget extends WidgetElement {
     private void run(@NotNull CanvasRenderContext context, @NotNull Player player) {
         Placeholders placeholders = context.placeholders();
         for (Requirement requirement : this.clickRequirements) {
-            if (!requirement.execute(player, null, context.engine(), placeholders)) return;
+            if (!requirement.execute(context.menuContext(player, placeholders))) return;
         }
         DialogInventory dialog = context.dialog();
         if (dialog != null) context.canvasManager().getStateService().remove(player.getUniqueId(), ZDialogManager.reference(dialog), this.settings.key());
-        for (Action action : this.actions) action.preExecute(player, null, context.engine(), placeholders);
+        for (Action action : this.actions) action.preExecute(context.menuContext(player, placeholders));
         if (this.refresh && dialog != null) context.canvasManager().reopen(player, dialog.getPlugin().getName() + ":" + ZDialogManager.reference(dialog));
     }
 

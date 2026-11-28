@@ -1,10 +1,9 @@
 package fr.maxlego08.menu.requirement.actions;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.loader.actions.TeleportLoader;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -35,7 +34,8 @@ public class TeleportAction extends Action {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
         this.plugin.getScheduler().runAtEntity(player, w -> this.plugin.getScheduler().teleportAsync(player, this.location));
     }
 }

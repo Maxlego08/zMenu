@@ -1,13 +1,10 @@
 package fr.maxlego08.menu.api.requirement;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -58,13 +55,10 @@ public interface Requirement extends SectionSerializable {
      * Executes the requirement. If the player has permission, the method will return true,
      * and the success actions will be executed. Otherwise, the denied actions will be executed.
      *
-     * @param player       The player.
-     * @param button       The Button can be nullable
-     * @param inventory    The Inventory.
-     * @param placeholders The placeholders.
+     * @param context where the requirement runs: the player, the menu, the view when there is one, the button, the placeholders
      * @return True if the player has permission.
      */
-    boolean execute(@NotNull Player player, @Nullable Button button,@NotNull MenuView inventory,@NotNull Placeholders placeholders);
+    boolean execute(@NotNull MenuContext context);
 
     /**
      * Gets the list of clicks that will be used for the requirement.

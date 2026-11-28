@@ -1,10 +1,9 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.button.Button;
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.itemstack.ZBuildContext;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.item.MenuItem;
-import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import fr.maxlego08.menu.placeholder.ItemPlaceholders;
 import org.bukkit.entity.Player;
@@ -31,7 +30,8 @@ public class ItemEditAction extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
         ItemStack item = ItemPlaceholders.getItem(player, this.slot);
 
         this.menuItemStack.build(new ZBuildContext.Builder().player(player).useCache(false).baseItemStack(item).build());

@@ -1,12 +1,13 @@
 package fr.maxlego08.menu.dialog.canvas.state;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.dialog.canvas.CanvasTestSupport;
 import org.bukkit.entity.Player;
@@ -59,7 +60,7 @@ public class CanvasStateTest {
         Action action = loader.load("test", new TypedMapAccessor(map), new File("test.yml"));
         Player player = stub(Player.class, Map.of("getUniqueId", PLAYER_ID, "getName", "Steve"));
         action.setChance(100);
-        action.preExecute(player, null, stub(MenuView.class, Map.of()), placeholders);
+        action.preExecute(MenuContext.builder(player, plugin).placeholders(placeholders).trigger(MenuTrigger.DIALOG).build());
     }
 
     private Placeholders dialog(String name) {

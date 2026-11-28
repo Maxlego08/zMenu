@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.api.dialog.canvas;
 
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
@@ -48,6 +50,17 @@ public record CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasMan
     public CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasManager canvasManager, @NotNull Player player, @NotNull MenuView engine,
                                @NotNull MetaUpdater metaUpdater, @NotNull Placeholders placeholders, @Nullable DialogInventory dialog) {
         this(plugin, canvasManager, player, engine, metaUpdater, placeholders, dialog, new HashMap<>(), Set.of(), new HashMap<>());
+    }
+
+    /**
+     * The context the actions and requirements of an element run in: the dialog, no view.
+     *
+     * @param player       the player who clicked
+     * @param placeholders the placeholders of the click
+     * @return the context
+     */
+    public @NotNull MenuContext menuContext(@NotNull Player player, @NotNull Placeholders placeholders) {
+        return this.plugin.getInventoryManager().context(player, this.dialog, placeholders, MenuTrigger.DIALOG);
     }
 
     /**

@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
@@ -31,13 +31,15 @@ public class BroadcastAction extends ActionHelper {
     }
 
     @Override
-    public void execute(@NonNull Player sender, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    public void execute(@NotNull MenuContext context) {
+        Player sender = context.player();
+        Placeholders placeholders = context.placeholders();
         Values senderValues = this.miniMessage ? placeholders.values().child().set("sender", sender.getName()) : null;
         Bukkit.getOnlinePlayers().forEach(player -> {
             boolean allowed = true;
             if (!this.requirements.isEmpty()) {
                 for (Permissible requirement : this.requirements) {
-                    if (!requirement.hasPermission(player, button, inventory, placeholders)) {
+                    if (!requirement.hasPermission(context.withPlayer(player))) {
                         allowed = false;
                         break;
                     }

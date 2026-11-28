@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.hooks.bedrock.inventory;
 
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.bedrock.button.input.BedrockInputButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
@@ -63,7 +64,7 @@ public class ZCustomBedrockInventory extends AbstractBedrockInventory<CustomForm
             }
 
             for (Requirement requirement : this.getRequirements()) {
-                requirement.execute(player, null, inventoryEngine, submit);
+                requirement.execute(this.menuPlugin.getInventoryManager().context(player, this, submit, MenuTrigger.BEDROCK));
             }
         });
         return builder;

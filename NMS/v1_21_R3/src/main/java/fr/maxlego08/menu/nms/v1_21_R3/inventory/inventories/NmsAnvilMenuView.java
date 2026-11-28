@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.nms.v1_21_R3.inventory.inventories;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
@@ -98,7 +100,7 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
                     }
 
                     for (Requirement requirement : anvilInventory.getRenameRequirements()) {
-                        requirement.execute(player, null, this, placeholders);
+                        requirement.execute(MenuContext.of(this, player, null, placeholders, MenuTrigger.OTHER));
                     }
 
                     List<Button> buttons = this.getButtons();

@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.mechanics.onclick;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.action.ActionResult;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import fr.maxlego08.menu.api.requirement.Requirement;
@@ -56,18 +56,13 @@ public class OnClickMechanicListener extends MechanicListener {
 
         if (isOnCooldown(itemId, player.getUniqueId(), mechanic.getCooldown())) return;
 
-        MenuView inventory = this.plugin.getInventoryManager().getFakeInventory();
-        Placeholders placeholders = new Placeholders();
+        MenuContext context = this.plugin.getInventoryManager().context(player, null, new Placeholders(), MenuTrigger.ITEM);
 
         for (Requirement requirement : mechanic.getClickRequirements()) {
-            requirement.execute(player, null, inventory, placeholders);
+            requirement.execute(context);
         }
 
-        for (Action action : mechanic.getActions()) {
-            if (action.preExecuteChain(player, null, inventory, placeholders) == ActionResult.STOP) {
-                break;
-            }
-        }
+        Action.runAll(mechanic.getActions(), context);
 
         if (mechanic.shouldCancelEvent()) {
             event.setCancelled(true);

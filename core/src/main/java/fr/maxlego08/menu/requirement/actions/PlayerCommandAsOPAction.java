@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.button.Button;
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.ActionHelper;
@@ -23,9 +23,11 @@ public class PlayerCommandAsOPAction extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
-        var scheduler = inventory.getPlugin().getScheduler();
-        scheduler.runAtEntity(player, w -> render(this.commands, placeholders, player).forEach(command -> Configuration.opGrantMethod.execute(player, inventory.getPlugin(), () -> Bukkit.dispatchCommand(player, command))));
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
+        var scheduler = context.plugin().getScheduler();
+        scheduler.runAtEntity(player, w -> render(this.commands, placeholders, player).forEach(command -> Configuration.opGrantMethod.execute(player, context.plugin(), () -> Bukkit.dispatchCommand(player, command))));
     }
 
     @Override

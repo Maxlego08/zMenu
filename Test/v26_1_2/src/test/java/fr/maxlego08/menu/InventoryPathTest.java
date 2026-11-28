@@ -9,6 +9,7 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.animation.slot.AnimationHistory;
@@ -167,7 +168,7 @@ public class InventoryPathTest {
     private void runInventoryAction(PlayerMock viewer, String reference, String page, List<String> arguments) {
         InventoryAction action = new InventoryAction(this.inventoryManager, plugin.getCommandManager(), reference, null, page, arguments);
         action.setChance(100);
-        action.preExecute(viewer, null, this.inventoryManager.getFakeInventory(), new Placeholders());
+        action.preExecute(this.inventoryManager.context(viewer, null, new Placeholders(), MenuTrigger.OTHER));
     }
 
     @Test
@@ -375,14 +376,14 @@ public class InventoryPathTest {
         PlayerMock viewer = server.addPlayer();
         InventoryAction action = new InventoryAction(this.inventoryManager, plugin.getCommandManager(), "paths_admin/paths_shop", "zMenu", "1", List.of());
         action.setChance(100);
-        action.preExecute(viewer, null, this.inventoryManager.getFakeInventory(), new Placeholders());
+        action.preExecute(this.inventoryManager.context(viewer, null, new Placeholders(), MenuTrigger.OTHER));
         server.getScheduler().performTicks(2L);
         assertEquals("Admin", opened.getInventory().getName());
 
         opened = null;
         Button button = ((ContainerMenu) this.find("paths_menu").orElseThrow()).getButtons(InventoryButton.class).getFirst();
         InventoryClickEvent event = new InventoryClickEvent(viewer.openInventory(server.createInventory(null, 9)), InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL);
-        button.onClick(viewer, event, this.inventoryManager.getFakeInventory(), 0, new Placeholders());
+        button.onClick(viewer, event, this.inventoryManager.detachedView(), 0, new Placeholders());
         server.getScheduler().performTicks(2L);
         assertEquals("Admin", opened.getInventory().getName());
 
@@ -434,7 +435,7 @@ public class InventoryPathTest {
 
         Button button = ((ContainerMenu) this.find("paths_menu").orElseThrow()).getButtons(InventoryButton.class).getFirst();
         InventoryClickEvent event = new InventoryClickEvent(viewer.openInventory(server.createInventory(null, 9)), InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL);
-        button.onClick(viewer, event, this.inventoryManager.getFakeInventory(), 0, new Placeholders());
+        button.onClick(viewer, event, this.inventoryManager.detachedView(), 0, new Placeholders());
         server.getScheduler().performTicks(2L);
         assertSame(player, opened.getInventory());
         assertEquals(2, opened.getPage());

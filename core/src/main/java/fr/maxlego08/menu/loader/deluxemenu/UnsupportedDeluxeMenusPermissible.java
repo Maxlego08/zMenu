@@ -1,11 +1,9 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.Permissible;
-import fr.maxlego08.menu.api.text.Placeholders;
-import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -28,7 +26,7 @@ public class UnsupportedDeluxeMenusPermissible extends Permissible {
     }
 
     @Override
-    public boolean hasPermission(@NonNull Player player, Button button, @NonNull MenuView inventoryEngine, @NonNull Placeholders placeholders) {
+    public boolean hasPermission(@NotNull MenuContext context) {
         return false;
     }
 

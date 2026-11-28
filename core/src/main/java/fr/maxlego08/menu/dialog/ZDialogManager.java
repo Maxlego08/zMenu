@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog;
 
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
@@ -291,7 +292,7 @@ public class ZDialogManager implements DialogService, Listener {
                 return;
             }
 
-            MenuView fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
+            MenuView fakeInventory = this.menuPlugin.getInventoryManager().detachedView();
             Placeholders placeholders = new Placeholders();
             placeholders.register("player", player.getName());
             CanvasManager canvasManager = this.menuPlugin.getCanvasManager();
@@ -439,8 +440,6 @@ public class ZDialogManager implements DialogService, Listener {
 
     protected boolean checkRequirement(Requirement requirement, Player player) {
         if (requirement == null) return true;
-        MenuView fakeInventory = this.menuPlugin.getInventoryManager().getFakeInventory();
-        Placeholders placeholder = new Placeholders();
-        return requirement.execute(player, null, fakeInventory, placeholder);
+        return requirement.execute(this.menuPlugin.getInventoryManager().context(player, null, new Placeholders(), MenuTrigger.DIALOG));
     }
 }

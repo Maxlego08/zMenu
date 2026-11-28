@@ -1,10 +1,9 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.item.MenuItem;
-import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -40,12 +39,15 @@ public class SetItemAction extends ActionHelper {
 
 
     @Override
-    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        MenuView inventoryEngine = context.view().orElse(null);
+        if (inventoryEngine == null) return;
         ItemStack itemStack = this.menuItemStack.build(player);
 
 
         if (this.dupeProtection) {
-            itemStack = inventoryEngine.getPlugin().getDupeManager().protectItem(itemStack);
+            itemStack = context.plugin().getDupeManager().protectItem(itemStack);
         }
 
         for (int slot : this.slots) {

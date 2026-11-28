@@ -1,11 +1,10 @@
 package fr.maxlego08.menu.requirement.actions;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
-import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.Message;
@@ -34,19 +33,21 @@ public class BedrockAction extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
-        inventory.getPlugin().getScheduler().runNextTick(w -> {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
+        context.plugin().getScheduler().runNextTick(w -> {
 
-            Menu fromInventory = inventory.getMenuInventory();
+            String fromName = context.menu() == null ? "" : context.menu().getFileName();
 
             String dialogName = TextService.render(this.bedrockInventory, placeholders, player);
             Optional<? extends BedrockInventory<?, ?, ?>> optional = this.plugin == null ? this.bedrockManager.getBedrockInventory(dialogName) : this.bedrockManager.getBedrockInventory(this.plugin, dialogName);
             if (optional.isPresent()) {
 
                 this.inventoryArgument.process(player);
-                this.bedrockManager.openBedrockInventory(player, optional.get(), inventory.getPlugin().getInventoryManager().session(player).historyForNextMenu());
+                this.bedrockManager.openBedrockInventory(player, optional.get(), context.plugin().getInventoryManager().session(player).historyForNextMenu());
             } else {
-                MessageUtils.message(inventory.getPlugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromInventory.getFileName(), "%toName%", TextService.source(this.bedrockInventory), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
+                MessageUtils.message(context.plugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromName, "%toName%", TextService.source(this.bedrockInventory), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
             }
         });
     }

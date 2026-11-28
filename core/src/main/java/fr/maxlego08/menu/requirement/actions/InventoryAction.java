@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.button.Button;
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -52,11 +52,13 @@ public class InventoryAction extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
 
-        inventory.getPlugin().getScheduler().runAtEntity(player, w -> {
+        context.plugin().getScheduler().runAtEntity(player, w -> {
 
-            Menu fromInventory = inventory.getMenuInventory();
+            String fromName = context.menu() == null ? "" : context.menu().getFileName();
 
             String inventoryName = TextService.render(this.inventory, placeholders, player);
             Optional<Menu> optional = this.plugin == null ? this.inventoryManager.findInventory(inventoryName) : this.inventoryManager.findInventory(this.plugin + ":" + inventoryName);
@@ -65,10 +67,11 @@ public class InventoryAction extends ActionHelper {
                 int page = this.stringPage == null ? this.intPage : this.getInt(this.papi(placeholders.parse(this.stringPage), player));
 
                 this.inventoryArgument.process(player,placeholders);
-                inventory.closeWithAnimation(() -> this.inventoryManager.openFromCurrent(player, optional.get(), page));
+                Runnable open = () -> this.inventoryManager.openFromCurrent(player, optional.get(), page);
+                context.view().ifPresentOrElse(view -> view.closeWithAnimation(open), open);
 
             } else {
-                MessageUtils.message(inventory.getPlugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromInventory.getFileName(), "%toName%", TextService.source(this.inventory), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
+                MessageUtils.message(context.plugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromName, "%toName%", TextService.source(this.inventory), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
             }
         });
     }

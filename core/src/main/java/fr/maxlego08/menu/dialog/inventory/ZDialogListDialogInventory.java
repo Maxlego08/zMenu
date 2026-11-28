@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.inventory;
 
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.menu.view.MenuView;
@@ -191,7 +192,7 @@ public class ZDialogListDialogInventory extends AbstractButtonUtilsInventory imp
         }
         int success = 0;
         for (Permissible permissible : requirement.getRequirements()) {
-            if (permissible.hasPermission(player, null, inventoryEngine, placeholders)) {
+            if (permissible.hasPermission(this.menuPlugin.getInventoryManager().context(player, this, placeholders, MenuTrigger.DIALOG))) {
                 success++;
             }
         }

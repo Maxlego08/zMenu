@@ -105,7 +105,7 @@ public final class ConditionalElement implements CanvasElement, CanvasLayoutable
      */
     public boolean isVisible(@NotNull CanvasRenderContext context) {
         if (this.visible != null && !this.visible.test(context)) return false;
-        return this.viewRequirement == null || this.viewRequirement.execute(context.player(), null, context.engine(), context.placeholders());
+        return this.viewRequirement == null || this.viewRequirement.execute(context.menuContext(context.player(), context.placeholders()));
     }
 
     /**

@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.api.button;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.type.PermissionPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -77,7 +79,7 @@ public abstract class PermissibleButton extends PerformButton {
 
         if (!this.orPermissions.isEmpty()) {
             for (PermissionPermissible permission : this.orPermissions) {
-                if (permission.hasPermission(player, null, inventoryEngine, placeholders)) {
+                if (permission.hasPermission(MenuContext.of(inventoryEngine, player, null, placeholders, MenuTrigger.RENDER))) {
                     return true;
                 }
             }
@@ -86,7 +88,7 @@ public abstract class PermissibleButton extends PerformButton {
 
         if (!this.permissions.isEmpty()) {
             for (PermissionPermissible permission : this.permissions) {
-                if (!permission.hasPermission(player, null, inventoryEngine, placeholders)) {
+                if (!permission.hasPermission(MenuContext.of(inventoryEngine, player, null, placeholders, MenuTrigger.RENDER))) {
                     return false;
                 }
             }

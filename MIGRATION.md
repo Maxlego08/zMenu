@@ -907,6 +907,47 @@ In core (for addons that depend on it, like zMenu's NMS module): `VInventory` is
 `registerInventory(int id, InventoryType, VInventory)` and the reflective `clone()`. A view overrides
 `onClosed(CloseReason)` instead of `onClose(InventoryCloseEvent, …)` and `onInventorySwitch(…)`.
 
+## Actions and requirements run in a `MenuContext`
+
+Actions, permissibles and requirements take one `api.menu.context.MenuContext` instead of
+`(Player, Button, InventoryEngine, Placeholders)`. The context holds the player, zMenu (`plugin()`), the placeholders,
+the menu (chest menu, dialog or Bedrock form; null for a command or an item), the open view when there is one
+(`view()`, an `Optional`), the player's history, the button and the `MenuTrigger` (`CLICK`, `OPEN`, `CLOSE`, `RENDER`,
+`DIALOG`, `BEDROCK`, `COMMAND`, `ITEM`, `ANIMATION`, `OTHER`). Outside a chest view (dialogs, Bedrock forms, commands,
+item mechanics, canvases) there is no view: an action no longer receives a fake inventory.
+
+```java
+// Before
+@Override
+protected void execute(Player player, Button button, InventoryEngine inventory, Placeholders placeholders) {
+    inventory.getPlugin().getScheduler().runAtEntity(player, task -> player.sendMessage(placeholders.parse("%name%")));
+    inventory.cancel(button.getSlot());
+}
+
+// After
+@Override
+protected void execute(MenuContext context) {
+    Player player = context.player();
+    context.plugin().getScheduler().runAtEntity(player, task -> player.sendMessage(context.placeholders().parse("%name%")));
+    context.view().ifPresent(view -> view.cancel(context.button().getSlot()));
+}
+```
+
+| Before | After |
+|---|---|
+| `Action#execute(Player, Button, InventoryEngine, Placeholders)` | `execute(MenuContext)` |
+| `Action#preExecute(…)`, `preExecuteChain(…)`, `executeChain(…)` | the same taking a `MenuContext`; `Action.runAll(actions, context)` runs a list until one stops it |
+| `Permissible#hasPermission(Player, Button, InventoryEngine, Placeholders)` | `hasPermission(MenuContext)` |
+| `Requirement#execute(…)`, `RefreshRequirement#needRefresh(…)`, `canRefresh(…)`, `ConditionalName#hasPermission(…)` | the same taking a `MenuContext` |
+| `Menu#getName(Player, InventoryEngine, Placeholders)`, `getNameTemplate(…)` | `getName(MenuContext)`, `getNameTemplate(MenuContext)` |
+| `MenuService#getFakeInventory()` | for actions and requirements: `MenuService#context(player, menu, placeholders, trigger)` (no view, the player's history); `detachedView()` is only for rendering buttons outside a chest until the button redesign |
+| running actions for another player with the same values | `context.withPlayer(other)` (also `withButton`, `withPlaceholders`, `withTrigger`) |
+
+Build a context yourself with `MenuContext.of(view, player, button, placeholders, trigger)` in a view, or
+`MenuContext.builder(player, plugin)` anywhere else. The built-in `close`, `back`, `inventory`, `dialog` and `bedrock`
+actions work without a view (from a dialog, `back` returns to the chest menu); `refresh`, `refresh-slot`, `set-item`
+do nothing without one, and `check-inventory` fails.
+
 ## Storage and variables
 
 _Nothing yet._

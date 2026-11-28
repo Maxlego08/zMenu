@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.command.yaml;
 
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.maxlego08.menu.ZMenuPlugin;
@@ -166,10 +167,10 @@ public final class YamlCommandExecutor {
      */
     private void run(CommandExecution execution, Player target, ContainerMenuView inventoryDefault, Placeholders placeholders) {
         for (Requirement requirement : execution.requirements()) {
-            requirement.execute(target, null, inventoryDefault, placeholders);
+            requirement.execute(this.plugin.getInventoryManager().context(target, null, placeholders, MenuTrigger.COMMAND));
         }
         for (Action action : execution.actions()) {
-            if (action.preExecuteChain(target, null, inventoryDefault, placeholders) == ActionResult.STOP) break;
+            if (action.preExecuteChain(this.plugin.getInventoryManager().context(target, null, placeholders, MenuTrigger.COMMAND)) == ActionResult.STOP) break;
         }
     }
 

@@ -84,7 +84,7 @@ public class DialogCanvasBody extends VanillaDialogBody {
         Rendered rendered = this.rendered;
         if (this.isStatic && pack != null && rendered != null && rendered.pack() == pack) return rendered.body();
 
-        CanvasRenderContext renderContext = new CanvasRenderContext(plugin, canvasManager, player, plugin.getInventoryManager().getFakeInventory(), context.getMetaUpdater(), context.getPlaceholders(), context.getInventory());
+        CanvasRenderContext renderContext = new CanvasRenderContext(plugin, canvasManager, player, plugin.getInventoryManager().detachedView(), context.getMetaUpdater(), context.getPlaceholders(), context.getInventory());
         CanvasBuilder builder = canvasManager.newCanvas(this.canvasWidth.resolve(renderContext), this.canvasHeight.resolve(renderContext), player);
         Lines lines = this.lines;
         boolean useLines = lines != null && pack != null && lines.pack() == pack && lines.base().length == this.elements.size();

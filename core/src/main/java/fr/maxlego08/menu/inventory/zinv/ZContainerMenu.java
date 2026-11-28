@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.inventory.zinv;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionResult;
@@ -53,6 +55,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * zMenu's chest-like menu: every value is set by its {@link ZContainerMenuBuilder} and never changes. The compiled
@@ -172,22 +175,22 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
-    public String getName(@NotNull Player player, MenuView inventoryEngine, Placeholders placeholders) {
+    public String getName(@NotNull MenuContext context) {
         ConditionalName selected = null;
         for (ConditionalName conditionalName : this.conditionalNames) {
-            if ((selected == null || conditionalName.priority() > selected.priority()) && conditionalName.hasPermission(player, null, inventoryEngine, placeholders)) {
+            if ((selected == null || conditionalName.priority() > selected.priority()) && conditionalName.hasPermission(context)) {
                 selected = conditionalName;
             }
         }
         if (selected != null) return selected.name();
 
-        String locale = this.findPlayerLocale(player);
+        String locale = this.findPlayerLocale(context.player());
         return locale == null ? this.name : this.translatedNames.getOrDefault(locale, this.name);
     }
 
     @Override
-    public @NotNull Template getNameTemplate(@NotNull Player player, MenuView inventoryEngine, Placeholders placeholders) {
-        return this.nameTemplates.computeIfAbsent(this.getName(player, inventoryEngine, placeholders), name -> TextService.get().flow().compile(name));
+    public @NotNull Template getNameTemplate(@NotNull MenuContext context) {
+        return this.nameTemplates.computeIfAbsent(this.getName(context), name -> TextService.get().flow().compile(name));
     }
 
     @Override
@@ -376,7 +379,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
 
     @Override
     public @NotNull InventoryResult openInventory(@NotNull Player player, @NotNull MenuView view) {
-        if (this.openRequirement != null && !this.openRequirement.execute(player, null, view, new Placeholders())) {
+        if (this.openRequirement != null && !this.openRequirement.execute(MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.OPEN))) {
             return InventoryResult.PERMISSION;
         }
 
@@ -396,7 +399,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
             else inventoriesPlayer.storeInventoryTemporary(player);
         }
 
-        this.runActions(this.openActions, player, view, action -> true);
+        this.runActions(this.openActions, MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.OPEN), action -> true);
         return InventoryResult.SUCCESS;
     }
 
@@ -415,13 +418,12 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
             }
         }
         boolean switched = reason == CloseReason.SWITCH;
-        this.runActions(this.closeActions, player, view, action -> !switched || !Configuration.skipCloseActionsOnInventorySwitch.contains(action.getType()));
+        this.runActions(this.closeActions, MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.CLOSE), action -> !switched || !Configuration.skipCloseActionsOnInventorySwitch.contains(action.getType()));
     }
 
-    private void runActions(List<Action> actions, Player player, MenuView view, java.util.function.Predicate<Action> filter) {
-        Placeholders placeholders = new Placeholders();
+    private void runActions(List<Action> actions, MenuContext context, Predicate<Action> filter) {
         for (Action action : actions) {
-            if (filter.test(action) && action.preExecuteChain(player, null, view, placeholders) == ActionResult.STOP) break;
+            if (filter.test(action) && action.preExecuteChain(context) == ActionResult.STOP) break;
         }
     }
 

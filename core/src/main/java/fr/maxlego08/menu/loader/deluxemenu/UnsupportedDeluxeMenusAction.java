@@ -1,12 +1,10 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionResult;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.zcore.logger.Logger;
-import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
@@ -27,12 +25,12 @@ public class UnsupportedDeluxeMenusAction extends Action {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
-        this.executeChain(player, button, inventory, placeholders);
+    protected void execute(@NotNull MenuContext context) {
+        this.executeChain(context);
     }
 
     @Override
-    protected ActionResult executeChain(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected ActionResult executeChain(@NotNull MenuContext context) {
         Logger.info("The DeluxeMenus action \"" + this.line + "\" is not supported by zMenu, the actions after it were not run.", Logger.LogType.WARNING);
         return ActionResult.STOP;
     }

@@ -1,9 +1,8 @@
 package fr.maxlego08.menu.requirement.actions;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.itemstack.ZBuildContext;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.item.ItemVerification;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -50,8 +49,9 @@ public class TakeItemAction extends Action {
     }
 
     @Override
-    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders
-    ) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
         if (this.menuItemStack == null) {
             this.debugLog("Menu item stack is null | player=%s", player.getName());
             return;
@@ -68,13 +68,13 @@ public class TakeItemAction extends Action {
             return;
         }
 
-        ZBuildContext context = new ZBuildContext.Builder()
+        ZBuildContext buildContext = new ZBuildContext.Builder()
                 .player(player)
                 .placeholders(placeholders)
                 .build();
 
         int requestedAmount = Resolvable.resolveOrDefault(
-                context,
+                buildContext,
                 this.amount,
                 1
         );

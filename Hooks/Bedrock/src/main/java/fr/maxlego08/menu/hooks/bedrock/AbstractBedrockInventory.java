@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -85,19 +87,19 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @Override
-    public String getName(@NotNull Player player, MenuView inventoryDefault, Placeholders placeholders) {
-        ConditionalName chosen = this.chosenName(player, inventoryDefault, placeholders);
+    public String getName(@NotNull MenuContext context) {
+        ConditionalName chosen = this.chosenName(context);
         TextTemplate text = chosen == null ? this.nameText
                 : this.conditionalTexts.computeIfAbsent(chosen, conditional -> TextService.get().flow().compileText(conditional.name()));
-        return text.render(placeholders.values(), player);
+        return text.render(context.placeholders().values(), context.player());
     }
 
     /**
      * The conditional name of highest priority the player has, or null for the inventory's own name.
      */
-    private @Nullable ConditionalName chosenName(@NotNull Player player, MenuView inventoryDefault, Placeholders placeholders) {
+    private @Nullable ConditionalName chosenName(@NotNull MenuContext context) {
         if (!this.conditionalNames.isEmpty()) {
-            Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(player, null, inventoryDefault, placeholders)).max(Comparator.comparingInt(ConditionalName::priority));
+            Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(context)).max(Comparator.comparingInt(ConditionalName::priority));
             if (optional.isPresent()) {
                 return optional.get();
             }
@@ -204,7 +206,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     protected String getLegacyTitle(Player player, MenuView inventoryEngine, Placeholders placeholders) {
-        ConditionalName chosen = this.chosenName(player, inventoryEngine, placeholders);
+        ConditionalName chosen = this.chosenName(MenuContext.builder(player, this.menuPlugin).menu(this).placeholders(placeholders).trigger(MenuTrigger.BEDROCK).build());
         Template title = chosen == null ? this.name
                 : this.conditionalTemplates.computeIfAbsent(chosen, conditional -> TextService.get().flow().compile(conditional.name()));
         return TextService.legacy(title, placeholders, player);

@@ -925,7 +925,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     }
 
     @Override
-    public ContainerMenuView getFakeInventory() {
+    public ContainerMenuView detachedView() {
         ContainerMenuView inventoryDefault = new ContainerMenuView();
         inventoryDefault.setPlugin(this.plugin);
         return inventoryDefault;

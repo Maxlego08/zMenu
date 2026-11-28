@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.requirement.actions;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.ActionResult;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.Message;
@@ -33,7 +33,9 @@ public class CurrencyWithdrawAction extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
         this.withdraw(player, placeholders);
     }
 
@@ -44,11 +46,13 @@ public class CurrencyWithdrawAction extends ActionHelper {
      * by "give the reward", and the reward must not be handed over when the payment failed.</p>
      */
     @Override
-    protected ActionResult executeChain(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    protected ActionResult executeChain(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
 
         TransactionResult result = this.withdraw(player, placeholders);
         if (result == null) {
-            this.send(inventory, player, Message.CURRENCY_ERROR);
+            this.send(context, player, Message.CURRENCY_ERROR);
             return ActionResult.STOP;
         }
 
@@ -57,20 +61,20 @@ public class CurrencyWithdrawAction extends ActionHelper {
                 return ActionResult.CONTINUE;
 
             case INSUFFICIENT_FUNDS:
-                this.send(inventory, player, Message.CURRENCY_NOT_ENOUGH);
+                this.send(context, player, Message.CURRENCY_NOT_ENOUGH);
                 return ActionResult.STOP;
 
             case UNSUPPORTED:
                 Logger.info("The currency " + this.currencies.name() + " cannot take money safely: "
                         + result.getErrorMessage() + " Nothing was taken and the following actions were skipped.",
                         Logger.LogType.ERROR);
-                this.send(inventory, player, Message.CURRENCY_ERROR);
+                this.send(context, player, Message.CURRENCY_ERROR);
                 return ActionResult.STOP;
 
             default:
                 Logger.info("Could not take " + result.getAmount() + " " + this.currencies.name()
                         + " from " + player.getName() + ": " + result.getErrorMessage(), Logger.LogType.ERROR);
-                this.send(inventory, player, Message.CURRENCY_ERROR);
+                this.send(context, player, Message.CURRENCY_ERROR);
                 return ActionResult.STOP;
         }
     }
@@ -84,8 +88,8 @@ public class CurrencyWithdrawAction extends ActionHelper {
         if (!CurrencyWithdrawLoader.DEFAULT_REASON.equals(TextService.source(this.reason))) map.put("reason", TextService.source(this.reason));
     }
 
-    private void send(MenuView inventory, Player player, Message message) {
-        inventory.getPlugin().getMetaUpdater().sendMessage(player, message.getMessage());
+    private void send(MenuContext context, Player player, Message message) {
+        context.plugin().getMetaUpdater().sendMessage(player, message.getMessage());
     }
 
     /**

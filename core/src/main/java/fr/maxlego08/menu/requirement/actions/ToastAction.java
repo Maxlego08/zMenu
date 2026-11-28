@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.requirement.actions;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
@@ -8,9 +10,7 @@ import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.key.Key;
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.toast.ToastType;
 import fr.robie.minimessageflow.Template;
@@ -42,7 +42,9 @@ public class ToastAction extends Action {
     }
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventoryEngine, @NonNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
 
         String finalMaterial = TextService.render(this.material, placeholders, player);
         String finalModelParsed = TextService.render(this.modelId, placeholders, player);

@@ -1,5 +1,10 @@
 package fr.maxlego08.menu.api.menu;
 
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.ApiStatus;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.animation.slot.AnimationManager;
@@ -289,11 +294,29 @@ public interface MenuService extends Listener {
     void reloadInventory(Menu inventory);
 
     /**
-     * Retrieves a fake inventory for testing or simulation purposes.
+     * A context for actions and requirements run outside a chest view (a dialog, a Bedrock form, a command, an item):
+     * it has no view, and the player's history.
      *
-     * @return An instance of {@link MenuView} representing the fake inventory.
+     * @param player       the player
+     * @param menu         the menu the run belongs to, null for none
+     * @param placeholders the placeholders
+     * @param trigger      why it runs
+     * @return the context
      */
-    MenuView getFakeInventory();
+    default @NotNull MenuContext context(@NotNull Player player, @Nullable Menu menu, @NotNull Placeholders placeholders, @NotNull MenuTrigger trigger) {
+        return MenuContext.builder(player, this.getPlugin()).menu(menu).history(this.session(player).history())
+                .placeholders(placeholders).trigger(trigger).build();
+    }
+
+    /**
+     * A view with no window and no menu, for rendering {@link fr.maxlego08.menu.api.button.Button}s outside a chest
+     * menu (dialog and Bedrock buttons) while their methods still take a view. Actions and requirements never get it:
+     * they get a {@link MenuContext} without a view. It goes away with the button redesign.
+     *
+     * @return a new detached view
+     */
+    @ApiStatus.Internal
+    @NotNull MenuView detachedView();
 
     void registerInventoryListener(MenuListener inventoryListener);
 

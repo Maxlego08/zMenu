@@ -190,7 +190,7 @@ public class ConfigManager implements ConfigManagerInt {
             var dialog = zDialog.buildDialog(
                     player,
                     this.paperComponent,
-                    this.menuPlugin.getInventoryManager().getFakeInventory(),
+                    this.menuPlugin.getInventoryManager().detachedView(),
                     new Placeholders()
             );
 

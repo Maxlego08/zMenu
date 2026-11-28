@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.api.button;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionResult;
@@ -10,7 +12,6 @@ import fr.maxlego08.menu.api.menu.view.AnvilMenuView;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.Pagination;
 import fr.maxlego08.menu.api.item.MenuItem;
-import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.option.OpenLink;
 import fr.maxlego08.menu.api.menu.option.TextChange;
 import fr.maxlego08.menu.api.requirement.Permissible;
@@ -322,18 +323,18 @@ public abstract class Button extends PlaceholderButton {
         if (clickRequirementsCheck) {
             this.clickRequirements.forEach(requirement -> {
                 if (requirement.getClickTypes().contains(clickType)) {
-                    isSuccess.set(isSuccess.get() & requirement.execute(player, this, inventory, placeholders));
+                    isSuccess.set(isSuccess.get() & requirement.execute(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.CLICK)));
                 }
             });
         } else {
             this.clickRequirements.forEach(requirement -> {
-                isSuccess.set(isSuccess.get() & requirement.execute(player, this, inventory, placeholders));
+                isSuccess.set(isSuccess.get() & requirement.execute(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.CLICK)));
             });
         }
 
         if (isSuccess.get()) {
             for (Action action : this.actions) {
-                if (action.preExecuteChain(player, this, inventory, placeholders) == ActionResult.STOP) {
+                if (action.preExecuteChain(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.CLICK)) == ActionResult.STOP) {
                     break;
                 }
             }
@@ -483,7 +484,7 @@ public abstract class Button extends PlaceholderButton {
         if (!permissionResult) return false;
 
         if (this.viewRequirement != null) {
-            return this.viewRequirement.execute(player, this, inventory, placeholders);
+            return this.viewRequirement.execute(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.RENDER));
         }
 
         return true;

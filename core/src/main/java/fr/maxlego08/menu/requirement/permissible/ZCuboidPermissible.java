@@ -1,10 +1,9 @@
 package fr.maxlego08.menu.requirement.permissible;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.type.CuboidPermissible;
-import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.menu.region.Cuboid;
 import fr.maxlego08.menu.api.menu.region.Region;
 import org.bukkit.entity.Player;
@@ -46,7 +45,8 @@ public class ZCuboidPermissible extends CuboidPermissible {
     }
 
     @Override
-    public boolean hasPermission(@NonNull Player player, Button button, @NonNull MenuView inventoryEngine, @NonNull Placeholders placeholders) {
+    public boolean hasPermission(@NotNull MenuContext context) {
+        Player player = context.player();
         return this.region.contains(player.getLocation());
     }
 }

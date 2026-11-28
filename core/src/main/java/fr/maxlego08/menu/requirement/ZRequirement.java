@@ -1,13 +1,11 @@
 package fr.maxlego08.menu.requirement;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionResult;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.text.Placeholders;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.jspecify.annotations.NonNull;
 
@@ -51,7 +49,7 @@ public class ZRequirement implements Requirement {
     }
 
     @Override
-    public boolean execute(@NonNull Player player, Button button, @NonNull MenuView inventoryDefault, @NonNull Placeholders placeholders) {
+    public boolean execute(@NotNull MenuContext context) {
 
         AtomicBoolean earlyExit = new AtomicBoolean(false);
         int requirementSuccess = 0;
@@ -60,10 +58,10 @@ public class ZRequirement implements Requirement {
                 break;
             }
 
-            boolean result = permissible.hasPermission(player, button, inventoryDefault, placeholders);
+            boolean result = permissible.hasPermission(context);
             List<Action> actions = result ? permissible.getSuccessActions() : permissible.getDenyActions();
             for (Action action : actions) {
-                if (action.preExecuteChain(player, button, inventoryDefault, placeholders) == ActionResult.STOP) {
+                if (action.preExecuteChain(context) == ActionResult.STOP) {
                     break;
                 }
             }
@@ -79,7 +77,7 @@ public class ZRequirement implements Requirement {
 
         List<Action> actions = isSuccess ? this.successActions : this.denyActions;
         for (Action action : actions) {
-            if (action.preExecuteChain(player, button, inventoryDefault, placeholders) == ActionResult.STOP) {
+            if (action.preExecuteChain(context) == ActionResult.STOP) {
                 break;
             }
         }

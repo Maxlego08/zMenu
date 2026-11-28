@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.inventory;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
@@ -9,7 +10,6 @@ import fr.maxlego08.menu.api.dialog.button.DialogButton;
 import fr.maxlego08.menu.api.dialog.button.InputButton;
 import fr.maxlego08.menu.api.dialog.DialogRenderContext;
 import fr.maxlego08.menu.api.dialog.option.DialogFallback;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.dialog.DialogType;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
@@ -92,16 +92,16 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
     }
 
     @Override
-    public String getName(@NotNull Player player, MenuView inventoryDefault, Placeholders placeholders) {
+    public String getName(@NotNull MenuContext context) {
         if (!this.conditionalNames.isEmpty()) {
-            Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(player, null, inventoryDefault, placeholders)).max(Comparator.comparingInt(ConditionalName::priority));
+            Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(context)).max(Comparator.comparingInt(ConditionalName::priority));
 
             if (optional.isPresent()) {
                 ConditionalName conditionalName = optional.get();
                 return conditionalName.name();
             }
         }
-        return this.nameText.render(placeholders.values(), player);
+        return this.nameText.render(context.placeholders().values(), context.player());
     }
 
     @Override
@@ -297,7 +297,7 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
     @SuppressWarnings("unchecked")
     private <T extends DialogButton<?>> T getFirstVisibleButtonRecursive(T button, Player player) {
         if (button.hasPermission()) {
-            boolean hasPermission = button.checkPermission(player, this.menuPlugin.getInventoryManager().getFakeInventory(), new Placeholders());
+            boolean hasPermission = button.checkPermission(player, this.menuPlugin.getInventoryManager().detachedView(), new Placeholders());
             if (!hasPermission) {
                 if (button.hasElseButton()) {
                     return this.getFirstVisibleButtonRecursive((T) button.getElseButton(), player);

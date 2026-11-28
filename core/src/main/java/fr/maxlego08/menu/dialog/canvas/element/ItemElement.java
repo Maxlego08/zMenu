@@ -149,9 +149,9 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     private void click(@NotNull CanvasRenderContext context, @NotNull Player player) {
         Placeholders placeholders = context.placeholders();
         for (Requirement requirement : this.clickRequirements) {
-            if (!requirement.execute(player, null, context.engine(), placeholders)) return;
+            if (!requirement.execute(context.menuContext(player, placeholders))) return;
         }
-        for (Action action : this.actions) action.preExecute(player, null, context.engine(), placeholders);
+        for (Action action : this.actions) action.preExecute(context.menuContext(player, placeholders));
         DialogInventory dialog = context.dialog();
         if (this.refresh && dialog != null) context.canvasManager().reopen(player, dialog.getPlugin().getName() + ":" + ZDialogManager.reference(dialog));
     }

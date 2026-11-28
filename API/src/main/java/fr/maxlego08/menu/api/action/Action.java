@@ -1,9 +1,7 @@
 package fr.maxlego08.menu.api.action;
 
-import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -35,24 +33,21 @@ public abstract class Action {
     private String type;
 
     /**
-     * Executes the action for the specified player.
+     * Executes the action.
      *
-     * @param player          The player who triggers the action.
-     * @param button          The button associated with the action.
-     * @param inventoryEngine The inventory engine managing the inventory.
-     * @param placeholders    Placeholders
+     * @param context where it runs: the player, the menu and the view when there is one, the button, the placeholders
      */
-    protected abstract void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders);
+    protected abstract void execute(@NotNull MenuContext context);
 
     /**
-     * Runs the action, ignoring whether the ones after it should still run.
+     * Runs the action, ignoring whether the ones after it should still run. Anything iterating a list of actions
+     * should prefer {@link #runAll(List, MenuContext)} so that an action which failed a precondition can stop the rest
+     * of the list.
      *
-     * <p>Kept so that existing callers and existing subclasses keep working unchanged. Anything
-     * iterating a list of actions should prefer {@link #preExecuteChain} so that an action which
-     * failed a precondition can stop the rest of the list.</p>
+     * @param context where it runs
      */
-    public void preExecute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
-        this.preExecuteChain(player, button, inventoryEngine, placeholders);
+    public void preExecute(@NotNull MenuContext context) {
+        this.preExecuteChain(context);
     }
 
     /**
@@ -62,43 +57,46 @@ public abstract class Action {
      * when this returns, so it has nothing to report. Do not put a delay on an action whose outcome
      * is meant to gate the ones after it.</p>
      *
-     * @param player          The player who triggers the action.
-     * @param button          The button associated with the action.
-     * @param inventoryEngine The inventory engine managing the inventory.
-     * @param placeholders    Placeholders
+     * @param context where it runs
      * @return Whether the remaining actions of the list should run.
      */
-    public ActionResult preExecuteChain(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
-        placeholders.register("player", player.getName());
+    public ActionResult preExecuteChain(@NotNull MenuContext context) {
+        Player player = context.player();
+        context.placeholders().register("player", player.getName());
         if (this.chance < 100 && Math.random() > (this.chance / 100.0f)) {
-            for (Action denyChanceAction : this.denyChanceActions) {
-                if (denyChanceAction.preExecuteChain(player, button, inventoryEngine, placeholders) == ActionResult.STOP) {
-                    return ActionResult.STOP;
-                }
-            }
-            return ActionResult.CONTINUE;
+            return runAll(this.denyChanceActions, context);
         }
-        if (this.delay == 0) return this.executeChain(player, button, inventoryEngine, placeholders);
+        if (this.delay == 0) return this.executeChain(context);
 
-        inventoryEngine.getPlugin().getScheduler().runAtEntityLater(player, () -> this.executeChain(player, button, inventoryEngine, placeholders), this.delay);
+        context.plugin().getScheduler().runAtEntityLater(player, () -> this.executeChain(context), this.delay);
         return ActionResult.CONTINUE;
     }
 
     /**
      * Performs the action and reports whether the actions after it should still run.
      *
-     * <p>The default simply runs {@link #execute} and lets the list carry on, so a subclass that
-     * only implements {@code execute} behaves exactly as before. Override this instead when the
+     * <p>The default simply runs {@link #execute} and lets the list carry on. Override this instead when the
      * action can fail in a way that must stop whatever follows it.</p>
      *
-     * @param player          The player who triggers the action.
-     * @param button          The button associated with the action.
-     * @param inventoryEngine The inventory engine managing the inventory.
-     * @param placeholders    Placeholders
+     * @param context where it runs
      * @return Whether the remaining actions of the list should run.
      */
-    protected ActionResult executeChain(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
-        this.execute(player, button, inventoryEngine, placeholders);
+    protected ActionResult executeChain(@NotNull MenuContext context) {
+        this.execute(context);
+        return ActionResult.CONTINUE;
+    }
+
+    /**
+     * Runs a list of actions in order, until one of them reports {@link ActionResult#STOP}.
+     *
+     * @param actions the actions
+     * @param context where they run, shared by every action of the list
+     * @return {@link ActionResult#STOP} when an action stopped the list
+     */
+    public static ActionResult runAll(@NotNull List<Action> actions, @NotNull MenuContext context) {
+        for (Action action : actions) {
+            if (action.preExecuteChain(context) == ActionResult.STOP) return ActionResult.STOP;
+        }
         return ActionResult.CONTINUE;
     }
 

@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.api.button;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -87,7 +89,7 @@ public abstract class PlaceholderButton extends PermissibleButton {
 
         // Then we will check if the player to all valid placeholders
         for (PlaceholderPermissible placeholder : this.placeholders) {
-            if (!placeholder.hasPermission(player, null, inventoryEngine, placeholders)) {
+            if (!placeholder.hasPermission(MenuContext.of(inventoryEngine, player, null, placeholders, MenuTrigger.RENDER))) {
                 return false;
             }
         }

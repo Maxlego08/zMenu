@@ -293,7 +293,7 @@ public abstract class WidgetElement implements CanvasElement {
             Placeholders placeholders = context.placeholders().child();
             placeholders.registerRaw("value", changed);
             placeholders.registerRaw("previous", previous);
-            for (Action action : this.settings.onChange()) action.preExecute(player, null, context.engine(), placeholders);
+            for (Action action : this.settings.onChange()) action.preExecute(context.menuContext(player, placeholders));
         }
 
         context.canvasManager().reopen(player, dialog.getPlugin().getName() + ":" + ZDialogManager.reference(dialog));

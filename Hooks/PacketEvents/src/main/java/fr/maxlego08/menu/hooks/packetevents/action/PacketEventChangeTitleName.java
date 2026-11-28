@@ -1,7 +1,6 @@
 package fr.maxlego08.menu.hooks.packetevents.action;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
@@ -26,7 +25,9 @@ public class PacketEventChangeTitleName extends ActionHelper {
     }
 
     @Override
-    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
         this.packetManager.editInventoryTitleName(player, render(this.titleTemplate, placeholders.values(), player));
     }
 

@@ -1,9 +1,8 @@
 package fr.maxlego08.menu.requirement.actions;
 
+import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
 
@@ -12,8 +11,9 @@ import java.util.Map;
 public class CloseAction extends Action {
 
     @Override
-    protected void execute(@NonNull Player player, Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
-        inventory.closeWithAnimation(player::closeInventory);
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        context.view().ifPresentOrElse(view -> view.closeWithAnimation(player::closeInventory), player::closeInventory);
     }
 
     @Override

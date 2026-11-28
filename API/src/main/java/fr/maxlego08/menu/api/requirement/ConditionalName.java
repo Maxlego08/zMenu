@@ -1,9 +1,6 @@
 package fr.maxlego08.menu.api.requirement;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.text.Placeholders;
-import org.bukkit.entity.Player;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -62,17 +59,13 @@ public record ConditionalName(@NotNull String name,@NotNull List<Permissible> pe
      * has a conditional name. The method should return true if the player has
      * permission to access the menu, and false otherwise.</p>
      *
-     * @param player          the player who is trying to access the menu.
-     * @param button          the button that the player clicked to access the menu.
-     * @param inventoryEngine the inventory that the button is located in.
-     * @param placeholders    the placeholders to use when evaluating the conditional
-     *                        name.
+     * @param context where the name is resolved
      * @return true if the player has permission to access the menu, and false
      * otherwise.
      */
-    public boolean hasPermission(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine,@NotNull Placeholders placeholders) {
+    public boolean hasPermission(@NotNull MenuContext context) {
         for (Permissible permissible : this.permissibles) {
-            if (!permissible.hasPermission(player, button, inventoryEngine, placeholders)) {
+            if (!permissible.hasPermission(context)) {
                 return false;
             }
         }

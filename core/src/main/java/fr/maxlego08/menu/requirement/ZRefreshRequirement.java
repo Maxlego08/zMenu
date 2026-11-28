@@ -1,11 +1,8 @@
 package fr.maxlego08.menu.requirement;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
-import fr.maxlego08.menu.api.text.Placeholders;
-import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
@@ -66,9 +63,9 @@ public class ZRefreshRequirement implements RefreshRequirement {
     }
 
     @Override
-    public boolean needRefresh(@NonNull Player player, @NonNull Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    public boolean needRefresh(@NonNull MenuContext context) {
         for (Permissible permissible : this.enablePermissibles) {
-            if (!permissible.hasPermission(player, button, inventory, placeholders)) {
+            if (!permissible.hasPermission(context)) {
                 return false;
             }
         }
@@ -76,9 +73,9 @@ public class ZRefreshRequirement implements RefreshRequirement {
     }
 
     @Override
-    public boolean canRefresh(@NonNull Player player, @NonNull Button button, @NonNull MenuView inventory, @NonNull Placeholders placeholders) {
+    public boolean canRefresh(@NonNull MenuContext context) {
         for (Permissible permissible : this.permissibles) {
-            if (!permissible.hasPermission(player, button, inventory, placeholders)) {
+            if (!permissible.hasPermission(context)) {
                 return false;
             }
         }

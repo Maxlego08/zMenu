@@ -1,8 +1,7 @@
 package fr.maxlego08.menu.requirement.actions;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
@@ -45,7 +44,9 @@ public class ResetPaginationAction extends Action {
     }
 
     @Override
-    public void execute(@NotNull Player player, @Nullable Button button, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
+    public void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
         switch (this.resetType) {
             case CONTEXT -> {
                 for (String contextId : this.contextIds) {
