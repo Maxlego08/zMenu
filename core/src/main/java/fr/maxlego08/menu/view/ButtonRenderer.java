@@ -147,7 +147,7 @@ final class ButtonRenderer extends ZUtils {
 
                         int animationSlot = this.view.toAnimationSlot(button.isPlayerInventory(), slot);
 
-                        if (!this.view.replaceItemToReveal(animationSlot, updatedItemStack)) {
+                        if (!this.view.slotAnimator.replaceItemToReveal(animationSlot, updatedItemStack)) {
                             this.view.updateItem(button.isPlayerInventory(), slot, updatedItemStack, true);
                         }
                     }
@@ -222,7 +222,7 @@ final class ButtonRenderer extends ZUtils {
                             return;
                         }
 
-                        if (this.view.slotsOwnedByAnimation.contains(animationSlot)) {
+                        if (this.view.slotAnimator.slotsOwnedByAnimation.contains(animationSlot)) {
                             return;
                         }
 
@@ -241,7 +241,7 @@ final class ButtonRenderer extends ZUtils {
 
         ButtonIdleAnimation idleAnimation = button.getIdleAnimation();
         if (idleAnimation != null && !idleSlots.isEmpty()) {
-            this.view.startIdleAnimation(idleAnimation, idleSlots, itemStack, button.isUseCache());
+            this.view.idleAnimator.start(idleAnimation, idleSlots, itemStack, button.isUseCache());
         }
     }
 
