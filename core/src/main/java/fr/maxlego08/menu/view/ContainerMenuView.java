@@ -73,15 +73,13 @@ import java.util.function.Consumer;
  */
 public class ContainerMenuView extends BaseMenuView implements MenuView {
 
-    private final Map<Integer, MenuTask> timers = new ConcurrentHashMap<>();
-    private final Map<Integer, RenderedMeta> renderedMetas = new ConcurrentHashMap<>();
+    private final SlotStates slotStates = new SlotStates();
     private static final ClassValue<Boolean> BUILDS_CONFIGURED_TEXT = new ClassValue<>() {
         @Override
         protected Boolean computeValue(@NotNull Class<?> type) {
             return buildsConfiguredText(type);
         }
     };
-    private final Map<Integer, Button> buttonsByAnimationSlot = new ConcurrentHashMap<>();
     private final Set<Integer> slotsOwnedByAnimation = ConcurrentHashMap.newKeySet();
     private final Map<Integer, MenuTask> idleTasksBySlot = new ConcurrentHashMap<>();
     private final Map<Integer, IdleCycle> idleCycleBySlot = new ConcurrentHashMap<>();
@@ -276,12 +274,9 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
             }
         }
 
-        this.cancelTimers();
-
         RunningAnimation running = this.runningAnimation;
         if (running != null) running.stop(false);
-        this.renderedMetas.clear();
-        this.buttonsByAnimationSlot.clear();
+        this.slotStates.clear();
     }
 
     @Override
@@ -435,7 +430,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
             SlotRef slotRef = SlotRef.of(button.isPlayerInventory(), slot);
             int animationSlot = this.toAnimationSlot(button.isPlayerInventory(), slot);
-            this.buttonsByAnimationSlot.put(animationSlot, button);
+            this.slotStates.get(animationSlot).button(button);
 
             if (button.isClickable()) {
                 itemButton.setClick(event -> {
@@ -481,7 +476,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
                     ItemStack slotItem = itemStack.clone();
                     MenuTask timerTask = this.plugin.getScheduler().runAtEntityTimer(this.player, () -> {
                         if (this.isClosed()) {
-                            this.cancelTimers();
+                            this.slotStates.cancelTimers();
                             return;
                         }
 
@@ -497,10 +492,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
                         }
                     }, interval, interval, TimeUnit.MILLISECONDS);
 
-                    MenuTask previousTask = this.timers.put(animationSlot, timerTask);
-                    if (previousTask != null) {
-                        previousTask.cancel();
-                    }
+                    this.slotStates.get(animationSlot).replaceTimer(timerTask);
                 }
             }
         }
@@ -614,13 +606,13 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
             ItemStack itemStack = contents[slot];
             if (itemStack == null || itemStack.getType().isAir()) continue;
 
-            if (AnimationSlots.isPlayer(size, slot) && !this.buttonsByAnimationSlot.containsKey(slot)) continue;
+            if (AnimationSlots.isPlayer(size, slot) && !this.slotStates.hasButton(slot)) continue;
 
             filledSlots.add(slot);
         }
 
         Map<Integer, ButtonAnimationSettings> buttonSettingsBySlot = new HashMap<>();
-        this.buttonsByAnimationSlot.forEach((slot, button) -> buttonSettingsBySlot.put(slot, button.getAnimationSettings()));
+        this.slotStates.forEachButton((slot, button) -> buttonSettingsBySlot.put(slot, button.getAnimationSettings()));
 
         AnimationContext context = new AnimationContext(contents.length, filledSlots, this.player, this.inventory,
                 settings.seed().create(this.player == null ? null : this.player.getUniqueId(), animation.name()));
@@ -1252,20 +1244,12 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     @Override
     public void cancel(@NotNull SlotRef slot) {
         int index = this.toAnimationSlot(slot.playerInventory(), slot.index());
-        this.renderedMetas.remove(index);
-        MenuTask task = this.timers.remove(index);
-        if (task != null) {
-            task.cancel();
-        }
+        SlotState state = this.slotStates.find(index);
+        if (state != null) state.reset();
 
         IdleCycle cycle = this.idleCycleBySlot.get(index);
         if (cycle != null) this.idleCyclesAwaitingRebuild.put(index, cycle);
         this.releaseIdleSlot(index);
-    }
-
-    private void cancelTimers() {
-        this.timers.values().forEach(MenuTask::cancel);
-        this.timers.clear();
     }
 
     public @NotNull PerformanceDebug getPerformanceDebug() {
@@ -1382,11 +1366,12 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         Component name = nameTemplate != null ? nameTemplate.render(values, this.player) : null;
         List<Component> lore = !loreTemplate.isEmpty() ? loreTemplate.render(values, this.player) : null;
 
-        RenderedMeta last = this.renderedMetas.get(slot);
+        SlotState state = this.slotStates.get(slot);
+        RenderedMeta last = state.renderedMeta();
         if (last != null && last.same(name, lore)) {
             return false;
         }
-        this.renderedMetas.put(slot, new RenderedMeta(name, lore));
+        state.renderedMeta(new RenderedMeta(name, lore));
 
         if (name != null) {
             metaUpdater.updateDisplayName(itemMeta, name);
@@ -1411,30 +1396,6 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         }
     }
 
-    /**
-     * The name and lore a refresh last gave a slot, compared by identity.
-     */
-    private record RenderedMeta(@Nullable Component name, @Nullable List<Component> lore) {
-
-        boolean same(@Nullable Component name, @Nullable List<Component> lore) {
-            return this.name == name && sameElements(this.lore, lore);
-        }
-
-        private static boolean sameElements(@Nullable List<Component> first, @Nullable List<Component> second) {
-            if (first == second) {
-                return true;
-            }
-            if (first == null || second == null || first.size() != second.size()) {
-                return false;
-            }
-            for (int index = 0; index < first.size(); index++) {
-                if (first.get(index) != second.get(index)) {
-                    return false;
-                }
-            }
-            return true;
-        }
-    }
 
     private Player getTargetPlayer() {
         if (this.inventory == null || this.player == null) {
