@@ -190,7 +190,7 @@ recipeList:
       ignoreDefinition: false
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: fr.maxlego08.menu.api.utils.ClearInvType
-      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.option.ClearInvType
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.option.ClearInventoryMode
       ignoreDefinition: false
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: fr.maxlego08.menu.api.utils.EnumInventory
@@ -484,6 +484,10 @@ recipeList:
       oldPackageName: fr.maxlego08.menu.api.annotations
       newPackageName: fr.maxlego08.menu.api.annotation
       recursive: false
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.event.events.PlayerOpenInventoryEvent
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.event.MenuOpenEvent
+      ignoreDefinition: false
   - org.openrewrite.java.ChangePackage:
       oldPackageName: fr.maxlego08.menu.api.event.events
       newPackageName: fr.maxlego08.menu.api.event
@@ -492,3 +496,43 @@ recipeList:
       oldPackageName: fr.maxlego08.menu.api.exceptions
       newPackageName: fr.maxlego08.menu.api.exception
       recursive: false
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.type.ContainerMenu getClearInvType()
+      newMethodName: getClearInventoryMode
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.view.MenuView getClearInvType()
+      newMethodName: getClearInventoryMode
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.type.ContainerMenu.Builder clearInvType(..)
+      newMethodName: clearInventoryMode
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.event.MenuOpenEvent getInventory()
+      newMethodName: getMenu
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.MenuListener addItem(..)
+      newMethodName: onPlaceItem
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.MenuListener updateItem(..)
+      newMethodName: onUpdateItem
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.MenuListener onInventoryPreOpen(..)
+      newMethodName: onPreOpen
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.MenuListener onInventoryPostOpen(..)
+      newMethodName: onOpened
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.MenuListener onInventoryClose(..)
+      newMethodName: onClose
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.menu.MenuListener onInventorySwitch(..)
+      newMethodName: onSwitch
+      matchOverrides: true

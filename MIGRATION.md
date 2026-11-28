@@ -893,6 +893,7 @@ The runtime side of an open menu is one interface, `api.menu.view.MenuView`, whi
 | `BaseInventory#isClose()` | `MenuView#isClosed()`, or `state()` (`ViewState.OPENING`, `OPEN`, `CLOSED`) |
 | `BaseInventory#setTitleAnimation`, `setClearInvType`, `setClickLimiterEnabled` | removed: the view reads them from its `ContainerMenu` |
 | `MenuListener` methods taking `BaseInventory` | the same taking `MenuView` |
+| every other method taking `InventoryEngine` (`Button#checkPermission`, `Button#onRender`, `renderElement`, `BedrockInventory#buildForm`…) | the same taking `MenuView`; the recipe changes the type |
 | `ContainerMenu#closeInventory(Player, MenuView)` | `closeInventory(Player, MenuView, CloseReason)` |
 | `api.menu.option.EnumInventory` | removed |
 
