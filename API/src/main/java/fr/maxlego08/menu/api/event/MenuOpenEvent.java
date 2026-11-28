@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import org.bukkit.entity.Player;
+import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,13 +13,17 @@ import java.util.Objects;
 
 /**
  * Called before a menu (chest menu, dialog or Bedrock form) is opened. Listeners may change the request (page,
- * history, even the menu) or cancel it.
+ * history, even the menu) or cancel it. A page change is an opening with {@link OpenCause#PAGE}.
+ *
+ * @since 1.2.0.0 (was {@code PlayerOpenInventoryEvent})
  */
-public class PlayerOpenInventoryEvent extends CancelledMenuEvent {
+public class MenuOpenEvent extends CancelledMenuEvent {
+
+    private static final HandlerList HANDLERS = new HandlerList();
 
     private MenuOpenRequest request;
 
-    public PlayerOpenInventoryEvent(@NotNull MenuOpenRequest request) {
+    public MenuOpenEvent(@NotNull MenuOpenRequest request) {
         this.request = Objects.requireNonNull(request, "request");
     }
 
@@ -44,7 +49,7 @@ public class PlayerOpenInventoryEvent extends CancelledMenuEvent {
     }
 
     @Contract(pure = true)
-    public @NotNull Menu getInventory() {
+    public @NotNull Menu getMenu() {
         return this.request.menu();
     }
 
@@ -69,5 +74,14 @@ public class PlayerOpenInventoryEvent extends CancelledMenuEvent {
     @Contract(pure = true)
     public @NotNull OpenCause getCause() {
         return this.request.cause();
+    }
+
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
+    @Override
+    public @NotNull HandlerList getHandlers() {
+        return HANDLERS;
     }
 }

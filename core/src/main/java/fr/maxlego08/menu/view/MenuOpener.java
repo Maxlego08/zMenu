@@ -2,6 +2,7 @@ package fr.maxlego08.menu.view;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
+import fr.maxlego08.menu.api.event.MenuOpenedEvent;
 import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
@@ -42,13 +43,14 @@ public final class MenuOpener {
         ContainerMenuView view = CoreRegistries.viewFactory(this.plugin, menu).create().get();
         List<MenuListener> listeners = this.plugin.getInventoryManager().getInventoryListeners();
         try {
-            listeners.forEach(listener -> listener.onInventoryPreOpen(player, view, request));
+            listeners.forEach(listener -> listener.onPreOpen(view, request));
 
             Runnable show = () -> {
                 view.postOpen(this.plugin, request);
                 player.openInventory(view.getInventory());
                 view.onPostOpen(this.plugin, request);
-                listeners.forEach(listener -> listener.onInventoryPostOpen(player, view));
+                listeners.forEach(listener -> listener.onOpened(view));
+                new MenuOpenedEvent(view).call();
             };
             view.whenRendered(show);
 

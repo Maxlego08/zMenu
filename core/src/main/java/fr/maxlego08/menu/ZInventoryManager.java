@@ -26,7 +26,7 @@ import fr.maxlego08.menu.session.ZMenuSession;
 import org.bukkit.inventory.Inventory;
 import fr.maxlego08.menu.api.event.ButtonLoaderRegisterEvent;
 import fr.maxlego08.menu.api.event.InventoryLoadEvent;
-import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.exception.InventoryFileNotFound;
 import fr.maxlego08.menu.api.item.MenuItemStackConversion;
@@ -588,7 +588,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     @Override
     public @NotNull OpenResult open(@NotNull MenuOpenRequest request) {
 
-        PlayerOpenInventoryEvent event = new PlayerOpenInventoryEvent(request);
+        MenuOpenEvent event = new MenuOpenEvent(request);
         event.call();
         if (event.isCancelled()) return OpenResult.CANCELLED;
 

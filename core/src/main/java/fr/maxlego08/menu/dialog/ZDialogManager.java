@@ -14,7 +14,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
 import fr.maxlego08.menu.api.dialog.option.DialogFallback;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZInventoryManager;
-import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.exception.DialogException;
@@ -272,12 +272,12 @@ public class ZDialogManager implements DialogService, Listener {
             return;
         }
 
-        PlayerOpenInventoryEvent playerOpenInventoryEvent = new PlayerOpenInventoryEvent(MenuOpenRequest.builder(player, requestedDialog).history(requestedHistory).build());
-        playerOpenInventoryEvent.call();
-        if (playerOpenInventoryEvent.isCancelled()) return;
+        MenuOpenEvent openEvent = new MenuOpenEvent(MenuOpenRequest.builder(player, requestedDialog).history(requestedHistory).build());
+        openEvent.call();
+        if (openEvent.isCancelled()) return;
 
-        DialogInventory dialogInventory = playerOpenInventoryEvent.getInventory() instanceof DialogInventory changed ? changed : requestedDialog;
-        MenuHistory history = playerOpenInventoryEvent.getHistory();
+        DialogInventory dialogInventory = openEvent.getMenu() instanceof DialogInventory changed ? changed : requestedDialog;
+        MenuHistory history = openEvent.getHistory();
 
 
         Player targetPlayer = Bukkit.getPlayer(dialogInventory.getTargetPlayerNameTemplate() == null ? player.getName()

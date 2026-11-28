@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
+import fr.maxlego08.menu.api.event.MenuCloseEvent;
 import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
@@ -68,6 +69,12 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
         if (this.state.getAndSet(ViewState.CLOSED) == ViewState.CLOSED) return false;
         PlayerTitleAnimation titleAnimation = this.playerTitleAnimation;
         if (titleAnimation != null) titleAnimation.stop();
+        if (this.plugin != null && this.player != null) {
+            for (MenuListener listener : this.plugin.getInventoryManager().getInventoryListeners()) {
+                listener.onClose(this, reason);
+            }
+            new MenuCloseEvent(this, reason).call();
+        }
         this.onClosed(reason);
         return true;
     }
@@ -157,7 +164,7 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
 
         boolean needCancel = false;
         for (MenuListener inventoryListener : this.plugin.getInventoryManager().getInventoryListeners()) {
-            if (inventoryListener.addItem(this, inPlayerInventory, button, enableAntiDupe)) {
+            if (inventoryListener.onPlaceItem(this, button, enableAntiDupe)) {
                 needCancel = true;
             }
         }
@@ -196,7 +203,7 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
 
         boolean needCancel = false;
         for (MenuListener inventoryListener : this.plugin.getInventoryManager().getInventoryListeners()) {
-            if (inventoryListener.updateItem(this, inPlayerInventory, button)) {
+            if (inventoryListener.onUpdateItem(this, button)) {
                 needCancel = true;
             }
         }

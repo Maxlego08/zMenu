@@ -3,7 +3,7 @@ package fr.maxlego08.menu.storage;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
@@ -395,7 +395,7 @@ public class ZStorageManager implements StorageManager {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onPlayerOpenInventory(PlayerOpenInventoryEvent event) {
+    public void onPlayerOpenInventory(MenuOpenEvent event) {
 
         if (!this.isEnable() || !Configuration.enablePlayerOpenInventoryLogs) return;
 
@@ -403,8 +403,8 @@ public class ZStorageManager implements StorageManager {
         for (Menu oldInventory : event.getHistory().menus()) {
             if (oldInventory != null) previousInventories.add(oldInventory.getFileName());
         }
-        this.cache.add(new InventoryOpenRecord(event.getPlayer().getUniqueId(), event.getInventory().getPlugin().getName(),
-                event.getInventory().getFileName(), event.getPage(), previousInventories));
+        this.cache.add(new InventoryOpenRecord(event.getPlayer().getUniqueId(), event.getMenu().getPlugin().getName(),
+                event.getMenu().getFileName(), event.getPage(), previousInventories));
     }
 
     @Override

@@ -969,6 +969,25 @@ menuService.getRegistries().writable(Registries.CLEAR_INVENTORY_MODE).register(p
 | `InventoriesPlayer#storeInventoryTemporary(Player)`, `storeInventoryTemporaryOrClear(Player)` | the same with the `ClearInventoryMode` that empties the slots |
 | `InventoryPlayer#clearInventory(Player)` | `clearInventory(Player, ClearInventoryMode)` |
 
+## Menu events and `MenuListener`
+
+`PlayerOpenInventoryEvent` is renamed `MenuOpenEvent` (same request, page and history setters; `getInventory()` is
+`getMenu()`). A page change is a `MenuOpenEvent` whose `getCause()` is `OpenCause.PAGE`. Two events are new:
+`MenuOpenedEvent` once a chest-like menu is shown (asynchronous openings included), and `MenuCloseEvent` once when its
+view closes, with the `CloseReason` (`CLOSED`, `SWITCH`, `DEATH`, `QUIT`).
+
+`MenuListener` methods take the view instead of the player (`view.getPlayer()`):
+
+| Before | After |
+|---|---|
+| `addItem(MenuView, boolean inPlayerInventory, PlacedItem, boolean antiDupe)` | `onPlaceItem(MenuView, PlacedItem, boolean antiDupe)`; `item.isInPlayerInventory()` |
+| `updateItem(MenuView, boolean inPlayerInventory, PlacedItem)` | `onUpdateItem(MenuView, PlacedItem)` |
+| `onInventoryPreOpen(Player, MenuView, MenuOpenRequest)` | `onPreOpen(MenuView, MenuOpenRequest)` |
+| `onInventoryPostOpen(Player, MenuView)` | `onOpened(MenuView)`, now also for asynchronous openings |
+| `onInventoryClose(Player, MenuView)` (only when leaving the menus) | `onClose(MenuView, CloseReason)`, on every close; `reason.leavesTheMenus()` for the old behaviour |
+| `onButtonClick(Player, PlacedItem)` | `onButtonClick(MenuView, PlacedItem)` |
+| `onInventorySwitch(Player, MenuView, MenuView)` | `onSwitch(MenuView from, MenuView to)` |
+
 ## Storage and variables
 
 _Nothing yet._

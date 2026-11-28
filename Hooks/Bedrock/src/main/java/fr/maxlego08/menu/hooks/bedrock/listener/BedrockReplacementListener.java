@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.hooks.bedrock.listener;
 
 import fr.maxlego08.menu.api.bedrock.BedrockService;
-import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
@@ -22,8 +22,8 @@ public class BedrockReplacementListener implements Listener {
     }
 
     @EventHandler
-    public void onPlayerOpenInventory(PlayerOpenInventoryEvent event) {
-        Menu inventory = event.getInventory();
+    public void onPlayerOpenInventory(MenuOpenEvent event) {
+        Menu inventory = event.getMenu();
         if (inventory instanceof BedrockInventory) {
             return;
         }

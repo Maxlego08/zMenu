@@ -6,7 +6,7 @@ import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.type.InventoryButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.context.MenuTrigger;
@@ -65,7 +65,7 @@ public class InventoryPathTest {
     private static ZMenuPlugin plugin;
     private static Plugin addon;
     private static final List<String> logs = new ArrayList<>();
-    private static PlayerOpenInventoryEvent opened;
+    private static MenuOpenEvent opened;
 
     private ZInventoryManager inventoryManager;
     private final List<File> created = new ArrayList<>();
@@ -78,7 +78,7 @@ public class InventoryPathTest {
         // MockBukkit cannot show a menu: the opening is recorded then cancelled
         plugin.getServer().getPluginManager().registerEvents(new Listener() {
             @EventHandler
-            public void onOpen(PlayerOpenInventoryEvent event) {
+            public void onOpen(MenuOpenEvent event) {
                 opened = event;
                 event.setCancelled(true);
             }
@@ -378,14 +378,14 @@ public class InventoryPathTest {
         action.setChance(100);
         action.preExecute(this.inventoryManager.context(viewer, null, new Placeholders(), MenuTrigger.OTHER));
         server.getScheduler().performTicks(2L);
-        assertEquals("Admin", opened.getInventory().getName());
+        assertEquals("Admin", opened.getMenu().getName());
 
         opened = null;
         Button button = ((ContainerMenu) this.find("paths_menu").orElseThrow()).getButtons(InventoryButton.class).getFirst();
         InventoryClickEvent event = new InventoryClickEvent(viewer.openInventory(server.createInventory(null, 9)), InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL);
         button.onClick(viewer, event, this.inventoryManager.detachedView(), 0, new Placeholders());
         server.getScheduler().performTicks(2L);
-        assertEquals("Admin", opened.getInventory().getName());
+        assertEquals("Admin", opened.getMenu().getName());
 
         this.reload(false);
         assertFalse(this.find("zMenu:paths_admin/paths_shop").isPresent(), "no path while the option is off");
@@ -428,7 +428,7 @@ public class InventoryPathTest {
 
         this.runInventoryAction(viewer, "paths_admin/paths_shop", "3", List.of("target:steve"));
         server.getScheduler().performTicks(2L);
-        assertSame(admin, opened.getInventory());
+        assertSame(admin, opened.getMenu());
         assertSame(viewer, opened.getPlayer());
         assertEquals(3, opened.getPage());
         assertEquals("steve", plugin.getCommandManager().getPlayerArgument(viewer, "target").orElse(null));
@@ -437,7 +437,7 @@ public class InventoryPathTest {
         InventoryClickEvent event = new InventoryClickEvent(viewer.openInventory(server.createInventory(null, 9)), InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL);
         button.onClick(viewer, event, this.inventoryManager.detachedView(), 0, new Placeholders());
         server.getScheduler().performTicks(2L);
-        assertSame(player, opened.getInventory());
+        assertSame(player, opened.getMenu());
         assertEquals(2, opened.getPage());
     }
 
@@ -450,13 +450,13 @@ public class InventoryPathTest {
 
         assertSame(admin, this.inventoryManager.findInventory("paths_admin/paths_shop").orElseThrow());
         this.inventoryManager.open(viewer, admin.key(), 2);
-        assertSame(admin, opened.getInventory());
+        assertSame(admin, opened.getMenu());
         assertSame(viewer, opened.getPlayer());
         assertEquals(2, opened.getPage());
 
         opened = null;
         this.inventoryManager.open(viewer, admin.key());
-        assertSame(admin, opened.getInventory());
+        assertSame(admin, opened.getMenu());
 
         opened = null;
         while (viewer.nextMessage() != null) ;

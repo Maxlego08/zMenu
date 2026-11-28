@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.hooks.packetevents;
 
+import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
@@ -12,6 +13,7 @@ import fr.maxlego08.menu.hooks.packetevents.feature.HiddenInventoryFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.TitleAnimationFeature;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSessionStore;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The only inventory listener of the packetevents hook. Feeds the packet features from menu events.
@@ -32,9 +34,9 @@ public class PacketInventoryBridge implements MenuListener {
     }
 
     @Override
-    public boolean addItem(MenuView baseInventory, boolean inPlayerInventory, PlacedItem itemButton, boolean enableAntiDupe) {
+    public boolean onPlaceItem(@NotNull MenuView baseInventory, @NotNull PlacedItem itemButton, boolean enableAntiDupe) {
         Player player = baseInventory.getPlayer();
-        if (PacketClearInventoryMode.isUsedBy(baseInventory) && inPlayerInventory && player != null) {
+        if (PacketClearInventoryMode.isUsedBy(baseInventory) && itemButton.isInPlayerInventory() && player != null) {
             this.hiddenInventoryFeature.showLater(player, itemButton.getSlot(), itemButton.getDisplayItem());
             return true;
         }
@@ -42,9 +44,9 @@ public class PacketInventoryBridge implements MenuListener {
     }
 
     @Override
-    public boolean updateItem(MenuView baseInventory, boolean inPlayerInventory, PlacedItem itemButton) {
+    public boolean onUpdateItem(@NotNull MenuView baseInventory, @NotNull PlacedItem itemButton) {
         Player player = baseInventory.getPlayer();
-        if (PacketClearInventoryMode.isUsedBy(baseInventory) && inPlayerInventory && player != null) {
+        if (PacketClearInventoryMode.isUsedBy(baseInventory) && itemButton.isInPlayerInventory() && player != null) {
             this.hiddenInventoryFeature.update(player, itemButton.getSlot(), itemButton.getDisplayItem());
             return true;
         }
@@ -52,7 +54,8 @@ public class PacketInventoryBridge implements MenuListener {
     }
 
     @Override
-    public void onInventoryPreOpen(Player player, MenuView baseInventory, MenuOpenRequest request) {
+    public void onPreOpen(@NotNull MenuView baseInventory, @NotNull MenuOpenRequest request) {
+        Player player = request.player();
         ContainerMenu container = request.menu() instanceof ContainerMenu containerInventory ? containerInventory : null;
         TitleAnimation titleAnimation = container == null ? null : container.getTitleAnimation();
         this.hiddenInventoryFeature.onMenuPreOpen(player, container != null && container.getClearInventoryMode() instanceof PacketClearInventoryMode);
@@ -60,13 +63,16 @@ public class PacketInventoryBridge implements MenuListener {
     }
 
     @Override
-    public void onInventoryPostOpen(Player player, MenuView baseInventory) {
+    public void onOpened(@NotNull MenuView baseInventory) {
+        Player player = baseInventory.getPlayer();
         this.hiddenInventoryFeature.onMenuPostOpen(player);
         this.clickLimiterFeature.onMenuOpened(this.sessions.getOrCreate(player.getUniqueId()), baseInventory.isClickLimiterEnabled());
     }
 
     @Override
-    public void onInventoryClose(Player player, MenuView baseInventory) {
+    public void onClose(@NotNull MenuView baseInventory, @NotNull CloseReason reason) {
+        if (!reason.leavesTheMenus()) return;
+        Player player = baseInventory.getPlayer();
         var session = this.sessions.get(player.getUniqueId());
         if (session != null) {
             this.clickLimiterFeature.onMenuClosed(session);
@@ -74,7 +80,8 @@ public class PacketInventoryBridge implements MenuListener {
     }
 
     @Override
-    public void onButtonClick(Player player, PlacedItem button) {
+    public void onButtonClick(@NotNull MenuView view, @NotNull PlacedItem button) {
+        Player player = view.getPlayer();
         if (button.isInPlayerInventory() && PacketClearInventoryMode.isUsedBy(button.getBaseInventory())) {
             this.hiddenInventoryFeature.showNow(player, button.getSlot(), button.getDisplayItem());
         }

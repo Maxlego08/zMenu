@@ -163,7 +163,7 @@ public interface MenuService extends Listener {
 
     /**
      * Opens a menu. This is the only way menus are opened: every other {@code open} method builds a request and
-     * calls this one. Fires {@link fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent}, whose listeners may change
+     * calls this one. Fires {@link fr.maxlego08.menu.api.event.MenuOpenEvent}, whose listeners may change
      * or cancel the request, then updates the player's {@link MenuSession}.
      *
      * @param request what to open

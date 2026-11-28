@@ -1,43 +1,69 @@
 package fr.maxlego08.menu.api.menu;
 
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
-import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
-import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
+/**
+ * Follows the views of chest-like menus, registered with {@link MenuService#registerInventoryListener(MenuListener)}.
+ * Every method runs on the player's thread; the player is {@link MenuView#getPlayer()}.
+ *
+ * <p>For plugins outside zMenu's own hooks, the Bukkit events {@link fr.maxlego08.menu.api.event.MenuOpenEvent},
+ * {@link fr.maxlego08.menu.api.event.MenuOpenedEvent} and {@link fr.maxlego08.menu.api.event.MenuCloseEvent} say the
+ * same.</p>
+ */
 public interface MenuListener {
 
-    default boolean addItem(MenuView baseInventory, boolean inPlayerInventory, PlacedItem itemButton, boolean enableAntiDupe){
+    /**
+     * Called when an item is placed in a view, before it is written to the inventory.
+     *
+     * @param antiDupe whether the item is protected against duplication
+     * @return true if the listener showed the item itself and the inventory must not be written
+     */
+    default boolean onPlaceItem(@NotNull MenuView view, @NotNull PlacedItem item, boolean antiDupe) {
         return false;
     }
 
     /**
-     * Called when the item of a button already placed is replaced after the inventory has been opened,
-     * for example once a player head texture has been loaded.
+     * Called when the item of a button already placed is replaced after the view opened, for example once a player
+     * head texture has been loaded.
      *
-     * @return true if the listener displayed the item itself and the default placement must be skipped
+     * @return true if the listener showed the item itself and the inventory must not be written
      */
-    default boolean updateItem(MenuView baseInventory, boolean inPlayerInventory, PlacedItem itemButton) {
+    default boolean onUpdateItem(@NotNull MenuView view, @NotNull PlacedItem item) {
         return false;
     }
 
-    default void onInventoryPreOpen(Player player, MenuView baseInventory, MenuOpenRequest request){
-
+    /**
+     * Called before the view is built, with the request it opens.
+     */
+    default void onPreOpen(@NotNull MenuView view, @NotNull MenuOpenRequest request) {
     }
 
-    default void onInventoryPostOpen(Player player, MenuView baseInventory){
-
+    /**
+     * Called once the view is shown to the player, for synchronous and asynchronous openings alike.
+     */
+    default void onOpened(@NotNull MenuView view) {
     }
 
-    default void onInventoryClose(Player player, MenuView baseInventory){
-
+    /**
+     * Called once when the view closes, whatever closed it; {@link CloseReason#leavesTheMenus()} tells a real leave
+     * from a switch to another menu.
+     */
+    default void onClose(@NotNull MenuView view, @NotNull CloseReason reason) {
     }
 
-    default void onButtonClick(Player player, PlacedItem button){
-
+    /**
+     * Called when the player clicks an item of the view, before its handlers run.
+     */
+    default void onButtonClick(@NotNull MenuView view, @NotNull PlacedItem item) {
     }
 
-    default void onInventorySwitch(Player player, MenuView oldInventoryEngine, MenuView newInventoryEngine) {
-
+    /**
+     * Called when another zMenu menu replaces a view, before the old view closes with {@link CloseReason#SWITCH}.
+     */
+    default void onSwitch(@NotNull MenuView from, @NotNull MenuView to) {
     }
 }

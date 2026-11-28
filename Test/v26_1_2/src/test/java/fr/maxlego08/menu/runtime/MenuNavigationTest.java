@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.runtime;
 
-import fr.maxlego08.menu.api.event.PlayerOpenInventoryEvent;
+import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
@@ -304,9 +304,9 @@ public class MenuNavigationTest extends MenuRuntimeTestBase {
         PlayerMock player = this.player();
         Listener listener = new Listener() {
             @EventHandler
-            public void onOpen(PlayerOpenInventoryEvent event) {
-                if (event.getInventory() == MenuNavigationTest.this.main) event.setPage(1);
-                if (event.getInventory() == MenuNavigationTest.this.shop) event.setRequest(event.getRequest().withPage(2));
+            public void onOpen(MenuOpenEvent event) {
+                if (event.getMenu() == MenuNavigationTest.this.main) event.setPage(1);
+                if (event.getMenu() == MenuNavigationTest.this.shop) event.setRequest(event.getRequest().withPage(2));
             }
         };
         server.getPluginManager().registerEvents(listener, plugin);

@@ -107,7 +107,7 @@ public class MenuViewListener extends ListenerAdapter {
         PlacedItem button = (inPlayerInventory ? inventory.getPlayerInventoryItems() : inventory.getItems()).getOrDefault(event.getSlot(), null);
         if (button != null) {
 
-            this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onButtonClick(player, button));
+            this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onButtonClick(inventory, button));
 
             try {
                 button.onClick(event);
@@ -172,7 +172,7 @@ public class MenuViewListener extends ListenerAdapter {
             Inventory newTop = player.getOpenInventory().getTopInventory();
             InventoryHolder newHolder = newTop == null ? null : newTop.getHolder();
             if (newHolder instanceof MenuView newView) {
-                this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventorySwitch(player, oldView, newView));
+                this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onSwitch(oldView, newView));
                 oldView.close(CloseReason.SWITCH);
             } else {
                 this.closeView(player, oldView, CloseReason.CLOSED);
@@ -181,13 +181,12 @@ public class MenuViewListener extends ListenerAdapter {
     }
 
     /**
-     * Closes a view the player leaves the menus from: their session is emptied, the listeners told, then the view
-     * closed. Does nothing for a view already closed.
+     * Closes a view the player leaves the menus from: their session is emptied, then the view closed. Does nothing for
+     * a view already closed.
      */
     private void closeView(Player player, BaseMenuView view, CloseReason reason) {
         if (view.isClosed()) return;
         this.plugin.getInventoryManager().session(player).clearIfShowing(view);
-        this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onInventoryClose(player, view));
         view.close(reason);
     }
 
