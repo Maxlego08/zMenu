@@ -37,25 +37,19 @@ import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.type.ChestMenu;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.type.FillItem;
-import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
-import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.view.BaseMenuView;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
-import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;
-import fr.robie.minimessageflow.Values;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.*;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -63,7 +57,6 @@ import org.jspecify.annotations.NonNull;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -73,14 +66,9 @@ import java.util.function.Consumer;
  */
 public class ContainerMenuView extends BaseMenuView implements MenuView {
 
-    private final SlotStates slotStates = new SlotStates();
-    private static final ClassValue<Boolean> BUILDS_CONFIGURED_TEXT = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(@NotNull Class<?> type) {
-            return buildsConfiguredText(type);
-        }
-    };
-    private final Set<Integer> slotsOwnedByAnimation = ConcurrentHashMap.newKeySet();
+    final SlotStates slotStates = new SlotStates();
+    private final ButtonRenderer renderer = new ButtonRenderer(this);
+    final Set<Integer> slotsOwnedByAnimation = ConcurrentHashMap.newKeySet();
     private final Map<Integer, MenuTask> idleTasksBySlot = new ConcurrentHashMap<>();
     private final Map<Integer, IdleCycle> idleCycleBySlot = new ConcurrentHashMap<>();
     private final Map<Integer, IdleCycle> idleCyclesAwaitingRebuild = new ConcurrentHashMap<>();
@@ -91,13 +79,14 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
     private volatile RunningAnimation runningAnimation;
     private volatile Placeholders openPlaceholders = new Placeholders();
-    private PerformanceDebug perfDebug;
-    private ContainerMenu inventory;
+    PerformanceDebug perfDebug;
+    private volatile Player targetPlayer;
+    ContainerMenu inventory;
     private List<Button> buttons = Collections.emptyList();
     private int maxPage = 1;
-    private boolean openAsync = false;
+    boolean openAsync = false;
 
-    private List<Button> updatedButtons = Collections.emptyList();
+    List<Button> updatedButtons = Collections.emptyList();
 
     @Override
     public InventoryResult openInventory(@NotNull MenuPlugin main, @NotNull MenuOpenRequest request) throws InventoryOpenException {
@@ -156,6 +145,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         Consumer<MenuTask> runnable = w -> {
             Placeholders placeholders = new Placeholders();
             this.openPlaceholders = placeholders;
+            this.targetPlayer = null;
 
             placeholders.register("page", String.valueOf(page));
             placeholders.register("maxPage", String.valueOf(this.maxPage));
@@ -291,216 +281,17 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
     @Override
     public void buildButton(Button button, @NonNull Placeholders placeholders) {
-        if (button == null) {
-            return;
-        }
-        final Player targetPlayer = this.getTargetPlayer();
-
-        this.perfDebug.start("getDisplayButton." + button.getName());
-        button = button.getDisplayButton(this, targetPlayer);
-        this.perfDebug.end();
-        if (button == null) {
-            return;
-        }
-
-        // If the button has a permission or a placeholder to check
-        if (button.hasPermission()) {
-
-            this.perfDebug.start("checkPermission." + button.getName());
-            boolean hasPermission = button.checkPermission(targetPlayer, this, placeholders);
-            this.perfDebug.end();
-
-            // We will check if the player has the permission to display the
-            // button
-            if (!hasPermission) {
-
-                // If there is an ElseButton we will display it
-                if (button.hasElseButton()) {
-
-                    Button elseButton = button.getElseButton();
-                    this.buildButton(elseButton, placeholders);
-                }
-            } else {
-
-                // If the player has the permission, the button
-                if (button.hasCustomRender()) {
-                    this.perfDebug.start("onRender." + button.getName());
-                    button.onRender(targetPlayer, this);
-                    this.perfDebug.end();
-                } else {
-                    this.displayButton(button, placeholders);
-                }
-            }
-
-        } else {
-
-            // If there is no permission, then the button
-            if (button.hasCustomRender()) {
-                this.perfDebug.start("onRender." + button.getName());
-                button.onRender(targetPlayer, this);
-                this.perfDebug.end();
-            } else {
-                this.displayButton(button, placeholders);
-            }
-        }
+        this.renderer.buildButton(button, placeholders);
     }
 
     @Override
     public void displayButton(@NotNull Button button, @NotNull Placeholders placeholders) {
-        final Player targetPlayer = this.getTargetPlayer();
-        var scheduler = this.plugin.getScheduler();
-        Consumer<MenuTask> runnable;
-        if (button.hasSpecialRender()) {
-
-            runnable = w -> {
-                this.perfDebug.start("specialRender." + button.getName());
-                button.onRender(targetPlayer, this);
-                this.perfDebug.end();
-            };
-
-        } else {
-
-            runnable = w -> {
-                this.perfDebug.start("getRealSlot." + button.getName());
-                int slot;
-                if (button.isPlayerInventory()) {
-                    slot = button.getRealSlot(36, this.page);
-                } else {
-                    slot = button.getRealSlot(this.inventorySize(), this.page);
-                }
-
-                this.perfDebug.end();
-                this.displayFinalButton(button, placeholders, slot);
-            };
-
-        }
-        if (this.openAsync) scheduler.runAtEntity(this.player, runnable);
-        else runnable.accept(null);
+        this.renderer.displayButton(button, placeholders);
     }
 
     @Override
     public void displayFinalButton(@NotNull Button button, @NotNull Placeholders placeholders, int... slots) {
-        final Player targetPlayer = this.getTargetPlayer();
-
-        this.perfDebug.start("getCustomItemStack." + button.getName());
-        ItemStack itemStack = button.getCustomItemStack(targetPlayer, button.isUseCache(), placeholders);
-        this.perfDebug.end();
-        if (itemStack == null) {
-            Logger.info("The button " + button.getName() + " of " + this.inventory.getFileName() + " built no item, it is not shown", Logger.LogType.ERROR);
-            return;
-        }
-
-        int maxSlotSize = button.isPlayerInventory() ? 36 : this.inventorySize();
-
-        if (button.getPlayerHead() != null && itemStack.getItemMeta() instanceof SkullMeta) {
-            this.plugin.getScheduler().runAsync(w -> {
-                var updatedItemStack = this.plugin.getItemStackService().applyPlayerHead(itemStack, button, targetPlayer, placeholders);
-                this.plugin.getScheduler().runAtEntity(this.player, w2 -> {
-                    for (int slot : slots) {
-                        if (slot < 0 || slot >= maxSlotSize) continue;
-
-                        int animationSlot = this.toAnimationSlot(button.isPlayerInventory(), slot);
-
-                        if (!this.replaceItemToReveal(animationSlot, updatedItemStack)) {
-                            this.updateItem(button.isPlayerInventory(), slot, updatedItemStack, true);
-                        }
-                    }
-                });
-            });
-        }
-
-        List<Integer> idleSlots = new ArrayList<>(slots.length);
-
-        for (int slot : slots) {
-
-            if (slot < 0) {
-                Logger.info("slot is negative ! (" + slot + ") Button: " + button.getName() + " in inventory " + this.inventory.getFileName(), Logger.LogType.ERROR);
-                continue;
-            }
-
-            if (slot >= maxSlotSize) {
-                Logger.info("slot is out of range ! (" + slot + ") Button: " + button.getName() + " in inventory " + this.inventory.getFileName(), Logger.LogType.ERROR);
-                continue;
-            }
-
-            this.perfDebug.start("addItem." + button.getName() + "[" + slot + "]");
-            PlacedItem itemButton = this.addItem(button.isPlayerInventory(), slot, itemStack);
-            this.perfDebug.end();
-            if (itemButton == null) continue;
-
-            SlotRef slotRef = SlotRef.of(button.isPlayerInventory(), slot);
-            int animationSlot = this.toAnimationSlot(button.isPlayerInventory(), slot);
-            this.slotStates.get(animationSlot).button(button);
-
-            if (button.isClickable()) {
-                itemButton.setClick(event -> {
-
-                    event.setCancelled(true);
-                    if (event.getClick() == ClickType.DOUBLE_CLICK) return;
-                    if (!this.isClickTypeAllowed(button, event.getClick())) return;
-
-                    button.onClick(this.player, event, this, slot, placeholders.child());
-
-                    Button refreshed = null;
-                    if (button.isRefreshOnClick()) {
-                        refreshed = button.getMasterParentButton();
-                        this.cancel(slotRef);
-                        this.buildButton(refreshed, placeholders);
-                    }
-
-                    for (Button updatedButton : this.updatedButtons) {
-                        if (updatedButton != refreshed) this.buildButton(updatedButton, placeholders);
-                    }
-                });
-                itemButton.setLeftClick(event -> button.onLeftClick(this.player, event, this, slot));
-                itemButton.setRightClick(event -> button.onRightClick(this.player, event, this, slot));
-                itemButton.setMiddleClick(event -> button.onMiddleClick(this.player, event, this, slot));
-            }
-
-            if (button.isDraggable()) {
-                //If one button is draggable enable click
-                super.setDisablePlayerInventoryClick(false);
-            }
-
-            idleSlots.add(animationSlot);
-
-            if (button.hasRefreshRequirement() || button.isUpdated()) {
-
-                RefreshRequirement refreshRequirement = button.hasRefreshRequirement() ? button.getRefreshRequirement() : null;
-                this.perfDebug.start("refreshCheck." + button.getName() + "[" + slot + "]");
-                boolean needRefresh = refreshRequirement != null && refreshRequirement.needRefresh(MenuContext.of(this, this.player, button, new Placeholders(), MenuTrigger.RENDER));
-                this.perfDebug.end();
-
-                if (needRefresh || button.isUpdated()) {
-                    long interval = refreshRequirement != null ? refreshRequirement.getUpdateInterval() : this.inventory.getUpdateInterval();
-                    ItemStack slotItem = itemStack.clone();
-                    MenuTask timerTask = this.plugin.getScheduler().runAtEntityTimer(this.player, () -> {
-                        if (this.isClosed()) {
-                            this.slotStates.cancelTimers();
-                            return;
-                        }
-
-                        if (this.slotsOwnedByAnimation.contains(animationSlot)) {
-                            return;
-                        }
-
-                        if (refreshRequirement != null && refreshRequirement.canRefresh(MenuContext.of(this, this.player, button, new Placeholders(), MenuTrigger.RENDER))) {
-                            this.cancel(slotRef);
-                            this.updateItemMeta(slotItem, button, refreshRequirement, slotRef, placeholders);
-                        } else if (button.isUpdated()) {
-                            this.handleUpdatedButton(button, slotItem, slotRef, placeholders);
-                        }
-                    }, interval, interval, TimeUnit.MILLISECONDS);
-
-                    this.slotStates.get(animationSlot).replaceTimer(timerTask);
-                }
-            }
-        }
-
-        ButtonIdleAnimation idleAnimation = button.getIdleAnimation();
-        if (idleAnimation != null && !idleSlots.isEmpty()) {
-            this.startIdleAnimation(idleAnimation, idleSlots, itemStack, button.isUseCache());
-        }
+        this.renderer.displayFinalButton(button, placeholders, slots);
     }
 
     /**
@@ -825,7 +616,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
      * @param buttonSlots         the slots of the button, in the space of the animation
      * @param buttonItem     the real item of the button, put back when a cycle that does not loop ends
      */
-    private void startIdleAnimation(ButtonIdleAnimation idleAnimation, List<Integer> buttonSlots, ItemStack buttonItem, boolean useCache) {
+    void startIdleAnimation(ButtonIdleAnimation idleAnimation, List<Integer> buttonSlots, ItemStack buttonItem, boolean useCache) {
         IdleCycle previousCycle = this.findPreviousCycle(idleAnimation, buttonSlots);
 
         IdleCycle cycle = new IdleCycle(idleAnimation, List.copyOf(buttonSlots), buttonItem, useCache, previousCycle);
@@ -1040,7 +831,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     /**
      * The slot an animation uses for a slot of the menu, or of the player inventory.
      */
-    private int toAnimationSlot(boolean playerInventory, int slot) {
+    int toAnimationSlot(boolean playerInventory, int slot) {
         return playerInventory ? AnimationSlots.fromPlayer(this.inventorySize(), slot) : slot;
     }
 
@@ -1100,7 +891,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
      * @param itemStack the item to display when the slot is revealed
      * @return true if the animation owns the slot and was updated
      */
-    private boolean replaceItemToReveal(int slot, ItemStack itemStack) {
+    boolean replaceItemToReveal(int slot, ItemStack itemStack) {
         RunningAnimation running = this.runningAnimation;
         return running != null && running.replaceItemToReveal(slot, itemStack);
     }
@@ -1266,7 +1057,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         return this.request == null ? MenuHistory.empty() : this.request.history();
     }
 
-    private int inventorySize() {
+    int inventorySize() {
         return this.inventory instanceof ContainerMenu containerInventory ? containerInventory.size() : 9;
     }
 
@@ -1281,123 +1072,18 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     }
 
     /**
-     * Refreshes the text of a slot's item, a copy owned by the slot, and places it through {@link #updateItem} so the
-     * player inventory, anti-dupe and the listeners are handled like when it was placed.
+     * The player the items are built for ({@code target-player-name-placeholder}), resolved once per opening and kept
+     * while they stay online; the viewer when there is none.
      */
-    private void updateItemMeta(ItemStack itemStack, Button button, RefreshRequirement refreshRequirement, SlotRef slot, @NotNull Placeholders placeholders) {
-        boolean updated = this.applyMetaUpdates(button, itemStack, refreshRequirement.isRefreshLore(), refreshRequirement.isRefreshName(), slot, placeholders);
-        if (!updated) {
-            return;
-        }
-
-        this.updateItem(slot.playerInventory(), slot.index(), itemStack, true);
-
-        if (refreshRequirement.isRefreshButton()) {
-            this.buildButton(button.getMasterParentButton(), placeholders);
-        }
+    Player getTargetPlayer() {
+        Player cached = this.targetPlayer;
+        if (cached != null && cached.isOnline()) return cached;
+        Player resolved = this.resolveTargetPlayer();
+        this.targetPlayer = resolved;
+        return resolved;
     }
 
-    private void handleUpdatedButton(Button button, ItemStack itemStack, SlotRef slot, @NotNull Placeholders placeholders) {
-        Button masterButton = button.getMasterParentButton();
-
-        if (button.isUpdatedMasterButton()) {
-            this.cancel(slot);
-            this.buildButton(masterButton, placeholders);
-            return;
-        }
-
-        if (!this.applyMetaUpdates(button, itemStack, true, true, slot, placeholders)) {
-            return;
-        }
-
-        this.updateItem(slot.playerInventory(), slot.index(), itemStack, true);
-    }
-
-    private boolean applyMetaUpdates(Button button, ItemStack itemStack, boolean refreshLore, boolean refreshName, SlotRef slot, @NotNull Placeholders placeholders) {
-        ItemMeta itemMeta = itemStack.getItemMeta();
-        if (itemMeta == null) {
-            return false;
-        }
-
-        final Player targetPlayer = this.getTargetPlayer();
-        if (targetPlayer == null) {
-            return false;
-        }
-
-        if (targetPlayer == this.player && button.getItemStack() instanceof MenuItem menuItemStack && BUILDS_CONFIGURED_TEXT.get(button.getClass())) {
-            return this.renderMetaUpdates(menuItemStack, this.plugin.getMetaUpdater(), itemStack, itemMeta, refreshLore, refreshName, this.toAnimationSlot(slot.playerInventory(), slot.index()),
-                    placeholders);
-        }
-
-        if (refreshLore) {
-            List<String> lore = button.buildLore(targetPlayer);
-            if (!lore.isEmpty()) {
-                this.plugin.getMetaUpdater().updateLore(itemMeta, this.papi(lore, targetPlayer, false), button.getItemStack().getLoreType());
-            }
-        }
-
-        if (refreshName) {
-            String displayName = button.buildDisplayName(targetPlayer);
-            if (displayName != null) {
-                this.plugin.getMetaUpdater().updateDisplayName(itemMeta, this.papi(displayName, targetPlayer, false), targetPlayer);
-            }
-        }
-
-        itemStack.setItemMeta(itemMeta);
-        return true;
-    }
-
-    /**
-     * Refreshes an item's name and lore from its compiled templates. The values remember their renders, so a render
-     * with the same values gives the same components: when both are the slot's last ones, nothing is sent.
-     *
-     * @return whether the item changed and must be set again
-     */
-    private boolean renderMetaUpdates(MenuItem menuItemStack, MetaUpdater metaUpdater, ItemStack itemStack, ItemMeta itemMeta,
-                                      boolean refreshLore, boolean refreshName, int slot, Placeholders placeholders) {
-        Values values = placeholders.values();
-        if (!values.remembersRenders()) {
-            values.rememberRenders(true);
-        }
-
-        String locale = this.findPlayerLocale(this.player);
-        Template nameTemplate = refreshName ? menuItemStack.getDisplayNameTemplate(locale) : null;
-        TemplateList loreTemplate = refreshLore ? menuItemStack.getLoreTemplate(locale) : TemplateList.of(List.of());
-        Component name = nameTemplate != null ? nameTemplate.render(values, this.player) : null;
-        List<Component> lore = !loreTemplate.isEmpty() ? loreTemplate.render(values, this.player) : null;
-
-        SlotState state = this.slotStates.get(slot);
-        RenderedMeta last = state.renderedMeta();
-        if (last != null && last.same(name, lore)) {
-            return false;
-        }
-        state.renderedMeta(new RenderedMeta(name, lore));
-
-        if (name != null) {
-            metaUpdater.updateDisplayName(itemMeta, name);
-        }
-        if (lore != null) {
-            metaUpdater.updateLoreComponents(itemMeta, lore, menuItemStack.getLoreType());
-        }
-        itemStack.setItemMeta(itemMeta);
-        return true;
-    }
-
-    /**
-     * Whether a button class keeps {@link Button#buildLore} and {@link Button#buildDisplayName}: its item's own text is
-     * then what a refresh shows, and its compiled templates can render it.
-     */
-    private static boolean buildsConfiguredText(Class<?> type) {
-        try {
-            return type.getMethod("buildLore", Player.class).getDeclaringClass() == Button.class
-                    && type.getMethod("buildDisplayName", Player.class).getDeclaringClass() == Button.class;
-        } catch (NoSuchMethodException exception) {
-            return false;
-        }
-    }
-
-
-    private Player getTargetPlayer() {
+    private Player resolveTargetPlayer() {
         if (this.inventory == null || this.player == null) {
             return this.player;
         }
@@ -1425,18 +1111,4 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
      * @param clickType The click type received.
      * @return True when the click should be dispatched to the button.
      */
-    private boolean isClickTypeAllowed(Button button, ClickType clickType) {
-        if (!Configuration.enforceClickTypes) return true;
-
-        if (Configuration.allClicksType.contains(clickType)) return true;
-
-        List<Requirement> requirements = button.getClickRequirements();
-        if (requirements != null) {
-            for (Requirement requirement : requirements) {
-                if (requirement.getClickTypes().contains(clickType)) return true;
-            }
-        }
-
-        return false;
-    }
 }
