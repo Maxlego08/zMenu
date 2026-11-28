@@ -29,13 +29,20 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+/**
+ * The view of an anvil menu: a container view whose rename packets are redirected to it while it is open, to follow
+ * the text the player types. The redirect starts when the view is shown and stops when it closes, unless the next
+ * menu is an anvil that redirects them itself.
+ */
 public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView {
-    private PacketQueue<Packet<? super ServerGamePacketListener>> incomingPackets;
-    private String currentText = "";
+    private volatile PacketQueue<Packet<? super ServerGamePacketListener>> incomingPackets;
+    private volatile String currentText = "";
     private volatile int containerId;
 
-
-    private boolean firstPacketReceived = false;
+    /**
+     * Whether the packet the client sends with the default text when the anvil opens was seen; that one is ignored.
+     */
+    private volatile boolean firstPacketReceived = false;
 
     private TextChange updateText(String newText) {
         if (newText == null) newText = "";
@@ -67,7 +74,6 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
                     TextChange textChange = this.updateText(packet.getName());
 
                     if (!this.firstPacketReceived && textChange.type() == TextChangeType.EQUAL) {
-                        // The client sends an initial packet with the default text when the menu is opened, ignore it
                         this.firstPacketReceived = true;
                         return;
                     }
@@ -100,7 +106,7 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
                     }
 
                     for (Requirement requirement : anvilInventory.getRenameRequirements()) {
-                        requirement.execute(MenuContext.of(this, player, null, placeholders, MenuTrigger.OTHER));
+                        requirement.execute(MenuContext.of(this, player, null, placeholders, MenuTrigger.ANVIL_TEXT));
                     }
 
                     List<Button> buttons = this.getButtons();

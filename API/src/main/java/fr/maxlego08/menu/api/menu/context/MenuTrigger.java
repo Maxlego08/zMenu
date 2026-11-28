@@ -44,6 +44,10 @@ public enum MenuTrigger {
      */
     ANIMATION,
     /**
+     * The text typed in an anvil menu changed (rename requirements, {@code onAnvilTextChange}).
+     */
+    ANVIL_TEXT,
+    /**
      * Anything else, such as an addon running actions.
      */
     OTHER
