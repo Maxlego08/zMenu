@@ -155,7 +155,21 @@ public interface MenuView extends InventoryHolder {
 
     void displayFinalButton(@NotNull Button button, @NotNull Placeholders placeholders, int... slots);
 
-    void cancel(int slot);
+    /**
+     * Stops what refreshes a slot (its update timer, its idle animation) and forgets its last rendered text, before
+     * the button there is built again.
+     *
+     * @param slot the slot, in the menu or in the player inventory
+     */
+    void cancel(@NotNull SlotRef slot);
+
+    /**
+     * @param slot a slot of the menu
+     * @see #cancel(SlotRef)
+     */
+    default void cancel(int slot) {
+        this.cancel(SlotRef.menu(slot));
+    }
 
     /**
      * @return the title animation of the menu, null for none

@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.SlotRef;
 import fr.maxlego08.menu.api.text.Placeholders;
 import org.jspecify.annotations.NonNull;
 
@@ -18,8 +19,8 @@ public class RefreshAction extends Action {
         MenuView inventory = context.view().orElse(null);
         Placeholders placeholders = context.placeholders();
         if (button != null && inventory != null) {
+            inventory.cancel(SlotRef.of(button.isPlayerInventory(), button.getSlot()));
             inventory.buildButton(button.getMasterParentButton(), placeholders);
-            inventory.cancel(button.getSlot());
         }
     }
 
