@@ -176,9 +176,9 @@ runPaper {
  * - runServer.jvmArgsExtra: JVM arguments separated by spaces, such as -XX:+AllowEnhancedClassRedefinition.
  * - runServer.javaAgent and runServer.javaAgentArgs: a Java agent jar and its arguments, such as HotswapAgent.
  */
-fun RunServer.testServer(version: String) {
+fun RunServer.testServer(version: String, folder: String = version) {
     minecraftVersion(version)
-    runDirectory.set(layout.projectDirectory.dir("run/$version"))
+    runDirectory.set(layout.projectDirectory.dir("run/$folder"))
     systemProperty("terminal.jline", false)
     systemProperty("terminal.ansi", true)
     val plugins = providers.gradleProperty("runServer.plugins").getOrElse("").split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -291,5 +291,13 @@ tasks {
             testServer(version)
         }
         if (index == 0) runServer(configure) else register<RunServer>("runServer" + version.replace('.', '_'), configure)
+    }
+
+    val foliaVersion = providers.gradleProperty("runServer.foliaVersion").getOrElse("26.2").trim()
+    runPaper.folia.registerTask {
+        group = "run paper"
+        description = "Run a Folia $foliaVersion server for plugin testing."
+        pluginJars.from(devShadowJar.flatMap { it.archiveFile })
+        testServer(foliaVersion, "folia-$foliaVersion")
     }
 }
