@@ -224,26 +224,18 @@ public class Configuration {
             label = "Enable anti dupe"
     )
     public static boolean enableAntiDupe = true;
-    // Enable anti dupe discord notification
+    /**
+     * Seconds between two runs of {@code anti-dupe-actions} for the same player; the removals in between are counted
+     * in {@code %count%} of the next run.
+     */
     @ConfigOption(
-            type = DialogInputType.BOOLEAN,
-            trueText = "<green>Enabled",
-            falseText = "<red>Disabled",
-            label = "Enable anti dupe discord notification"
+            type = DialogInputType.NUMBER_RANGE,
+            label = "Seconds between two anti-dupe alerts of a player",
+            startRange = 0,
+            endRange = 300,
+            stepRange = 1
     )
-    public static boolean enableAntiDupeDiscordNotification = false;
-    @ConfigOption(
-            type = DialogInputType.TEXT,
-            label = "Anti dupe discord webhook url",
-            maxLength = 100
-    )
-    public static String antiDupeDiscordWebhookUrl = "https://discord.com/api/webhooks/<your discord webhook url>";
-    @ConfigOption(
-            type = DialogInputType.TEXT,
-            label = "Anti dupe message",
-            maxLength = 200
-    )
-    public static String antiDupeMessage = "**%player%** use %amount% %itemname% which comes from zMenu. Removing it !";
+    public static int antiDupeActionsCooldown = 10;
 
     @ConfigOption(
             type = DialogInputType.TEXT,
@@ -583,9 +575,7 @@ public class Configuration {
         disableDoubleClickEvent = fileConfiguration.getBoolean(ConfigPath.DISABLE_DOUBLE_CLICK_EVENT.getPath());
 
         enableAntiDupe = fileConfiguration.getBoolean(ConfigPath.ENABLE_ANTI_DUPE.getPath());
-        enableAntiDupeDiscordNotification = fileConfiguration.getBoolean(ConfigPath.ENABLE_ANTI_DUPE_DISCORD_NOTIFICATION.getPath());
-        antiDupeDiscordWebhookUrl = fileConfiguration.getString(ConfigPath.ANTI_DUPE_DISCORD_WEBHOOK_URL.getPath());
-        antiDupeMessage = fileConfiguration.getString(ConfigPath.ANTI_DUPE_MESSAGE.getPath());
+        antiDupeActionsCooldown = fileConfiguration.getInt(ConfigPath.ANTI_DUPE_ACTIONS_COOLDOWN.getPath(), 10);
 
         List<String> clickTypeStrings = fileConfiguration.getStringList(ConfigPath.ALL_CLICKS_TYPE.getPath());
         List<ClickType> clickTypes = new ArrayList<>(clickTypeStrings.size());
@@ -685,9 +675,7 @@ public class Configuration {
         fileConfiguration.set(ConfigPath.DISABLE_DOUBLE_CLICK_EVENT.getPath(), disableDoubleClickEvent);
 
         fileConfiguration.set(ConfigPath.ENABLE_ANTI_DUPE.getPath(), enableAntiDupe);
-        fileConfiguration.set(ConfigPath.ENABLE_ANTI_DUPE_DISCORD_NOTIFICATION.getPath(), enableAntiDupeDiscordNotification);
-        fileConfiguration.set(ConfigPath.ANTI_DUPE_DISCORD_WEBHOOK_URL.getPath(), antiDupeDiscordWebhookUrl);
-        fileConfiguration.set(ConfigPath.ANTI_DUPE_MESSAGE.getPath(), antiDupeMessage);
+        fileConfiguration.set(ConfigPath.ANTI_DUPE_ACTIONS_COOLDOWN.getPath(), antiDupeActionsCooldown);
 
         List<String> clickTypeNames = new ArrayList<>(allClicksType.size());
         for (ClickType clickType : allClicksType) {
@@ -760,9 +748,7 @@ public class Configuration {
         DISABLE_DOUBLE_CLICK_EVENT("disable-double-click-event"),
 
         ENABLE_ANTI_DUPE("enable-anti-dupe"),
-        ENABLE_ANTI_DUPE_DISCORD_NOTIFICATION("enable-anti-dupe-discord-notification"),
-        ANTI_DUPE_DISCORD_WEBHOOK_URL("anti-dupe-discord-webhook-url"),
-        ANTI_DUPE_MESSAGE("anti-dupe-message"),
+        ANTI_DUPE_ACTIONS_COOLDOWN("anti-dupe-actions-cooldown"),
 
         ALL_CLICKS_TYPE("all-clicks-type"),
 

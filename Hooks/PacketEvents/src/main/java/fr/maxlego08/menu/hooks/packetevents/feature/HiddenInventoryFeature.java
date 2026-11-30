@@ -17,7 +17,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Hides the player inventory with packets for menus using {@link PacketClearInventoryMode}.
@@ -34,6 +36,7 @@ public class HiddenInventoryFeature {
 
     private final MenuPlugin plugin;
     private final PacketSessionStore sessions;
+    private final Set<UUID> resyncs = ConcurrentHashMap.newKeySet();
 
     public HiddenInventoryFeature(MenuPlugin plugin, PacketSessionStore sessions) {
         this.plugin = plugin;
@@ -95,6 +98,23 @@ public class HiddenInventoryFeature {
             for (WrapperPlayServerSetPlayerInventory wrapper : pending.values()) {
                 PacketEvents.getAPI().getPlayerManager().sendPacket(player, wrapper);
             }
+        }, 1);
+    }
+
+    /**
+     * A click in a menu that hides the inventory: the client predicted it (a shift-click moves the item, a fast second
+     * click puts it on the cursor) and zMenu cancels it, but the server only sends back the slots it thinks the client
+     * has wrong. The slots shown with packets (buttons) are not in its own record of what the client sees, so they stay
+     * as the client predicted: gone. The whole inventory is sent again on the next tick, after the server handled the
+     * click, and rewritten from the hidden slots like any other resync. Several clicks in a tick send it once.
+     */
+    public void onClickWindow(@NotNull Player player, @NotNull PacketSession session) {
+        if (session.getHiddenSlots().isEmpty()) return;
+        UUID uniqueId = player.getUniqueId();
+        if (!this.resyncs.add(uniqueId)) return;
+        this.plugin.getScheduler().runAtEntityLater(player, () -> {
+            this.resyncs.remove(uniqueId);
+            if (player.isOnline()) player.updateInventory();
         }, 1);
     }
 

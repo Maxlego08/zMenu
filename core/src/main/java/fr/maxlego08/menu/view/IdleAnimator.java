@@ -213,7 +213,7 @@ final class IdleAnimator {
                 this.paintedItem = previousCycle.paintedItem;
                 this.protectedItems = previousCycle.protectedItems;
             } else {
-                this.protectedItems = new ProtectedItemCache(IdleAnimator.this.view.getPlugin());
+                this.protectedItems = new ProtectedItemCache(IdleAnimator.this.view);
             }
         }
 

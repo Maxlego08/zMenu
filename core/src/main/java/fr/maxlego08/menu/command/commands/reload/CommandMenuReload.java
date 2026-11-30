@@ -49,6 +49,7 @@ public class CommandMenuReload extends SubCommand<ZMenuPlugin> {
         PatternManager patternManager = this.plugin.getPatternManager();
         patternManager.loadActionsPatterns();
         patternManager.loadPatterns();
+        this.plugin.getDupeAlertService().load();
         inventoryManager.getAnimationManager().loadAnimations();
 
         inventoryManager.loadInventories();

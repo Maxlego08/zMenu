@@ -88,6 +88,7 @@ public class PacketRouter implements PacketListener {
             PacketSession session = this.sessions.get(player.getUniqueId());
             if (session == null) return;
             this.clickLimiterFeature.onClickWindow(event, player, session);
+            if (!event.isCancelled()) this.hiddenInventoryFeature.onClickWindow(player, session);
         } else if (packetType == PacketType.Play.Client.CLIENT_STATUS) {
             PacketSession session = this.sessions.get(event.getUser().getUUID());
             if (session == null) return;

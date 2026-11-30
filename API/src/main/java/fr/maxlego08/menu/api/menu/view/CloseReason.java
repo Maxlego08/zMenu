@@ -22,12 +22,17 @@ public enum CloseReason {
     /**
      * The player left the server with the menu open.
      */
-    QUIT;
+    QUIT,
+    /**
+     * The view was never shown: another plugin cancelled the opening, or building it failed. The player keeps what
+     * they had before, the previous menu included; the close actions do not run.
+     */
+    OPEN_FAILED;
 
     /**
      * @return true when the player leaves the menus: their history is dropped and their inventory given back
      */
     public boolean leavesTheMenus() {
-        return this != SWITCH;
+        return this != SWITCH && this != OPEN_FAILED;
     }
 }

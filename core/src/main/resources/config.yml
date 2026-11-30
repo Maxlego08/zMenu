@@ -445,18 +445,28 @@ packet-event-click-limiter-milliseconds: 150
 
 # --- Anti-dupe ------------------------------------------------------------------------------------
 
-# Automatically detect and prevent item duplication exploits.
+# Marks the items of the menus so a copy taken out of a menu is recognised and removed. The buttons zMenu writes in the
+# player inventory are always marked.
 enable-anti-dupe: true
 
-# Send a message to a Discord webhook when a dupe attempt is detected.
-enable-anti-dupe-discord-notification: false
+# Actions run when a player uses or moves an item that comes from a zMenu menu outside of it (zMenu removes the item
+# first). Any zMenu action works here: discord, console_command, message, broadcast...
+# Not run for a click on a button of the menu the player has open (only cancelled), nor when zMenu cleans up its own
+# items (a menu closing, a crash). Players with zmenu.antidupe.bypass are skipped.
+# Placeholders: %player%, %uuid%, %item_name%, %material%, %amount%, %source% (interact, interact_entity, place,
+# consume, drop, pickup, swap, click), %menu% (the menu the item comes from, when still known), %world%, %x%, %y%, %z%,
+# %count% (removals for this player since the last run).
+anti-dupe-actions: []
+#  - type: discord
+#    webhook: "https://discord.com/api/webhooks/<your discord webhook url>"
+#    message: "**%player%** used %amount% %item_name% from the menu %menu% (%source%). It has been removed."
+#  - type: console_command
+#    commands:
+#      - "say %player% used an item from a menu"
 
-# Discord webhook URL used for the anti-dupe notifications.
-anti-dupe-discord-webhook-url: "https://discord.com/api/webhooks/<your discord webhook url>"
-
-# Message sent to Discord when a dupe is detected.
-# Placeholders: %player%, %amount%, %itemname%
-anti-dupe-message: "**%player%** used %amount% %itemname% from zMenu. It has been removed!"
+# Seconds between two runs of anti-dupe-actions for the same player. The removals in between are added up and given to
+# one more run when the time is over, in %count%.
+anti-dupe-actions-cooldown: 10
 
 
 # --- Ghost GUI protection -------------------------------------------------------------------------

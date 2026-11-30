@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.api.storage;
 
-import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -27,10 +26,6 @@ public interface StorageManager extends Listener {
     }
 
     boolean isEnable();
-
-    void storeInventory(@NotNull UUID uuid,@NotNull InventoryPlayer inventoryPlayer);
-
-    void removeInventory(@NotNull UUID uuid);
 
     @NotNull
     Set<String> getVisitedWorlds(@NotNull UUID playerId);

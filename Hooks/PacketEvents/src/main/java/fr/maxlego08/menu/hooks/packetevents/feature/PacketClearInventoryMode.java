@@ -2,7 +2,6 @@ package fr.maxlego08.menu.hooks.packetevents.feature;
 
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
-import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
@@ -52,8 +51,7 @@ public final class PacketClearInventoryMode implements ClearInventoryMode {
     }
 
     @Override
-    public void restore(@NotNull Player player, @NotNull InventoriesPlayer inventories) {
+    public void reveal(@NotNull Player player) {
         this.feature.reveal(player);
-        inventories.clearInventorie(player.getUniqueId());
     }
 }

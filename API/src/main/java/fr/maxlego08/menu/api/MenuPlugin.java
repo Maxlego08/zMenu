@@ -19,7 +19,7 @@ import fr.maxlego08.menu.api.registry.AutoRegistration;
 import fr.maxlego08.menu.api.registry.RegistrationContext;
 import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
-import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
+import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
@@ -131,13 +131,10 @@ public interface MenuPlugin extends Plugin {
     List<String> parse(OfflinePlayer offlinePlayer, List<String> strings);
 
     /**
-     * Retrieves the manager responsible for player inventory related operations.
-     * This manager provides methods for managing player inventory state,
-     * such as saving, loading, and clearing inventories.
-     *
-     * @return The manager responsible for player inventory related operations.
+     * @return the service emptying the player inventory for {@code clear-inventory} menus and giving it back
+     * @since 1.2.0.0
      */
-    InventoriesPlayer getInventoriesPlayer();
+    ClearedInventoryService getClearedInventoryService();
 
     /**
      * Retrieves a map of global placeholders.

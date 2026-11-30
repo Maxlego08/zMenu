@@ -254,7 +254,7 @@ final class SlotAnimator {
 
         private volatile MenuTask timer;
         private final AtomicBoolean stopped = new AtomicBoolean();
-        private final ProtectedItemCache protectedItems = new ProtectedItemCache(SlotAnimator.this.view.plugin);
+        private final ProtectedItemCache protectedItems = new ProtectedItemCache(SlotAnimator.this.view);
 
         private final List<Action> endActions;
         
@@ -429,7 +429,7 @@ final class SlotAnimator {
                     ItemStack built = itemStack.build(this.view.getTargetPlayer(), step.useCache(), this.view.openPlaceholders);
                     ItemStack protectedItem = running != null
                             ? running.protectedItems.protect(itemStack, built)
-                            : this.view.plugin.getDupeManager().protectItem(built);
+                            : this.view.markItem(built.clone());
 
                     this.view.setAnimationSlotItem(slot, protectedItem);
                     if (running != null) running.recordDrawn(slot, protectedItem);

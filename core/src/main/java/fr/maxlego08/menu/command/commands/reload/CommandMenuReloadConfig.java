@@ -31,6 +31,7 @@ public class CommandMenuReloadConfig extends SubCommand<ZMenuPlugin> {
         PatternManager patternManager = this.plugin.getPatternManager();
         patternManager.loadActionsPatterns();
         patternManager.loadPatterns();
+        this.plugin.getDupeAlertService().load();
         this.plugin.getInventoryManager().getAnimationManager().loadAnimations();
 
         // Inventories are named when they are loaded, so they are loaded again when enable-inventory-paths changes

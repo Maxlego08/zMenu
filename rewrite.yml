@@ -193,6 +193,10 @@ recipeList:
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.option.ClearInventoryMode
       ignoreDefinition: false
   - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.players.inventory.InventoriesPlayer
+      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.saved.ClearedInventoryService
+      ignoreDefinition: false
+  - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: fr.maxlego08.menu.api.utils.EnumInventory
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.option.EnumInventory
       ignoreDefinition: false
@@ -507,6 +511,10 @@ recipeList:
   - org.openrewrite.java.ChangeMethodName:
       methodPattern: fr.maxlego08.menu.api.menu.type.ContainerMenu.Builder clearInvType(..)
       newMethodName: clearInventoryMode
+      matchOverrides: true
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: fr.maxlego08.menu.api.MenuPlugin getInventoriesPlayer()
+      newMethodName: getClearedInventoryService
       matchOverrides: true
   - org.openrewrite.java.ChangeMethodName:
       methodPattern: fr.maxlego08.menu.api.event.MenuOpenEvent getInventory()

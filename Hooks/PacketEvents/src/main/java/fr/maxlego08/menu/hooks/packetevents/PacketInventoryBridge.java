@@ -12,8 +12,11 @@ import fr.maxlego08.menu.hooks.packetevents.feature.ClickLimiterFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.HiddenInventoryFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.TitleAnimationFeature;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSessionStore;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The only inventory listener of the packetevents hook. Feeds the packet features from menu events.
@@ -51,6 +54,18 @@ public class PacketInventoryBridge implements MenuListener {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Animations over the player inventory of a menu that hides it: drawn with packets over the hidden slot, the real
+     * item stays on the server.
+     */
+    @Override
+    public boolean onAnimatePlayerSlot(@NotNull MenuView view, int slot, @Nullable ItemStack itemStack) {
+        Player player = view.getPlayer();
+        if (player == null || !PacketClearInventoryMode.isUsedBy(view)) return false;
+        this.hiddenInventoryFeature.update(player, slot, itemStack == null ? new ItemStack(Material.AIR) : itemStack);
+        return true;
     }
 
     @Override

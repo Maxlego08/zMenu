@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import fr.maxlego08.menu.api.event.MenuCloseEvent;
 import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
@@ -26,16 +27,23 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.OptionalInt;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public abstract class BaseMenuView extends ZUtils implements MenuView {
 
+    private static final AtomicInteger NEXT_MARKER = new AtomicInteger(ThreadLocalRandom.current().nextInt());
+
+    private final int marker = nextMarker();
     protected MenuPlugin plugin;
     protected final Map<Integer, PlacedItem> items = new HashMap<>();
     protected final Map<Integer, PlacedItem> playerInventoryItems = new HashMap<>();
@@ -57,6 +65,88 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
         return this.state.get();
     }
 
+    private static int nextMarker() {
+        int marker;
+        do {
+            marker = NEXT_MARKER.getAndIncrement();
+        } while (marker == 0 || marker == DupeManager.NO_OWNER);
+        return marker;
+    }
+
+    /**
+     * @return the token this view marks its items with, see {@link DupeManager#protectItem(ItemStack, int)}
+     */
+    public int getMarker() {
+        return this.marker;
+    }
+
+    /**
+     * Marks an item as shown by this view.
+     *
+     * @param itemStack the item, changed in place
+     * @return the same item
+     */
+    public @NotNull ItemStack markItem(@NotNull ItemStack itemStack) {
+        return this.plugin.getDupeManager().protectItem(itemStack, this.marker);
+    }
+
+    /**
+     * @return true when the item was marked by this view
+     */
+    public boolean isOwnItem(@Nullable ItemStack itemStack) {
+        if (itemStack == null || this.plugin == null) return false;
+        OptionalInt owner = this.plugin.getDupeManager().getOwner(itemStack);
+        return owner.isPresent() && owner.getAsInt() == this.marker;
+    }
+
+    /**
+     * Writes again every button this view shows in the player inventory, through the same listeners as when it was
+     * placed: a mode that only hides the slots shows them again after hiding the inventory.
+     */
+    public void showPlayerInventoryItemsAgain() {
+        for (Map.Entry<Integer, PlacedItem> entry : new HashMap<>(this.playerInventoryItems).entrySet()) {
+            ItemStack displayItem = entry.getValue().getDisplayItem();
+            if (displayItem != null) this.updateItem(true, entry.getKey(), displayItem, true);
+        }
+    }
+
+    /**
+     * Removes every item this view placed in the player inventory, its cursor included. Items of other views and real
+     * items are left alone, so it can run while the next menu is already showing its own buttons.
+     */
+    public void removePlayerInventoryItems() {
+        Player target = this.player;
+        if (target == null || this.plugin == null) return;
+        PlayerInventory playerInventory = target.getInventory();
+        for (int slot = 0; slot < playerInventory.getSize(); slot++) {
+            if (this.isOwnItem(playerInventory.getItem(slot))) playerInventory.setItem(slot, null);
+        }
+        if (this.isOwnItem(target.getItemOnCursor())) target.setItemOnCursor(null);
+    }
+
+    /**
+     * @return true when the item belongs to the player: not empty and not marked by any menu
+     */
+    protected boolean isRealItem(@Nullable ItemStack itemStack) {
+        return itemStack != null && !itemStack.isEmpty() && !this.plugin.getDupeManager().isDupeItem(itemStack);
+    }
+
+    /**
+     * Writes a menu item in a slot of the player inventory. A real item in the slot is set aside first, with
+     * {@link fr.maxlego08.menu.api.menu.saved.ClearedInventoryService#stash}, and given back when the player leaves the
+     * menu: a button never replaces a player's item.
+     *
+     * @param itemStack the item to show, already marked by this view
+     */
+    protected void writePlayerSlot(int slot, @NotNull ItemStack itemStack) {
+        PlayerInventory playerInventory = this.player.getInventory();
+        ItemStack current = playerInventory.getItem(slot);
+        if (this.isRealItem(current)) {
+            this.plugin.getClearedInventoryService().stash(this.player, slot, current);
+        }
+        playerInventory.setItem(slot, itemStack);
+    }
+
     /**
      * Marks the view as shown to the player.
      */
@@ -75,6 +165,7 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
             }
             new MenuCloseEvent(this, reason).call();
         }
+        this.removePlayerInventoryItems();
         this.onClosed(reason);
         return true;
     }
@@ -156,8 +247,8 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
 
         ItemStack displayStack = itemStack.clone();
 
-        if (Configuration.enableAntiDupe && enableAntiDupe) {
-            displayStack = this.plugin.getDupeManager().protectItem(displayStack);
+        if (inPlayerInventory || (Configuration.enableAntiDupe && enableAntiDupe)) {
+            displayStack = this.markItem(displayStack);
         }
 
         PlacedItem button = new PlacedItem(itemStack, slot, inPlayerInventory, this);
@@ -172,7 +263,7 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
         if (inPlayerInventory) {
 
             this.playerInventoryItems.put(slot, button);
-            if (!needCancel) this.player.getInventory().setItem(slot, displayStack);
+            if (!needCancel) this.writePlayerSlot(slot, displayStack);
         } else {
 
             this.items.put(slot, button);
@@ -195,8 +286,8 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
 
         ItemStack displayStack = itemStack.clone();
 
-        if (Configuration.enableAntiDupe && enableAntiDupe) {
-            displayStack = this.plugin.getDupeManager().protectItem(displayStack);
+        if (inPlayerInventory || (Configuration.enableAntiDupe && enableAntiDupe)) {
+            displayStack = this.markItem(displayStack);
         }
 
         button.setDisplayItem(itemStack);
@@ -211,7 +302,7 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
         if (needCancel) return;
 
         if (inPlayerInventory) {
-            this.player.getInventory().setItem(slot, displayStack);
+            this.writePlayerSlot(slot, displayStack);
         } else {
             this.inventory.setItem(slot, displayStack);
         }

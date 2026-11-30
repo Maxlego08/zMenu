@@ -333,7 +333,7 @@ changes types and imports only: method names stay as they are (for example `getI
 | package `api.inventory.bedrock` | `api.bedrock.inventory` |
 | package `api.pagination` | `api.menu.pagination` |
 | package `api.pattern` | `api.menu.pattern` |
-| package `api.players.inventory` | `api.menu.saved` |
+| package `api.players.inventory` | `api.menu.saved` (`InventoriesPlayer` and `InventoryPlayer` are then replaced by `ClearedInventoryService`, see below) |
 | package `api.utils.cuboid` | `api.menu.region` |
 | package `api.button.buttons` | `api.button.type` |
 | package `api.button.dialogs` | `api.dialog.button` |
@@ -963,12 +963,53 @@ menuService.getRegistries().writable(Registries.CLEAR_INVENTORY_MODE).register(p
 | Before | After |
 |---|---|
 | `ClearInvType.DEFAULT`, `ClearInvType.PACKET_EVENT` | `ClearInventoryMode.DEFAULT`; the packet mode is the hook's, compare with `storesInventory()` or the key |
-| `ClearInvType#setOnInventoryClose`, `setOnButtonClear`, `setRemoveItem` (changing the shared constant) | implement `restore`, `clearButtonSlot`, `hideSlot` in your own mode |
+| `ClearInvType#setOnInventoryClose`, `setOnButtonClear`, `setRemoveItem` (changing the shared constant) | implement `reveal`, `clearButtonSlot`, `hideSlot` in your own mode |
 | `getRequiredPlugin()`, `hasRequiredPlugin()` | register the mode only when its plugin is there |
 | `ContainerMenu#getClearInvType()`, `MenuView#getClearInvType()` | `getClearInventoryMode()` |
 | `ContainerMenu.Builder#clearInvType(ClearInvType)` | `clearInventoryMode(ClearInventoryMode)` |
-| `InventoriesPlayer#storeInventoryTemporary(Player)`, `storeInventoryTemporaryOrClear(Player)` | the same with the `ClearInventoryMode` that empties the slots |
-| `InventoryPlayer#clearInventory(Player)` | `clearInventory(Player, ClearInventoryMode)` |
+
+A mode only decides how the slots look: taking the items out, keeping them and giving them back is done by zMenu, the
+same way for every mode. `ClearInventoryMode#restore(Player, InventoriesPlayer)` is replaced by `reveal(Player)`,
+called after zMenu gave the inventory back; a mode no longer touches the saved inventory. `ClearInventoryMode.DEFAULT`
+empties nothing itself any more (`hideSlot` and `clearButtonSlot` do nothing): zMenu takes the items out.
+
+`CloseReason.OPEN_FAILED` is new: a view that was never shown (another plugin cancelled the opening, building it
+failed) is closed with it, without its close actions; `leavesTheMenus()` is false for it. A `switch` over
+`CloseReason` needs the new case.
+
+### `InventoriesPlayer` → `ClearedInventoryService`
+
+`InventoriesPlayer` and `InventoryPlayer` are removed. The emptied inventory is no longer kept in memory and in the
+`saved_inventories` table: it is written in the player's own persistent data, in the same tick the inventory is
+emptied, so the server saves both together and a crash can never keep one without the other. `ClearedInventoryService`
+(`api.menu.saved`, `MenuPlugin#getClearedInventoryService()`, also a Bukkit service) has the whole lifecycle:
+
+| Before | After |
+|---|---|
+| `MenuPlugin#getInventoriesPlayer()`, the `InventoriesPlayer` Bukkit service | `getClearedInventoryService()`, the `ClearedInventoryService` Bukkit service |
+| `storeInventory(Player)`, `storeInventoryTemporary(Player, mode)`, `storeInventoryTemporaryOrClear(Player, mode)` | `enter(Player, ClearInventoryMode)` (does nothing when already emptied by that mode, gives back first when emptied by another) |
+| `giveInventory(Player)`, `forceGiveInventory(Player)` | `leave(Player, LeaveReason)`: puts the items back in their slots, adds what the player got meanwhile, keeps what does not fit as pending items given back later |
+| `hasSavedInventory(UUID)`, `getPlayerInventory(UUID)`, `getInventory(UUID)` | `state(Player)`: a read-only `ClearedInventory` (mode, stored, slots, server, time) |
+| an addon writing over a player item from a menu | `stash(Player, slot, ItemStack)` first: the item is given back in that slot (or where there is room) with the inventory, in menus without `clear-inventory` too |
+| `clearInventorie(UUID)` | removed: forgetting a saved inventory loses the items; `leave` gives them back |
+| `loadInventories()`, `restoreAllInventories()` | removed: the data travels with the player; `leaveAll(LeaveReason.SHUTDOWN)` runs on disable |
+| `InventoryPlayer` (`setItems`, `toInventoryString`, `isPermanent`…) | removed |
+| `StorageManager#storeInventory(UUID, InventoryPlayer)`, `#removeInventory(UUID)` | removed; zMenu only reads the rows zMenu 1.1 left in `saved_inventories`, gives them back when the player joins and deletes them |
+
+
+Anti-dupe alerts are zMenu actions now (`anti-dupe-actions` in `config.yml`):
+
+| Before | After |
+|---|---|
+| `api.item.dupe.DupeItem` (unused) | removed; listen to `MenuItemRemovedEvent` (`api.event`): player, a copy of the item, `RemovalSource`, location, menu key; cancelling it skips `anti-dupe-actions` |
+| `Configuration.enableAntiDupeDiscordNotification`, `antiDupeDiscordWebhookUrl`, `antiDupeMessage` | removed; the keys are still read from `config.yml` while `anti-dupe-actions` is empty; `Configuration.antiDupeActionsCooldown` is new |
+| a `switch` over `MenuTrigger` | add `ANTI_DUPE` (actions run by `anti-dupe-actions`) |
+
+Menu items are marked with the view that shows them: `DupeManager#protectItem(ItemStack, int owner)` and
+`DupeManager#getOwner(ItemStack)` are new, and `DupeManager.NO_OWNER` is the owner `protectItem(ItemStack)` writes. A
+`DupeManager` implemented outside zMenu must add both methods. Items zMenu writes in the player inventory are always
+marked, whatever `enable-anti-dupe` says, and `isDupeItem` is true for them: an addon telling the player's own items
+from menu items with `isDupeItem` keeps working.
 
 ## Menu events and `MenuListener`
 
@@ -988,6 +1029,10 @@ view closes, with the `CloseReason` (`CLOSED`, `SWITCH`, `DEATH`, `QUIT`).
 | `onInventoryClose(Player, MenuView)` (only when leaving the menus) | `onClose(MenuView, CloseReason)`, on every close; `reason.leavesTheMenus()` for the old behaviour |
 | `onButtonClick(Player, PlacedItem)` | `onButtonClick(MenuView, PlacedItem)` |
 | `onInventorySwitch(Player, MenuView, MenuView)` | `onSwitch(MenuView from, MenuView to)` |
+
+New: `onAnimatePlayerSlot(MenuView, int slot, ItemStack)` is called when a slot animation draws in a player inventory
+slot; return true when you showed it yourself (a mode that only hides the inventory, like `zmenu:packet_event`), and
+zMenu leaves the real item in the slot.
 
 ## Storage and variables
 

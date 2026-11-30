@@ -3,7 +3,6 @@ package fr.maxlego08.menu.runtime;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
-import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.registry.Registries;
 import net.kyori.adventure.key.Key;
@@ -44,8 +43,7 @@ public class MenuClearInventoryModeTest extends MenuRuntimeTestBase {
 
     @Test
     public void aRegisteredModeEmptiesAndRestoresTheInventory() throws IOException {
-        RecordingMode mode = new RecordingMode();
-        this.manager.getRegistries().writable(Registries.CLEAR_INVENTORY_MODE).register("test", mode);
+        RecordingMode mode = this.recordingMode();
 
         Menu menu = this.load("mode_custom", "size: 9\nname: \"Custom\"\nclear-inventory: true\nclear-inventory-type: zmenu:recording\n");
         assertSame(mode, ((ContainerMenu) menu).getClearInventoryMode());
@@ -60,6 +58,38 @@ public class MenuClearInventoryModeTest extends MenuRuntimeTestBase {
         this.leave(player);
 
         assertEquals(1, mode.restored);
+    }
+
+    /**
+     * A mode that only hides the slots must hide them once, before the menu shows its player inventory buttons: hiding
+     * them again when the menu is shown covered the buttons (seen with PACKET_EVENT: buttons only visible after a click).
+     */
+    @Test
+    public void aModeThatOnlyHidesHidesEachSlotOnceWhenTheMenuOpens() throws IOException {
+        RecordingMode registered = this.recordingMode();
+
+        Menu menu = this.load("mode_once", "size: 9\nname: \"Once\"\nclear-inventory: true\nclear-inventory-type: zmenu:recording\n");
+        PlayerMock player = this.player();
+        this.open(player, menu);
+
+        assertEquals(1, registered.hidden.stream().filter(slot -> slot == 0).count(), registered.hidden.toString());
+        assertEquals(37, registered.hidden.size(), "36 storage slots and the off-hand, once each");
+
+        this.leave(player);
+    }
+
+    /**
+     * @return the recording mode, registered once per test class, emptied of what it recorded
+     */
+    private RecordingMode recordingMode() {
+        RecordingMode mode = new RecordingMode();
+        if (!this.manager.getRegistries().registry(Registries.CLEAR_INVENTORY_MODE).contains(mode.key())) {
+            this.manager.getRegistries().writable(Registries.CLEAR_INVENTORY_MODE).register("test", mode);
+        }
+        RecordingMode registered = (RecordingMode) this.manager.getRegistries().registry(Registries.CLEAR_INVENTORY_MODE).get(mode.key()).orElseThrow();
+        registered.hidden.clear();
+        registered.restored = 0;
+        return registered;
     }
 
     private static final class RecordingMode implements ClearInventoryMode {
@@ -87,9 +117,8 @@ public class MenuClearInventoryModeTest extends MenuRuntimeTestBase {
         }
 
         @Override
-        public void restore(@NotNull Player player, @NotNull InventoriesPlayer inventories) {
+        public void reveal(@NotNull Player player) {
             this.restored++;
-            inventories.clearInventorie(player.getUniqueId());
         }
     }
 }

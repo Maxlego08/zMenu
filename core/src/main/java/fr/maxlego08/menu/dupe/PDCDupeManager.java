@@ -6,10 +6,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NonNull;
+
+import java.util.OptionalInt;
 
 public class PDCDupeManager implements DupeManager {
 
@@ -21,6 +22,11 @@ public class PDCDupeManager implements DupeManager {
 
     @Override
     public @NonNull ItemStack protectItem(@NonNull ItemStack itemStack) {
+        return this.protectItem(itemStack, NO_OWNER);
+    }
+
+    @Override
+    public @NonNull ItemStack protectItem(@NonNull ItemStack itemStack, int owner) {
 
         try {
 
@@ -33,8 +39,7 @@ public class PDCDupeManager implements DupeManager {
                 itemMeta = Bukkit.getItemFactory().getItemMeta(itemStack.getType());
             }
             if (itemMeta == null) return itemStack;
-            PersistentDataContainer persistentDataContainer = itemMeta.getPersistentDataContainer();
-            persistentDataContainer.set(this.namespacedKey, PersistentDataType.INTEGER, 1);
+            itemMeta.getPersistentDataContainer().set(this.namespacedKey, PersistentDataType.INTEGER, owner);
             itemStack.setItemMeta(itemMeta);
             return itemStack;
         } catch (Exception exception) {
@@ -46,14 +51,23 @@ public class PDCDupeManager implements DupeManager {
 
     @Override
     public boolean isDupeItem(@NonNull ItemStack itemStack) {
-        if (itemStack.getType().isAir()) {
-            return false;
+        return this.readMarker(itemStack) != null;
+    }
+
+    @Override
+    public @NonNull OptionalInt getOwner(@NonNull ItemStack itemStack) {
+        Integer marker = this.readMarker(itemStack);
+        return marker == null || marker == NO_OWNER ? OptionalInt.empty() : OptionalInt.of(marker);
+    }
+
+    private Integer readMarker(ItemStack itemStack) {
+        if (itemStack.getType().isAir() || !itemStack.hasItemMeta()) {
+            return null;
         }
 
         ItemMeta itemMeta = itemStack.getItemMeta();
-        if (itemMeta == null) return false;
+        if (itemMeta == null) return null;
 
-        PersistentDataContainer persistentDataContainer = itemMeta.getPersistentDataContainer();
-        return persistentDataContainer.has(this.namespacedKey, PersistentDataType.INTEGER);
+        return itemMeta.getPersistentDataContainer().get(this.namespacedKey, PersistentDataType.INTEGER);
     }
 }

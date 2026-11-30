@@ -48,6 +48,10 @@ public enum MenuTrigger {
      */
     ANVIL_TEXT,
     /**
+     * A menu item used outside its menu was removed ({@code anti-dupe-actions}).
+     */
+    ANTI_DUPE,
+    /**
      * Anything else, such as an addon running actions.
      */
     OTHER

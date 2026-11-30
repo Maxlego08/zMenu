@@ -1,25 +1,43 @@
 package fr.maxlego08.menu.view;
 
+import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.event.MenuOpenedEvent;
+import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
+import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
+import fr.maxlego08.menu.api.menu.saved.LeaveReason;
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
+import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.registry.CoreRegistries;
+import fr.maxlego08.menu.session.ZMenuSession;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
  * Opens the view of a chest-like menu, once the open event has been handled: creates the view from its
  * {@link ViewFactory}, builds it, shows it on the player's thread and tells the {@link MenuListener}s.
+ *
+ * <p>The player inventory is emptied (for {@code clear-inventory}) while the view is built, before its buttons are
+ * written in it, and once more when it is shown, which does nothing unless the inventory was given back meanwhile (the
+ * previous menu closed while an asynchronous one was being built). When the view is then not shown (another plugin cancelled the opening, building it failed, the player
+ * left), the view is closed with {@link CloseReason#OPEN_FAILED} and the player gets back what they had: the menu they
+ * still see, or their inventory when they see none.</p>
  */
 public final class MenuOpener {
 
@@ -27,6 +45,12 @@ public final class MenuOpener {
 
     public MenuOpener(@NotNull ZMenuPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    /**
+     * What the player's session showed before the opening, to put back when it fails.
+     */
+    private record SessionBefore(@Nullable Menu menu, @Nullable MenuView view, int page, int maxPage, @NotNull MenuHistory history) {
     }
 
     /**
@@ -42,17 +66,30 @@ public final class MenuOpener {
 
         ContainerMenuView view = CoreRegistries.viewFactory(this.plugin, menu).create().get();
         List<MenuListener> listeners = this.plugin.getInventoryManager().getInventoryListeners();
+        ZMenuSession session = ((ZInventoryManager) this.plugin.getInventoryManager()).session(player);
+        SessionBefore before = new SessionBefore(session.currentMenu().orElse(null), session.currentView().orElse(null), session.page(), session.maxPage(), session.history());
+        Runnable failed = () -> this.openFailed(player, view, before);
         try {
             listeners.forEach(listener -> listener.onPreOpen(view, request));
 
             Runnable show = () -> {
+                if (view.isClosed() || !player.isOnline()) {
+                    failed.run();
+                    return;
+                }
                 view.postOpen(this.plugin, request);
                 player.openInventory(view.getInventory());
+                if (!isShowing(player, view)) {
+                    failed.run();
+                    return;
+                }
+                if (menu.clearInventory()) this.emptyAgainIfGivenBack(player, view, menu);
                 view.onPostOpen(this.plugin, request);
                 listeners.forEach(listener -> listener.onOpened(view));
                 new MenuOpenedEvent(view).call();
             };
             view.whenRendered(show);
+            view.whenFailed(failed);
 
             InventoryResult result = view.preOpenInventory(this.plugin, request);
             return switch (result) {
@@ -63,15 +100,66 @@ public final class MenuOpener {
                 case SUCCESS_ASYNC -> OpenResult.OPENING;
                 case PERMISSION -> OpenResult.DENIED;
                 case ERROR -> {
+                    failed.run();
                     MessageUtils.message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", menu.key().asString());
                     yield OpenResult.FAILED;
                 }
-                default -> OpenResult.FAILED;
+                default -> {
+                    failed.run();
+                    yield OpenResult.FAILED;
+                }
             };
-        } catch (InventoryOpenException exception) {
+        } catch (InventoryOpenException | RuntimeException exception) {
+            failed.run();
             MessageUtils.message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", menu.key().asString());
             Logger.error(exception);
             return OpenResult.FAILED;
         }
+    }
+
+    /**
+     * Empties the inventory again when it was given back while the view was built (the previous menu closed during an
+     * asynchronous build). Nothing happens when it is still emptied by the view's mode: emptying again would hide the
+     * player inventory buttons the view just showed, in a mode that only hides the slots. When it does empty it, those
+     * buttons are shown again over the hidden slots.
+     */
+    private void emptyAgainIfGivenBack(Player player, ContainerMenuView view, ContainerMenu menu) {
+        ClearedInventoryService clearedInventories = this.plugin.getClearedInventoryService();
+        ClearInventoryMode mode = menu.getClearInventoryMode();
+        boolean emptied = clearedInventories.state(player).map(state -> state.mode().equals(mode.key())).orElse(false);
+        if (emptied) return;
+        clearedInventories.enter(player, mode);
+        if (!mode.storesInventory()) view.showPlayerInventoryItemsAgain();
+    }
+
+    private static boolean isShowing(Player player, MenuView view) {
+        Inventory top = player.getOpenInventory().getTopInventory();
+        return top != null && top.getHolder() == view;
+    }
+
+    /**
+     * Undoes an opening that did not show its view. The view's buttons go with it, the session shows what it showed
+     * before, and the player inventory matches the menu the player still sees: emptied again for a
+     * {@code clear-inventory} menu, given back otherwise.
+     */
+    private void openFailed(Player player, ContainerMenuView view, SessionBefore before) {
+        view.close(CloseReason.OPEN_FAILED);
+
+        ZMenuSession session = ((ZInventoryManager) this.plugin.getInventoryManager()).session(player);
+        if (session.currentView().orElse(null) == view) {
+            if (before.menu() != null) session.opened(before.menu(), before.view(), before.page(), before.maxPage(), before.history());
+            else session.clear();
+        }
+        if (!player.isOnline()) return;
+
+        ClearedInventoryService clearedInventories = this.plugin.getClearedInventoryService();
+        Inventory top = player.getOpenInventory().getTopInventory();
+        InventoryHolder holder = top == null ? null : top.getHolder();
+        if (holder instanceof MenuView shown && !shown.isClosed() && shown.getMenuInventory() instanceof ContainerMenu shownMenu && shownMenu.clearInventory()) {
+            clearedInventories.enter(player, shownMenu.getClearInventoryMode());
+        } else {
+            clearedInventories.leave(player, LeaveReason.OPEN_FAILED);
+        }
+        if (holder instanceof BaseMenuView shown && !shown.isClosed()) shown.showPlayerInventoryItemsAgain();
     }
 }

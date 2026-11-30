@@ -5,7 +5,6 @@ import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
@@ -407,7 +406,9 @@ public class ZStorageManager implements StorageManager {
                 event.getMenu().getFileName(), event.getPage(), previousInventories));
     }
 
-    @Override
+    /**
+     * Deletes the inventory zMenu 1.1 saved for a player, once it is given back.
+     */
     public void removeInventory(@NonNull UUID uuid) {
         if (!this.isEnable()) return;
 
@@ -449,10 +450,12 @@ public class ZStorageManager implements StorageManager {
         this.logFailure(this.provider.animations().clear(playerId, animationKey), "forget the played animations of " + playerId);
     }
 
-    @Override
-    public void storeInventory(@NonNull UUID uuid, @NonNull InventoryPlayer inventoryPlayer) {
+    /**
+     * Replaces the inventory zMenu 1.1 saved for a player, with the entries that could not be given back.
+     */
+    public void saveLegacyInventory(@NonNull UUID uuid, @NonNull String encoded) {
         if (!this.isEnable()) return;
 
-        this.logFailure(this.provider.savedInventories().save(uuid, inventoryPlayer.toInventoryString()), "store the saved inventory of " + uuid);
+        this.logFailure(this.provider.savedInventories().save(uuid, encoded), "store the saved inventory of " + uuid);
     }
 }

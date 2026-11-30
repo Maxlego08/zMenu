@@ -1,11 +1,9 @@
 package fr.maxlego08.menu;
-
 import dev.faststats.bukkit.BukkitContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
 import fr.maxlego08.menu.api.annotation.AutoFontImage;
 import fr.maxlego08.menu.api.annotation.AutoHook;
-import fr.maxlego08.menu.meta.ApplySpigotAttribute;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.command.CommandManager;
@@ -14,19 +12,18 @@ import fr.maxlego08.menu.api.configuration.Feature;
 import fr.maxlego08.menu.api.configuration.dialog.ConfigDialogBuilder;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
-import fr.maxlego08.menu.api.item.dupe.DupeManager;
-import fr.maxlego08.menu.api.item.enchantment.Enchantments;
-import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.item.ItemStackService;
 import fr.maxlego08.menu.api.item.attribute.AttributApplier;
 import fr.maxlego08.menu.api.item.component.ItemComponentService;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
+import fr.maxlego08.menu.api.item.enchantment.Enchantments;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
-import fr.maxlego08.menu.common.placeholder.Placeholder;
-import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
+import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
+import fr.maxlego08.menu.api.menu.saved.LeaveReason;
+import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.registry.AutoRegistration;
 import fr.maxlego08.menu.api.registry.RegistrationContext;
 import fr.maxlego08.menu.api.registry.Registries;
@@ -35,10 +32,9 @@ import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.TextService;
+import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.text.toast.ToastHelper;
-import fr.maxlego08.menu.common.utils.version.VersionFilter;
-import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.api.version.ClientVersionProvider;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
@@ -47,38 +43,42 @@ import fr.maxlego08.menu.command.commands.CommandMenu;
 import fr.maxlego08.menu.common.hook.HookContext;
 import fr.maxlego08.menu.common.hook.HookPhase;
 import fr.maxlego08.menu.common.hook.PluginHook;
+import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.maxlego08.menu.common.scheduler.PaperMenuScheduler;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
+import fr.maxlego08.menu.common.utils.version.VersionFilter;
 import fr.maxlego08.menu.config.ConfigManager;
+import fr.maxlego08.menu.dialog.ZDialogManager;
+import fr.maxlego08.menu.dialog.canvas.ZCanvasManager;
+import fr.maxlego08.menu.dupe.DupeAlertService;
 import fr.maxlego08.menu.dupe.DupeListener;
 import fr.maxlego08.menu.dupe.PDCDupeManager;
 import fr.maxlego08.menu.enchantment.ZEnchantments;
 import fr.maxlego08.menu.font.EmptyFont;
-import fr.maxlego08.menu.meta.ComponentMeta;
-import fr.maxlego08.menu.dialog.ZDialogManager;
-import fr.maxlego08.menu.dialog.canvas.ZCanvasManager;
-import fr.maxlego08.menu.version.PaperProtocolClientVersionProvider;
-import fr.maxlego08.menu.text.PaperTextService;
 import fr.maxlego08.menu.inventory.InventoryHotReload;
-import fr.maxlego08.menu.registry.CoreRegistries;
-import fr.maxlego08.menu.view.MenuOpener;
-import fr.maxlego08.menu.view.ViewFactory;
-import fr.maxlego08.menu.view.MenuViewListener;
-import fr.maxlego08.menu.view.ContainerMenuView;
 import fr.maxlego08.menu.itemstack.ZItemStackService;
 import fr.maxlego08.menu.listener.ItemUpdaterListener;
+import fr.maxlego08.menu.meta.ApplySpigotAttribute;
+import fr.maxlego08.menu.meta.ComponentMeta;
 import fr.maxlego08.menu.pattern.ZPatternManager;
 import fr.maxlego08.menu.placeholder.ItemPlaceholders;
 import fr.maxlego08.menu.placeholder.MenuPlaceholders;
 import fr.maxlego08.menu.players.DataManager;
 import fr.maxlego08.menu.players.ZDataManager;
-import fr.maxlego08.menu.players.inventory.ZInventoriesPlayer;
+import fr.maxlego08.menu.players.inventory.ZClearedInventoryService;
+import fr.maxlego08.menu.registry.AutoRegistrar;
+import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.registry.DefaultMaterialTags;
 import fr.maxlego08.menu.registry.ZRuleLoaderRegistry;
 import fr.maxlego08.menu.save.MessageLoader;
 import fr.maxlego08.menu.sound.ZSoundService;
 import fr.maxlego08.menu.storage.ZStorageManager;
+import fr.maxlego08.menu.text.PaperTextService;
 import fr.maxlego08.menu.variables.ZVariableService;
+import fr.maxlego08.menu.version.PaperProtocolClientVersionProvider;
+import fr.maxlego08.menu.view.MenuOpener;
+import fr.maxlego08.menu.view.MenuViewListener;
+import fr.maxlego08.menu.view.ViewFactory;
 import fr.maxlego08.menu.website.ZWebsiteManager;
 import fr.maxlego08.menu.zcore.ComponentItemStackPlatformHelper;
 import fr.maxlego08.menu.zcore.ZPlugin;
@@ -96,7 +96,6 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
@@ -145,7 +144,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private final CommandManager commandManager;
     private final MessageLoader messageLoader;
     private final DataManager dataManager;
-    private final InventoriesPlayer inventoriesPlayer;
+    private final ZClearedInventoryService clearedInventoryService;
+    private final DupeAlertService dupeAlertService;
     private final PatternManager patternManager;
     private final Enchantments enchantments;
     private final Set<Feature> enabledFeatures = EnumSet.noneOf(Feature.class);
@@ -195,7 +195,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.commandManager = new ZCommandManager(this);
         this.messageLoader = new MessageLoader(this);
         this.dataManager = new ZDataManager(this);
-        this.inventoriesPlayer = new ZInventoriesPlayer(this);
+        this.clearedInventoryService = new ZClearedInventoryService(this);
+        this.dupeAlertService = new DupeAlertService(this);
         this.patternManager = new ZPatternManager(this);
         this.enchantments = new ZEnchantments();
         this.componentsManager = new ZComponentsManager(this.inventoryManager.getRegistries());
@@ -298,7 +299,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         servicesManager.register(ButtonService.class, this.buttonManager, this, ServicePriority.Highest);
         servicesManager.register(CommandManager.class, this.commandManager, this, ServicePriority.Highest);
         servicesManager.register(WebsiteManager.class, this.websiteManager, this, ServicePriority.Highest);
-        servicesManager.register(InventoriesPlayer.class, this.inventoriesPlayer, this, ServicePriority.Highest);
+        servicesManager.register(ClearedInventoryService.class, this.clearedInventoryService, this, ServicePriority.Highest);
         servicesManager.register(PatternManager.class, this.patternManager, this, ServicePriority.Highest);
         servicesManager.register(DupeManager.class, this.dupeManager, this, ServicePriority.Highest);
         servicesManager.register(Enchantments.class, this.enchantments, this, ServicePriority.Highest);
@@ -350,7 +351,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         /* Add Listener */
         this.safeHook("auto listeners", this::registerAutoListeners);
         this.addListener(this.menuViewListener);
-        this.addListener(this.inventoriesPlayer);
+        this.addListener(this.clearedInventoryService);
         if (this.isFeatureEnabled(Feature.CUSTOM_ITEMS)) this.addListener(new ItemUpdaterListener(this.itemManager));
         this.addListener(this.inventoryManager);
 
@@ -359,9 +360,9 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.applyFontImages();
 
         this.inventoryManager.load();
+        this.safeHook("anti-dupe actions", this.dupeAlertService::load);
         this.commandManager.loadCommands();
         this.messageLoader.load();
-        this.inventoriesPlayer.loadInventories();
         this.dataManager.loadPlayers();
         this.itemManager.loadAll();
 
@@ -403,9 +404,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         Bukkit.getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
 
-        if (Configuration.enableAntiDupe) {
-            this.addListener(new DupeListener(this.dupeManager));
-        }
+        this.addListener(new DupeListener(this.dupeManager, this.dupeAlertService));
 
         if (!this.isActive(Plugins.ZMENUPLUS)) {
             Logger.info("");
@@ -575,8 +574,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.preDisable();
 
+        this.safeDisable("player inventories", () -> this.clearedInventoryService.leaveAll(LeaveReason.SHUTDOWN));
         if (this.menuViewListener != null) this.safeDisable("inventories", this.menuViewListener::close);
-        this.safeDisable("player inventories", this.inventoriesPlayer::restoreAllInventories);
 
         if (this.inventoryHotReload != null) this.inventoryHotReload.stop();
 
@@ -798,8 +797,15 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     @Override
-    public InventoriesPlayer getInventoriesPlayer() {
-        return this.inventoriesPlayer;
+    public ClearedInventoryService getClearedInventoryService() {
+        return this.clearedInventoryService;
+    }
+
+    /**
+     * @return the service running {@code anti-dupe-actions}
+     */
+    public DupeAlertService getDupeAlertService() {
+        return this.dupeAlertService;
     }
 
     @Override

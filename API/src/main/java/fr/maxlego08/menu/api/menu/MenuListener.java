@@ -4,7 +4,9 @@ import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Follows the views of chest-like menus, registered with {@link MenuService#registerInventoryListener(MenuListener)}.
@@ -33,6 +35,20 @@ public interface MenuListener {
      * @return true if the listener showed the item itself and the inventory must not be written
      */
     default boolean onUpdateItem(@NotNull MenuView view, @NotNull PlacedItem item) {
+        return false;
+    }
+
+    /**
+     * Called when a slot animation (open, close or idle animation) draws in a slot of the player inventory, before it
+     * is written to the inventory.
+     *
+     * @param slot      the slot of the player inventory (0-8 the hotbar, 9-35 the rest)
+     * @param itemStack what the animation draws, null to empty the slot
+     * @return true if the listener showed it itself and the inventory must not be written (a mode that only hides the
+     * inventory: the real item stays in the slot)
+     * @since 1.2.0.0
+     */
+    default boolean onAnimatePlayerSlot(@NotNull MenuView view, int slot, @Nullable ItemStack itemStack) {
         return false;
     }
 

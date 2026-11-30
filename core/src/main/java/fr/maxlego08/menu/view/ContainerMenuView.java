@@ -3,12 +3,14 @@ package fr.maxlego08.menu.view;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.ZInventoryManager;
+import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.slot.*;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
@@ -58,6 +60,13 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     private int maxPage = 1;
     volatile RenderPlan renderPlan;
     private volatile Runnable whenRendered;
+    private volatile Runnable whenFailed;
+    /**
+     * What animations drew in the player inventory through a listener (a mode that only hides it), by player slot: the
+     * real inventory does not hold it, the animations read it from here. Null when an animation emptied the slot. Only
+     * used on the player's thread, like the animations.
+     */
+    private final Map<Integer, ItemStack> drawnByListeners = new HashMap<>();
 
     List<Button> updatedButtons = Collections.emptyList();
 
@@ -68,6 +77,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         int page = request.page();
         if (!(request.menu() instanceof ContainerMenu containerMenu)) return InventoryResult.ERROR;
         this.inventory = containerMenu;
+        if (main instanceof ZMenuPlugin zMenuPlugin) zMenuPlugin.getDupeAlertService().rememberMenu(this.getMarker(), containerMenu.key());
         this.perfDebug = PerformanceDebug.create("inventory:" + this.inventory.getFileName());
 
         this.perfDebug.start("openInventory.permissionCheck");
@@ -129,6 +139,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
             } catch (RuntimeException exception) {
                 this.renderPlan = null;
                 Logger.error(exception);
+                this.failOpening(player);
                 return;
             }
             scheduler.runAtEntity(player, w2 -> this.applyRenderPlan(plan));
@@ -141,6 +152,19 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
      */
     void whenRendered(@NotNull Runnable whenRendered) {
         this.whenRendered = whenRendered;
+    }
+
+    /**
+     * Sets what undoes the opening when an asynchronous opening ends without showing the view, run on the player's
+     * thread.
+     */
+    void whenFailed(@NotNull Runnable whenFailed) {
+        this.whenFailed = whenFailed;
+    }
+
+    private void failOpening(Player player) {
+        Runnable failed = this.whenFailed;
+        if (failed != null) this.plugin.getScheduler().runAtEntity(player, task -> failed.run());
     }
 
     /**
@@ -204,7 +228,12 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     private void applyRenderPlan(RenderPlan plan) {
         this.renderPlan = null;
         Player player = this.player;
-        if (this.isClosed() || player == null || !player.isOnline()) return;
+        if (player == null) return;
+        if (this.isClosed() || !player.isOnline()) {
+            Runnable failed = this.whenFailed;
+            if (failed != null) failed.run();
+            return;
+        }
 
         plan.apply();
         this.slotAnimator.playOpenAnimation();
@@ -305,7 +334,8 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
     /**
      * The contents the animation is laid out over: the menu, then the player inventory as it is
-     * displayed under it.
+     * displayed under it. A player slot showing a button reads the button, not the real item a mode that only hides the
+     * inventory keeps under it.
      */
     ItemStack[] readAnimationSlotItems() {
         int size = this.inventorySize();
@@ -317,10 +347,21 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         if (this.player != null) {
             ItemStack[] player = this.player.getInventory().getContents();
             for (int slot = 0; slot < Math.min(player.length, AnimationSlots.PLAYER_SIZE); slot++) {
-                contents[AnimationSlots.fromPlayer(size, slot)] = player[slot];
+                contents[AnimationSlots.fromPlayer(size, slot)] = this.shownInPlayerSlot(slot, player[slot]);
             }
         }
         return contents;
+    }
+
+    /**
+     * @return what the player sees in a slot of their inventory: what a listener last drew there, the button placed
+     * there, or the real item
+     */
+    private ItemStack shownInPlayerSlot(int playerSlot, ItemStack real) {
+        if (this.drawnByListeners.containsKey(playerSlot)) return this.drawnByListeners.get(playerSlot);
+        PlacedItem button = this.playerInventoryItems.get(playerSlot);
+        if (button != null && button.getDisplayItem() != null) return button.getDisplayItem();
+        return real;
     }
 
     /**
@@ -330,11 +371,20 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         int size = this.inventorySize();
 
         if (!AnimationSlots.isPlayer(size, slot)) return this.getInventory().getItem(slot);
-        return this.player == null ? null : this.player.getInventory().getItem(AnimationSlots.toPlayer(size, slot));
+        if (this.player == null) return null;
+        int playerSlot = AnimationSlots.toPlayer(size, slot);
+        if (this.drawnByListeners.containsKey(playerSlot)) return this.drawnByListeners.get(playerSlot);
+        return this.player.getInventory().getItem(playerSlot);
     }
 
     /**
      * Writes to a slot of the animation space, in whichever inventory it belongs to.
+     *
+     * <p>In the player inventory a {@link MenuListener} can show it itself ({@link MenuListener#onAnimatePlayerSlot}): a
+     * mode that only hides the inventory draws it with packets over the real item. Otherwise an animation only draws
+     * over menu items: a slot holding a real item of the player (put there while the animation plays) is left alone,
+     * and what it draws is always marked as this view's, so a frame or an item revealed again can never become a real
+     * item.</p>
      */
     void setAnimationSlotItem(int slot, ItemStack itemStack) {
         int size = this.inventorySize();
@@ -345,7 +395,18 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         }
         if (this.player == null) return;
 
-        this.player.getInventory().setItem(AnimationSlots.toPlayer(size, slot), itemStack);
+        int playerSlot = AnimationSlots.toPlayer(size, slot);
+        boolean shown = false;
+        for (MenuListener listener : this.plugin.getInventoryManager().getInventoryListeners()) {
+            if (listener.onAnimatePlayerSlot(this, playerSlot, itemStack)) shown = true;
+        }
+        if (shown) {
+            this.drawnByListeners.put(playerSlot, itemStack);
+            return;
+        }
+        if (this.isRealItem(this.player.getInventory().getItem(playerSlot))) return;
+        ItemStack drawn = this.isRealItem(itemStack) ? this.markItem(itemStack.clone()) : itemStack;
+        this.player.getInventory().setItem(playerSlot, drawn);
     }
 
     @Override

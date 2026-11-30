@@ -19,7 +19,8 @@ import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
-import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
+import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
+import fr.maxlego08.menu.api.menu.saved.LeaveReason;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.type.FillItem;
 import fr.maxlego08.menu.api.menu.type.MenuType;
@@ -38,7 +39,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.InventoryHolder;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -46,13 +46,10 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
@@ -382,20 +379,16 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
             return InventoryResult.PERMISSION;
         }
 
-        InventoriesPlayer inventoriesPlayer = view.getPlugin().getInventoriesPlayer();
+        ClearedInventoryService clearedInventories = view.getPlugin().getClearedInventoryService();
         InventoryHolder holder = player.getOpenInventory().getTopInventory() == null ? null : player.getOpenInventory().getTopInventory().getHolder();
 
         if (holder instanceof MenuView previous) {
-            this.clearPlayerInventoryButtons(player, previous);
-            if (previous.getMenuInventory() instanceof ContainerMenu previousMenu && previousMenu.clearInventory() && !this.clearInventory) {
-                inventoriesPlayer.giveInventory(player);
-            } else if (this.clearInventory) {
-                if (this.clearInventoryMode.storesInventory()) inventoriesPlayer.storeInventory(player);
-                else inventoriesPlayer.storeInventoryTemporaryOrClear(player, this.clearInventoryMode);
-            }
-        } else if (this.clearInventory) {
-            if (this.clearInventoryMode.storesInventory()) inventoriesPlayer.storeInventory(player);
-            else inventoriesPlayer.storeInventoryTemporary(player, this.clearInventoryMode);
+            hidePlayerInventoryButtons(player, previous);
+        }
+        if (this.clearInventory) {
+            clearedInventories.enter(player, this.clearInventoryMode);
+        } else {
+            clearedInventories.leave(player, LeaveReason.SWITCH);
         }
 
         this.runActions(this.openActions, MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.OPEN), action -> true);
@@ -408,13 +401,10 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
 
     @Override
     public void closeInventory(@NotNull Player player, @NotNull MenuView view, @NotNull CloseReason reason) {
+        if (reason == CloseReason.OPEN_FAILED) return;
         if (reason == CloseReason.CLOSED) {
-            List<ItemStack> sessionItems = this.clearInventory && this.clearInventoryMode.storesInventory() ? this.collectSessionItems(player, view) : Collections.emptyList();
-            this.clearPlayerInventoryButtons(player, view);
-            if (this.clearInventory) {
-                this.clearInventoryMode.restore(player, view.getPlugin().getInventoriesPlayer());
-                this.restoreSessionItems(player, sessionItems);
-            }
+            hidePlayerInventoryButtons(player, view);
+            view.getPlugin().getClearedInventoryService().leave(player, LeaveReason.CLOSED);
         }
         boolean switched = reason == CloseReason.SWITCH;
         this.runActions(this.closeActions, MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.CLOSE), action -> !switched || !Configuration.skipCloseActionsOnInventorySwitch.contains(action.getType()));
@@ -426,39 +416,20 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         }
     }
 
-    private void clearPlayerInventoryButtons(Player player, MenuView view) {
+    /**
+     * Shows the player inventory slots of a view's buttons as empty, with the view's own mode, for modes that only show
+     * their buttons. Buttons written in the real inventory are removed by the view itself, see
+     * {@code BaseMenuView#removePlayerInventoryItems}.
+     */
+    private static void hidePlayerInventoryButtons(Player player, MenuView view) {
+        ClearInventoryMode mode = view.getClearInventoryMode();
+        if (mode.storesInventory()) return;
         for (Button button : view.getButtons()) {
             if (!button.isPlayerInventory()) continue;
             for (int slot : button.getSlots()) {
-                if (slot >= 0 && slot < PLAYER_INVENTORY_SIZE) this.clearInventoryMode.clearButtonSlot(player, slot);
+                if (slot >= 0 && slot < PLAYER_INVENTORY_SIZE) mode.clearButtonSlot(player, slot);
             }
         }
-    }
-
-    private List<ItemStack> collectSessionItems(Player player, MenuView view) {
-        Set<Integer> buttonSlots = new HashSet<>(view.getPlayerInventoryItems().keySet());
-        for (Button button : view.getButtons()) {
-            if (button.isPlayerInventory()) buttonSlots.addAll(button.getSlots());
-        }
-
-        List<ItemStack> sessionItems = new ArrayList<>();
-        var playerInventory = player.getInventory();
-        int storageSize = Math.min(playerInventory.getSize(), PLAYER_INVENTORY_SIZE);
-        for (int slot = 0; slot < storageSize; slot++) {
-            if (buttonSlots.contains(slot)) continue;
-            ItemStack item = playerInventory.getItem(slot);
-            if (item != null && !item.getType().isAir()) {
-                sessionItems.add(item.clone());
-                playerInventory.setItem(slot, null);
-            }
-        }
-        return sessionItems;
-    }
-
-    private void restoreSessionItems(Player player, List<ItemStack> sessionItems) {
-        if (sessionItems.isEmpty()) return;
-        Map<Integer, ItemStack> leftovers = player.getInventory().addItem(sessionItems.toArray(new ItemStack[0]));
-        leftovers.values().forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
     }
 
     @Override

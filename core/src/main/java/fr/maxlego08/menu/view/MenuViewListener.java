@@ -9,10 +9,7 @@ import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
-import fr.maxlego08.menu.api.menu.saved.InventoriesPlayer;
-import fr.maxlego08.menu.api.menu.saved.InventoryPlayer;
 import fr.maxlego08.menu.common.utils.Message;
-import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
 import fr.maxlego08.menu.listener.ListenerAdapter;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Bukkit;
@@ -164,8 +161,13 @@ public class MenuViewListener extends ListenerAdapter {
     @Override
     protected void onInventoryClose(InventoryCloseEvent event, Player player) {
         if (!(event.getView().getTopInventory().getHolder() instanceof BaseMenuView oldView)) return;
+        oldView.removePlayerInventoryItems();
         if (player.isDead()) {
             this.closeView(player, oldView, CloseReason.DEATH);
+            return;
+        }
+        if (!this.plugin.isEnabled()) {
+            this.closeView(player, oldView, CloseReason.CLOSED);
             return;
         }
         this.plugin.getScheduler().runAtEntityLater(player, () -> {
@@ -213,47 +215,8 @@ public class MenuViewListener extends ListenerAdapter {
     @Override
     protected void onDeath(PlayerDeathEvent event, Player player) {
         InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-        if (holder instanceof BaseMenuView vInventory) {
-            if (vInventory instanceof ContainerMenuView inventoryDefault) {
-                if (inventoryDefault.getMenuInventory() instanceof ContainerMenu containerInventory && containerInventory.clearInventory() && containerInventory.getClearInventoryMode().storesInventory()) {
-                    InventoriesPlayer inventoriesPlayer = this.plugin.getInventoriesPlayer();
-                    Optional<InventoryPlayer> playerInventory = inventoriesPlayer.getPlayerInventory(player.getUniqueId());
-                    inventoriesPlayer.clearInventorie(player.getUniqueId());
-                    List<ItemStack> drops = event.getDrops();
-                    drops.clear();
-                    ItemStack[] armorContents = player.getInventory().getArmorContents();
-
-                    Map<Integer, String> items;
-                    if (playerInventory.isPresent()) {
-                        InventoryPlayer inventoryPlayer = playerInventory.get();
-                        items = inventoryPlayer.getItems();
-                    } else {
-                        items = Collections.emptyMap();
-                    }
-                    if (event.getKeepInventory()) {
-                        player.getInventory().clear();
-                        for (var entry : items.entrySet()) {
-                            int slot = entry.getKey();
-                            String serializedItem = entry.getValue();
-                            ItemStack itemStack = ItemStackUtils.deserializeItemStack(serializedItem);
-                            if (itemStack != null) {
-                                player.getInventory().setItem(slot, itemStack);
-                            }
-                        }
-                        player.getInventory().setArmorContents(armorContents);
-                    } else {
-                        for (var entry : items.entrySet()) {
-                            String serializedItem = entry.getValue();
-                            ItemStack itemStack = ItemStackUtils.deserializeItemStack(serializedItem);
-                            if (itemStack != null) {
-                                drops.add(itemStack);
-                            }
-                        }
-                        drops.addAll(Arrays.asList(armorContents));
-                    }
-                }
-            }
-            this.closeView(player, vInventory, CloseReason.DEATH);
+        if (holder instanceof BaseMenuView view) {
+            this.closeView(player, view, CloseReason.DEATH);
         }
     }
 
