@@ -9,7 +9,6 @@ import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.Feature;
-import fr.maxlego08.menu.api.configuration.dialog.ConfigDialogBuilder;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.item.ItemStackService;
@@ -22,6 +21,10 @@ import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
+import fr.maxlego08.menu.api.settings.Settings;
+import fr.maxlego08.menu.api.settings.SettingsService;
+import fr.maxlego08.menu.api.settings.SettingsView;
 import fr.maxlego08.menu.api.menu.saved.LeaveReason;
 import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.registry.AutoRegistration;
@@ -47,7 +50,6 @@ import fr.maxlego08.menu.common.placeholder.Placeholder;
 import fr.maxlego08.menu.common.scheduler.PaperMenuScheduler;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.common.utils.version.VersionFilter;
-import fr.maxlego08.menu.config.ConfigManager;
 import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.dialog.canvas.ZCanvasManager;
 import fr.maxlego08.menu.dupe.DupeAlertService;
@@ -66,6 +68,13 @@ import fr.maxlego08.menu.placeholder.MenuPlaceholders;
 import fr.maxlego08.menu.players.DataManager;
 import fr.maxlego08.menu.players.ZDataManager;
 import fr.maxlego08.menu.players.inventory.ZClearedInventoryService;
+import fr.maxlego08.menu.common.enums.Permission;
+import fr.maxlego08.menu.api.scheduler.MenuTask;
+import fr.maxlego08.menu.settings.ZMenuSettingsEffects;
+import fr.maxlego08.menu.settings.ZSettingsService;
+import fr.maxlego08.menu.settings.editor.PaperSettingsView;
+import fr.maxlego08.menu.settings.editor.SettingsEditor;
+import fr.maxlego08.menu.settings.editor.SettingsEditorListener;
 import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.registry.DefaultMaterialTags;
@@ -145,6 +154,10 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private final MessageLoader messageLoader;
     private final DataManager dataManager;
     private final ZClearedInventoryService clearedInventoryService;
+    private final ZSettingsService settingsService;
+    private Settings zMenuSettings;
+    private SettingsEditor settingsEditor;
+    private MenuTask hotReloadTimer;
     private final DupeAlertService dupeAlertService;
     private final PatternManager patternManager;
     private final Enchantments enchantments;
@@ -196,6 +209,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.messageLoader = new MessageLoader(this);
         this.dataManager = new ZDataManager(this);
         this.clearedInventoryService = new ZClearedInventoryService(this);
+        this.settingsService = new ZSettingsService(this, this.inventoryManager.getRegistries());
         this.dupeAlertService = new DupeAlertService(this);
         this.patternManager = new ZPatternManager(this);
         this.enchantments = new ZEnchantments();
@@ -249,7 +263,9 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
             return;
         }
         this.saveDefaultConfig();
-        Configuration.getInstance().load(this.getConfig());
+        this.zMenuSettings = this.settingsService.register(this, ZMenuSettings.SCHEMA);
+        this.applySettings(this.zMenuSettings.snapshot());
+        this.zMenuSettings.listen(update -> this.applySettings(update.after()));
         this.loadFeatures();
         this.websiteManager = new ZWebsiteManager(this); // Create a website manager after loading config.yml, for API URL. Never change the URL, only for dev purposes
 
@@ -300,6 +316,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         servicesManager.register(CommandManager.class, this.commandManager, this, ServicePriority.Highest);
         servicesManager.register(WebsiteManager.class, this.websiteManager, this, ServicePriority.Highest);
         servicesManager.register(ClearedInventoryService.class, this.clearedInventoryService, this, ServicePriority.Highest);
+        servicesManager.register(SettingsService.class, this.settingsService, this, ServicePriority.Highest);
         servicesManager.register(PatternManager.class, this.patternManager, this, ServicePriority.Highest);
         servicesManager.register(DupeManager.class, this.dupeManager, this, ServicePriority.Highest);
         servicesManager.register(Enchantments.class, this.enchantments, this, ServicePriority.Highest);
@@ -317,14 +334,15 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
             if (Configuration.enableMiniMessageFormat) {
                 boolean loaded = this.safeHook("Dialogs", () -> {
                     Logger.info("Paper server detected, loading Dialogs support");
-                    ConfigManager configManager = new ConfigManager(this);
-                    ZDialogManager zDialogManager = new ZDialogManager(this, configManager);
+                    ZDialogManager zDialogManager = new ZDialogManager(this);
                     this.dialogManager = zDialogManager;
                     zDialogManager.enable();
                     this.addListener((ZDialogManager) this.dialogManager);
                     servicesManager.register(DialogService.class, this.dialogManager, this, ServicePriority.Highest);
-                    ConfigDialogBuilder configDialogBuilder = new ConfigDialogBuilder("zMenu Config", "zMenu Configuration");
-                    configManager.registerConfig(configDialogBuilder, Configuration.class, this);
+                    this.settingsEditor = new SettingsEditor(this.settingsService, new PaperSettingsView(zDialogManager.getClicks()),
+                            (player, task) -> this.scheduler.runAtEntity(player, scheduled -> task.run()),
+                            Permission.ZMENU_RELOAD.getPermission(), player -> player.performCommand("zmenu reload"));
+                    this.addListener(new SettingsEditorListener(this.settingsEditor));
                 });
                 if (!loaded) {
                     this.dialogManager = null;
@@ -369,14 +387,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         Bukkit.getOnlinePlayers().forEach(this.inventoryManager.getAnimationManager().getHistory()::load);
 
         this.inventoryHotReload = new InventoryHotReload(this);
-        if (!this.isMockBukkitServer && Configuration.enableHotReload) {
-            if (this.isActive(Plugins.ZMENUPLUS)) {
-                this.inventoryHotReload.update();
-                this.scheduler.runTimer(this.inventoryHotReload::update, 2, 2, TimeUnit.SECONDS);
-            } else {
-                this.getLogger().warning("zMenuPlus is not active, hot-reload will not be enabled");
-            }
-        }
+        this.updateHotReload();
+        ZMenuSettingsEffects.install(this, this.zMenuSettings);
 
         LocalPlaceholder localPlaceholder = LocalPlaceholder.getInstance();
         localPlaceholder.register("argument_", (offlinePlayer, value) -> {
@@ -535,6 +547,49 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         return files;
     }
 
+    private void applySettings(SettingsView values) {
+        Configuration.apply(values);
+        this.settingsService.setSensitiveInGame(values.get(ZMenuSettings.ALLOW_SENSITIVE_IN_GAME));
+    }
+
+    /**
+     * Reads {@code config.yml} again: Bukkit's copy for the services that read it, and zMenu's settings.
+     */
+    public void reloadSettings() {
+        this.reloadConfig();
+        this.applySettings(this.zMenuSettings.reload().snapshot());
+    }
+
+    /**
+     * Starts or stops the inventory hot reload as {@code hot-reload.enable} says, with its two-second check, which
+     * also restarts a watcher that stopped. Called at startup, on reload and when the setting changes.
+     */
+    public void updateHotReload() {
+        if (this.inventoryHotReload == null || this.isMockBukkitServer) return;
+        if (Configuration.enableHotReload && !this.isActive(Plugins.ZMENUPLUS)) {
+            this.getLogger().warning("zMenuPlus is not active, hot-reload will not be enabled");
+            return;
+        }
+        this.inventoryHotReload.update();
+        if (Configuration.enableHotReload && this.hotReloadTimer == null) {
+            this.hotReloadTimer = this.scheduler.runTimer(this.inventoryHotReload::update, 2, 2, TimeUnit.SECONDS);
+        }
+    }
+
+    /**
+     * @return the in-game settings editor, or null on a server without dialogs
+     */
+    public SettingsEditor getSettingsEditor() {
+        return this.settingsEditor;
+    }
+
+    /**
+     * @return the settings of zMenu's {@code config.yml}
+     */
+    public Settings getZMenuSettings() {
+        return this.zMenuSettings;
+    }
+
     private void loadFeatures() {
         for (Feature feature : Feature.values()) {
             if (Configuration.isEnabled(feature)) this.enabledFeatures.add(feature);
@@ -581,8 +636,6 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         if (this.storageManager != null) this.safeDisable("storage", this.storageManager::flush);
         if (this.storageManager instanceof ZStorageManager zStorageManager) this.safeDisable("storage writer", zStorageManager::close);
-
-        this.safeDisable("configuration", () -> Configuration.getInstance().save(this.getConfig(), this.configFile));
 
         this.safeDisable("file cache", YamlFileCache::clearCache);
         this.safeDisable("api offline player cache", fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache::clearCache);
@@ -799,6 +852,11 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     @Override
     public ClearedInventoryService getClearedInventoryService() {
         return this.clearedInventoryService;
+    }
+
+    @Override
+    public SettingsService getSettingsService() {
+        return this.settingsService;
     }
 
     /**

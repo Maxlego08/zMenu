@@ -27,6 +27,7 @@ import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.api.rule.MaterialTag;
 import fr.maxlego08.menu.api.rule.RuleLoader;
+import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.storage.spi.StorageProvider;
 import fr.maxlego08.menu.api.text.TextTag;
 import fr.maxlego08.menu.api.text.placeholder.AutoPlaceholder;
@@ -182,6 +183,12 @@ public final class Registries {
      */
     public static final RegistryType<BedrockInventory<?, ?, ?>> BEDROCK_INVENTORY =
             RegistryType.<BedrockInventory<?, ?, ?>>createReloadable(ZMenuKeys.key("bedrock_inventory"), BedrockInventory.class);
+
+    /**
+     * The settings plugins registered with {@link fr.maxlego08.menu.api.settings.SettingsService#register}, by
+     * {@code <plugin>:<schema id>}. Removed when their plugin disables.
+     */
+    public static final RegistryType<Settings> SETTINGS = RegistryType.createOpen(ZMenuKeys.key("settings"), Settings.class);
 
     private Registries() {
     }

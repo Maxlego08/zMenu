@@ -20,6 +20,7 @@ import fr.maxlego08.menu.api.registry.RegistrationContext;
 import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
+import fr.maxlego08.menu.api.settings.SettingsService;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
@@ -135,6 +136,12 @@ public interface MenuPlugin extends Plugin {
      * @since 1.2.0.0
      */
     ClearedInventoryService getClearedInventoryService();
+
+    /**
+     * @return the service registering the settings of plugins and checking who may change them
+     * @since 1.2.0.0
+     */
+    SettingsService getSettingsService();
 
     /**
      * Retrieves a map of global placeholders.

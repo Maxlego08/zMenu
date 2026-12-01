@@ -5,7 +5,6 @@ import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.config.Loader;
-import fr.maxlego08.menu.api.configuration.ConfigManagerInt;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.dialog.DialogService;
@@ -82,7 +81,6 @@ import java.util.function.BiConsumer;
 
 public class ZDialogManager implements DialogService, Listener {
     private final MenuPlugin menuPlugin;
-    private final ConfigManagerInt configManager;
 
     private final FolderMenus<DialogInventory> dialogs;
     private final Map<UUID, DialogInventory> activeDialogs = new ConcurrentHashMap<>();
@@ -90,9 +88,8 @@ public class ZDialogManager implements DialogService, Listener {
 
     private final ComponentMeta paperComponent;
 
-    public ZDialogManager(final MenuPlugin menuPlugin, final ConfigManagerInt configManager) {
+    public ZDialogManager(final MenuPlugin menuPlugin) {
         this.menuPlugin = menuPlugin;
-        this.configManager = configManager;
         this.paperComponent = ((ComponentMeta) menuPlugin.getMetaUpdater());
         this.dialogs = new FolderMenus<>(menuPlugin, (ZRegistryManager) menuPlugin.getInventoryManager().getRegistries(), Registries.DIALOG, "dialogs",
                 file -> this.parse(menuPlugin, file, AbstractDialogInventory.class),
@@ -409,11 +406,6 @@ public class ZDialogManager implements DialogService, Listener {
     @Override
     public Collection<DialogInventory> getDialogs() {
         return Collections.unmodifiableCollection(this.dialogs.all());
-    }
-
-    @Override
-    public ConfigManagerInt getConfigManager(){
-        return this.configManager;
     }
 
     @Override

@@ -26,6 +26,13 @@ public class PlayerUtil {
         private static final UUID RANDOM_UUID = UUID.fromString("92864445-51c5-4c3b-9039-517c9927d1b4"); // We reuse the same "random" UUID all the time
         private static final SimpleCache<String, PlayerProfile> profileSimpleCache = new SimpleCache<>();
 
+        /**
+         * Empties the cache of profiles; it is built again with the current {@code component-cache} bounds.
+         */
+        public static void clearCache() {
+            profileSimpleCache.clear();
+        }
+
         @Nullable
         public static PlayerProfile getProfileFromUrl(@NotNull String url) {
             return profileSimpleCache.get(url, () -> {

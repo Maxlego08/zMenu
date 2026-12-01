@@ -21,12 +21,9 @@ public class CommandMenuReloadConfig extends SubCommand<ZMenuPlugin> {
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         this.plugin.getMessageLoader().load();
-        this.plugin.reloadConfig();
-        Configuration config = Configuration.getInstance();
-        config.save(this.plugin.getConfig(), this.plugin.getConfigFile());
-        config.load(this.plugin.getConfig());
+        this.plugin.reloadSettings();
         this.plugin.warnChangedFeatures();
-        if (this.plugin.getInventoryHotReload() != null) this.plugin.getInventoryHotReload().update();
+        this.plugin.updateHotReload();
 
         PatternManager patternManager = this.plugin.getPatternManager();
         patternManager.loadActionsPatterns();

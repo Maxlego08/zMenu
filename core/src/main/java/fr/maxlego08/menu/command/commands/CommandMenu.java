@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.configuration.Feature;
 import fr.maxlego08.menu.command.commands.bedrock.CommandBedrock;
 import fr.maxlego08.menu.command.commands.convert.CommandMenuConvert;
 import fr.maxlego08.menu.command.commands.dialogs.CommandDialog;
+import fr.maxlego08.menu.command.commands.settings.CommandMenuSettings;
 import fr.maxlego08.menu.command.commands.players.CommandMenuPlayers;
 import fr.maxlego08.menu.command.commands.inventory.CommandMenuInventory;
 import fr.maxlego08.menu.command.commands.storage.CommandMenuStorage;
@@ -48,6 +49,7 @@ public class CommandMenu extends BaseCommand<ZMenuPlugin> {
         this.addSubCommand(new CommandMenuAnimationReset(plugin));
         this.addSubCommand(new CommandMenuWebsite(plugin));
         this.addSubCommand(new CommandMenuConvert(plugin));
+        this.addSubCommand(new CommandMenuSettings(plugin));
 
         if (plugin.getDialogManager() != null) {
             this.addSubCommand(new CommandDialog(plugin));

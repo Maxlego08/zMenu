@@ -561,7 +561,73 @@ implementation must provide them.
 
 ## Configuration
 
-_Nothing yet._
+### `Configuration` is filled from `ZMenuSettings`
+
+- **Change**: `Configuration#getInstance()`, `#load(FileConfiguration)`, `#save(FileConfiguration, File)` and the
+  `updated` field are removed. zMenu's options are declared once in `ZMenuSettings` (`api.configuration`) and read,
+  written and checked by the settings API (`api.settings`); `Configuration.apply(SettingsView)` copies them into the
+  static fields, which keep their names and stay up to date.
+- **Before**
+
+  ```java
+  Configuration.getInstance().load(plugin.getConfig());
+  boolean debug = Configuration.enableDebug;
+  ```
+
+- **After**
+
+  ```java
+  Settings settings = menuPlugin.getSettingsService().get(menuPlugin, "zmenu").orElseThrow();
+  boolean debug = settings.get(ZMenuSettings.DEBUG);
+  settings.listen(ZMenuSettings.DEBUG, (oldValue, newValue) -> { });
+  ```
+
+  Reading `Configuration.enableDebug` still works. To change an option, commit a transaction instead of setting the
+  field (a field set by hand is replaced at the next reload):
+
+  ```java
+  settings.edit().set(ZMenuSettings.DEBUG, true).commit(null);
+  ```
+
+- **Why**: an option was written four times (field, path enum, `load`, `save`); `config.yml` was only written on
+  `/zm reload` or shutdown, and an edit made by hand meanwhile was overwritten.
+
+### Your own settings: `@ConfigOption` and `ConfigDialogBuilder` are removed
+
+- **Change**: declare your options as `Setting<T>` constants in a `SettingsSchema` and register it with
+  `SettingsService#register(plugin, schema)` instead of `ConfigManagerInt#registerConfig(builder, Class, plugin)`.
+  Removed: `@ConfigOption`, `@ConfigUpdate` (`api.configuration.annotation`), `ConfigDialogBuilder`
+  (`api.configuration.dialog`), `ConfigFieldProcessor`, `ConfigManagerInt` and `DialogService#getConfigManager()`.
+  Players edit registered settings with `/zm settings <plugin>:<schema>` (the dialog is built from the schema: one page
+  per category, a review before applying), the console with `/zm settings get|set|add|remove|reset|reload`.
+  A custom value type replaces a `ConfigFieldProcessor`: implement `SettingType<T>` (read from the file, write, parse
+  typed text, format) and declare the setting with `Setting.of(id, type)`.
+- **Before**
+
+  ```java
+  public class MyConfig {
+      @ConfigOption(type = DialogInputType.NUMBER_RANGE, label = "Delay", startRange = 0, endRange = 100)
+      public static int delay = 20;
+      @ConfigUpdate
+      public static boolean updated;
+  }
+  configManager.registerConfig(new ConfigDialogBuilder("My plugin", "My plugin"), MyConfig.class, plugin);
+  ```
+
+- **After**
+
+  ```java
+  public static final Setting<Integer> DELAY = Setting.integer("delay").defaultValue(20).range(0, 100).build();
+  public static final SettingsSchema SCHEMA = SettingsSchema.builder("myplugin").settings(DELAY).build();
+
+  Settings settings = menuPlugin.getSettingsService().register(plugin, SCHEMA);
+  int delay = settings.get(DELAY);
+  ```
+
+  The schema reads `config.yml` of your plugin (`SettingsSchema.Builder#file` for another file) and writes the
+  changed values back at once, keeping the other keys and the comments.
+- **Why**: annotations only take constants (no validator, no computed choices, no translated label), work on static
+  fields by reflection, in no guaranteed order, and need the load and save code written again by hand.
 
 ## Commands
 

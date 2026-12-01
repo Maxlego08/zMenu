@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.api.dialog;
 
-import fr.maxlego08.menu.api.configuration.ConfigManagerInt;
 import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
@@ -57,8 +56,6 @@ public interface DialogService {
     Collection<DialogInventory> getDialogs();
 
     void reloadDialogs();
-
-    ConfigManagerInt getConfigManager();
 
     Set<String> getDialogNames();
 

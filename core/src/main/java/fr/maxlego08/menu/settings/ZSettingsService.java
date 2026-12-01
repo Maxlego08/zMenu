@@ -1,0 +1,162 @@
+package fr.maxlego08.menu.settings;
+
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.event.SettingsChangeEvent;
+import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.RegistryManager;
+import fr.maxlego08.menu.api.settings.Setting;
+import fr.maxlego08.menu.api.settings.SettingCategory;
+import fr.maxlego08.menu.api.settings.Settings;
+import fr.maxlego08.menu.api.settings.SettingsSchema;
+import fr.maxlego08.menu.api.settings.SettingsService;
+import net.kyori.adventure.key.Key;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.RemoteConsoleCommandSender;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Optional;
+import java.util.logging.Logger;
+
+/**
+ * Registers settings in {@link Registries#SETTINGS} and checks who may change them.
+ */
+public final class ZSettingsService implements SettingsService {
+
+    private final MenuPlugin menuPlugin;
+    private final RegistryManager registries;
+    private final SettingsRuntime runtime;
+    private volatile boolean sensitiveInGame;
+
+    public ZSettingsService(@NotNull MenuPlugin menuPlugin, @NotNull RegistryManager registries) {
+        this.menuPlugin = menuPlugin;
+        this.registries = registries;
+        this.runtime = new PaperRuntime();
+    }
+
+    /**
+     * @param allowed whether players with the permission may change sensitive settings
+     */
+    public void setSensitiveInGame(boolean allowed) {
+        this.sensitiveInGame = allowed;
+    }
+
+    @Override
+    public @NotNull Settings register(@NotNull Plugin plugin, @NotNull SettingsSchema schema) {
+        Key key = ZMenuKeys.fileKey(plugin.getName(), schema.id());
+        if (this.registries.registry(Registries.SETTINGS).contains(key)) {
+            throw new IllegalArgumentException("Settings " + key.asString() + " are already registered");
+        }
+        File file = new File(plugin.getDataFolder(), schema.file());
+        if (!file.exists() && plugin.getResource(schema.file()) != null) {
+            plugin.saveResource(schema.file(), false);
+        }
+        ZSettings settings = new ZSettings(key, plugin, schema, new SettingsFileStore(file, defaults(plugin, schema.file())), this.runtime);
+        settings.reload();
+        return this.registries.writable(Registries.SETTINGS).register(plugin, settings);
+    }
+
+    private static YamlConfiguration defaults(Plugin plugin, String file) {
+        InputStream stream = plugin.getResource(file);
+        if (stream == null) {
+            return null;
+        }
+        try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            return YamlConfiguration.loadConfiguration(reader);
+        } catch (Exception exception) {
+            plugin.getLogger().warning("Cannot read the default " + file + " of the jar: " + exception.getMessage());
+            return null;
+        }
+    }
+
+    @Override
+    public @NotNull Optional<Settings> get(@NotNull Key key) {
+        return this.registries.registry(Registries.SETTINGS).get(key);
+    }
+
+    @Override
+    public @NotNull Optional<Settings> get(@NotNull Plugin plugin, @NotNull String schemaId) {
+        return this.get(ZMenuKeys.fileKey(plugin.getName(), schemaId));
+    }
+
+    @Override
+    public @NotNull List<Settings> all() {
+        return List.copyOf(this.registries.registry(Registries.SETTINGS).values());
+    }
+
+    @Override
+    public @NotNull String permission(@NotNull Settings settings) {
+        return "zmenu.settings." + settings.key().namespace() + "." + settings.key().value();
+    }
+
+    private static boolean trusted(@Nullable CommandSender sender) {
+        return sender == null || sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender;
+    }
+
+    @Override
+    public boolean canView(@NotNull CommandSender sender, @NotNull Settings settings, @Nullable SettingCategory category) {
+        if (trusted(sender)) {
+            return true;
+        }
+        String base = this.permission(settings);
+        boolean granted = sender.hasPermission(base) || (category != null && sender.hasPermission(base + "." + category.id()));
+        return granted && (category == null || category.permission() == null || sender.hasPermission(category.permission()));
+    }
+
+    @Override
+    public boolean canEdit(@NotNull CommandSender sender, @NotNull Settings settings, @NotNull Setting<?> setting) {
+        if (trusted(sender)) {
+            return true;
+        }
+        if (!settings.schema().contains(setting) || !this.canView(sender, settings, setting.category())) {
+            return false;
+        }
+        if (setting.permission() != null && !sender.hasPermission(setting.permission())) {
+            return false;
+        }
+        return !setting.isSensitive() || (this.sensitiveInGame && sender.hasPermission(this.permission(settings) + ".sensitive"));
+    }
+
+    @Override
+    public boolean allowsSensitiveInGame() {
+        return this.sensitiveInGame;
+    }
+
+    private final class PaperRuntime implements SettingsRuntime {
+
+        @Override
+        public void sync(@NotNull Runnable task) {
+            ZSettingsService.this.menuPlugin.getScheduler().run(scheduled -> task.run());
+        }
+
+        @Override
+        public void async(@NotNull Runnable task) {
+            ZSettingsService.this.menuPlugin.getScheduler().runAsync(scheduled -> task.run());
+        }
+
+        @Override
+        public boolean fire(@NotNull SettingsChangeEvent event) {
+            event.call();
+            return !event.isCancelled();
+        }
+
+        @Override
+        public boolean canEdit(@Nullable CommandSender actor, @NotNull Settings settings, @NotNull Setting<?> setting) {
+            return actor == null || ZSettingsService.this.canEdit(actor, settings, setting);
+        }
+
+        @Override
+        public @NotNull Logger logger() {
+            return ZSettingsService.this.menuPlugin.getLogger();
+        }
+    }
+}

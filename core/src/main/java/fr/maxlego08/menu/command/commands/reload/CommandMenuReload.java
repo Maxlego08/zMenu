@@ -2,7 +2,6 @@ package fr.maxlego08.menu.command.commands.reload;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.Feature;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.menu.MenuService;
@@ -38,12 +37,9 @@ public class CommandMenuReload extends SubCommand<ZMenuPlugin> {
 
         this.plugin.loadGlobalPlaceholders();
         this.plugin.getMessageLoader().load();
-        this.plugin.reloadConfig();
-        Configuration config = Configuration.getInstance();
-        config.save(this.plugin.getConfig(), this.plugin.getConfigFile());
-        config.load(this.plugin.getConfig());
+        this.plugin.reloadSettings();
         this.plugin.warnChangedFeatures();
-        if (this.plugin.getInventoryHotReload() != null) this.plugin.getInventoryHotReload().update();
+        this.plugin.updateHotReload();
 
         this.plugin.getMenuViewListener().close();
         PatternManager patternManager = this.plugin.getPatternManager();

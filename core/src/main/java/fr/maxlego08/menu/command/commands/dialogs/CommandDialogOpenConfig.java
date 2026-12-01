@@ -1,7 +1,8 @@
 package fr.maxlego08.menu.command.commands.dialogs;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.configuration.ConfigManagerInt;
+import fr.maxlego08.menu.api.settings.Settings;
+import fr.maxlego08.menu.command.commands.settings.CommandMenuSettings;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
@@ -13,15 +14,22 @@ import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * {@code /zm dialog config <settings> [player]}: the former config dialog command, kept for one release as an alias of
+ * {@code /zm settings}.
+ */
 public class CommandDialogOpenConfig extends SubCommand<ZMenuPlugin> {
-    private final ConfigManagerInt configManager;
 
     public CommandDialogOpenConfig(ZMenuPlugin plugin) {
         super(plugin, "config");
-        this.configManager = plugin.getDialogManager().getConfigManager();
         this.setPermission(Permission.ZMENU_OPEN_DIALOG_CONFIG.getPermission());
         this.addRequiredArgument(Commands.argument("plugin-name", new NonSpaceStringArgumentType()).suggests((context, builder) -> {
-            this.configManager.getRegisteredConfigs().stream().filter(configName -> configName.toLowerCase().startsWith(builder.getRemaining().toLowerCase())).forEach(builder::suggest);
+            String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+            plugin.getSettingsService().all().stream().map(settings -> settings.key().asString())
+                    .filter(key -> key.startsWith(remaining)).forEach(builder::suggest);
             return builder.buildFuture();
         }));
         this.addOptionalArgument("player", ArgumentTypes.player());
@@ -29,18 +37,19 @@ public class CommandDialogOpenConfig extends SubCommand<ZMenuPlugin> {
 
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
-        String pluginName = commandDispatch.getArgument("plugin-name", String.class);
+        MessageUtils.message(this.plugin, commandDispatch.getSender(), "§7/zm dialog config is replaced by §f/zm settings§7 and will be removed.");
+        String name = commandDispatch.getArgument("plugin-name", String.class);
         Player targetPlayer = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
         if (targetPlayer == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), "§cYou must be a player to open a config gui.");
+            MessageUtils.message(this.plugin, commandDispatch.getSender(), "§cYou must be a player to open the settings editor.");
             return CommandResultType.FAILURE;
         }
-        if (!this.configManager.getRegisteredConfigs().contains(pluginName)) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), "§cThe config '" + pluginName + "' does not exist.");
+        Optional<Settings> settings = CommandMenuSettings.find(this.plugin, name);
+        if (settings.isEmpty()) {
+            MessageUtils.message(this.plugin, commandDispatch.getSender(), "§cNo settings named " + name + ".");
             return CommandResultType.FAILURE;
         }
-
-        this.configManager.openConfig(pluginName, targetPlayer);
-        return CommandResultType.SUCCESS;
+        return CommandMenuSettings.open(this.plugin, commandDispatch.getSender(), targetPlayer, settings.get(), null)
+                ? CommandResultType.SUCCESS : CommandResultType.FAILURE;
     }
 }

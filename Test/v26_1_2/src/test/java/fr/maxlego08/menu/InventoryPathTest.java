@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.type.InventoryButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
@@ -183,14 +184,14 @@ public class InventoryPathTest {
         configuration.loadFromString(plugin.getConfig().saveToString());
         try {
             configuration.set("enable-inventory-paths", true);
-            Configuration.getInstance().load(configuration);
+            Configuration.apply(ZMenuSettings.SCHEMA.read(configuration).snapshot());
             assertTrue(Configuration.enableInventoryPaths);
 
             configuration.set("enable-inventory-paths", null);
-            Configuration.getInstance().load(configuration);
+            Configuration.apply(ZMenuSettings.SCHEMA.read(configuration).snapshot());
             assertFalse(Configuration.enableInventoryPaths, "a config.yml written before the option keeps it off");
         } finally {
-            Configuration.getInstance().load(plugin.getConfig());
+            Configuration.apply(ZMenuSettings.SCHEMA.read(plugin.getConfig()).snapshot());
         }
     }
 

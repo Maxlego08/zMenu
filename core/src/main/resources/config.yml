@@ -324,6 +324,9 @@ enable-inventory-paths: false
 # Show a message to the player when the command "/zm open <inventory> <player> <display>" is used.
 enable-open-message: true
 
+# Run the toast actions of menus (a notification in the top right corner of the screen).
+enable-toast: true
+
 
 # Action types that are NOT run as close actions when a player switches to another zMenu inventory.
 # This prevents actions like "open another inventory" or "go back" from reopening old menus.
@@ -510,6 +513,13 @@ enable-player-commands-as-op-action: false
 #   BOTH       - Combines both methods (maximum compatibility, use with extreme caution)
 op-grant-method: ATTACHMENT
 
+# Let players change the sensitive settings (marked in the settings editor) in game, when they also
+# have the permission zmenu.settings.zmenu.zmenu.sensitive. The console can always change them.
+# Sensitive settings: enable-player-commands-as-op-action, op-grant-method, enable-download-command,
+# allowed-downloadable-website and this one.
+settings:
+  allow-sensitive-in-game: false
+
 
 
 # ==================================================================================================
@@ -520,21 +530,15 @@ op-grant-method: ATTACHMENT
 enable-cache-item-stack: true
 
 
-# --- MiniMessage component cache ------------------------------------------------------------------
-# Cache used for the parsed MiniMessage components (item names, lore, inventory titles, messages).
-#
-# This cache used to be unbounded: once a player placeholder was resolved into a name or a lore
-# line, every distinct result stayed in memory for the whole uptime, which on a busy server grew
-# until the JVM ran out of heap.
+# --- Caches -----------------------------------------------------------------------------------------
 
 component-cache:
 
-  # Maximum number of parsed components kept in memory. Set to 0 for no limit (old behaviour).
+  # Maximum number of player head textures (from a texture URL) kept in memory. Set to 0 for no limit.
   max-size: 10000
 
-  # Drop an entry that has not been used for this many minutes. Set to 0 to never expire
-  # (old behaviour). This matters more than the size limit, because a component built from a
-  # player placeholder is usually used once and never again.
+  # Drop a cached text or head texture that has not been used for this many minutes. Set to 0 to never
+  # expire. A text built from a player placeholder is usually used once and never again.
   expire-minutes: 10
 
   # Keep item names, lore and plain messages in separate cache namespaces.
@@ -658,6 +662,10 @@ dialog-canvas:
 
 # Allow the use of the download command of the plugin.
 enable-download-command: false
+
+# Websites the download command may download menus from.
+allowed-downloadable-website:
+  - "minecraft-inventory-builder.com"
 
 
 # Reopen the website live-sync link automatically at startup (a few seconds after the plugin
