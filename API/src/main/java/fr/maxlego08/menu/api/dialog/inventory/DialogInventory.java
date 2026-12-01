@@ -7,9 +7,11 @@ import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
 import fr.maxlego08.menu.api.dialog.option.DialogFallback;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.data.dialog.DialogBase;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +33,13 @@ public interface DialogInventory extends Menu {
     String getAfterAction();
 
     void setAfterAction(String afterAction);
+
+    /**
+     * @return what the dialog does after a click, a fixed value or a placeholder resolved each time the dialog opens
+     */
+    @NotNull ResolvableEnum<DialogBase.DialogAfterAction> getAfterActionResolvable();
+
+    void setAfterActionResolvable(@NotNull ResolvableEnum<DialogBase.DialogAfterAction> afterAction);
 
     boolean isPause();
 

@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.DialogRenderContext;
 import fr.maxlego08.menu.api.dialog.DialogInputType;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
@@ -15,6 +18,7 @@ import io.papermc.paper.registry.data.dialog.input.TextDialogInput;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -22,13 +26,13 @@ import java.util.function.Supplier;
 public class DialogTextInput extends VanillaDialogInput {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
-    private final int width;
-    private final boolean labelVisible;
+    private final ResolvableInt width;
+    private final ResolvableBoolean labelVisible;
     private final Supplier<String> defaultTextSupplier;
     private final TextTemplate defaultText;
-    private final Integer maxLength;
-    private final Integer multilineMaxLines;
-    private final Integer multilineHeight; // Value between 1 and 512 — Height of input.
+    private final @Nullable ResolvableInt maxLength;
+    private final @Nullable ResolvableInt multilineMaxLines;
+    private final @Nullable ResolvableInt multilineHeight;
 
     public DialogTextInput(
             String label,
@@ -39,14 +43,29 @@ public class DialogTextInput extends VanillaDialogInput {
             Integer multilineMaxLines,
             Integer multilineHeight
     ) {
+        this(label, ResolvableBoolean.of(textVisible == null || textVisible), defaultValue, ResolvableInt.of(width),
+                maxLength != null ? ResolvableInt.of(maxLength) : null,
+                multilineMaxLines != null ? ResolvableInt.of(multilineMaxLines) : null,
+                multilineHeight != null ? ResolvableInt.of(multilineHeight) : null);
+    }
+
+    public DialogTextInput(
+            String label,
+            @NotNull ResolvableBoolean textVisible,
+            String defaultValue,
+            @NotNull ResolvableInt width,
+            @Nullable ResolvableInt maxLength,
+            @Nullable ResolvableInt multilineMaxLines,
+            @Nullable ResolvableInt multilineHeight
+    ) {
         super(DialogInputType.TEXT, label);
-        this.width = Math.clamp(width, 1, 1024);
+        this.width = width;
         this.labelVisible = textVisible;
         this.defaultTextSupplier = null;
         this.defaultText = TextService.get().flow().compileText(defaultValue == null ? "" : defaultValue);
         this.maxLength = maxLength;
-        this.multilineMaxLines = multilineMaxLines != null ? Math.max(multilineMaxLines, 1) : null;
-        this.multilineHeight = multilineHeight != null ? Math.clamp(multilineHeight, 1, 512) : null;
+        this.multilineMaxLines = multilineMaxLines;
+        this.multilineHeight = multilineHeight;
     }
 
     public Optional<Supplier<String>> getDefaultTextSupplierX() {
@@ -68,9 +87,11 @@ public class DialogTextInput extends VanillaDialogInput {
                 ? TextService.get().flow().formatText(defaultTextSupplierX.get().get(), values, player)
                 : this.defaultText.render(values, player);
 
-        int maxLength = this.maxLength != null ? this.maxLength : defaultText.length();
-        int multilineMaxLines = this.multilineMaxLines;
-        int multilineHeight = this.multilineHeight;
+        int width = Math.clamp(Resolvable.resolveOrDefault(context, this.width, 200), 1, 1024);
+        boolean labelVisible = Resolvable.resolveOrDefault(context, this.labelVisible, true);
+        int maxLength = Resolvable.resolveOrDefault(context, this.maxLength, defaultText.length());
+        int multilineMaxLines = Math.max(Resolvable.resolveOrDefault(context, this.multilineMaxLines, 1), 1);
+        int multilineHeight = Math.clamp(Resolvable.resolveOrDefault(context, this.multilineHeight, 20), 1, 512);
 
         TextDialogInput.MultilineOptions multilineOptions = null;
         if (multilineMaxLines > 0 && multilineHeight > 0) {
@@ -83,6 +104,6 @@ public class DialogTextInput extends VanillaDialogInput {
             }
             defaultText = defaultText.substring(0, maxLength);
         }
-        return DialogInput.text(this.key, this.width, this.getLabel().render(values, player), this.labelVisible, defaultText, maxLength, multilineOptions);
+        return DialogInput.text(this.key, width, this.getLabel().render(values, player), labelVisible, defaultText, maxLength, multilineOptions);
     }
 }

@@ -8,10 +8,10 @@ import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import fr.maxlego08.menu.api.bedrock.button.component.BasicBedrockComponentButton;
 import fr.maxlego08.menu.api.bedrock.button.component.BedrockComponentButton;
 import fr.maxlego08.menu.api.bedrock.BedrockImageType;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
+import fr.maxlego08.menu.api.text.TextService;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
-
-import java.util.Locale;
 
 @AutoButtonLoader
 @RequireSupport(RequireSupport.SupportType.BEDROCK_INVENTORY)
@@ -25,18 +25,13 @@ public class BedrockButtonLoader extends ButtonLoader {
     public BedrockComponentButton load(@NonNull YamlConfiguration configuration, @NonNull String path, @NonNull DefaultButtonValue defaultButtonValue) {
         String text = configuration.getString(path + ".text", "");
 
-        // Type d'image
-        BedrockImageType imageType;
         String imageTypeStr = configuration.getString(path + ".image-type", "");
-        try {
-            imageType = BedrockImageType.valueOf(imageTypeStr.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException | NullPointerException e) {
-            imageType = BedrockImageType.NONE;
-        }
+        ResolvableEnum<BedrockImageType> imageType = imageTypeStr.isBlank()
+                ? ResolvableEnum.of(BedrockImageType.class, BedrockImageType.NONE)
+                : ResolvableEnum.auto(BedrockImageType.class, imageTypeStr);
 
-        // Données de l'image
         String imageData = configuration.getString(path + ".image-value", "");
 
-        return new BasicBedrockComponentButton(text, imageType, imageData);
+        return new BasicBedrockComponentButton(TextService.get().flow().compile(text), imageType, TextService.get().flow().compileText(imageData));
     }
 }

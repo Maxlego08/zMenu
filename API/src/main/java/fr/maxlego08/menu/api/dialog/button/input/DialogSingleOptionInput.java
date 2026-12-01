@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.dialog.DialogRenderContext;
 import fr.maxlego08.menu.api.dialog.DialogInputType;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.dialog.option.SingleOption;
@@ -19,13 +22,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DialogSingleOptionInput extends VanillaDialogInput {
-    private final int width;
-    private final boolean labelVisible;
+    private final ResolvableInt width;
+    private final ResolvableBoolean labelVisible;
     private final List<SingleOption> singleOptions;
 
     public DialogSingleOptionInput(@NotNull String label, int width, boolean labelVisible, @NotNull List<@NotNull SingleOption> singleOptions) {
+        this(label, ResolvableInt.of(width), ResolvableBoolean.of(labelVisible), singleOptions);
+    }
+
+    public DialogSingleOptionInput(@NotNull String label, @NotNull ResolvableInt width, @NotNull ResolvableBoolean labelVisible, @NotNull List<@NotNull SingleOption> singleOptions) {
         super(DialogInputType.SINGLE_OPTION, label);
-        this.width = Math.clamp(width, 1, 1024);
+        this.width = width;
         this.labelVisible = labelVisible;
         this.singleOptions = singleOptions;
     }
@@ -36,6 +43,8 @@ public class DialogSingleOptionInput extends VanillaDialogInput {
         Placeholders placeholders = context.getPlaceholders();
 
         Values values = placeholders.values();
+        int width = Math.clamp(Resolvable.resolveOrDefault(context, this.width, 200), 1, 1024);
+        boolean labelVisible = Resolvable.resolveOrDefault(context, this.labelVisible, true);
         Component label = this.getLabel().render(values, player);
         List<SingleOptionDialogInput.OptionEntry> finalOptions = new ArrayList<>(this.singleOptions.size());
         for (SingleOption option : this.singleOptions) {
@@ -45,6 +54,6 @@ public class DialogSingleOptionInput extends VanillaDialogInput {
                     option.initialValue()));
         }
 
-        return DialogInput.singleOption(Preconditions.checkNotNull(this.key, "Key cannot be null"), this.width, finalOptions, label, this.labelVisible);
+        return DialogInput.singleOption(Preconditions.checkNotNull(this.key, "Key cannot be null"), width, finalOptions, label, labelVisible);
     }
 }

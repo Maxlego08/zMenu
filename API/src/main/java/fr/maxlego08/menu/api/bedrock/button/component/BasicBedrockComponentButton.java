@@ -1,7 +1,10 @@
 package fr.maxlego08.menu.api.bedrock.button.component;
 
-import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
 import fr.maxlego08.menu.api.bedrock.BedrockImageType;
+import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
+import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.Template;
@@ -16,10 +19,7 @@ import java.util.Objects;
 
 public class BasicBedrockComponentButton extends BedrockComponentButton {
     private final Template textTemplate;
-    private final BedrockImageType imageType;
-    /**
-     * The image's path or URL, read as text: its placeholders only, never colour codes or font images.
-     */
+    private final ResolvableEnum<BedrockImageType> resolvableImageType;
     private final TextTemplate imageDataTemplate;
 
     public BasicBedrockComponentButton(@NotNull String text) {
@@ -27,11 +27,15 @@ public class BasicBedrockComponentButton extends BedrockComponentButton {
     }
 
     public BasicBedrockComponentButton(@NotNull String text, @NotNull BedrockImageType imageType, @Nullable String imageData) {
-        Objects.requireNonNull(text, "text cannot be null");
-        Objects.requireNonNull(imageType, "imageType cannot be null");
-        this.textTemplate = TextService.get().flow().compile(text);
-        this.imageType = imageType;
-        this.imageDataTemplate = imageData != null ? TextService.get().flow().compileText(imageData) : null;
+        this(TextService.get().flow().compile(text), ResolvableEnum.of(BedrockImageType.class, imageType), imageData != null ? TextService.get().flow().compileText(imageData) : null);
+    }
+
+    public BasicBedrockComponentButton(@NotNull Template textTemplate, @NotNull ResolvableEnum<BedrockImageType> resolvableImageType, @Nullable TextTemplate imageDataTemplate) {
+        Objects.requireNonNull(textTemplate, "textTemplate cannot be null");
+        Objects.requireNonNull(resolvableImageType, "resolvableImageType cannot be null");
+        this.textTemplate = textTemplate;
+        this.resolvableImageType = resolvableImageType;
+        this.imageDataTemplate = imageDataTemplate;
     }
 
     /**
@@ -51,9 +55,13 @@ public class BasicBedrockComponentButton extends BedrockComponentButton {
         Placeholders placeholders = context.getPlaceholders();
 
         String parsedText = TextService.legacy(this.textTemplate, placeholders, player);
-        if (this.imageType != BedrockImageType.NONE && this.imageDataTemplate != null) {
+        BedrockImageType imageType = Resolvable.resolveOrDefault(context, this.resolvableImageType, BedrockImageType.NONE);
+        if (Configuration.enableDebug && this.resolvableImageType.isDynamic() && this.resolvableImageType.resolve(context) == null) {
+            context.getPlugin().getLogger().info("The image type '" + this.resolvableImageType.getExpression() + "' of a bedrock button is not valid. Using NONE.");
+        }
+        if (imageType != BedrockImageType.NONE && this.imageDataTemplate != null) {
             String parsedImageData = this.imageDataTemplate.render(placeholders.values(), player);
-            return ButtonComponent.of(parsedText, FormImage.Type.valueOf(this.imageType.toString()), parsedImageData);
+            return ButtonComponent.of(parsedText, FormImage.Type.valueOf(imageType.name()), parsedImageData);
         }
         return ButtonComponent.of(parsedText);
     }

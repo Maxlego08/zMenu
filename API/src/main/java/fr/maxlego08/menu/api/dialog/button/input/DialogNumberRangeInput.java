@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.DialogRenderContext;
 import fr.maxlego08.menu.api.dialog.DialogInputType;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableFloat;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
@@ -15,6 +18,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -22,13 +26,13 @@ import java.util.function.Supplier;
 public class DialogNumberRangeInput extends VanillaDialogInput {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
-    private final int width;
+    private final ResolvableInt width;
     private final TextTemplate labelFormat;
-    private final float start;
-    private final float end;
-    private final float step;
+    private final ResolvableFloat start;
+    private final ResolvableFloat end;
+    private final ResolvableFloat step;
 
-    private final TextTemplate initialValue;
+    private final @Nullable ResolvableFloat initialValue;
     private final Supplier<Float> initialValueSupplier;
 
     public DialogNumberRangeInput(
@@ -40,13 +44,25 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
             float step,
             @NotNull String initialValue
     ) {
+        this(label, ResolvableInt.of(width), labelFormat, ResolvableFloat.of(start), ResolvableFloat.of(end), ResolvableFloat.of(step), ResolvableFloat.auto(initialValue));
+    }
+
+    public DialogNumberRangeInput(
+            @NotNull String label,
+            @NotNull ResolvableInt width,
+            @NotNull String labelFormat,
+            @NotNull ResolvableFloat start,
+            @NotNull ResolvableFloat end,
+            @NotNull ResolvableFloat step,
+            @Nullable ResolvableFloat initialValue
+    ) {
         super(DialogInputType.NUMBER_RANGE, label);
-        this.width = Math.clamp(width, 1, 1024);
+        this.width = width;
         this.labelFormat = TextService.get().flow().compileText(labelFormat);
         this.start = start;
         this.end = end;
         this.step = step;
-        this.initialValue = TextService.get().flow().compileText(initialValue);
+        this.initialValue = initialValue;
         this.initialValueSupplier = null;
     }
 
@@ -64,18 +80,13 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
         Component label = this.getLabel().render(values, player);
         String labelFormat = this.labelFormat.render(values, player);
 
-        float start = this.start;
-        float end = this.end;
-        float step = this.step;
+        int width = Math.clamp(Resolvable.resolveOrDefault(context, this.width, 200), 1, 1024);
+        float start = Resolvable.resolveOrDefault(context, this.start, 0f);
+        float end = Resolvable.resolveOrDefault(context, this.end, 100f);
+        float step = Resolvable.resolveOrDefault(context, this.step, 1f);
 
         Optional<Supplier<Float>> initialValueSupplierX = this.getInitialValueSupplierX();
-        float initialValue = initialValueSupplierX.map(Supplier::get).orElseGet(() -> {
-            try {
-                return Float.parseFloat(this.initialValue.render(values, player));
-            } catch (NumberFormatException e) {
-                return (start + end) / 2;
-            }
-        });
+        float initialValue = initialValueSupplierX.map(Supplier::get).orElseGet(() -> Resolvable.resolveOrDefault(context, this.initialValue, (start + end) / 2));
 
         if (initialValue > end || initialValue < start) {
             if (Configuration.enableDebug) {
@@ -83,6 +94,6 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
             }
             initialValue = (start + end) / 2;
         }
-        return DialogInput.numberRange(this.key, this.width, label, labelFormat, start, end, initialValue, step);
+        return DialogInput.numberRange(this.key, width, label, labelFormat, start, end, initialValue, step);
     }
 }

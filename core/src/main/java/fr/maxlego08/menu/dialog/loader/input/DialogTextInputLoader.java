@@ -7,6 +7,8 @@ import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import fr.maxlego08.menu.api.dialog.button.input.DialogTextInput;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
 
@@ -21,12 +23,12 @@ public class DialogTextInputLoader extends ButtonLoader {
     @Override
     public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, @NonNull DefaultButtonValue defaultButtonValue) {
         String label = configuration.getString(path + ".label", "");
-        int width = configuration.getInt(path + ".width",200);
-        boolean labelVisible = configuration.getBoolean(path + ".label-visible", true);
+        ResolvableInt width = ResolvableInt.auto(configuration.getString(path + ".width", "200"));
+        ResolvableBoolean labelVisible = ResolvableBoolean.auto(configuration.getString(path + ".label-visible"), true);
         String defaultValue = configuration.getString(path + ".default-value", "");
-        int maxLength = configuration.getInt(path + ".max-length", 32);
-        int multilineMaxLines = configuration.getInt(path + ".multiline.max-lines");
-        int multilineHeight = configuration.getInt(path + ".multiline.height", 20);
+        ResolvableInt maxLength = ResolvableInt.auto(configuration.getString(path + ".max-length", "32"));
+        ResolvableInt multilineMaxLines = ResolvableInt.auto(configuration.getString(path + ".multiline.max-lines", "0"));
+        ResolvableInt multilineHeight = ResolvableInt.auto(configuration.getString(path + ".multiline.height", "20"));
 
         return new DialogTextInput(label, labelVisible, defaultValue, width, maxLength, multilineMaxLines, multilineHeight);
     }

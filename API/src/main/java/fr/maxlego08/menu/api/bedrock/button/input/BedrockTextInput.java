@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.bedrock.button.input;
 
-import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
 import fr.maxlego08.menu.api.bedrock.BedrockComponentType;
+import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.TextTemplate;
@@ -22,6 +22,6 @@ public class BedrockTextInput extends VanillaBedrockInput {
     public Component build(@NotNull BedrockRenderContext<Component> context) {
         Player player = context.getPlayer();
         Placeholders placeholders = context.getPlaceholders();
-        return InputComponent.of(this.legacyText(context), this.defaultTextTemplate.render(placeholders.values(), player));
+        return InputComponent.of(this.legacyText(context), TextService.render(this.defaultTextTemplate, placeholders, player));
     }
 }

@@ -3,10 +3,11 @@ package fr.maxlego08.menu.hooks.bedrock.button.loader;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
 import fr.maxlego08.menu.api.annotation.RequireSupport;
+import fr.maxlego08.menu.api.bedrock.button.input.BedrockSliderInput;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.bedrock.button.input.BedrockSliderInput;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableFloat;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
 
@@ -21,10 +22,10 @@ public class BedrockSliderInputLoader extends ButtonLoader {
     @Override
     public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, @NonNull DefaultButtonValue defaultButtonValue) {
         String text = configuration.getString(path + ".text", "");
-        float start = (float) configuration.getDouble(path + ".start", 0);
-        float end = (float) configuration.getDouble(path + ".end", 100);
-        float step = (float) configuration.getDouble(path + ".step", 1);
-        String initialValue = configuration.getString(path + ".initial-value", String.valueOf((end + start) / 2));
+        ResolvableFloat start = ResolvableFloat.auto(configuration.getString(path + ".start", "0"));
+        ResolvableFloat end = ResolvableFloat.auto(configuration.getString(path + ".end", "100"));
+        ResolvableFloat step = ResolvableFloat.auto(configuration.getString(path + ".step", "1"));
+        ResolvableFloat initialValue = ResolvableFloat.autoOrNull(configuration.getString(path + ".initial-value"));
 
         return new BedrockSliderInput(text, start, end, step, initialValue);
     }

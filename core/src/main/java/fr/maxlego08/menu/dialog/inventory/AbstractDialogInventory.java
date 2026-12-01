@@ -1,25 +1,27 @@
 package fr.maxlego08.menu.dialog.inventory;
 
-import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.dialog.DialogRenderContext;
+import fr.maxlego08.menu.api.dialog.DialogType;
 import fr.maxlego08.menu.api.dialog.button.BodyButton;
 import fr.maxlego08.menu.api.dialog.button.DialogButton;
 import fr.maxlego08.menu.api.dialog.button.InputButton;
-import fr.maxlego08.menu.api.dialog.DialogRenderContext;
-import fr.maxlego08.menu.api.dialog.option.DialogFallback;
-import fr.maxlego08.menu.api.dialog.DialogType;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.dialog.option.DialogFallback;
+import fr.maxlego08.menu.api.menu.MenuAttribute;
+import fr.maxlego08.menu.api.menu.MenuOptionTarget;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.dialog.option.ActionButtonRecord;
-import fr.robie.minimessageflow.Placeholder;
+import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
 import io.papermc.paper.registry.data.dialog.DialogBase;
@@ -32,9 +34,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
-import fr.maxlego08.menu.api.menu.MenuAttribute;
-import fr.maxlego08.menu.api.menu.MenuOptionTarget;
-
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -49,10 +48,9 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
     private final Template name;
     private final TextTemplate nameText;
     private final Template externalTitle;
-    private final TextTemplate externalTitleText;
     private boolean canCloseWithEscape = true;
     private boolean pause = false;
-    private String afterAction = "CLOSE";
+    private ResolvableEnum<DialogBase.DialogAfterAction> afterAction = ResolvableEnum.of(DialogBase.DialogAfterAction.class, DialogBase.DialogAfterAction.CLOSE);
     protected final DialogType dialogType;
     private List<BodyButton> bodyButtons = new ArrayList<>();
     private List<InputButton> inputButtons = new ArrayList<>();
@@ -82,7 +80,6 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
         this.nameText = TextService.get().flow().compileText(name);
         this.fileName = fileName.endsWith(".yml") ? fileName.replace(".yml", "") : fileName;
         this.externalTitle = TextService.get().flow().compile(externalTitle);
-        this.externalTitleText = TextService.get().flow().compileText(externalTitle);
         this.dialogType = dialogType;
     }
 
@@ -175,11 +172,21 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
 
     @Override
     public String getAfterAction() {
-        return this.afterAction;
+        return String.valueOf(this.afterAction.serialize());
     }
 
     @Override
     public void setAfterAction(String afterAction) {
+        this.afterAction = ResolvableEnum.auto(DialogBase.DialogAfterAction.class, afterAction);
+    }
+
+    @Override
+    public @NotNull ResolvableEnum<DialogBase.DialogAfterAction> getAfterActionResolvable() {
+        return this.afterAction;
+    }
+
+    @Override
+    public void setAfterActionResolvable(@NotNull ResolvableEnum<DialogBase.DialogAfterAction> afterAction) {
         this.afterAction = afterAction;
     }
 
@@ -320,11 +327,8 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
         }
         builder.canCloseWithEscape(this.canCloseWithEscape);
         builder.pause(this.pause);
-        try {
-            builder.afterAction(DialogBase.DialogAfterAction.valueOf(this.afterAction.toUpperCase(Locale.ROOT)));
-        } catch (IllegalArgumentException e) {
-            builder.afterAction(DialogBase.DialogAfterAction.CLOSE);
-        }
+        ZBuildContext context = new ZBuildContext.Builder().player(player).placeholders(placeholders).useCache(false).build();
+        builder.afterAction(Resolvable.resolveOrDefault(context, this.afterAction, DialogBase.DialogAfterAction.CLOSE));
         builder.body(dialogBodies);
         builder.inputs(dialogInputs);
         return builder.build();

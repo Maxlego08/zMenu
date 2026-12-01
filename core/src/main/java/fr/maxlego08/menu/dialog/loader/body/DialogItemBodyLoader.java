@@ -7,6 +7,8 @@ import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import fr.maxlego08.menu.api.dialog.button.body.DialogItemBody;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
 
@@ -22,12 +24,12 @@ public class DialogItemBodyLoader extends ButtonLoader {
 
     @Override
     public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, @NonNull DefaultButtonValue defaultButtonValue) {
-        int width = configuration.getInt(path+".width", 128);
-        int height = configuration.getInt(path+".height", 128);
-        boolean showDecoration = configuration.getBoolean(path+".show-decoration", true);
-        boolean showTooltip = configuration.getBoolean(path+".show-tooltip", true);
+        ResolvableInt width = ResolvableInt.auto(configuration.getString(path + ".width", "128"));
+        ResolvableInt height = ResolvableInt.auto(configuration.getString(path + ".height", "128"));
+        ResolvableBoolean showDecoration = ResolvableBoolean.auto(configuration.getString(path + ".show-decoration"), true);
+        ResolvableBoolean showTooltip = ResolvableBoolean.auto(configuration.getString(path + ".show-tooltip"), true);
         List<String> descriptionMessages = configuration.getStringList(path+".description.messages");
-        int descriptionWidth = configuration.getInt(path+".description.width", 512);
+        ResolvableInt descriptionWidth = ResolvableInt.auto(configuration.getString(path + ".description.width", "512"));
 
         return new DialogItemBody(descriptionMessages, descriptionWidth, showDecoration, showTooltip, width, height);
     }

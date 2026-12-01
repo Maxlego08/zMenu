@@ -8,6 +8,8 @@ import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
 import fr.maxlego08.menu.api.dialog.button.input.DialogSingleOptionInput;
 import fr.maxlego08.menu.api.dialog.option.SingleOption;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
 
@@ -25,9 +27,9 @@ public class DialogSingleOptionInputLoader extends ButtonLoader {
     @Override
     public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, @NonNull DefaultButtonValue defaultButtonValue) {
 
-        int width = configuration.getInt(path + ".width", 200);
+        ResolvableInt width = ResolvableInt.auto(configuration.getString(path + ".width", "200"));
         String label = configuration.getString(path + ".label", "");
-        boolean labelVisible = configuration.getBoolean(path + ".label-visible", true);
+        ResolvableBoolean labelVisible = ResolvableBoolean.auto(configuration.getString(path + ".label-visible"), true);
         List<SingleOption> singleOptionList = new ArrayList<>();
 
         if (configuration.isConfigurationSection(path + ".options")) {

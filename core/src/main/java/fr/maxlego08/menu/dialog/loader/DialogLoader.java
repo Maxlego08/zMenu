@@ -21,6 +21,9 @@ import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.dialog.inventory.AbstractDialogInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
+import io.papermc.paper.registry.data.dialog.DialogBase;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
@@ -73,11 +76,11 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
         dialogInventory.setPause(pause);
 
         String afterActionString = configuration.getString("after-action", configuration.getString("after_action","CLOSE"));
-        try {
-            dialogInventory.setAfterAction(afterActionString.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
+        ResolvableEnum<DialogBase.DialogAfterAction> afterAction = ResolvableEnum.auto(DialogBase.DialogAfterAction.class, afterActionString);
+        if (afterAction.isDynamic() && !Resolvable.isExpression(afterActionString)) {
             throw new InventoryException("Invalid after action: " + afterActionString);
         }
+        dialogInventory.setAfterActionResolvable(afterAction);
         if (configuration.isConfigurationSection("open-requirement")){
             try {
                 Requirement openRequirement = this.loadRequirement(configuration, "open-requirement.", file);

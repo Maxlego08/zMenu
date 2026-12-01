@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.dialog.DialogRenderContext;
 import fr.maxlego08.menu.api.dialog.DialogBodyType;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
@@ -20,11 +23,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class DialogItemBody extends VanillaDialogBody {
+    private static final int DEFAULT_SIZE = 128;
+    private static final int DEFAULT_DESCRIPTION_WIDTH = 512;
     private final TemplateList descriptionMessages;
-    private final int descriptionWidth;
-    private final boolean showDecorations;
-    private final boolean showTooltip;
-    private final int height;
+    private final ResolvableInt descriptionWidth;
+    private final ResolvableBoolean showDecorations;
+    private final ResolvableBoolean showTooltip;
+    private final ResolvableInt itemWidth;
+    private final ResolvableInt height;
 
     public DialogItemBody(
             @NotNull List<@NotNull String> descriptionMessages,
@@ -34,11 +40,24 @@ public class DialogItemBody extends VanillaDialogBody {
             int width,
             int height
     ) {
-        super(DialogBodyType.ITEM, width);
+        this(descriptionMessages, ResolvableInt.of(descriptionWidth), ResolvableBoolean.of(showDecoration), ResolvableBoolean.of(showTooltip),
+                ResolvableInt.of(width), ResolvableInt.of(height));
+    }
+
+    public DialogItemBody(
+            @NotNull List<@NotNull String> descriptionMessages,
+            @NotNull ResolvableInt descriptionWidth,
+            @NotNull ResolvableBoolean showDecoration,
+            @NotNull ResolvableBoolean showTooltip,
+            @NotNull ResolvableInt width,
+            @NotNull ResolvableInt height
+    ) {
+        super(DialogBodyType.ITEM, DEFAULT_SIZE);
         this.descriptionMessages = TextService.get().flow().compileList(descriptionMessages);
         this.descriptionWidth = descriptionWidth;
         this.showDecorations = showDecoration;
         this.showTooltip = showTooltip;
+        this.itemWidth = width;
         this.height = height;
     }
 
@@ -67,15 +86,15 @@ public class DialogItemBody extends VanillaDialogBody {
 
             }
 
-            description = DialogBody.plainMessage(finalDescComponent, this.descriptionWidth);
+            description = DialogBody.plainMessage(finalDescComponent, Resolvable.resolveOrDefault(context, this.descriptionWidth, DEFAULT_DESCRIPTION_WIDTH));
         }
         return DialogBody.item(
                 itemStack,
                 description,
-                this.showDecorations,
-                this.showTooltip,
-                this.width,
-                this.height
+                Resolvable.resolveOrDefault(context, this.showDecorations, true),
+                Resolvable.resolveOrDefault(context, this.showTooltip, true),
+                Resolvable.resolveOrDefault(context, this.itemWidth, DEFAULT_SIZE),
+                Resolvable.resolveOrDefault(context, this.height, DEFAULT_SIZE)
         );
     }
 }
