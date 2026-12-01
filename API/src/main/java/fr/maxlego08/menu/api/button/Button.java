@@ -1,23 +1,23 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.menu.context.MenuContext;
-import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.action.ActionResult;
+import fr.maxlego08.menu.api.action.data.ActionPlayerData;
 import fr.maxlego08.menu.api.animation.slot.settings.ButtonAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.maxlego08.menu.api.menu.option.OpenLink;
+import fr.maxlego08.menu.api.menu.option.TextChange;
 import fr.maxlego08.menu.api.menu.view.AnvilMenuView;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.Pagination;
-import fr.maxlego08.menu.api.item.MenuItem;
-import fr.maxlego08.menu.api.menu.option.OpenLink;
-import fr.maxlego08.menu.api.menu.option.TextChange;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.RefreshRequirement;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.action.data.ActionPlayerData;
 import fr.maxlego08.menu.api.requirement.type.PermissionPermissible;
 import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.api.sound.SoundOption;
@@ -53,17 +53,9 @@ public abstract class Button extends PlaceholderButton {
     private boolean isPermanent = false;
     private boolean closeInventory = false;
     private boolean useCache = true;
-    private List<String> messages = new ArrayList<>();
-    /**
-     * {@link #messages} compiled once, or null while there are none.
-     */
-    private transient @Nullable TemplateList messageTemplates;
+    private @Nullable TemplateList messageTemplates;
     private SoundOption soundOption;
-    private String playerHead;
-    /**
-     * {@link #playerHead} compiled once, or null without one.
-     */
-    private transient @Nullable TextTemplate playerHeadTemplate;
+    private @Nullable TextTemplate playerHeadTemplate;
     private OpenLink openLink;
     private boolean isUpdated = false;
     private boolean isMasterButtonUpdated = false;
@@ -142,16 +134,9 @@ public abstract class Button extends PlaceholderButton {
         return this;
     }
 
-    @Contract(pure = true)
-    @NotNull
-    public List<String> getMessages() {
-        return this.messages;
-    }
-
     @Contract("_ -> this")
     @NotNull
     public Button setMessages(@NotNull List<String> messages) {
-        this.messages = messages;
         this.messageTemplates = messages.isEmpty() ? null : TextService.get().flow().compileList(messages);
         return this;
     }
@@ -176,7 +161,7 @@ public abstract class Button extends PlaceholderButton {
     @Contract(pure = true)
     @Nullable
     public String getPlayerHead() {
-        return this.playerHead;
+        return this.playerHeadTemplate == null ? null : this.playerHeadTemplate.source();
     }
 
     /**
@@ -184,7 +169,6 @@ public abstract class Button extends PlaceholderButton {
      */
     @Contract("_ -> this")
     public Button setPlayerHead(@Nullable String playerHead) {
-        this.playerHead = playerHead;
         this.playerHeadTemplate = playerHead == null ? null : TextService.get().flow().compileText(playerHead);
         return this;
     }
@@ -194,11 +178,7 @@ public abstract class Button extends PlaceholderButton {
      */
     @Contract(pure = true)
     public @Nullable TextTemplate getPlayerHeadTemplate() {
-        TextTemplate template = this.playerHeadTemplate;
-        if (template == null && this.playerHead != null) {
-            template = this.playerHeadTemplate = TextService.get().flow().compileText(this.playerHead);
-        }
-        return template;
+        return this.playerHeadTemplate;
     }
 
     @Contract(pure = true)
@@ -300,15 +280,12 @@ public abstract class Button extends PlaceholderButton {
             actionPlayerData.execute(player, placeholders);
         }
 
-        if (!this.messages.isEmpty()) {
+        TemplateList messageTemplates = this.messageTemplates;
+        if (messageTemplates != null) {
             if (this.openLink != null) {
-                this.openLink.send(player, this.messages, placeholders);
+                this.openLink.send(player, TextService.sources(messageTemplates), placeholders);
             } else {
-                TemplateList templates = this.messageTemplates;
-                if (templates == null || !TextService.sources(templates).equals(this.messages)) {
-                    templates = this.messageTemplates = TextService.get().flow().compileList(this.messages);
-                }
-                for (Component message : templates.render(placeholders.values(), player)) {
+                for (Component message : messageTemplates.render(placeholders.values(), player)) {
                     player.sendMessage(message);
                 }
             }
@@ -763,8 +740,8 @@ public abstract class Button extends PlaceholderButton {
         setIfDifferent(section, "open-async", this.isOpenAsync, false);
 
         if (this.itemStack != null) this.itemStack.serialize(section.createSection("item"));
-        if (this.playerHead != null) section.set("player-head", this.playerHead);
-        setIfNotEmpty(section, "messages", this.getMessages());
+        if (this.playerHeadTemplate != null) section.set("player-head", this.playerHeadTemplate.source());
+        if (this.messageTemplates != null) section.set("messages", TextService.sources(this.messageTemplates));
         if (this.openLink != null) this.openLink.serialize(section.createSection("open-link"));
 
         if (this.soundOption != null) {

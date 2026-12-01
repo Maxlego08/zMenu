@@ -544,6 +544,7 @@ or render the template for a player.
 | `DialogListBackButton#label()`, `tooltip()` | `labelTemplate().source()`, `tooltipTemplate().source()` |
 | `SingleOption#id()`, `display()` | `idTemplate().source()`, `displayTemplate().source()` |
 | `BedrockSimpleOption#optionName()` | `optionNameTemplate().source()` |
+| `Button#getMessages()` | `TextService.sources(...)` of the compiled messages; `Button#setMessages(List<String>)` still compiles them. `Button#getPlayerHead()` now returns `getPlayerHeadTemplate().source()` |
 
 `MenuItemStackContext#getDisplayNameTemplate`, `getLoreTemplate` and `isStatic` are no longer default methods: an
 implementation must provide them.
