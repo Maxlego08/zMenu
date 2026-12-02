@@ -83,3 +83,16 @@ tasks.register<JavaExec>("apiChanges") {
 publishConfig {
     githubOwner.set("MaxLego08")
 }
+
+publishing.publications.withType<MavenPublication>().configureEach {
+    pom.withXml {
+        val root = asNode()
+        val dependencies = (root.get("dependencies") as groovy.util.NodeList).firstOrNull() as groovy.util.Node? ?: root.appendNode("dependencies")
+        dependencies.appendNode("dependency").apply {
+            appendNode("groupId", "dev.dejvokep")
+            appendNode("artifactId", "boosted-yaml")
+            appendNode("version", libs.versions.boostedyaml.get())
+            appendNode("scope", "compile")
+        }
+    }
+}

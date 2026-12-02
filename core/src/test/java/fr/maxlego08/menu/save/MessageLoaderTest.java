@@ -3,10 +3,12 @@ package fr.maxlego08.menu.save;
 import fr.maxlego08.menu.api.text.MessageType;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.Messages;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
+import dev.dejvokep.boostedyaml.YamlDocument;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -17,14 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MessageLoaderTest {
 
-    private static YamlConfiguration yaml(String text) throws InvalidConfigurationException {
-        YamlConfiguration configuration = new YamlConfiguration();
-        configuration.loadFromString(text);
-        return configuration;
+    private static YamlDocument yaml(String text) throws IOException {
+        return YamlDocument.create(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test
-    public void theThreeFormsAreRead() throws InvalidConfigurationException {
+    public void theThreeFormsAreRead() throws IOException {
         Map<Message, Messages.Source> sources = MessageLoader.read(yaml("""
                 command-syntax-error: "Usage: %syntax%"
                 reload:
@@ -42,8 +42,8 @@ public class MessageLoaderTest {
     }
 
     @Test
-    public void theMissingMessagesAreWritten() throws InvalidConfigurationException {
-        YamlConfiguration configuration = yaml("prefix: \"[x] \"\n");
+    public void theMissingMessagesAreWritten() throws IOException {
+        YamlDocument configuration = yaml("prefix: \"[x] \"\n");
         Map<Message, Messages.Source> sources = MessageLoader.read(configuration);
 
         assertTrue(MessageLoader.addMissing(configuration, sources));
@@ -54,8 +54,8 @@ public class MessageLoaderTest {
     }
 
     @Test
-    public void aTimeMessageWithFormatCodesIsReset() throws InvalidConfigurationException {
-        YamlConfiguration configuration = yaml("time-second: \"%02d %s\"\n");
+    public void aTimeMessageWithFormatCodesIsReset() throws IOException {
+        YamlDocument configuration = yaml("time-second: \"%02d %s\"\n");
         Map<Message, Messages.Source> sources = MessageLoader.read(configuration);
 
         assertEquals(List.of(Message.TIME_SECOND), MessageLoader.resetLegacyTimes(configuration, sources));

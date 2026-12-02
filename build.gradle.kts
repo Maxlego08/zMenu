@@ -124,6 +124,8 @@ allprojects {
         if (project.name != "processor") {
             compileOnly(rootLibs.placeholderapi)
             compileOnly(rootLibs.floodgate)
+            compileOnly(rootLibs.boostedyaml)
+            testImplementation(rootLibs.boostedyaml)
 
             implementation(rootLibs.minimessageflow) {
                 exclude(group = "org.jetbrains")

@@ -1,4 +1,5 @@
 package fr.maxlego08.menu;
+import dev.dejvokep.boostedyaml.YamlDocument;
 import dev.faststats.bukkit.BukkitContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
@@ -97,6 +98,7 @@ import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.plugins.Metrics;
 import fr.maxlego08.menu.zcore.utils.plugins.Plugins;
 import fr.maxlego08.menu.zcore.utils.plugins.VersionChecker;
+import fr.maxlego08.menu.zcore.utils.VersionedYamlFile;
 import fr.maxlego08.menu.zcore.utils.toast.ToastManager;
 import fr.robie.paperdispatch.cache.OfflinePlayerCache;
 import fr.robie.paperdispatch.manager.ICommandManager;
@@ -118,6 +120,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.logging.Level;
 
 /**
  * System to create your plugins very simply Projet with <a href="https://github.com/Maxlego08/TemplatePlugin">https://github.com/Maxlego08/TemplatePlugin</a>
@@ -226,6 +229,12 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
     @Override
     public void onLoad() {
+        try {
+            VersionedYamlFile.open(this.configFile, () -> this.getResource("config.yml"), this.getLogger(),
+                    Set.of("migration-database-configuration", "database-configuration.properties", "anti-dupe-actions"), false, Map.of());
+        } catch (Exception exception) {
+            this.getLogger().log(Level.SEVERE, "Unable to update config.yml", exception);
+        }
         this.runHooks(HookPhase.LOAD);
     }
 
@@ -262,7 +271,6 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         if (!this.loadMeta()) {
             return;
         }
-        this.saveDefaultConfig();
         this.zMenuSettings = this.settingsService.register(this, ZMenuSettings.SCHEMA);
         this.applySettings(this.zMenuSettings.snapshot());
         this.zMenuSettings.listen(update -> this.applySettings(update.after()));
@@ -905,12 +913,16 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.globalPlaceholders.clear();
         File file = new File(this.getDataFolder(), "global-placeholders.yml");
-        if (!file.exists()) {
-            this.saveResource("global-placeholders.yml", false);
+        YamlDocument configuration;
+        try {
+            configuration = VersionedYamlFile.open(file, () -> this.getResource("global-placeholders.yml"), this.getLogger(), Set.of(), true, Map.of());
+        } catch (Exception exception) {
+            this.getLogger().log(Level.SEVERE, "Unable to load global-placeholders.yml", exception);
+            return;
         }
-
-        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
-        configuration.getKeys(false).forEach(key -> this.globalPlaceholders.put(key, configuration.get(key)));
+        configuration.getRoutesAsStrings(false).stream()
+                .filter(key -> !key.equals(VersionedYamlFile.VERSION_ROUTE))
+                .forEach(key -> this.globalPlaceholders.put(key, configuration.get(key)));
     }
 
     @Override

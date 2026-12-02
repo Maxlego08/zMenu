@@ -21,6 +21,9 @@
 #   10. Website (inventory builder)
 #
 
+# Version of this file, zMenu uses it to add its new options. Do not change it.
+config-version: 1
+
 
 # ==================================================================================================
 #  1. GENERAL

@@ -17,6 +17,7 @@ import java.util.Set;
 
 public class ZMenuPluginLoader implements PluginLoader {
 
+    private static final String BOOSTED_YAML_VERSION = "1.3.8";
     private static final String JEDIS_VERSION = "5.2.0";
     private static final String POSTGRESQL_VERSION = "42.7.4";
     private static final String MONGODB_VERSION = "5.2.0";
@@ -29,6 +30,11 @@ public class ZMenuPluginLoader implements PluginLoader {
         ).build());
         resolver.addDependency(new Dependency(
                 new DefaultArtifact("org.mariadb.jdbc:mariadb-java-client:3.5.6"),
+                null
+        ));
+
+        resolver.addDependency(new Dependency(
+                new DefaultArtifact("dev.dejvokep:boosted-yaml:" + BOOSTED_YAML_VERSION),
                 null
         ));
 
