@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.players;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.players.Data;
 import fr.maxlego08.menu.players.DataManager;
@@ -35,7 +37,7 @@ public class CommandMenuPlayersKeys extends SubCommand<ZMenuPlugin> {
             Collection<Data> collection = optional.map(PlayerData::getDatas).orElse(List.of());
 
             if (collection.isEmpty()) {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_KEYS_EMPTY, "%player%", OfflinePlayerCache.getGlobalInstance().getName(targetId));
+                MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_KEYS_EMPTY, Placeholders.raw("player", OfflinePlayerCache.getGlobalInstance().getName(targetId)));
                 return;
             }
 
@@ -44,7 +46,7 @@ public class CommandMenuPlayersKeys extends SubCommand<ZMenuPlugin> {
                 keyList.add(data.getKey());
             }
             String keys = ZUtils.toList(keyList, "§8", "§7");
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_KEYS_SUCCESS, "%keys%", keys, "%player%", OfflinePlayerCache.getGlobalInstance().getName(targetId));
+            MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_KEYS_SUCCESS, Placeholders.raw("keys", keys).withRaw("player", OfflinePlayerCache.getGlobalInstance().getName(targetId)));
         });
         return CommandResultType.SUCCESS;
     }

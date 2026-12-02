@@ -326,13 +326,13 @@ public class ZDialogManager implements DialogService, Listener {
         DialogFallback fallback = dialogInventory.getFallbackInventory();
 
         if (fallback == null || !fallback.isValid()) {
-            MessageUtils.message(this.menuPlugin, player, Message.DIALOG_NOT_SUPPORTED, "%version%", ClientVersionManager.DIALOG_MINIMUM_VERSION.toString(), "%name%", dialogInventory.getFileName());
+            MessageUtils.message(player, Message.DIALOG_NOT_SUPPORTED, Placeholders.raw("version", ClientVersionManager.DIALOG_MINIMUM_VERSION.toString()));
             return;
         }
 
         Optional<Menu> optional = this.menuPlugin.getInventoryManager().findInventory(fallback.plugin() + ":" + fallback.inventoryName());
         if (optional.isEmpty()) {
-            MessageUtils.message(this.menuPlugin, player, Message.INVENTORY_NOT_FOUND, "%name%", dialogInventory.getFileName(), "%toName%", fallback.inventoryName(), "%plugin%", fallback.plugin());
+            MessageUtils.message(player, Message.INVENTORY_NOT_FOUND, Placeholders.raw("name", dialogInventory.getFileName()).withRaw("toName", fallback.inventoryName()));
             return;
         }
 

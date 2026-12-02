@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.variables;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.SessionStore;
@@ -768,8 +770,7 @@ public class ZVariableService implements VariableService, Listener {
         } catch (Exception exception) {
             if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
             Logger.error("Unable to load the player data of " + event.getName() + " (" + event.getUniqueId() + ")", exception);
-            String message = Message.PLAYERS_DATA_LOAD_ERROR.getMessage();
-            Component reason = this.plugin.getMetaUpdater().getComponent(message);
+            Component reason = MessageUtils.component(Message.PLAYERS_DATA_LOAD_ERROR, new Placeholders(), null);
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, reason);
             return;
         }

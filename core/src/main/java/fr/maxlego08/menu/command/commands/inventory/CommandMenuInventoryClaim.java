@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.inventory;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.Message;
@@ -29,9 +31,9 @@ public class CommandMenuInventoryClaim extends SubCommand<ZMenuPlugin> {
         ZClearedInventoryService service = (ZClearedInventoryService) this.plugin.getClearedInventoryService();
         ZClearedInventoryService.Restored restored = service.claim(player);
         if (restored.given() == 0 && restored.pending() == 0) {
-            MessageUtils.message(this.plugin, player, Message.INVENTORY_CLAIM_NOTHING);
+            MessageUtils.message(player, Message.INVENTORY_CLAIM_NOTHING);
         } else {
-            MessageUtils.message(this.plugin, player, Message.INVENTORY_CLAIM_DONE, "%given%", restored.given(), "%pending%", restored.pending());
+            MessageUtils.message(player, Message.INVENTORY_CLAIM_DONE, new Placeholders().withNumber("given", restored.given()).withNumber("pending", restored.pending()));
         }
         return CommandResultType.SUCCESS;
     }

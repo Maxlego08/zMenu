@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.players;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
@@ -53,7 +55,7 @@ public class CommandMenuPlayersSet extends SubCommand<ZMenuPlugin> {
         DataManager dataManager = commandDispatch.getPlugin().getDataManager();
         dataManager.addData(targetId, data);
 
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.PLAYERS_DATA_SET, "%player%", OfflinePlayerCache.getGlobalInstance().getName(targetId), "%key%", key);
+        MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_SET, Placeholders.raw("player", OfflinePlayerCache.getGlobalInstance().getName(targetId)).withRaw("key", key));
         return CommandResultType.SUCCESS;
     }
 }

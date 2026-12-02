@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
@@ -53,20 +55,20 @@ public class CommandMenuGiveItem extends SubCommand<ZMenuPlugin> {
             target = commandDispatch.getPlayer();
         }
         if (target == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.COMMAND_PLAYER_NOT_FOUND, "%player%", commandDispatch.getArgument("player", String.class));
+            MessageUtils.message(commandDispatch.getSender(), Message.COMMAND_PLAYER_NOT_FOUND, Placeholders.raw("player", commandDispatch.getArgument("player", String.class)));
             return CommandResultType.FAILURE;
         }
 
         if (!this.itemManager.isCustomItem(itemId)) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.GIVE_ITEM_NOT_FOUND, "%itemId%", itemId);
+            MessageUtils.message(commandDispatch.getSender(), Message.GIVE_ITEM_NOT_FOUND, Placeholders.raw("itemId", itemId));
             return CommandResultType.FAILURE;
         }
 
         this.itemManager.giveItem(target, itemId);
         if (target.equals(commandDispatch.getPlayer())) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.GIVE_ITEM_SUCCESS_SELF, "%itemId%", itemId);
+            MessageUtils.message(commandDispatch.getSender(), Message.GIVE_ITEM_SUCCESS_SELF, Placeholders.raw("itemId", itemId));
         } else {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.GIVE_ITEM_SUCCESS_OTHER, "%itemId%", itemId, "%player%", target.getName());
+            MessageUtils.message(commandDispatch.getSender(), Message.GIVE_ITEM_SUCCESS_OTHER, Placeholders.raw("itemId", itemId).withRaw("player", target.getName()));
         }
         return CommandResultType.SUCCESS;
     }

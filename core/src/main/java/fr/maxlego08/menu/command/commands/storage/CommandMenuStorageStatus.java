@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.command.commands.storage;
 
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
@@ -23,7 +24,7 @@ public class CommandMenuStorageStatus extends SubCommand<ZMenuPlugin> {
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         for (String line : ((ZStorageManager) this.plugin.getStorageManager()).status()) {
-            MessageUtils.message(this.plugin, commandDispatch.getSender(), "§7" + line);
+            MessageUtils.sendText(commandDispatch.getSender(), "§7%line%", Placeholders.raw("line", line));
         }
         return CommandResultType.SUCCESS;
     }

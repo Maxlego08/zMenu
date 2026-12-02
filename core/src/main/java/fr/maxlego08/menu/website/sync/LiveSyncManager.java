@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.website.sync;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
@@ -212,18 +214,18 @@ public class LiveSyncManager extends ZUtils {
     public void startDeviceFlow(CommandSender sender) {
         if (this.isLinked()) {
             this.warning("Pairing requested but this server is already linked (use /zmenu website connect).");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_ALREADY_LINKED);
+            message(sender, Message.WEBSITE_SYNC_ALREADY_LINKED);
             return;
         }
 
         if (this.pairing) {
             this.warning("Pairing requested but a pairing is already in progress.");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_PAIR_PENDING);
+            message(sender, Message.WEBSITE_SYNC_PAIR_PENDING);
             return;
         }
 
         this.log("Starting device-flow pairing against " + this.apiUrl + "zmenu/pair/start ...");
-        message(this.plugin, sender, Message.WEBSITE_SYNC_PAIR_START);
+        message(sender, Message.WEBSITE_SYNC_PAIR_START);
 
         JsonObject body = new JsonObject();
         body.addProperty("server_name", this.plugin.getServer().getName());
@@ -235,7 +237,7 @@ public class LiveSyncManager extends ZUtils {
         request.submit(this.plugin, response -> {
             if (response.getCode() != 200) {
                 this.severe("Pairing start failed: HTTP " + response.getCode() + " (is the API URL correct and reachable?).");
-                message(this.plugin, sender, Message.WEBSITE_SYNC_PAIR_ERROR);
+                message(sender, Message.WEBSITE_SYNC_PAIR_ERROR);
                 return;
             }
 
@@ -250,7 +252,7 @@ public class LiveSyncManager extends ZUtils {
 
             if (this.deviceCode == null || userCode == null) {
                 this.severe("Pairing start returned an incomplete response.");
-                message(this.plugin, sender, Message.WEBSITE_SYNC_PAIR_ERROR);
+                message(sender, Message.WEBSITE_SYNC_PAIR_ERROR);
                 return;
             }
 
@@ -258,7 +260,7 @@ public class LiveSyncManager extends ZUtils {
             this.pairDeadline = System.currentTimeMillis() + (ttl * 1000L);
 
             this.success("Pairing started; code " + userCode + ", verification url " + url + ".");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_PAIR_CODE, "%code%", userCode, "%url%", url == null ? "" : url);
+            message(sender, Message.WEBSITE_SYNC_PAIR_CODE, Placeholders.raw("code", userCode).withRaw("url", url == null ? "" : url));
             this.scheduleNextPoll(sender);
         });
     }
@@ -285,7 +287,7 @@ public class LiveSyncManager extends ZUtils {
             this.pairing = false;
             this.deviceCode = null;
             this.warning("Pairing expired: no approval within the time limit.");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_PAIR_EXPIRED);
+            message(sender, Message.WEBSITE_SYNC_PAIR_EXPIRED);
             return;
         }
 
@@ -314,7 +316,7 @@ public class LiveSyncManager extends ZUtils {
             this.deviceCode = null;
             String reason = code == 410 ? " (code expired or already used)" : code == 404 ? " (unknown code)" : code == 403 ? " (denied)" : "";
             this.severe("Pairing failed: HTTP " + code + reason + ".");
-            message(this.plugin, sender, code == 410 ? Message.WEBSITE_SYNC_PAIR_EXPIRED : Message.WEBSITE_SYNC_PAIR_ERROR);
+            message(sender, code == 410 ? Message.WEBSITE_SYNC_PAIR_EXPIRED : Message.WEBSITE_SYNC_PAIR_ERROR);
         });
     }
 
@@ -334,7 +336,7 @@ public class LiveSyncManager extends ZUtils {
 
         if (token == null || wsUrl == null) {
             this.severe("Pairing was approved but the response was incomplete (missing token/ws_url).");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_PAIR_ERROR);
+            message(sender, Message.WEBSITE_SYNC_PAIR_ERROR);
             return;
         }
 
@@ -346,7 +348,7 @@ public class LiveSyncManager extends ZUtils {
         this.config.save(this.plugin.getPersist());
 
         this.success("Server linked successfully. Relay " + wsUrl + ".");
-        message(this.plugin, sender, Message.WEBSITE_SYNC_PAIR_SUCCESS);
+        message(sender, Message.WEBSITE_SYNC_PAIR_SUCCESS);
 
         // Open the first ephemeral window right away so the user can sync immediately.
         this.connect(sender);
@@ -361,20 +363,20 @@ public class LiveSyncManager extends ZUtils {
 
         if (!this.isLinked()) {
             this.warning("Connect requested but the server is not linked yet. Run /zmenu website login first.");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_NOT_LINKED);
+            message(sender, Message.WEBSITE_SYNC_NOT_LINKED);
             return;
         }
 
         if (this.connecting || this.connected) {
             this.warning("Connect requested but the live connection is already open/opening.");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_ALREADY_CONNECTED);
+            message(sender, Message.WEBSITE_SYNC_ALREADY_CONNECTED);
             return;
         }
 
         this.shouldStayConnected = true;
         this.reconnectAttempts = 0;
         this.connecting = true;
-        message(this.plugin, sender, Message.WEBSITE_SYNC_CONNECTING);
+        message(sender, Message.WEBSITE_SYNC_CONNECTING);
 
         // Verify the link is still valid + refresh the relay url/connection id before opening the socket.
         this.refreshConnectionInfo(sender, () -> this.openSocket(sender));
@@ -399,7 +401,7 @@ public class LiveSyncManager extends ZUtils {
                 this.shouldStayConnected = false;
                 this.warning("The website reports this link is no longer valid (revoked); clearing it.");
                 this.unlink();
-                message(this.plugin, sender, Message.WEBSITE_SYNC_AUTH_FAILED);
+                message(sender, Message.WEBSITE_SYNC_AUTH_FAILED);
                 return;
             }
             if (code == 200) {
@@ -478,7 +480,7 @@ public class LiveSyncManager extends ZUtils {
     public void forceUnlink(CommandSender sender) {
         if (!this.isLinked()) {
             this.warning("Unlink requested but the server is not linked.");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_NOT_LINKED);
+            message(sender, Message.WEBSITE_SYNC_NOT_LINKED);
             return;
         }
 
@@ -495,7 +497,7 @@ public class LiveSyncManager extends ZUtils {
             }
             this.shouldStayConnected = false;
             this.unlink();
-            message(this.plugin, sender, Message.WEBSITE_SYNC_UNLINKED);
+            message(sender, Message.WEBSITE_SYNC_UNLINKED);
         });
     }
 
@@ -558,7 +560,7 @@ public class LiveSyncManager extends ZUtils {
         } catch (Throwable throwable) {
             this.connecting = false;
             this.severe("Failed to open the live connection: " + throwable.getMessage() + ".");
-            message(this.plugin, sender, Message.WEBSITE_SYNC_CONNECT_ERROR);
+            message(sender, Message.WEBSITE_SYNC_CONNECT_ERROR);
             if (Configuration.enableDebug) {
                 Logger.error(throwable);
             }
@@ -591,7 +593,7 @@ public class LiveSyncManager extends ZUtils {
                 this.connecting = false;
                 this.reconnectAttempts = 0;
                 this.success("Live sync connected; ready to receive syncs.");
-                message(this.plugin, sender, Message.WEBSITE_SYNC_CONNECTED);
+                message(sender, Message.WEBSITE_SYNC_CONNECTED);
                 break;
             case "error":
                 this.handleRelayError(sender, obj.has("error") ? obj.get("error").getAsString() : "error");
@@ -621,7 +623,7 @@ public class LiveSyncManager extends ZUtils {
     private void handleRelayError(CommandSender sender, String error) {
         this.connecting = false;
         this.severe("Relay rejected the connection: " + error + ".");
-        message(this.plugin, sender, Message.WEBSITE_SYNC_AUTH_FAILED);
+        message(sender, Message.WEBSITE_SYNC_AUTH_FAILED);
 
         if ("unauthorized".equals(error)) {
             // The token is invalid/revoked - forget the link so the operator can re-link cleanly.
@@ -738,7 +740,7 @@ public class LiveSyncManager extends ZUtils {
                     this.downloadAndApply(inventoryId, fileName, subPath, hash, open);
                 } else {
                     this.severe("Inventory '" + displayName + "' was not synced because one of its button patterns could not be applied.");
-                    message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, "%name%", displayName);
+                    message(Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, Placeholders.raw("name", displayName));
                 }
             });
             return;
@@ -966,7 +968,7 @@ public class LiveSyncManager extends ZUtils {
             if (!result.success()) {
                 this.deleteQuietly(tempFile);
                 this.severe("Download failed for '" + fileName + "' (id " + inventoryId + "): " + this.describeDownloadFailure(result.code()) + ".");
-                message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, "%name%", fileName);
+                message(Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, Placeholders.raw("name", fileName));
                 return;
             }
             if (tempFile.length() <= 0 || tempFile.length() > MAX_YAML_BYTES) {
@@ -979,7 +981,7 @@ public class LiveSyncManager extends ZUtils {
             if (actual == null || !actual.equalsIgnoreCase(hash)) {
                 this.severe("Rejected '" + fileName + "': hash mismatch (expected " + hash + ", got " + actual + ").");
                 this.deleteQuietly(tempFile);
-                message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, "%name%", fileName);
+                message(Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, Placeholders.raw("name", fileName));
                 return;
             }
 
@@ -1018,7 +1020,7 @@ public class LiveSyncManager extends ZUtils {
             } catch (Exception exception) {
                 this.severe("Failed to write '" + fileName + ".yml': " + exception.getMessage() + ".");
                 this.deleteQuietly(tempFile);
-                message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, "%name%", fileName);
+                message(Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, Placeholders.raw("name", fileName));
                 return;
             }
 
@@ -1124,7 +1126,7 @@ public class LiveSyncManager extends ZUtils {
             if (applied) {
                 this.lastAppliedHash.put((subPath + "/" + fileName).toLowerCase(Locale.ROOT), hash);
                 this.success("Inventory '" + label + "' synced and reloaded.");
-                message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLIED, "%name%", label);
+                message(Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLIED, Placeholders.raw("name", label));
 
                 // Only after a successful reload: opening the previous version would be misleading, and
                 // opening a rolled-back one plainly wrong.
@@ -1134,7 +1136,7 @@ public class LiveSyncManager extends ZUtils {
             } else {
                 this.rollback(inventoryManager, target, backup);
                 this.warning("Rolled back '" + label + "' to the previous version.");
-                message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, "%name%", label);
+                message(Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_APPLY_ERROR, Placeholders.raw("name", label));
             }
         });
     }
@@ -1154,7 +1156,7 @@ public class LiveSyncManager extends ZUtils {
         Player player = Bukkit.getPlayerExact(playerName);
         if (player == null || !player.isOnline()) {
             this.warning("Could not open '" + label + "': " + playerName + " is not online.");
-            message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_OPEN_OFFLINE, "%name%", label, "%player%", playerName);
+            message(Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_OPEN_OFFLINE, Placeholders.raw("name", label).withRaw("player", playerName));
             return;
         }
 
@@ -1171,7 +1173,7 @@ public class LiveSyncManager extends ZUtils {
             try {
                 inventoryManager.open(player, inventory);
                 this.success("Inventory '" + label + "' opened for " + player.getName() + ".");
-                message(this.plugin, Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_OPENED, "%name%", label, "%player%", player.getName());
+                message(Bukkit.getConsoleSender(), Message.WEBSITE_SYNC_OPENED, Placeholders.raw("name", label).withRaw("player", player.getName()));
             } catch (Exception exception) {
                 this.severe("Failed to open '" + label + "' for " + player.getName() + ": " + exception.getMessage() + ".");
                 if (Configuration.enableDebug) {

@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.reload;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.configuration.Feature;
@@ -63,7 +65,7 @@ public class CommandMenuReload extends SubCommand<ZMenuPlugin> {
 
         this.plugin.getDataManager().loadDefaultValues();
 
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD, "%inventories%", inventoryManager.getInventories(this.plugin).size());
+        MessageUtils.message(commandDispatch.getSender(), Message.RELOAD, new Placeholders().withNumber("inventories", inventoryManager.getInventories(this.plugin).size()));
 
         return CommandResultType.SUCCESS;
     }

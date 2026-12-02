@@ -4,6 +4,8 @@ import com.google.common.base.Preconditions;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.PlaceholderModifiers;
 import fr.robie.minimessageflow.Values;
+import net.kyori.adventure.text.ComponentLike;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -350,6 +352,98 @@ public final class Placeholders {
     public void registerRaw(@Nullable String key, @Nullable String value) {
         if (key == null) return;
         this.put(key, value == null ? "" : value, false);
+    }
+
+    /**
+     * Registers a text already rendered (a message rendered before, a translated label) in the current scope: a
+     * compiled template inserts it as it is. {@link #parse(String)} reads it as its plain text. A null key is ignored.
+     *
+     * @param key   the name of the placeholder
+     * @param value the component
+     */
+    public synchronized void registerComponent(@Nullable String key, @NotNull ComponentLike value) {
+        if (key == null) return;
+        Preconditions.checkNotNull(value, "value cannot be null");
+        try {
+            this.values.set(key, value);
+        } catch (IllegalArgumentException notAPlaceholderName) {
+            this.extra.put(key, PlainTextComponentSerializer.plainText().serialize(value.asComponent()));
+            this.rawExtra.add(key);
+        }
+        this.any = true;
+    }
+
+    /**
+     * Registers a number in the current scope, so number modifiers work on it in a template
+     * ({@code %count.comma%}). A null key is ignored.
+     *
+     * @param key   the name of the placeholder
+     * @param value the number
+     */
+    public synchronized void registerNumber(@Nullable String key, long value) {
+        if (key == null) return;
+        try {
+            this.values.set(key, value);
+        } catch (IllegalArgumentException notAPlaceholderName) {
+            this.extra.put(key, Long.toString(value));
+            this.rawExtra.add(key);
+        }
+        this.any = true;
+    }
+
+    /**
+     * @param key   the name of the placeholder
+     * @param value text shown as written
+     * @return placeholders holding this one value, registered with {@link #registerRaw}
+     */
+    @NotNull
+    public static Placeholders raw(@NotNull String key, @Nullable String value) {
+        return new Placeholders().withRaw(key, value);
+    }
+
+    /**
+     * {@link #registerRaw}, for building values in one expression.
+     *
+     * @return this scope
+     */
+    @NotNull
+    public Placeholders withRaw(@NotNull String key, @Nullable String value) {
+        this.registerRaw(key, value);
+        return this;
+    }
+
+    /**
+     * {@link #register}, for building values in one expression: the value is formatted text written by the server
+     * owner or a developer.
+     *
+     * @return this scope
+     */
+    @NotNull
+    public Placeholders withFormatted(@NotNull String key, @Nullable String value) {
+        this.register(key, value);
+        return this;
+    }
+
+    /**
+     * {@link #registerNumber}, for building values in one expression.
+     *
+     * @return this scope
+     */
+    @NotNull
+    public Placeholders withNumber(@NotNull String key, long value) {
+        this.registerNumber(key, value);
+        return this;
+    }
+
+    /**
+     * {@link #registerComponent}, for building values in one expression.
+     *
+     * @return this scope
+     */
+    @NotNull
+    public Placeholders withComponent(@NotNull String key, @NotNull ComponentLike value) {
+        this.registerComponent(key, value);
+        return this;
     }
 
     /**

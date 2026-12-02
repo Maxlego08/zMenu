@@ -322,7 +322,7 @@ public abstract class ZUtils extends MessageUtils {
         if (list.size() == 1) return list.getFirst();
         String str = "";
         for (int a = 0; a != list.size(); a++) {
-            if (a == list.size() - 1) str = str.concat(color + " " + Message.AND.getMessage() + " " + color2);
+            if (a == list.size() - 1) str = str.concat(color + " " + text(Message.AND) + " " + color2);
             else if (a != 0) str = str.concat(color + ", " + color2);
             str = str.concat(list.get(a));
         }

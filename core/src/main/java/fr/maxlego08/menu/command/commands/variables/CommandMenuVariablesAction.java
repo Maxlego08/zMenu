@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.variables;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
@@ -86,17 +88,17 @@ public class CommandMenuVariablesAction extends SubCommand<ZMenuPlugin> {
         String scopeName = commandDispatch.getArgument("scope", String.class);
         VariableScope scope = scope(scopeName);
         if (scope == null) {
-            MessageUtils.message(this.plugin, sender, Message.VARIABLES_SCOPE_ERROR, "%scope%", scopeName);
+            MessageUtils.message(sender, Message.VARIABLES_SCOPE_ERROR, Placeholders.raw("scope", scopeName));
             return CommandResultType.SUCCESS;
         }
 
         if (this.action == Action.KEYS) {
             ArrayList<String> names = new ArrayList<>(variables.names(scope));
             if (names.isEmpty()) {
-                MessageUtils.message(this.plugin, sender, Message.VARIABLES_KEYS_EMPTY, "%scope%", scope.id());
+                MessageUtils.message(sender, Message.VARIABLES_KEYS_EMPTY, Placeholders.raw("scope", scope.id()));
             } else {
                 names.sort(String::compareTo);
-                MessageUtils.message(this.plugin, sender, Message.VARIABLES_KEYS_SUCCESS, "%scope%", scope.id(), "%keys%", ZUtils.toList(names, "§8", "§7"));
+                MessageUtils.message(sender, Message.VARIABLES_KEYS_SUCCESS, Placeholders.raw("scope", scope.id()).withFormatted("keys", ZUtils.toList(names, "§8", "§7")));
             }
             return CommandResultType.SUCCESS;
         }
@@ -108,10 +110,10 @@ public class CommandMenuVariablesAction extends SubCommand<ZMenuPlugin> {
             case GET -> {
                 Optional<Variable> optional = variables.getCached(ref);
                 if (optional.isEmpty()) {
-                    MessageUtils.message(this.plugin, sender, Message.VARIABLES_GET_ERROR, "%scope%", scope.id(), "%key%", key);
+                    MessageUtils.message(sender, Message.VARIABLES_GET_ERROR, Placeholders.raw("scope", scope.id()).withRaw("key", key));
                 } else {
                     Variable variable = optional.get();
-                    MessageUtils.message(this.plugin, sender, Message.VARIABLES_GET_SUCCESS, "%scope%", scope.id(), "%key%", key, "%value%", variable.text(), "%expiredAt%", variable.expiresAt());
+                    MessageUtils.message(sender, Message.VARIABLES_GET_SUCCESS, Placeholders.raw("scope", scope.id()).withRaw("key", key).withRaw("value", variable.text()).withNumber("expiredAt", variable.expiresAt()));
                 }
             }
             case SET -> {
@@ -119,23 +121,22 @@ public class CommandMenuVariablesAction extends SubCommand<ZMenuPlugin> {
                 String value = commandDispatch.getArgument("value", String.class);
                 long expiresAt = expireAfter <= 0 ? 0 : System.currentTimeMillis() + 1000L * expireAfter;
                 variables.set(ref, value, expiresAt);
-                MessageUtils.message(this.plugin, sender, Message.VARIABLES_SET, "%scope%", scope.id(), "%key%", key, "%value%", value);
+                MessageUtils.message(sender, Message.VARIABLES_SET, Placeholders.raw("scope", scope.id()).withRaw("key", key).withRaw("value", value));
             }
             case ADD, SUBTRACT -> {
                 String number = commandDispatch.getArgument("number", String.class);
                 BigDecimal amount = Variable.parseNumber(number);
                 if (amount == null) {
-                    MessageUtils.message(this.plugin, sender, Message.VARIABLES_NUMBER_ERROR, "%value%", number);
+                    MessageUtils.message(sender, Message.VARIABLES_NUMBER_ERROR, Placeholders.raw("value", number));
                     return CommandResultType.SUCCESS;
                 }
                 variables.increment(ref, this.action == Action.ADD ? amount : amount.negate(), null).whenComplete((value, throwable) -> {
-                    if (throwable == null) this.plugin.getScheduler().runNextTick(task -> MessageUtils.message(this.plugin, sender, Message.VARIABLES_CHANGED,
-                            "%scope%", scope.id(), "%key%", key, "%value%", Variable.format(value)));
+                    if (throwable == null) this.plugin.getScheduler().runNextTick(task -> MessageUtils.message(sender, Message.VARIABLES_CHANGED, Placeholders.raw("scope", scope.id()).withRaw("key", key).withRaw("value", Variable.format(value))));
                 });
             }
             case REMOVE -> {
                 variables.delete(ref);
-                MessageUtils.message(this.plugin, sender, Message.VARIABLES_REMOVE, "%scope%", scope.id(), "%key%", key);
+                MessageUtils.message(sender, Message.VARIABLES_REMOVE, Placeholders.raw("scope", scope.id()).withRaw("key", key));
             }
             default -> {
             }

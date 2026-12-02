@@ -95,7 +95,7 @@ public class MenuViewListener extends ListenerAdapter {
 
         if (Configuration.enableCooldownClick && this.cooldownClick.getOrDefault(player.getUniqueId(), 0L) > System.currentTimeMillis()) {
             event.setCancelled(true);
-            message(this.plugin, player, Message.CLICK_COOLDOWN);
+            message(player, Message.CLICK_COOLDOWN);
             return;
         }
 
@@ -300,7 +300,7 @@ public class MenuViewListener extends ListenerAdapter {
 
         // Send information to me, because I like to know
         if (player.getName().equals("Maxlego08")) {
-            this.plugin.getScheduler().runAtEntityLater(player, w -> message(this.plugin, player, "&aLe serveur utilise &2zMenu v" + this.plugin.getDescription().getVersion()), 20);
+            this.plugin.getScheduler().runAtEntityLater(player, w -> sendText(player, "&aLe serveur utilise &2zMenu v" + this.plugin.getDescription().getVersion()), 20);
         }
     }
 

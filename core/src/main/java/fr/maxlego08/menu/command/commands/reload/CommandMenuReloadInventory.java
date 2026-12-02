@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.reload;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.command.NameSuggestions;
@@ -39,7 +41,7 @@ public class CommandMenuReloadInventory extends SubCommand<ZMenuPlugin> {
             Optional<Menu> optional = inventoryManager.findInventory(inventoryName);
 
             if (optional.isEmpty()) {
-                MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, "%name%", inventoryName);
+                MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, Placeholders.raw("name", inventoryName));
                 return CommandResultType.SUCCESS;
             }
 
@@ -49,14 +51,14 @@ public class CommandMenuReloadInventory extends SubCommand<ZMenuPlugin> {
                 return !inventoryDefault.isClosed() && inventoryDefault.getMenuInventory().equals(inventory);
             });
             inventoryManager.reloadInventory(inventory);
-            MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_INVENTORY_FILE, "%name%", inventoryName);
+            MessageUtils.message(commandDispatch.getSender(), Message.RELOAD_INVENTORY_FILE, Placeholders.raw("name", inventoryName));
 
             return CommandResultType.SUCCESS;
         }
 
         this.plugin.getMenuViewListener().close();
         inventoryManager.loadInventories();
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_INVENTORY, "%inventories%", inventoryManager.getInventories(this.plugin).size());
+        MessageUtils.message(commandDispatch.getSender(), Message.RELOAD_INVENTORY, new Placeholders().withNumber("inventories", inventoryManager.getInventories(this.plugin).size()));
         return CommandResultType.SUCCESS;
     }
 }

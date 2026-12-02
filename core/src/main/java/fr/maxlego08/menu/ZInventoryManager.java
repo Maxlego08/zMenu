@@ -1,5 +1,7 @@
 package fr.maxlego08.menu;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.animation.ZAnimationManager;
 import fr.maxlego08.menu.api.MenuPlugin;
@@ -725,7 +727,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private OpenResult openOrTell(Player player, Optional<Menu> optional, String name, String pluginName, int page) {
         if (optional.isEmpty()) {
             player.closeInventory();
-            message(this.plugin, player, Message.INVENTORY_NOT_FOUND, "%name%", name, "%toName%", name, "%plugin%", pluginName);
+            message(player, Message.INVENTORY_NOT_FOUND, Placeholders.raw("name", name).withRaw("toName", name));
             return OpenResult.FAILED;
         }
 
@@ -776,7 +778,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         });
 
         if (byPlugin.isEmpty()) {
-            message(this.plugin, sender, Message.LIST_EMPTY);
+            message(sender, Message.LIST_EMPTY);
             return;
         }
 
@@ -786,7 +788,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
                 fileNames.add(ZMenuKeys.inventoryReference(inventory, "inventories"));
             }
             String inventoriesAsString = ZUtils.toList(fileNames, "§8", "§7");
-            messageWO(this.plugin, sender, Message.LIST_INFO, "%plugin%", plugin, "%amount%", inventories.size(), "%inventories%", inventoriesAsString);
+            messageWO(sender, Message.LIST_INFO, Placeholders.raw("plugin", plugin).withNumber("amount", inventories.size()).withFormatted("inventories", inventoriesAsString));
         });
     }
 
@@ -795,13 +797,13 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         fileName = fileName.replace(".yml", "");
         File file = new File(this.plugin.getDataFolder(), "inventories/" + fileName + ".yml");
         if (file.exists()) {
-            message(this.plugin, sender, Message.INVENTORY_CREATE_ERROR_ALREADY, "%name%", fileName);
+            message(sender, Message.INVENTORY_CREATE_ERROR_ALREADY, Placeholders.raw("name", fileName));
             return;
         }
         try {
             file.createNewFile();
         } catch (IOException exception) {
-            message(this.plugin, sender, Message.INVENTORY_CREATE_ERROR_EXCEPTION, "%error%", exception.getMessage());
+            message(sender, Message.INVENTORY_CREATE_ERROR_EXCEPTION, Placeholders.raw("error", exception.getMessage()));
         }
 
         YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
@@ -813,15 +815,15 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         try {
             configuration.save(file);
         } catch (IOException exception) {
-            message(this.plugin, sender, Message.INVENTORY_CREATE_ERROR_EXCEPTION, "%error%", exception.getMessage());
+            message(sender, Message.INVENTORY_CREATE_ERROR_EXCEPTION, Placeholders.raw("error", exception.getMessage()));
         }
 
-        message(this.plugin, sender, Message.INVENTORY_CREATE_SUCCESS, "%name%", fileName);
+        message(sender, Message.INVENTORY_CREATE_SUCCESS, Placeholders.raw("name", fileName));
 
         try {
             this.loadInventory(this.plugin, file);
         } catch (InventoryException exception) {
-            message(this.plugin, sender, Message.INVENTORY_CREATE_ERROR_EXCEPTION, "%error%", exception.getMessage());
+            message(sender, Message.INVENTORY_CREATE_ERROR_EXCEPTION, Placeholders.raw("error", exception.getMessage()));
         }
     }
 
@@ -868,7 +870,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         if (configurationSection != null) {
             Set<String> names = configurationSection.getKeys(false);
             if (names.contains(name)) {
-                message(this.plugin, sender, Message.SAVE_ERROR_NAME);
+                message(sender, Message.SAVE_ERROR_NAME);
                 return;
             }
         }
@@ -877,13 +879,13 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             MenuItemStackConversion conversion = this.plugin.getItemStackService().fromItemStack(itemStack);
             conversion.menuItemStack().serialize(configuration.createSection("items." + name));
             if (!conversion.isReadable()) {
-                message(this.plugin, sender, Message.SAVE_BASE64_FALLBACK, "%name%", name, "%components%", String.join(", ", conversion.unsupportedComponents()));
+                message(sender, Message.SAVE_BASE64_FALLBACK, Placeholders.raw("name", name).withRaw("components", String.join(", ", conversion.unsupportedComponents())));
             }
         } else if (type.equalsIgnoreCase("base64")) {
             String base64 = ItemStackUtils.serializeItemStack(itemStack);
             configuration.set("items." + name + ".material", "base64:" + base64);
         } else {
-            message(this.plugin, sender, Message.SAVE_ERROR_TYPE, "%name%", name);
+            message(sender, Message.SAVE_ERROR_TYPE);
             return;
         }
 
@@ -893,7 +895,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             Logger.error(exception);
         }
 
-        message(this.plugin, sender, Message.SAVE_SUCCESS, "%name%", name);
+        message(sender, Message.SAVE_SUCCESS, Placeholders.raw("name", name));
 
     }
 

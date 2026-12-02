@@ -22,7 +22,7 @@ public class CommandMenuPlayersClearAll extends SubCommand<ZMenuPlugin> {
         DataManager dataManager = commandDispatch.getPlugin().getDataManager();
         dataManager.clearAll();
 
-        MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_CLEAR_ALL);
+        MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_CLEAR_ALL);
         return CommandResultType.SUCCESS;
     }
 }

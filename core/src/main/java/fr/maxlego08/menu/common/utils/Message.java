@@ -1,31 +1,34 @@
 package fr.maxlego08.menu.common.utils;
 
 import fr.maxlego08.menu.api.text.MessageType;
-import org.bukkit.inventory.ItemStack;
+import fr.maxlego08.menu.api.text.TextService;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
- * Centralized message/formatting enumeration for zMenu plugin.
- * Provides localization keys, status messages, UI feedback, and time formatting options for commands and GUI.
+ * zMenu's messages: the key of each one in {@code messages.yml}, its English text and where it is shown. Immutable:
+ * what the server's {@code messages.yml} says is read by {@link fr.maxlego08.menu.save.MessageLoader} into
+ * {@link Messages}, which holds the compiled templates, and messages are sent with {@link MessageUtils} and
+ * {@link fr.maxlego08.menu.api.text.Placeholders}.
  */
-public enum Message implements IMessage {
+public enum Message {
 
     PREFIX("&8(&6zMenu&8) "),
     AND("and"),
 
     VINVENTORY_ERROR("&cUnable to open inventory, internal error occurred. &8(&7Inventory ID: %id%&8)"),
 
-    TIME_YEAR("%02d %year% %02d %month% %02d %day% %02d %hour% %02d %minute% %02d %second%"),
-    TIME_MONTH("%02d %month% %02d %day% %02d %hour% %02d %minute% %02d %second%"),
-    TIME_DAY("%02d %day% %02d %hour% %02d %minute% %02d %second%"),
-    TIME_HOUR("%02d %hour% %02d minute(s) %02d %second%"),
-    TIME_HOUR_SIMPLE("%02d:%02d:%02d"),
-    TIME_MINUTE("%02d %minute% %02d %second%"),
-    TIME_SECOND("%02d %second%"),
+    TIME_YEAR("%years% %year% %months% %month% %days% %day% %hours% %hour% %minutes% %minute% %seconds% %second%"),
+    TIME_MONTH("%months% %month% %days% %day% %hours% %hour% %minutes% %minute% %seconds% %second%"),
+    TIME_DAY("%days% %day% %hours% %hour% %minutes% %minute% %seconds% %second%"),
+    TIME_HOUR("%hours% %hour% %minutes% %minute% %seconds% %second%"),
+    TIME_HOUR_SIMPLE("%hours%:%minutes%:%seconds%"),
+    TIME_MINUTE("%minutes% %minute% %seconds% %second%"),
+    TIME_SECOND("%seconds% %second%"),
 
     FORMAT_SECOND("second"),
     FORMAT_SECONDS("seconds"),
@@ -54,6 +57,7 @@ public enum Message implements IMessage {
     DOCUMENTATION_INFORMATION("&7Documentation&8: &fhttps://docs.zmenu.dev/"),
     DOCUMENTATION_INFORMATION_LINK("&7Documentation&8: &f%link%"),
     ADDONS_INFORMATION("&7Official addons :"),
+    ADDONS_LINE("<white> - <yellow>%plugin%<white>: made by <red>%author% <click:open_url:'%url%'><green>%url%</green></click><white> (%price%)"),
 
     INVENTORY_NOT_FOUND("&cUnable to find the &f%toName% &cinventory in the &f%name%&c inventory."),
     INVENTORY_OPEN_OTHER("&aYou have just opened the inventory &f%name%&a to the &3%player%&a."),
@@ -103,7 +107,7 @@ public enum Message implements IMessage {
     RELOAD_COMMAND_ERROR("&cIt is not possible to reload the command &f%name%&c."),
     RELOAD_FILES("&aYou have just reloaded config.json and messages.yml files."),
 
-    DUMPLOG_SUCCESS("&aYou have just generated a dumplog file, please send this link to support: &f%url%"),
+    DUMPLOG_SUCCESS("&aYou have just generated a dumplog file, please send this link to support: <click:open_url:'%url%'><green>%url%</green></click>"),
     DUMPLOG_ERROR("&cAn error occurred while generating the dumplog file, %error%."),
 
     GIVE_ITEM_NOT_FOUND("&cItem with ID &f%itemId%&c does not exist."),
@@ -236,75 +240,58 @@ public enum Message implements IMessage {
     GLOBAL_PLACEHOLDER_NOT_FOUND("&cGlobal placeholder not found."),
     ;
 
-    private List<String> messages;
-    private String message;
-    private MessageType type = MessageType.TCHAT;
-
-    private ItemStack itemStack;
+    private final List<String> defaultLines;
+    private final MessageType defaultType;
+    private volatile Set<String> placeholders;
 
     Message(String message) {
-        this.message = message;
+        this(MessageType.TCHAT, message);
     }
 
     Message(String... message) {
-        this.messages = Arrays.asList(message);
+        this(MessageType.TCHAT, message);
     }
 
     Message(MessageType type, String... message) {
-        this.messages = Arrays.asList(message);
-        this.type = type;
+        this.defaultLines = List.of(message);
+        this.defaultType = type;
     }
 
-    Message(MessageType type, String message) {
-        this.message = message;
-        this.type = type;
+    /**
+     * @return the key of the message in {@code messages.yml}, such as {@code inventory-not-found}
+     */
+    public @NonNull String path() {
+        return this.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
-    public @NonNull String getMessage() {
-        return this.message;
+    /**
+     * @return the text of the message in English, one entry per line
+     */
+    public @NonNull List<String> defaultLines() {
+        return this.defaultLines;
     }
 
-    public String toMsg() {
-        return this.message;
+    /**
+     * @return where the message is shown when {@code messages.yml} does not say
+     */
+    public @NonNull MessageType defaultType() {
+        return this.defaultType;
     }
 
-    public String msg() {
-        return this.message;
-    }
-
-    public @NonNull List<String> getMessages() {
-        return this.messages == null ? Collections.singletonList(this.message) : this.messages;
-    }
-
-    public void setMessages(List<String> messages) {
-        this.messages = messages;
-    }
-
-    public boolean isMessage() {
-        return this.messages != null && this.messages.size() > 1;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public String replace(String a, String b) {
-        return this.message.replace(a, b);
-    }
-
-    public @NonNull MessageType getType() {
-        return this.type;
-    }
-
-    public void setType(MessageType type) {
-        this.type = type;
-    }
-
-    public ItemStack getItemStack() {
-        return this.itemStack;
-    }
-
-    public void setItemStack(ItemStack itemStack) {
-        this.itemStack = itemStack;
+    /**
+     * @return the names of the placeholders the English text uses, read from its compiled template; a caller sets
+     * these and only these
+     */
+    public @NonNull Set<String> placeholders() {
+        Set<String> current = this.placeholders;
+        if (current == null) {
+            Set<String> names = new TreeSet<>();
+            for (String line : this.defaultLines) {
+                names.addAll(TextService.get().flow().compile(line).placeholders());
+            }
+            current = Set.copyOf(names);
+            this.placeholders = current;
+        }
+        return current;
     }
 }

@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.view;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
@@ -101,7 +103,7 @@ public final class MenuOpener {
                 case PERMISSION -> OpenResult.DENIED;
                 case ERROR -> {
                     failed.run();
-                    MessageUtils.message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", menu.key().asString());
+                    MessageUtils.message(player, Message.VINVENTORY_ERROR, Placeholders.raw("id", menu.key().asString()));
                     yield OpenResult.FAILED;
                 }
                 default -> {
@@ -111,7 +113,7 @@ public final class MenuOpener {
             };
         } catch (InventoryOpenException | RuntimeException exception) {
             failed.run();
-            MessageUtils.message(this.plugin, player, Message.VINVENTORY_ERROR, "%id%", menu.key().asString());
+            MessageUtils.message(player, Message.VINVENTORY_ERROR, Placeholders.raw("id", menu.key().asString()));
             Logger.error(exception);
             return OpenResult.FAILED;
         }

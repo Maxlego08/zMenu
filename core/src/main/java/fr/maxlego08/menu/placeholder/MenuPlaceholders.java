@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.placeholder;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.menu.session.MenuSession;
@@ -92,7 +93,7 @@ public class MenuPlaceholders extends ZUtils {
         // Global Placeholders
         placeholder.register("global_placeholders_",(player, args) ->{
             Object object = plugin.getGlobalPlaceholders().get(args);
-            return object == null ? Message.GLOBAL_PLACEHOLDER_NOT_FOUND.getMessage() : String.valueOf(object);
+            return object == null ? MessageUtils.text(Message.GLOBAL_PLACEHOLDER_NOT_FOUND) : String.valueOf(object);
         });
 
         placeholder.register("time_unix_timestamp", (player, args) -> String.valueOf(System.currentTimeMillis() / 1000));

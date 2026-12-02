@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.players;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.players.DataManager;
 import fr.maxlego08.menu.players.PlayerData;
@@ -43,11 +45,11 @@ public class CommandMenuPlayersRemove extends SubCommand<ZMenuPlugin> {
         PlayerDataCommands.whenLoaded(commandDispatch.getPlugin(), commandDispatch.getSender(), targetId, () -> {
             Optional<PlayerData> optional = dataManager.getPlayer(targetId);
             if (optional.isEmpty() || !optional.get().containsKey(key)) {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_REMOVE_ERROR, "%key%", key);
+                MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_REMOVE_ERROR, Placeholders.raw("key", key));
                 return;
             }
             optional.get().removeData(key);
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_REMOVE_SUCCESS, "%key%", key, "%player%", playerName);
+            MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_REMOVE_SUCCESS, Placeholders.raw("key", key).withRaw("player", playerName));
         });
         return CommandResultType.SUCCESS;
     }

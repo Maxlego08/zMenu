@@ -3,6 +3,7 @@ package fr.maxlego08.menu.command.commands.settings;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.settings.ApplyMode;
 import fr.maxlego08.menu.api.settings.ChoiceSettingType;
@@ -41,7 +42,7 @@ final class SettingsCommands {
     }
 
     static void send(@NotNull CommandSender sender, @NotNull String miniMessage) {
-        sender.sendMessage(MessageUtils.format(sender, Message.PREFIX.msg()).append(MiniMessage.miniMessage().deserialize(miniMessage)));
+        sender.sendMessage(MessageUtils.component(Message.PREFIX, new Placeholders(), sender).append(MiniMessage.miniMessage().deserialize(miniMessage)));
     }
 
     static String escape(@NotNull String text) {

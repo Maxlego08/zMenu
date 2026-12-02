@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
@@ -51,21 +53,21 @@ public class CommandMenuOpen extends SubCommand<ZMenuPlugin> {
         Player player = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
 
         if (player == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), commandDispatch.getSender() instanceof ConsoleCommandSender ? Message.INVENTORY_OPEN_ERROR_CONSOLE : Message.INVENTORY_OPEN_ERROR_PLAYER);
+            MessageUtils.message(commandDispatch.getSender(), commandDispatch.getSender() instanceof ConsoleCommandSender ? Message.INVENTORY_OPEN_ERROR_CONSOLE : Message.INVENTORY_OPEN_ERROR_PLAYER);
             return CommandResultType.SUCCESS;
         }
 
         Optional<Menu> optionalInventory = this.inventoryManager.findInventory(inventoryName);
         if (optionalInventory.isEmpty()) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, "%name%", inventoryName);
+            MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, Placeholders.raw("name", inventoryName));
             return CommandResultType.SUCCESS;
         }
         Boolean displayMessage = commandDispatch.getArgument("display-message", Boolean.class, Configuration.enableOpenMessage);
         if (displayMessage) {
             if (commandDispatch.getSender() == player) {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_SUCCESS, "%name%", inventoryName);
+                MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_SUCCESS, Placeholders.raw("name", inventoryName));
             } else {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_OTHER, "%name%", inventoryName, "%player%", player.getName());
+                MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_OTHER, Placeholders.raw("name", inventoryName).withRaw("player", player.getName()));
             }
         }
 

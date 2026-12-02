@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.command.commands.settings;
 
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.settings.SettingCategory;
 import fr.maxlego08.menu.api.settings.Settings;
@@ -79,17 +80,19 @@ public class CommandMenuSettings extends SubCommand<ZMenuPlugin> {
      */
     public static boolean open(@NotNull ZMenuPlugin plugin, @NotNull CommandSender sender, @NotNull Player player, @NotNull Settings settings, @Nullable String categoryId) {
         if (plugin.getSettingsEditor() == null) {
-            MessageUtils.message(plugin, sender, "§cThe settings editor needs dialogs: Paper 1.21.7+ and enable-mini-message-format: true.");
+            MessageUtils.sendText(sender, "§cThe settings editor needs dialogs: Paper 1.21.7+ and enable-mini-message-format: true.");
             return false;
         }
         if (!plugin.getClientVersionManager().supportsDialogs(player)) {
-            MessageUtils.message(plugin, sender, "§c" + player.getName() + "'s client cannot show dialogs: edit " + settings.plugin().getName() + "/" + settings.schema().file() + " instead.");
+            MessageUtils.sendText(sender, "§c%player%'s client cannot show dialogs: edit %file% instead.",
+                    Placeholders.raw("player", player.getName()).withRaw("file", settings.plugin().getName() + "/" + settings.schema().file()));
             return false;
         }
         SettingCategory category = categoryId == null ? null
                 : settings.schema().categories().stream().filter(candidate -> candidate.id().equalsIgnoreCase(categoryId)).findFirst().orElse(null);
         if (!plugin.getSettingsEditor().open(player, settings, category)) {
-            MessageUtils.message(plugin, sender, "§c" + player.getName() + " may not see these settings (" + plugin.getSettingsService().permission(settings) + ").");
+            MessageUtils.sendText(sender, "§c%player% may not see these settings (%permission%).",
+                    Placeholders.raw("player", player.getName()).withRaw("permission", plugin.getSettingsService().permission(settings)));
             return false;
         }
         return true;
@@ -99,13 +102,13 @@ public class CommandMenuSettings extends SubCommand<ZMenuPlugin> {
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         Player player = commandDispatch.getSenderAsPlayer();
         if (player == null) {
-            MessageUtils.message(this.plugin, commandDispatch.getSender(), "§cOnly a player can open the settings editor. From the console: /zm settings get|set|add|remove|reset|reload.");
+            MessageUtils.sendText(commandDispatch.getSender(), "§cOnly a player can open the settings editor. From the console: /zm settings get|set|add|remove|reset|reload.");
             return CommandResultType.FAILURE;
         }
         String name = commandDispatch.getOptionalArgument("settings", String.class).orElse(null);
         Optional<Settings> settings = find(this.plugin, name);
         if (settings.isEmpty()) {
-            MessageUtils.message(this.plugin, commandDispatch.getSender(), "§cNo settings named " + name + ".");
+            MessageUtils.sendText(commandDispatch.getSender(), "§cNo settings named %name%.", Placeholders.raw("name", String.valueOf(name)));
             return CommandResultType.FAILURE;
         }
         String category = commandDispatch.getOptionalArgument("category", String.class).orElse(null);

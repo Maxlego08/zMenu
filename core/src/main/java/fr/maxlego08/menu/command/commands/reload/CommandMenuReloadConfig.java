@@ -37,7 +37,7 @@ public class CommandMenuReloadConfig extends SubCommand<ZMenuPlugin> {
             this.plugin.getInventoryManager().loadInventories();
         }
 
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_FILES);
+        MessageUtils.message(commandDispatch.getSender(), Message.RELOAD_FILES);
         return CommandResultType.SUCCESS;
     }
 }

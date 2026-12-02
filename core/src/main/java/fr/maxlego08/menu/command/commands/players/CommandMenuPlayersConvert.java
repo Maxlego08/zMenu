@@ -30,7 +30,7 @@ public class CommandMenuPlayersConvert extends SubCommand<ZMenuPlugin> {
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         Player targetPlayer = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
         if (targetPlayer == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), "§cYou must be a player to open a config gui.");
+            MessageUtils.sendText(commandDispatch.getSender(), "§cYou must be a player to open a config gui.");
             return CommandResultType.FAILURE;
         }
 
@@ -41,10 +41,10 @@ public class CommandMenuPlayersConvert extends SubCommand<ZMenuPlugin> {
         if (this.confirmationMap.containsKey(playerId) && (currentTime - this.confirmationMap.get(playerId)) <= 30000) {
             this.confirmationMap.remove(playerId);
             commandDispatch.getPlugin().getDataManager().convertOldDatas(commandDispatch.getSender());
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_CONVERT_SUCCESS);
+            MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_CONVERT_SUCCESS);
         } else {
             this.confirmationMap.put(playerId, currentTime);
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_CONVERT_CONFIRM);
+            MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_CONVERT_CONFIRM);
             commandDispatch.getPlugin().getScheduler().runLater(() -> this.confirmationMap.remove(playerId), 30, TimeUnit.SECONDS);
         }
         return CommandResultType.SUCCESS;

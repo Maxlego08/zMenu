@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.players;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
@@ -27,7 +29,7 @@ final class PlayerDataCommands {
         plugin.getDataManager().loadPlayer(targetId).whenComplete((playerData, throwable) -> plugin.getScheduler().runNextTick(task -> {
             if (throwable != null) {
                 Logger.error("Unable to load the player data of " + targetId, throwable);
-                MessageUtils.message(plugin, sender, Message.PLAYERS_DATA_LOAD_FAILED, "%player%", OfflinePlayerCache.getGlobalInstance().getName(targetId));
+                MessageUtils.message(sender, Message.PLAYERS_DATA_LOAD_FAILED, Placeholders.raw("player", OfflinePlayerCache.getGlobalInstance().getName(targetId)));
                 return;
             }
             action.run();

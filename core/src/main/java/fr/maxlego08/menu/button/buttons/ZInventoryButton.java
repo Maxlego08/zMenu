@@ -68,7 +68,7 @@ public class ZInventoryButton extends InventoryButton {
         Optional<Menu> optional = this.pluginName == null ? this.inventoryManager.findInventory(this.inventoryName) : this.inventoryManager.findInventory(this.pluginName + ":" + this.inventoryName);
         if (optional.isEmpty()) {
             player.closeInventory();
-            MessageUtils.message(inventory.getPlugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromInventory.getFileName(), "%toName%", this.inventoryName, "%plugin%", this.pluginName == null ? "zMenu" : this.pluginName);
+            MessageUtils.message(player, Message.INVENTORY_NOT_FOUND, Placeholders.raw("name", fromInventory.getFileName()).withRaw("toName", this.inventoryName));
             return;
         }
 

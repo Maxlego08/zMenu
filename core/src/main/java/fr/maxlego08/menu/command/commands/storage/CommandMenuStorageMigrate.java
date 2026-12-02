@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.storage;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.common.utils.Message;
@@ -51,17 +53,16 @@ public class CommandMenuStorageMigrate extends SubCommand<ZMenuPlugin> {
         Long askedAt = this.confirmations.remove(confirmationKey);
         if (askedAt == null || System.currentTimeMillis() - askedAt > CONFIRM_MILLIS) {
             this.confirmations.put(confirmationKey, System.currentTimeMillis());
-            MessageUtils.message(this.plugin, sender, Message.STORAGE_MIGRATE_CONFIRM, "%target%", target);
+            MessageUtils.message(sender, Message.STORAGE_MIGRATE_CONFIRM, Placeholders.raw("target", target));
             return CommandResultType.SUCCESS;
         }
 
-        MessageUtils.message(this.plugin, sender, Message.STORAGE_MIGRATE_START, "%target%", target);
+        MessageUtils.message(sender, Message.STORAGE_MIGRATE_START, Placeholders.raw("target", target));
         this.plugin.getScheduler().runAsync(task -> {
             try {
                 StorageMigration.Result result = ((ZStorageManager) this.plugin.getStorageManager()).migrateTo(target,
-                        step -> this.reply(sender, Message.STORAGE_MIGRATE_PROGRESS, "%step%", step));
-                this.reply(sender, Message.STORAGE_MIGRATE_DONE, "%target%", target, "%variables%", result.variables(), "%inventories%", result.inventories(),
-                        "%worlds%", result.worlds(), "%animations%", result.animations());
+                        step -> this.reply(sender, Message.STORAGE_MIGRATE_PROGRESS, Placeholders.raw("step", step)));
+                this.reply(sender, Message.STORAGE_MIGRATE_DONE, Placeholders.raw("target", String.valueOf(target)).withNumber("variables", result.variables()).withNumber("inventories", result.inventories()).withNumber("worlds", result.worlds()).withNumber("animations", result.animations()));
             } catch (Exception exception) {
                 Throwable cause = exception.getCause() != null ? exception.getCause() : exception;
                 Throwable root = rootCause(exception);
@@ -70,7 +71,7 @@ public class CommandMenuStorageMigrate extends SubCommand<ZMenuPlugin> {
                 } else {
                     Logger.error("Unable to copy the zMenu data to " + target, exception);
                 }
-                this.reply(sender, Message.STORAGE_MIGRATE_ERROR, "%target%", target, "%error%", String.valueOf(cause.getMessage()));
+                this.reply(sender, Message.STORAGE_MIGRATE_ERROR, Placeholders.raw("target", String.valueOf(target)).withRaw("error", String.valueOf(cause.getMessage())));
             }
         });
         return CommandResultType.SUCCESS;
@@ -93,7 +94,7 @@ public class CommandMenuStorageMigrate extends SubCommand<ZMenuPlugin> {
         return root;
     }
 
-    private void reply(CommandSender sender, Message message, Object... args) {
-        this.plugin.getScheduler().runNextTick(task -> MessageUtils.message(this.plugin, sender, message, args));
+    private void reply(CommandSender sender, Message message, Placeholders values) {
+        this.plugin.getScheduler().runNextTick(task -> MessageUtils.message(sender, message, values));
     }
 }

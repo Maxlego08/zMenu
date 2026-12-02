@@ -18,7 +18,7 @@ public class CommandMenuConvert extends SubCommand<ZMenuPlugin> {
 
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
-        MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), "<white>Usage: <gray>/zm convert deluxemenus [menu]");
+        MessageUtils.sendText(commandDispatch.getSender(), "<white>Usage: <gray>/zm convert deluxemenus [menu]");
         return CommandResultType.SUCCESS;
     }
 }

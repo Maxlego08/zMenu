@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.website;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.zcore.logger.Logger;
 
 import com.google.gson.JsonObject;
@@ -88,7 +90,7 @@ public class ZWebsiteManager extends ZUtils implements WebsiteManager {
     @Override
     public void downloadFromUrl(@NonNull CommandSender sender, @NonNull String baseUrl, boolean force) {
 
-        message(this.plugin, sender, Message.WEBSITE_DOWNLOAD_START);
+        message(sender, Message.WEBSITE_DOWNLOAD_START);
         this.plugin.getScheduler().runAsync(w -> {
             DownloadResult result = this.performDownload(baseUrl, force, sender);
             switch (result) {
@@ -96,11 +98,11 @@ public class ZWebsiteManager extends ZUtils implements WebsiteManager {
                 }
                 case ERROR_HOST_NOT_ALLOWED -> {
                     String host = this.getHostFromUrl(baseUrl);
-                    message(this.plugin, sender, Message.WEBSITE_DOWNLOAD_ERROR_HOST, "%host%", host != null ? host : "<invalid>", "%allowed%", String.join(", ", Configuration.allowedDownloadableWebsite));
+                    message(sender, Message.WEBSITE_DOWNLOAD_ERROR_HOST, Placeholders.raw("host", host != null ? host : "<invalid>").withRaw("allowed", String.join(", ", Configuration.allowedDownloadableWebsite)));
                 }
-                case ERROR_IO -> message(this.plugin, sender, Message.WEBSITE_DOWNLOAD_ERROR_CONSOLE);
-                case ERROR_INVALID_FILE_TYPE -> message(this.plugin, sender, Message.WEBSITE_DOWNLOAD_ERROR_TYPE);
-                case ERROR_FILE_ALREADY_EXISTS -> message(this.plugin, sender, Message.WEBSITE_INVENTORY_EXIST);
+                case ERROR_IO -> message(sender, Message.WEBSITE_DOWNLOAD_ERROR_CONSOLE);
+                case ERROR_INVALID_FILE_TYPE -> message(sender, Message.WEBSITE_DOWNLOAD_ERROR_TYPE);
+                case ERROR_FILE_ALREADY_EXISTS -> message(sender, Message.WEBSITE_INVENTORY_EXIST);
             }
         });
     }
@@ -134,7 +136,7 @@ public class ZWebsiteManager extends ZUtils implements WebsiteManager {
             final String finalFileName = fileName;
             HttpRequest request = new HttpRequest(finalUrl, new JsonObject());
             request.setMethod("GET");
-            request.submitForFileDownload(this.plugin, file, isSuccess -> message(this.plugin, sender, isSuccess ? Message.WEBSITE_INVENTORY_SUCCESS : Message.WEBSITE_INVENTORY_ERROR, "%name%", finalFileName));
+            request.submitForFileDownload(this.plugin, file, isSuccess -> message(sender, isSuccess ? Message.WEBSITE_INVENTORY_SUCCESS : Message.WEBSITE_INVENTORY_ERROR, Placeholders.raw("name", finalFileName)));
 
             return DownloadResult.SUCCESS;
         } catch (DisallowedHostException exception) {

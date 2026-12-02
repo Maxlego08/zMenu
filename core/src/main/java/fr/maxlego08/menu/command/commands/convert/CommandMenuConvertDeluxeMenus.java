@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.command.commands.convert;
 
+import fr.maxlego08.menu.api.text.Placeholders;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.common.enums.Permission;
@@ -40,13 +41,13 @@ public class CommandMenuConvertDeluxeMenus extends SubCommand<ZMenuPlugin> {
                 menus = menu == null ? List.of() : List.of(menu);
             }
         } catch (IOException exception) {
-            MessageUtils.message(plugin, sender, "<red>Cannot read the DeluxeMenus folder: " + exception.getMessage());
+            MessageUtils.sendText(sender, "<red>Cannot read the DeluxeMenus folder: %error%", Placeholders.raw("error", String.valueOf(exception.getMessage())));
             return CommandResultType.FAILURE;
         }
 
         if (menus.isEmpty()) {
-            String what = menuName == null ? "No menu" : "No menu named " + menuName;
-            MessageUtils.message(plugin, sender, "<red>" + what + " was found in <white>" + converter.getSourceFolder().getPath());
+            String text = menuName == null ? "<red>No menu was found in <white>%folder%" : "<red>No menu named %menu% was found in <white>%folder%";
+            MessageUtils.sendText(sender, text, Placeholders.raw("menu", String.valueOf(menuName)).withRaw("folder", converter.getSourceFolder().getPath()));
             return CommandResultType.FAILURE;
         }
 
@@ -55,17 +56,19 @@ public class CommandMenuConvertDeluxeMenus extends SubCommand<ZMenuPlugin> {
             DeluxeMenusConverter.Result result = converter.convert(menu);
             if (result.isSuccess()) {
                 converted++;
-                String warnings = result.warnings().isEmpty() ? "" : " <yellow>(" + result.warnings().size() + " not converted exactly, see the top of the file)";
+                String warnings = result.warnings().isEmpty() ? "" : " <yellow>(%warnings% not converted exactly, see the top of the file)";
                 String command = result.commandFile() == null ? "" : " <gray>+ command";
-                MessageUtils.message(plugin, sender, "<green>✔ <white>" + result.name() + " <gray>→ <white>" + converter.relative(result.inventoryFile()) + command + warnings);
+                MessageUtils.sendText(sender, "<green>✔ <white>%menu% <gray>→ <white>%file%" + command + warnings, Placeholders.raw("menu", result.name())
+                        .withRaw("file", converter.relative(result.inventoryFile())).withNumber("warnings", result.warnings().size()));
             } else {
-                MessageUtils.message(plugin, sender, "<red>✘ <white>" + result.name() + "<gray>: <red>" + result.error());
+                MessageUtils.sendText(sender, "<red>✘ <white>%menu%<gray>: <red>%error%", Placeholders.raw("menu", result.name()).withRaw("error", String.valueOf(result.error())));
             }
         }
 
-        MessageUtils.message(plugin, sender, "<white>Converted <green>" + converted + "<white>/<green>" + menus.size() + "<white> menus. Review them, then run <gray>/zm reload<white> to load them.");
+        MessageUtils.sendText(sender, "<white>Converted <green>%converted%<white>/<green>%menus%<white> menus. Review them, then run <gray>/zm reload<white> to load them.",
+                new Placeholders().withNumber("converted", converted).withNumber("menus", menus.size()));
         if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus")) {
-            MessageUtils.message(plugin, sender, "<yellow>DeluxeMenus is still enabled: disable it, or its open commands will conflict with the converted ones.");
+            MessageUtils.sendText(sender, "<yellow>DeluxeMenus is still enabled: disable it, or its open commands will conflict with the converted ones.");
         }
         return CommandResultType.SUCCESS;
     }

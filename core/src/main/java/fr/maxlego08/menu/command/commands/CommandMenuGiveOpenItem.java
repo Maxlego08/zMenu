@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.command.NameSuggestions;
 import fr.maxlego08.menu.api.configuration.Configuration;
@@ -59,7 +61,7 @@ public class CommandMenuGiveOpenItem extends SubCommand<ZMenuPlugin> {
             player = commandDispatch.getPlayer();
         }
         if (player == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), commandDispatch.getSender() instanceof ConsoleCommandSender ? Message.INVENTORY_OPEN_ERROR_CONSOLE : Message.INVENTORY_OPEN_ERROR_PLAYER);
+            MessageUtils.message(commandDispatch.getSender(), commandDispatch.getSender() instanceof ConsoleCommandSender ? Message.INVENTORY_OPEN_ERROR_CONSOLE : Message.INVENTORY_OPEN_ERROR_PLAYER);
             return CommandResultType.SUCCESS;
         }
 
@@ -67,17 +69,17 @@ public class CommandMenuGiveOpenItem extends SubCommand<ZMenuPlugin> {
         Optional<Menu> optional = this.inventoryManager.findInventory(inventoryName);
 
         if (optional.isEmpty()) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, "%name%", inventoryName);
+            MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, Placeholders.raw("name", inventoryName));
             return CommandResultType.SUCCESS;
         }
 
         if (!(optional.get() instanceof ContainerMenu inventory) || inventory.getOpenWithItem() == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_ERROR, "%name%", inventoryName);
+            MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_ERROR, Placeholders.raw("name", inventoryName));
             return CommandResultType.SUCCESS;
         } else {
             ItemStack itemStack = inventory.getOpenWithItem().getItemStack().build(player);
             ZUtils.give(player, itemStack);
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_SUCCESS, "%name%", player.getName());
+            MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_SUCCESS, Placeholders.raw("name", player.getName()));
         }
 
         return CommandResultType.SUCCESS;

@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.requirement.actions;
 
 import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -89,7 +90,7 @@ public class CurrencyWithdrawAction extends ActionHelper {
     }
 
     private void send(MenuContext context, Player player, Message message) {
-        context.plugin().getMetaUpdater().sendMessage(player, message.getMessage());
+        MessageUtils.messageWO(player, message);
     }
 
     /**

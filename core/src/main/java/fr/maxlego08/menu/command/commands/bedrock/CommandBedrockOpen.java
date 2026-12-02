@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.bedrock;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
@@ -45,22 +47,22 @@ public class CommandBedrockOpen extends SubCommand<ZMenuPlugin> {
         boolean displayMessage = commandDispatch.getArgument("display-message", Boolean.class, true);
 
         if (targetPlayer == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), commandDispatch.getSender() instanceof ConsoleCommandSender ? Message.BEDROCK_OPEN_ERROR_CONSOLE : Message.INVENTORY_OPEN_ERROR_PLAYER);
+            MessageUtils.message(commandDispatch.getSender(), commandDispatch.getSender() instanceof ConsoleCommandSender ? Message.BEDROCK_OPEN_ERROR_CONSOLE : Message.INVENTORY_OPEN_ERROR_PLAYER);
             return CommandResultType.SUCCESS;
         }
 
         Optional<? extends BedrockInventory<?, ?, ?>> optional = this.bedrockManager.getBedrockInventory(dialogName);
 
         if (optional.isEmpty()) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.BEDROCK_OPEN_ERROR_NOT_FOUND, "%name%", dialogName);
+            MessageUtils.message(commandDispatch.getSender(), Message.BEDROCK_OPEN_ERROR_NOT_FOUND, Placeholders.raw("name", dialogName));
             return CommandResultType.SUCCESS;
         }
 
         if (displayMessage) {
             if (commandDispatch.getSender() == targetPlayer) {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.BEDROCK_OPEN_SUCCESS, "%name%", dialogName);
+                MessageUtils.message(commandDispatch.getSender(), Message.BEDROCK_OPEN_SUCCESS, Placeholders.raw("name", dialogName));
             } else {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.BEDROCK_OPEN_SUCCESS_OTHER, "%name%", dialogName, "%player%", targetPlayer.getName());
+                MessageUtils.message(commandDispatch.getSender(), Message.BEDROCK_OPEN_SUCCESS_OTHER, Placeholders.raw("name", dialogName).withRaw("player", targetPlayer.getName()));
             }
         }
 

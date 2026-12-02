@@ -17,7 +17,7 @@ public class CommandMenuEditor extends SubCommand<ZMenuPlugin> {
 
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
-        MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), "§fhttps://minecraft-inventory-builder.com/builder/");
+        MessageUtils.sendText(commandDispatch.getSender(), "§fhttps://minecraft-inventory-builder.com/builder/");
         return CommandResultType.SUCCESS;
     }
 }

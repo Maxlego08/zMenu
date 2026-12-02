@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.animation.slot.AnimationHistory;
 import fr.maxlego08.menu.command.NameSuggestions;
@@ -45,12 +47,12 @@ public class CommandMenuAnimationReset extends SubCommand<ZMenuPlugin> {
 
         if (menu == null) {
             plugin.getInventoryManager().getAnimationManager().getHistory().forget(playerUniqueId, null);
-            MessageUtils.message(plugin, commandDispatch.getSender(), Message.ANIMATION_RESET_ALL, "%player%", playerName);
+            MessageUtils.message(commandDispatch.getSender(), Message.ANIMATION_RESET_ALL, Placeholders.raw("player", playerName));
             return CommandResultType.SUCCESS;
         }
 
         plugin.getInventoryManager().getAnimationManager().getHistory().forget(playerUniqueId, historyKey(plugin, menu));
-        MessageUtils.message(plugin, commandDispatch.getSender(), Message.ANIMATION_RESET_ONE, "%player%", playerName, "%menu%", menu);
+        MessageUtils.message(commandDispatch.getSender(), Message.ANIMATION_RESET_ONE, Placeholders.raw("player", playerName).withRaw("menu", menu));
         return CommandResultType.SUCCESS;
     }
 

@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.players;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.players.DataManager;
 import fr.maxlego08.menu.common.utils.Message;
@@ -30,7 +32,7 @@ public class CommandMenuPlayersClearPlayer extends SubCommand<ZMenuPlugin> {
 
         dataManager.clearPlayer(playerUUID);
 
-        MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_CLEAR_PLAYER, "%player%", OfflinePlayerCache.getGlobalInstance().getName(playerUUID));
+        MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_CLEAR_PLAYER, Placeholders.raw("player", OfflinePlayerCache.getGlobalInstance().getName(playerUUID)));
         return CommandResultType.SUCCESS;
     }
 }

@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
@@ -54,7 +56,7 @@ public class CommandMenuOpenMainMenu extends SubCommand<ZMenuPlugin> {
 
         boolean displayMessage = commandDispatch.getOptionalArgument("display-message", Boolean.class).orElse(Configuration.enableOpenMessage);
         if (player == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_PLAYER);
+            MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_PLAYER);
             return CommandResultType.SUCCESS;
         }
 
@@ -63,16 +65,15 @@ public class CommandMenuOpenMainMenu extends SubCommand<ZMenuPlugin> {
         Optional<Menu> optional = inventoryManager.findInventory(mainMenu);
 
         if (optional.isEmpty()) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, "%name%", mainMenu);
+            MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_INVENTORY, Placeholders.raw("name", mainMenu));
             return CommandResultType.SUCCESS;
         }
 
         if (displayMessage) {
             if (commandDispatch.getSender() == player) {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_SUCCESS, "%name%", mainMenu);
+                MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_SUCCESS, Placeholders.raw("name", mainMenu));
             } else {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_OPEN_OTHER, "%name%", mainMenu, "%player%",
-                        player.getName());
+                MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_OTHER, Placeholders.raw("name", mainMenu).withRaw("player", player.getName()));
             }
         }
 

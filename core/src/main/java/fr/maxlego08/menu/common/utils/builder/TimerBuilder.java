@@ -1,28 +1,22 @@
 package fr.maxlego08.menu.common.utils.builder;
 
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.Message;
+import fr.maxlego08.menu.common.utils.MessageUtils;
 
 /**
- * Utility that formats a duration expressed in milliseconds into a human‑readable
- * string. In addition to seconds, minutes, hours and days, the class now
- * supports months (30 days) and years (365 days).
+ * Formats a duration in seconds or milliseconds with the {@code time-*} messages, from seconds up to years (a month is
+ * 30 days, a year 365). The messages name their values: {@code %years% %months% %days% %hours% %minutes% %seconds%}
+ * (two digits) and the unit words {@code %year% %month% %day% %hour% %minute% %second%} (singular for 0 and 1).
+ * A unit at {@code 00} is left out.
  */
 public class TimerBuilder {
 
-    // ---------------------------------------------------------------------
-    // Constants
-    // ---------------------------------------------------------------------
-
-    private static final long SECOND = 1L;
-    private static final long MINUTE = 60L;          // 60 seconds
-    private static final long HOUR = 3600L;        // 60 minutes
-    private static final long DAY = 86400L;       // 24 hours
-    private static final long MONTH = 2592000L;     // 30 days  (≈ 2 592 000 s)
-    private static final long YEAR = 31536000L;    // 365 days (≈ 31 536 000 s)
-
-    // ---------------------------------------------------------------------
-    // Public API
-    // ---------------------------------------------------------------------
+    private static final long MINUTE = 60L;
+    private static final long HOUR = 3600L;
+    private static final long DAY = 86400L;
+    private static final long MONTH = 2592000L;
+    private static final long YEAR = 31536000L;
 
     public static String getStringTime(long second) {
         if (second < MINUTE) {
@@ -40,110 +34,72 @@ public class TimerBuilder {
         }
     }
 
-    // ---------------------------------------------------------------------
-    // Formatting helpers (largest → smallest unit)
-    // ---------------------------------------------------------------------
-
     public static String getFormatLongYears(long millis) {
         long totalSecs = millis / 1000L;
-
-        long years = totalSecs / YEAR;
-        long months = (totalSecs % YEAR) / MONTH;
-        long days = (totalSecs % MONTH) / DAY;
-        long hours = (totalSecs % DAY) / HOUR;
-        long minutes = (totalSecs % HOUR) / MINUTE;
-        long seconds = totalSecs % MINUTE;
-
-        String msg = Message.TIME_YEAR.msg();
-        msg = msg.replace("%second%", (seconds <= 1 ? Message.FORMAT_SECOND : Message.FORMAT_SECONDS).msg());
-        msg = msg.replace("%minute%", (minutes <= 1 ? Message.FORMAT_MINUTE : Message.FORMAT_MINUTES).msg());
-        msg = msg.replace("%hour%", (hours <= 1 ? Message.FORMAT_HOUR : Message.FORMAT_HOURS).msg());
-        msg = msg.replace("%day%", (days <= 1 ? Message.FORMAT_DAY : Message.FORMAT_DAYS).msg());
-        msg = msg.replace("%month%", (months <= 1 ? Message.FORMAT_MONTH : Message.FORMAT_MONTHS).msg());
-        msg = msg.replace("%year%", (years <= 1 ? Message.FORMAT_YEAR : Message.FORMAT_YEARS).msg());
-        return format(String.format(msg, years, months, days, hours, minutes, seconds));
+        return render(Message.TIME_YEAR, totalSecs / YEAR, (totalSecs % YEAR) / MONTH, (totalSecs % MONTH) / DAY,
+                (totalSecs % DAY) / HOUR, (totalSecs % HOUR) / MINUTE, totalSecs % MINUTE);
     }
 
     public static String getFormatLongMonths(long millis) {
         long totalSecs = millis / 1000L;
-
-        long months = totalSecs / MONTH;
-        long days = (totalSecs % MONTH) / DAY;
-        long hours = (totalSecs % DAY) / HOUR;
-        long minutes = (totalSecs % HOUR) / MINUTE;
-        long seconds = totalSecs % MINUTE;
-
-        String msg = Message.TIME_MONTH.msg();
-        msg = msg.replace("%second%", (seconds <= 1 ? Message.FORMAT_SECOND : Message.FORMAT_SECONDS).msg());
-        msg = msg.replace("%minute%", (minutes <= 1 ? Message.FORMAT_MINUTE : Message.FORMAT_MINUTES).msg());
-        msg = msg.replace("%hour%", (hours <= 1 ? Message.FORMAT_HOUR : Message.FORMAT_HOURS).msg());
-        msg = msg.replace("%day%", (days <= 1 ? Message.FORMAT_DAY : Message.FORMAT_DAYS).msg());
-        msg = msg.replace("%month%", (months <= 1 ? Message.FORMAT_MONTH : Message.FORMAT_MONTHS).msg());
-        return format(String.format(msg, months, days, hours, minutes, seconds));
+        return render(Message.TIME_MONTH, 0, totalSecs / MONTH, (totalSecs % MONTH) / DAY, (totalSecs % DAY) / HOUR,
+                (totalSecs % HOUR) / MINUTE, totalSecs % MINUTE);
     }
 
     public static String getFormatLongDays(long millis) {
         long totalSecs = millis / 1000L;
-
-        long days = totalSecs / DAY;
-        long hours = (totalSecs % DAY) / HOUR;
-        long minutes = (totalSecs % HOUR) / MINUTE;
-        long seconds = totalSecs % MINUTE;
-
-        String msg = Message.TIME_DAY.msg();
-        msg = msg.replace("%second%", (seconds <= 1 ? Message.FORMAT_SECOND : Message.FORMAT_SECONDS).msg());
-        msg = msg.replace("%minute%", (minutes <= 1 ? Message.FORMAT_MINUTE : Message.FORMAT_MINUTES).msg());
-        msg = msg.replace("%hour%", (hours <= 1 ? Message.FORMAT_HOUR : Message.FORMAT_HOURS).msg());
-        msg = msg.replace("%day%", (days <= 1 ? Message.FORMAT_DAY : Message.FORMAT_DAYS).msg());
-        return format(String.format(msg, days, hours, minutes, seconds));
+        return render(Message.TIME_DAY, 0, 0, totalSecs / DAY, (totalSecs % DAY) / HOUR, (totalSecs % HOUR) / MINUTE, totalSecs % MINUTE);
     }
 
     public static String getFormatLongHours(long millis) {
         long totalSecs = millis / 1000L;
-
-        long hours = totalSecs / HOUR;
-        long minutes = (totalSecs % HOUR) / MINUTE;
-        long seconds = totalSecs % MINUTE;
-
-        String msg = Message.TIME_HOUR.msg();
-        msg = msg.replace("%second%", (seconds <= 1 ? Message.FORMAT_SECOND : Message.FORMAT_SECONDS).msg());
-        msg = msg.replace("%minute%", (minutes <= 1 ? Message.FORMAT_MINUTE : Message.FORMAT_MINUTES).msg());
-        msg = msg.replace("%hour%", (hours <= 1 ? Message.FORMAT_HOUR : Message.FORMAT_HOURS).msg());
-        return format(String.format(msg, hours, minutes, seconds));
+        return render(Message.TIME_HOUR, 0, 0, 0, totalSecs / HOUR, (totalSecs % HOUR) / MINUTE, totalSecs % MINUTE);
     }
 
     public static String getFormatLongMinutes(long millis) {
         long totalSecs = millis / 1000L;
-
-        long minutes = (totalSecs % HOUR) / MINUTE;
-        long seconds = totalSecs % MINUTE;
-
-        String msg = Message.TIME_MINUTE.msg();
-        msg = msg.replace("%second%", (seconds <= 1 ? Message.FORMAT_SECOND : Message.FORMAT_SECONDS).msg());
-        msg = msg.replace("%minute%", (minutes <= 1 ? Message.FORMAT_MINUTE : Message.FORMAT_MINUTES).msg());
-        return format(String.format(msg, minutes, seconds));
+        return render(Message.TIME_MINUTE, 0, 0, 0, 0, (totalSecs % HOUR) / MINUTE, totalSecs % MINUTE);
     }
 
     public static String getFormatLongSecondes(long millis) {
         long totalSecs = millis / 1000L;
-        long seconds = totalSecs % MINUTE;
-
-        String msg = Message.TIME_SECOND.msg();
-        msg = msg.replace("%second%", (seconds <= 1 ? Message.FORMAT_SECOND : Message.FORMAT_SECONDS).msg());
-        return format(String.format(msg, seconds));
+        return render(Message.TIME_SECOND, 0, 0, 0, 0, 0, totalSecs % MINUTE);
     }
 
-    // ---------------------------------------------------------------------
-    // Post‑processing: strip the zero‑value chunks ("00 secondes", etc.)
-    // ---------------------------------------------------------------------
+    /**
+     * @return the hours, minutes and seconds as {@code time-hour-simple} writes them ({@code 01:02:03})
+     */
+    public static String getFormatSimple(long seconds) {
+        return render(Message.TIME_HOUR_SIMPLE, 0, 0, 0, seconds / HOUR, (seconds % HOUR) / MINUTE, seconds % MINUTE);
+    }
 
-    public static String format(String message) {
-        message = message.replace(" 00 " + Message.FORMAT_SECOND.msg(), "");
-        message = message.replace(" 00 " + Message.FORMAT_MINUTE.msg(), "");
-        message = message.replace(" 00 " + Message.FORMAT_HOUR.msg(), "");
-        message = message.replace(" 00 " + Message.FORMAT_DAY.msg(), "");
-        message = message.replace(" 00 " + Message.FORMAT_MONTH.msg(), "");
-        message = message.replace(" 00 " + Message.FORMAT_YEAR.msg(), "");
+    private static String render(Message message, long years, long months, long days, long hours, long minutes, long seconds) {
+        Placeholders values = new Placeholders()
+                .withRaw("years", twoDigits(years)).withRaw("year", unit(years, Message.FORMAT_YEAR, Message.FORMAT_YEARS))
+                .withRaw("months", twoDigits(months)).withRaw("month", unit(months, Message.FORMAT_MONTH, Message.FORMAT_MONTHS))
+                .withRaw("days", twoDigits(days)).withRaw("day", unit(days, Message.FORMAT_DAY, Message.FORMAT_DAYS))
+                .withRaw("hours", twoDigits(hours)).withRaw("hour", unit(hours, Message.FORMAT_HOUR, Message.FORMAT_HOURS))
+                .withRaw("minutes", twoDigits(minutes)).withRaw("minute", unit(minutes, Message.FORMAT_MINUTE, Message.FORMAT_MINUTES))
+                .withRaw("seconds", twoDigits(seconds)).withRaw("second", unit(seconds, Message.FORMAT_SECOND, Message.FORMAT_SECONDS));
+        return withoutZeros(MessageUtils.text(message, values, null));
+    }
+
+    private static String twoDigits(long value) {
+        return value < 10 && value >= 0 ? "0" + value : Long.toString(value);
+    }
+
+    private static String unit(long value, Message singular, Message plural) {
+        return MessageUtils.text(value <= 1 ? singular : plural);
+    }
+
+    /**
+     * Strips the zero-value chunks ("00 seconds", etc.).
+     */
+    public static String withoutZeros(String message) {
+        for (Message unit : new Message[]{Message.FORMAT_SECOND, Message.FORMAT_MINUTE, Message.FORMAT_HOUR, Message.FORMAT_DAY,
+                Message.FORMAT_MONTH, Message.FORMAT_YEAR}) {
+            message = message.replace(" 00 " + MessageUtils.text(unit), "");
+        }
         return message.trim();
     }
 }

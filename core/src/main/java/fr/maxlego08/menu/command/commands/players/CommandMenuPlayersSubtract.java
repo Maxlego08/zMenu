@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.players;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.common.utils.Message;
@@ -47,7 +49,7 @@ public class CommandMenuPlayersSubtract extends SubCommand<ZMenuPlugin> {
         int value = commandDispatch.getArgument("number", Integer.class);
 
         commandDispatch.getPlugin().getVariableService().increment(VariableRef.player(targetId, key), BigDecimal.valueOf(-value), null);
-        MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_SUBTRACT, "%player%", OfflinePlayerCache.getGlobalInstance().getName(targetId), "%key%", key);
+        MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_SUBTRACT, Placeholders.raw("player", OfflinePlayerCache.getGlobalInstance().getName(targetId)).withRaw("key", key));
 
         return CommandResultType.SUCCESS;
     }

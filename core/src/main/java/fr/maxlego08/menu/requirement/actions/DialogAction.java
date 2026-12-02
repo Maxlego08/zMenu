@@ -47,7 +47,7 @@ public class DialogAction extends ActionHelper {
                 this.inventoryArgument.process(player,placeholders);
                 this.dialogManager.openDialog(player, optional.get(), context.plugin().getInventoryManager().session(player).historyForNextMenu());
             } else {
-                MessageUtils.message(context.plugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromName, "%toName%", TextService.source(this.dialog), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
+                MessageUtils.message(player, Message.INVENTORY_NOT_FOUND, Placeholders.raw("name", fromName).withRaw("toName", TextService.source(this.dialog)));
             }
         });
     }

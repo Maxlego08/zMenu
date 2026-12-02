@@ -47,7 +47,7 @@ public class BedrockAction extends ActionHelper {
                 this.inventoryArgument.process(player);
                 this.bedrockManager.openBedrockInventory(player, optional.get(), context.plugin().getInventoryManager().session(player).historyForNextMenu());
             } else {
-                MessageUtils.message(context.plugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromName, "%toName%", TextService.source(this.bedrockInventory), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
+                MessageUtils.message(player, Message.INVENTORY_NOT_FOUND, Placeholders.raw("name", fromName).withRaw("toName", TextService.source(this.bedrockInventory)));
             }
         });
     }

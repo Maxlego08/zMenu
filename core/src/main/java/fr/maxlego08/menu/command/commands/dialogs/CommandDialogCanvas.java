@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.dialogs;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
@@ -36,7 +38,7 @@ public class CommandDialogCanvas extends SubCommand<ZMenuPlugin> {
         CommandSender sender = commandDispatch.getSender();
         CanvasManager canvasManager = this.plugin.getCanvasManager();
         if (canvasManager == null) {
-            MessageUtils.message(this.plugin, sender, Message.DIALOG_CANVAS_DISABLED);
+            MessageUtils.message(sender, Message.DIALOG_CANVAS_DISABLED);
             return CommandResultType.SUCCESS;
         }
 
@@ -66,12 +68,8 @@ public class CommandDialogCanvas extends SubCommand<ZMenuPlugin> {
 
         Map<String, List<String>> problems = canvasManager.getProblems();
         int problemCount = problems.values().stream().mapToInt(List::size).sum();
-        MessageUtils.message(this.plugin, sender, Message.DIALOG_CANVAS_INFO,
-                "%target%", canvasManager.getActiveTarget().map(packTarget -> packTarget.key().asString()).orElse("none, add the files by hand"),
-                "%pack%", canvasManager.getGeneratedPack().map(CommandDialogCanvas::describe).orElse("not generated yet"),
-                "%canvases%", canvases, "%dialogs%", dialogs, "%static%", staticCanvases, "%problems%", problemCount);
-        problems.forEach((dialog, list) -> list.forEach(problem -> MessageUtils.message(this.plugin, sender, Message.DIALOG_CANVAS_PROBLEM,
-                "%dialog%", dialog, "%problem%", problem)));
+        MessageUtils.message(sender, Message.DIALOG_CANVAS_INFO, Placeholders.raw("target", canvasManager.getActiveTarget().map(packTarget -> packTarget.key().asString()).orElse("none, add the files by hand")).withRaw("pack", canvasManager.getGeneratedPack().map(CommandDialogCanvas::describe).orElse("not generated yet")).withNumber("canvases", canvases).withNumber("dialogs", dialogs).withNumber("static", staticCanvases).withNumber("problems", problemCount));
+        problems.forEach((dialog, list) -> list.forEach(problem -> MessageUtils.message(sender, Message.DIALOG_CANVAS_PROBLEM, Placeholders.raw("dialog", dialog).withRaw("problem", problem))));
         return CommandResultType.SUCCESS;
     }
 
@@ -84,13 +82,7 @@ public class CommandDialogCanvas extends SubCommand<ZMenuPlugin> {
         String pack = canvasManager.getResourcePackStatus(player.getUniqueId())
                 .map(loaded -> loaded ? "loaded" : "declined or failed")
                 .orElse("nothing reported");
-        MessageUtils.message(this.plugin, sender, Message.DIALOG_CANVAS_PLAYER,
-                "%player%", player.getName(),
-                "%version%", this.plugin.getClientVersionManager().getClientVersion(player),
-                "%bedrock%", canvasManager.isBedrockPlayer(player) ? "yes" : "no",
-                "%pack%", pack,
-                "%canvas%", canvasManager.canSeeCanvas(player) ? "yes" : "no, the fallback is shown",
-                "%state%", describe(canvasManager.getStateService().all(player.getUniqueId())));
+        MessageUtils.message(sender, Message.DIALOG_CANVAS_PLAYER, Placeholders.raw("player", player.getName()).withRaw("version", String.valueOf(this.plugin.getClientVersionManager().getClientVersion(player))).withRaw("bedrock", canvasManager.isBedrockPlayer(player) ? "yes" : "no").withRaw("pack", pack).withRaw("canvas", canvasManager.canSeeCanvas(player) ? "yes" : "no, the fallback is shown").withRaw("state", describe(canvasManager.getStateService().all(player.getUniqueId()))));
     }
 
     private static @NotNull String describe(@NotNull Map<String, Map<String, String>> state) {

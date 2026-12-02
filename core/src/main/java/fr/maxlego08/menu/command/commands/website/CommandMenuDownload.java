@@ -30,7 +30,7 @@ public class CommandMenuDownload extends SubCommand<ZMenuPlugin> {
         if (!Configuration.enableDownloadCommand) {
 
             Logger.info(commandDispatch.getSender().getName() + " try to download the link '" + link + "' (force: " + force + ") while the command is disable !", Logger.LogType.WARNING);
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), "&cThe command is disable for safety reason, you need to enable it in config.yml.");
+            MessageUtils.sendText(commandDispatch.getSender(), "&cThe command is disable for safety reason, you need to enable it in config.yml.");
             return CommandResultType.SUCCESS;
         }
 

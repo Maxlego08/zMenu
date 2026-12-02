@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.players;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.players.DataManager;
 import fr.maxlego08.menu.common.utils.Message;
@@ -29,7 +31,7 @@ public class CommandMenuPlayersRemoveAll extends SubCommand<ZMenuPlugin> {
         DataManager dataManager = commandDispatch.getPlugin().getDataManager();
         String key = commandDispatch.getArgument("key", String.class);
         dataManager.clearKey(key);
-        MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_REMOVE_ALL_SUCCESS, "%key%", key);
+        MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_REMOVE_ALL_SUCCESS, Placeholders.raw("key", key));
         return CommandResultType.SUCCESS;
     }
 }

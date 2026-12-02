@@ -1,151 +1,157 @@
 package fr.maxlego08.menu.common.utils;
 
-import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.Placeholder;
+import fr.robie.minimessageflow.Template;
+import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Allows you to manage messages sent to players and the console
+ * Sends zMenu's {@link Message}s. Each message is compiled once ({@link Messages}) and rendered with
+ * {@link Placeholders}: register what a player or a file gives with {@code registerRaw} (shown as written),
+ * formatting written by the server owner with {@code register}, a number with {@code registerNumber} and a text
+ * rendered before with {@code registerComponent}.
  *
  * @author Maxence
  */
 public abstract class MessageUtils extends LocationUtils {
 
     /**
-     * Allows you to send a message to a command sender without a prefix
-     *
-     * @param sender  User who sent the command
-     * @param message The message - Using the Message enum for simplified message
-     *                management
-     * @param args    The arguments - The arguments work in pairs, you must put for
-     *                example %test% and then the value
+     * Sends a message without value, after zMenu's prefix.
      */
-    public static void messageWO(MenuPlugin plugin, CommandSender sender, IMessage message, Object... args) {
-        if (!message.getMessages().isEmpty()) {
-            message.getMessages().forEach(msg -> sender.sendMessage(format(sender, msg, args)));
-        } else {
-            sender.sendMessage(format(sender, message.getMessage(), args));
+    public static void message(@NotNull CommandSender sender, @NotNull Message message) {
+        message(sender, message, new Placeholders());
+    }
+
+    /**
+     * Sends a message: after zMenu's prefix in the chat, in the action bar, or centered, as {@code messages.yml} says.
+     *
+     * @param sender the receiver
+     * @param message the message
+     * @param values  its values
+     */
+    public static void message(@NotNull CommandSender sender, @NotNull Message message, @NotNull Placeholders values) {
+        CompiledMessage compiled = Messages.get(message);
+        switch (compiled.type()) {
+            case NONE -> {
+            }
+            case WITHOUT_PREFIX -> send(sender, compiled, false, values);
+            case ACTION -> actionBar(sender, compiled, values);
+            case TCHAT_AND_ACTION -> {
+                send(sender, compiled, true, values);
+                actionBar(sender, compiled, values);
+            }
+            case CENTER -> {
+                for (Template template : compiled.templates()) {
+                    String legacy = LegacyComponentSerializer.legacySection().serialize(template.render(values.values(), sender));
+                    sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(getCenteredMessage(legacy)));
+                }
+            }
+            default -> send(sender, compiled, true, values);
         }
     }
 
     /**
-     * Allows you to send a message to a command sender without a prefix
-     *
-     * @param sender  User who sent the command
-     * @param message The message - Using the Message enum for simplified message
-     *                management
-     * @param args    The arguments - The arguments work in pairs; you must put, for
-     *                example, %test% and then the value
+     * Sends a message without zMenu's prefix, whatever its type.
      */
-    public static void messageWO(MenuPlugin plugin, CommandSender sender, String message, Object... args) {
-        sender.sendMessage(format(sender, message, args));
+    public static void messageWO(@NotNull CommandSender sender, @NotNull Message message) {
+        messageWO(sender, message, new Placeholders());
     }
 
     /**
-     * Allows you to send a message to a command sender
+     * Sends a message without zMenu's prefix, whatever its type.
      *
-     * @param sender  User who sent the command
-     * @param message The message - Using the Message enum for simplified message
-     *                management
-     * @param args    The arguments - The arguments work in pairs, you must put for
-     *                example %test% and then the value
+     * @param sender the receiver
+     * @param message the message
+     * @param values  its values
      */
-    public static void message(MenuPlugin plugin, CommandSender sender, String message, Object... args) {
-        sender.sendMessage(format(sender, Message.PREFIX.msg() + message, args));
+    public static void messageWO(@NotNull CommandSender sender, @NotNull Message message, @NotNull Placeholders values) {
+        send(sender, Messages.get(message), false, values);
     }
 
     /**
-     * Allows you to send a message to a command sender
-     *
-     * @param sender  User who sent the command
-     * @param message The message - Using the Message enum for simplified message
-     *                management
-     * @param args    The arguments - The arguments work in pairs, you must put for
-     *                example %test% and then the value
+     * @param message the message
+     * @param values  its values
+     * @param viewer  who reads it, for PlaceholderAPI, or null
+     * @return the first line of the message, without prefix
      */
-    public static void message(MenuPlugin plugin, CommandSender sender, IMessage message, Object... args) {
+    @NotNull
+    public static Component component(@NotNull Message message, @NotNull Placeholders values, @Nullable Pointered viewer) {
+        return Messages.get(message).templates().getFirst().render(values.values(), viewer);
+    }
+
+    /**
+     * @param message the message
+     * @param values  its values
+     * @param viewer  who reads it, for PlaceholderAPI, or null
+     * @return the first line of the message as text (colour codes kept), for the console and plain strings
+     */
+    @NotNull
+    public static String text(@NotNull Message message, @NotNull Placeholders values, @Nullable Pointered viewer) {
+        return Messages.get(message).texts().getFirst().render(values.values(), viewer);
+    }
+
+    /**
+     * @param message a message without value
+     * @return its first line as text
+     */
+    @NotNull
+    public static String text(@NotNull Message message) {
+        return text(message, new Placeholders(), null);
+    }
+
+    /**
+     * Sends text written in code or by the server owner (no value) after zMenu's prefix.
+     */
+    public static void sendText(@NotNull CommandSender sender, @NotNull String text) {
+        sendText(sender, text, new Placeholders());
+    }
+
+    /**
+     * Sends text written in code after zMenu's prefix, its values given as placeholders.
+     *
+     * @param sender the receiver
+     * @param text   text written in code, with {@code %key%} placeholders
+     * @param values its values
+     */
+    public static void sendText(@NotNull CommandSender sender, @NotNull String text, @NotNull Placeholders values) {
+        Component prefix = Messages.get(Message.PREFIX).templates().getFirst().render(new Placeholders().values(), sender);
+        sender.sendMessage(prefix.append(TextService.get().flow().format(text, values.values(), sender)));
+    }
+
+    /**
+     * @param viewer who reads it, for PlaceholderAPI
+     * @param text   text written in code or by the server owner (MiniMessage or legacy codes), without value
+     * @return the text formatted
+     */
+    @NotNull
+    public static Component format(@NotNull CommandSender viewer, @NotNull String text) {
+        return TextService.get().flow().format(text, Placeholder.empty(), viewer);
+    }
+
+    private static void send(CommandSender sender, CompiledMessage message, boolean prefix, Placeholders values) {
+        for (Template template : prefix ? message.prefixed() : message.templates()) {
+            sender.sendMessage(template.render(values.values(), sender));
+        }
+    }
+
+    private static void actionBar(CommandSender sender, CompiledMessage message, Placeholders values) {
+        Component component = message.templates().getFirst().render(values.values(), sender);
         if (sender instanceof Player player) {
-            switch (message.getType()) {
-                case CENTER:
-                    if (!message.getMessages().isEmpty()) {
-                        message.getMessages().forEach(msg -> plugin.getMetaUpdater().sendMessage(sender, getCenteredMessage(getMessage(msg, args))));
-                    } else {
-                        plugin.getMetaUpdater().sendMessage(sender, getCenteredMessage(getMessage(message, args)));
-                    }
-
-                    break;
-                case ACTION:
-                    player.sendActionBar(format(sender, message.getMessage(), args));
-                    break;
-                case TCHAT:
-                    if (!message.getMessages().isEmpty()) {
-                        message.getMessages().forEach(msg -> sender.sendMessage(format(sender, Message.PREFIX.msg() + msg, args)));
-                    } else {
-                        sender.sendMessage(format(sender, Message.PREFIX.msg() + message.getMessage(), args));
-                    }
-                    break;
-                default:
-                    break;
-            }
+            player.sendActionBar(component);
         } else {
-            if (!message.getMessages().isEmpty()) {
-                message.getMessages().forEach(msg -> sender.sendMessage(format(sender, Message.PREFIX.msg() + msg, args)));
-            } else {
-                sender.sendMessage(format(sender, Message.PREFIX.msg() + message.getMessage(), args));
-            }
+            sender.sendMessage(component);
         }
-    }
-
-    /**
-     * Formats a message as written, its arguments given as values: the text stays the same from one call to the next,
-     * so it is compiled once. An argument named {@code %key%} is a value of the message (read as formatted text, as
-     * before); any other is replaced in the text.
-     *
-     * @param sender  the viewer
-     * @param message the message as written
-     * @param args    the arguments, in pairs
-     * @return the formatted message
-     */
-    public static @NotNull Component format(@NotNull CommandSender sender, @NotNull String message, Object... args) {
-        if (args.length % 2 != 0) throw new IllegalArgumentException("Number of invalid arguments. Arguments must be in pairs.");
-        if (args.length == 0) return TextService.get().flow().format(message, Placeholder.empty(), sender);
-        Placeholder.Builder values = Placeholder.builder();
-        for (int i = 0; i < args.length; i += 2) {
-            if (args[i] == null || args[i + 1] == null) throw new IllegalArgumentException("Keys and replacement values must not be null.");
-            String key = args[i].toString();
-            String value = args[i + 1].toString();
-            if (key.length() > 2 && key.charAt(0) == '%' && key.charAt(key.length() - 1) == '%' && key.indexOf('%', 1) == key.length() - 1) {
-                values.registerFormatted(key.substring(1, key.length() - 1), value);
-            } else {
-                message = message.replace(key, value);
-            }
-        }
-        return TextService.get().flow().format(message, values.build(), sender);
-    }
-
-    public static String getMessage(IMessage message, Object... args) {
-        return getMessage(message.getMessage(), args);
-    }
-
-    public static String getMessage(String message, Object... args) {
-
-        if (args.length % 2 != 0) throw new IllegalArgumentException("Number of invalid arguments. Arguments must be in pairs.");
-
-        for (int i = 0; i < args.length; i += 2) {
-            if (args[i] == null || args[i + 1] == null) throw new IllegalArgumentException("Keys and replacement values must not be null.");
-            message = message.replace(args[i].toString(), args[i + 1].toString());
-        }
-        return message;
     }
 
     protected static String getCenteredMessage(String message) {
         if (message == null || message.isEmpty()) return "";
-        message = ChatColor.translateAlternateColorCodes('&', message);
 
         int messagePxSize = 0;
         boolean previousCode = false;
@@ -176,5 +182,4 @@ public abstract class MessageUtils extends LocationUtils {
         }
         return sb + message;
     }
-
 }

@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.bedrock;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.common.utils.Message;
@@ -21,7 +23,7 @@ public class CommandBedrockReload extends SubCommand<ZMenuPlugin> {
         BedrockService bedrockManager = this.plugin.getBedrockManager();
         bedrockManager.reloadBedrockInventory();
 
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_BEDROCK, "%bedrock%", bedrockManager.getBedrockInventory().size());
+        MessageUtils.message(commandDispatch.getSender(), Message.RELOAD_BEDROCK, new Placeholders().withNumber("bedrock", bedrockManager.getBedrockInventory().size()));
         return CommandResultType.SUCCESS;
     }
 }

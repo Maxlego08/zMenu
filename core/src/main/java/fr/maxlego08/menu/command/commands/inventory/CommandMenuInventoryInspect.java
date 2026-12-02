@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.inventory;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.menu.saved.ClearedInventory;
 import fr.maxlego08.menu.common.enums.Permission;
@@ -39,20 +41,19 @@ public class CommandMenuInventoryInspect extends SubCommand<ZMenuPlugin> {
         ZClearedInventoryService service = (ZClearedInventoryService) this.plugin.getClearedInventoryService();
         ZClearedInventoryService.Inspection inspection = service.inspect(target);
 
-        MessageUtils.message(this.plugin, sender, Message.INVENTORY_INSPECT_HEADER, "%player%", target.getName());
+        MessageUtils.message(sender, Message.INVENTORY_INSPECT_HEADER, Placeholders.raw("player", target.getName()));
         if (inspection.emptied().isPresent()) {
             ClearedInventory emptied = inspection.emptied().get();
             long age = Duration.between(emptied.time(), Instant.now()).toMinutes();
-            MessageUtils.message(this.plugin, sender, Message.INVENTORY_INSPECT_EMPTIED, "%mode%", emptied.mode().asString(), "%server%", emptied.server(),
-                    "%age%", age, "%slots%", emptied.slots().size(), "%stash%", emptied.stashed());
+            MessageUtils.message(sender, Message.INVENTORY_INSPECT_EMPTIED, Placeholders.raw("mode", emptied.mode().asString()).withRaw("server", emptied.server()).withNumber("age", age).withNumber("slots", emptied.slots().size()).withNumber("stash", emptied.stashed()));
         } else {
-            MessageUtils.message(this.plugin, sender, Message.INVENTORY_INSPECT_NOT_EMPTIED);
+            MessageUtils.message(sender, Message.INVENTORY_INSPECT_NOT_EMPTIED);
         }
-        MessageUtils.message(this.plugin, sender, Message.INVENTORY_INSPECT_PENDING, "%amount%", inspection.pending());
-        MessageUtils.message(this.plugin, sender, Message.INVENTORY_INSPECT_QUARANTINED, "%amount%", inspection.quarantined());
+        MessageUtils.message(sender, Message.INVENTORY_INSPECT_PENDING, new Placeholders().withNumber("amount", inspection.pending()));
+        MessageUtils.message(sender, Message.INVENTORY_INSPECT_QUARANTINED, new Placeholders().withNumber("amount", inspection.quarantined()));
         inspection.setAside().forEach((key, amount) -> {
-            if (amount < 0) MessageUtils.message(this.plugin, sender, Message.INVENTORY_INSPECT_SET_ASIDE_UNREADABLE, "%key%", key);
-            else MessageUtils.message(this.plugin, sender, Message.INVENTORY_INSPECT_SET_ASIDE, "%key%", key, "%amount%", amount);
+            if (amount < 0) MessageUtils.message(sender, Message.INVENTORY_INSPECT_SET_ASIDE_UNREADABLE, Placeholders.raw("key", key));
+            else MessageUtils.message(sender, Message.INVENTORY_INSPECT_SET_ASIDE, Placeholders.raw("key", key).withNumber("amount", amount));
         });
         return CommandResultType.SUCCESS;
     }

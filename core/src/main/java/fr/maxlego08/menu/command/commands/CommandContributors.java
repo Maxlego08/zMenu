@@ -29,7 +29,7 @@ public class CommandContributors extends SubCommand<ZMenuPlugin> {
         for (String contributor : contributors) {
             message.append("  §3- ").append(contributor).append("\n");
         }
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), message.toString());
+        MessageUtils.sendText(commandDispatch.getSender(), message.toString());
         return CommandResultType.SUCCESS;
     }
 }

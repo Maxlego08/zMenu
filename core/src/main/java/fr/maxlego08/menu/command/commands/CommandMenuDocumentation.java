@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
@@ -18,7 +20,7 @@ public class CommandMenuDocumentation extends SubCommand<ZMenuPlugin> {
 
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
-        MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.DOCUMENTATION_INFORMATION_LINK, "%link%", "https://docs.groupez.dev/zmenu/getting-started");
+        MessageUtils.message(commandDispatch.getSender(), Message.DOCUMENTATION_INFORMATION_LINK, Placeholders.raw("link", "https://docs.groupez.dev/zmenu/getting-started"));
         return CommandResultType.SUCCESS;
     }
 }

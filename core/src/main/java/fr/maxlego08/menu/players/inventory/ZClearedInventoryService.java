@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.players.inventory;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
@@ -222,7 +224,7 @@ public class ZClearedInventoryService implements ClearedInventoryService, Listen
         this.store.remove(player);
         this.store.quarantine(player, quarantine);
         if (!quarantine.isEmpty() && reason != LeaveReason.QUIT && reason != LeaveReason.SHUTDOWN) {
-            MessageUtils.message(this.plugin, player, Message.CLEAR_INVENTORY_QUARANTINED, "%amount%", quarantine.size());
+            MessageUtils.message(player, Message.CLEAR_INVENTORY_QUARANTINED, new Placeholders().withNumber("amount", quarantine.size()));
         }
 
         this.reveal(player, record);
@@ -321,9 +323,9 @@ public class ZClearedInventoryService implements ClearedInventoryService, Listen
 
         if (reason == LeaveReason.QUIT || reason == LeaveReason.SHUTDOWN) return;
         if (left > 0) {
-            MessageUtils.message(this.plugin, player, Message.CLEAR_INVENTORY_PENDING, "%amount%", left);
+            MessageUtils.message(player, Message.CLEAR_INVENTORY_PENDING, new Placeholders().withNumber("amount", left));
         } else if (!previous.isEmpty() && given > 0) {
-            MessageUtils.message(this.plugin, player, Message.CLEAR_INVENTORY_PENDING_GIVEN, "%amount%", given);
+            MessageUtils.message(player, Message.CLEAR_INVENTORY_PENDING_GIVEN, new Placeholders().withNumber("amount", given));
         }
     }
 

@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.command.commands.dialogs;
 
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.command.commands.settings.CommandMenuSettings;
@@ -37,16 +38,16 @@ public class CommandDialogOpenConfig extends SubCommand<ZMenuPlugin> {
 
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), "§7/zm dialog config is replaced by §f/zm settings§7 and will be removed.");
+        MessageUtils.sendText(commandDispatch.getSender(), "§7/zm dialog config is replaced by §f/zm settings§7 and will be removed.");
         String name = commandDispatch.getArgument("plugin-name", String.class);
         Player targetPlayer = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
         if (targetPlayer == null) {
-            MessageUtils.message(this.plugin, commandDispatch.getSender(), "§cYou must be a player to open the settings editor.");
+            MessageUtils.sendText(commandDispatch.getSender(), "§cYou must be a player to open the settings editor.");
             return CommandResultType.FAILURE;
         }
         Optional<Settings> settings = CommandMenuSettings.find(this.plugin, name);
         if (settings.isEmpty()) {
-            MessageUtils.message(this.plugin, commandDispatch.getSender(), "§cNo settings named " + name + ".");
+            MessageUtils.sendText(commandDispatch.getSender(), "§cNo settings named %name%.", Placeholders.raw("name", String.valueOf(name)));
             return CommandResultType.FAILURE;
         }
         return CommandMenuSettings.open(this.plugin, commandDispatch.getSender(), targetPlayer, settings.get(), null)

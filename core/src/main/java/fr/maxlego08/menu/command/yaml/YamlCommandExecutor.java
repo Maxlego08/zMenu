@@ -92,7 +92,7 @@ public final class YamlCommandExecutor {
         CommandExecution executes = this.node.executes();
         if (executes == null) {
             for (String usage : usages(this.node, this.labels)) {
-                MessageUtils.message(this.plugin, sender, Message.COMMAND_SYNTAX_ERROR, "%syntax%", usage);
+                MessageUtils.message(sender, Message.COMMAND_SYNTAX_ERROR, Placeholders.raw("syntax", usage));
             }
             return CommandResultType.FAILURE;
         }
@@ -127,7 +127,7 @@ public final class YamlCommandExecutor {
         }
 
         if (target == null) {
-            MessageUtils.message(this.plugin, sender, Message.COMMAND_NO_CONSOLE);
+            MessageUtils.message(sender, Message.COMMAND_NO_CONSOLE);
             return CommandResultType.FAILURE;
         }
 

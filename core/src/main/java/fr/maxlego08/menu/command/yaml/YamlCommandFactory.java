@@ -71,9 +71,9 @@ public final class YamlCommandFactory {
         }
         switch (node.sender()) {
             case PLAYER -> builder.addRequirement(new MessageRequirement(source -> source.getSender() instanceof Player,
-                    MessageUtils.getMessage(Message.COMMAND_NO_CONSOLE)));
+                    MessageUtils.text(Message.COMMAND_NO_CONSOLE)));
             case CONSOLE -> builder.addRequirement(new MessageRequirement(source -> !(source.getSender() instanceof Player),
-                    MessageUtils.getMessage(Message.COMMAND_NO_PERMISSION)));
+                    MessageUtils.text(Message.COMMAND_NO_PERMISSION)));
             case ANY -> {
             }
         }

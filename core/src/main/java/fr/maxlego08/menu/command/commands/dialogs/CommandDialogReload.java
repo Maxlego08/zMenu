@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.dialogs;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.common.utils.Message;
@@ -22,7 +24,7 @@ public class CommandDialogReload extends SubCommand<ZMenuPlugin> {
         DialogService dialogManager = this.plugin.getDialogManager();
         dialogManager.reloadDialogs();
 
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_DIALOGS,"%dialogs%", dialogManager.getDialogs().size());
+        MessageUtils.message(commandDispatch.getSender(), Message.RELOAD_DIALOGS, new Placeholders().withNumber("dialogs", dialogManager.getDialogs().size()));
         return CommandResultType.SUCCESS;
     }
 }

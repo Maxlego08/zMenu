@@ -25,7 +25,7 @@ public class CommandMenuWebsite extends SubCommand<ZMenuPlugin> {
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
 
-        MessageUtils.messageWO(plugin, commandDispatch.getSender(), Message.WEBSITE_COMMANDS);
+        MessageUtils.messageWO(commandDispatch.getSender(), Message.WEBSITE_COMMANDS);
 
         return CommandResultType.SUCCESS;
     }

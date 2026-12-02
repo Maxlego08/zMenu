@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.reload;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZMenuPlugin;
@@ -39,7 +41,7 @@ public class CommandMenuReloadCommand extends SubCommand<ZMenuPlugin> {
             Optional<RegisteredCommand> optional = commandManager.getCommand(commandName);
 
             if (optional.isEmpty()) {
-                MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_COMMAND, "%name%", commandName);
+                MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_COMMAND, Placeholders.raw("name", commandName));
                 return CommandResultType.SUCCESS;
             }
 
@@ -52,14 +54,14 @@ public class CommandMenuReloadCommand extends SubCommand<ZMenuPlugin> {
 
             Message message = commandManager.reload(command) ? Message.RELOAD_COMMAND_FILE
                     : Message.RELOAD_COMMAND_ERROR;
-            MessageUtils.message(this.plugin, commandDispatch.getSender(), message, "%name%", commandName);
+            MessageUtils.message(commandDispatch.getSender(), message, Placeholders.raw("name", commandName));
 
             return CommandResultType.SUCCESS;
         }
 
         this.plugin.getMenuViewListener().close();
         commandManager.loadCommands();
-        MessageUtils.message(this.plugin, commandDispatch.getSender(), Message.RELOAD_COMMAND);
+        MessageUtils.message(commandDispatch.getSender(), Message.RELOAD_COMMAND);
 
         return CommandResultType.SUCCESS;
     }

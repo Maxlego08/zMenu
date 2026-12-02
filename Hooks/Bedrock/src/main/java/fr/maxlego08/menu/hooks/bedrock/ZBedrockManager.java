@@ -34,6 +34,7 @@ import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.Message;
+import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockLoader;
 import fr.maxlego08.menu.hooks.bedrock.loader.builder.BedrockBuilderManager;
 import fr.maxlego08.menu.common.utils.PluginUtils;
@@ -203,7 +204,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
     @Override
     public void openBedrockInventory(Player player, BedrockInventory<?,?,?> requestedInventory, MenuHistory requestedHistory) {
         if (!this.isBedrockPlayer(player)){
-            this.menuPlugin.getMetaUpdater().sendMessage(player, Message.BEDROCK_OPEN_ERROR_NOT_BEDROCK_PLAYER.getMessage());
+            MessageUtils.message(player, Message.BEDROCK_OPEN_ERROR_NOT_BEDROCK_PLAYER);
             return;
         }
 

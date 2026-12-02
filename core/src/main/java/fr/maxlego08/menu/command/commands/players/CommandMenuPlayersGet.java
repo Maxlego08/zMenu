@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.players;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.players.Data;
 import fr.maxlego08.menu.players.DataManager;
@@ -43,13 +45,12 @@ public class CommandMenuPlayersGet extends SubCommand<ZMenuPlugin> {
             Optional<PlayerData> optional = dataManager.getPlayer(targetId);
             Optional<Data> optionalData = optional.flatMap(playerData -> playerData.getData(key));
             if (optionalData.isEmpty()) {
-                MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_GET_ERROR, "%key%", key);
+                MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_GET_ERROR, Placeholders.raw("key", key));
                 return;
             }
 
             Data data = optionalData.get();
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.PLAYERS_DATA_GET_SUCCESS, "%value%", data.getValue(), "%key%", data.getKey(),
-                    "%expiredAt%", data.getExpiredAt());
+            MessageUtils.message(commandDispatch.getSender(), Message.PLAYERS_DATA_GET_SUCCESS, Placeholders.raw("value", String.valueOf(data.getValue())).withRaw("key", data.getKey()).withNumber("expiredAt", data.getExpiredAt()));
         });
         return CommandResultType.SUCCESS;
     }

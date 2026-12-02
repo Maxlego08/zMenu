@@ -40,7 +40,7 @@ public class CommandMenuCreate extends SubCommand<ZMenuPlugin> {
         String inventoryName = commandDispatch.getArgument("inventory-name", String.class);
 
         if (inventorySize % 9 != 0 || inventorySize < 9 || inventorySize > 54) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.INVENTORY_CREATE_ERROR_SIZE);
+            MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_CREATE_ERROR_SIZE);
             return CommandResultType.FAILURE;
         }
 

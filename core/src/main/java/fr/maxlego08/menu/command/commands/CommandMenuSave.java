@@ -32,7 +32,7 @@ public class CommandMenuSave extends SubCommand<ZMenuPlugin> {
         Player senderAsPlayer = commandDispatch.getSenderAsPlayer();
 
         if (senderAsPlayer == null) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), "You must be a player to use this command.");
+            MessageUtils.sendText(commandDispatch.getSender(), "You must be a player to use this command.");
             return CommandResultType.SUCCESS;
         }
 
@@ -42,7 +42,7 @@ public class CommandMenuSave extends SubCommand<ZMenuPlugin> {
 
         ItemStack itemStack = commandDispatch.getSenderAsPlayer().getItemInHand();
         if (itemStack.getType() == Material.AIR) {
-            MessageUtils.message(commandDispatch.getPlugin(), commandDispatch.getSender(), Message.SAVE_ERROR_EMPTY);
+            MessageUtils.message(commandDispatch.getSender(), Message.SAVE_ERROR_EMPTY);
             return CommandResultType.SUCCESS;
         }
 

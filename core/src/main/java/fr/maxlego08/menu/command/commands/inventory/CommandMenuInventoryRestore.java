@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.command.commands.inventory;
 
+import fr.maxlego08.menu.api.text.Placeholders;
+
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.common.enums.Permission;
@@ -59,7 +61,7 @@ public class CommandMenuInventoryRestore extends SubCommand<ZMenuPlugin> {
                 Long askedAt = this.confirmations.remove(confirmationKey);
                 if (askedAt == null || System.currentTimeMillis() - askedAt > CONFIRM_MILLIS) {
                     this.confirmations.put(confirmationKey, System.currentTimeMillis());
-                    MessageUtils.message(this.plugin, sender, Message.INVENTORY_RESTORE_CONFIRM, "%player%", target.getName());
+                    MessageUtils.message(sender, Message.INVENTORY_RESTORE_CONFIRM, Placeholders.raw("player", target.getName()));
                     return CommandResultType.SUCCESS;
                 }
                 restored = service.restoreSetAside(target);
@@ -67,12 +69,11 @@ public class CommandMenuInventoryRestore extends SubCommand<ZMenuPlugin> {
             case "quarantine" -> restored = service.restoreQuarantine(target);
             case "pending" -> restored = service.claim(target);
             default -> {
-                MessageUtils.message(this.plugin, sender, Message.INVENTORY_RESTORE_UNKNOWN, "%what%", what);
+                MessageUtils.message(sender, Message.INVENTORY_RESTORE_UNKNOWN, Placeholders.raw("what", what));
                 return CommandResultType.SUCCESS;
             }
         }
-        MessageUtils.message(this.plugin, sender, Message.INVENTORY_RESTORE_DONE, "%given%", restored.given(), "%player%", target.getName(),
-                "%pending%", restored.pending(), "%unreadable%", restored.unreadable());
+        MessageUtils.message(sender, Message.INVENTORY_RESTORE_DONE, new Placeholders().withNumber("given", restored.given()).withRaw("player", target.getName()).withNumber("pending", restored.pending()).withNumber("unreadable", restored.unreadable()));
         return CommandResultType.SUCCESS;
     }
 }

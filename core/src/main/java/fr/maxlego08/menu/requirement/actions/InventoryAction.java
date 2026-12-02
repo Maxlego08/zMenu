@@ -71,7 +71,7 @@ public class InventoryAction extends ActionHelper {
                 context.view().ifPresentOrElse(view -> view.closeWithAnimation(open), open);
 
             } else {
-                MessageUtils.message(context.plugin(), player, Message.INVENTORY_NOT_FOUND, "%name%", fromName, "%toName%", TextService.source(this.inventory), "%plugin%", this.plugin == null ? "zMenu" : this.plugin);
+                MessageUtils.message(player, Message.INVENTORY_NOT_FOUND, Placeholders.raw("name", fromName).withRaw("toName", TextService.source(this.inventory)));
             }
         });
     }

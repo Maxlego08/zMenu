@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.players;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.common.utils.Message;
@@ -180,7 +181,7 @@ public class ZDataManager implements DataManager {
 
             localPlaceholder.register(prefix + "expire_format_", (offlinePlayer, key) -> this.handlePlaceholder(scope, offlinePlayer, key, variable -> {
                 if (variable.expiresAt() <= 0) {
-                    return Message.PLACEHOLDER_NEVER.getMessage();
+                    return MessageUtils.text(Message.PLACEHOLDER_NEVER);
                 }
 
                 long seconds = Math.abs(System.currentTimeMillis() - variable.expiresAt()) / 1000;
