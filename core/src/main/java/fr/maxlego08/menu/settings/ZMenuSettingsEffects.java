@@ -25,6 +25,7 @@ public final class ZMenuSettingsEffects {
      */
     public static void install(@NotNull ZMenuPlugin plugin, @NotNull Settings settings) {
         settings.listen(ZMenuSettings.HOT_RELOAD, (oldValue, newValue) -> plugin.updateHotReload());
+        settings.listen(ZMenuSettings.LANGUAGE, (oldValue, newValue) -> plugin.getMessageLoader().load());
         settings.listen(update -> {
             boolean caches = update.changed(ZMenuSettings.COMPONENT_CACHE_MAX_SIZE) || update.changed(ZMenuSettings.COMPONENT_CACHE_EXPIRE_MINUTES);
             if (caches) {

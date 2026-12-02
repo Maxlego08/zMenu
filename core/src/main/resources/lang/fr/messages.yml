@@ -1,0 +1,294 @@
+#
+# Documentation: https://docs.groupez.dev/zmenu/getting-started
+# Online editor: https://minecraft-inventory-builder.com/
+#
+
+# Version of this file, zMenu uses it to add its new messages. Do not change it.
+config-version: 1
+#
+# Documentation: https://docs.groupez.dev/zmenu/getting-started
+# Online editor: https://minecraft-inventory-builder.com/
+#
+# Version of this file, zMenu uses it to add its new messages. Do not change it.
+prefix: '&8(&6zMenu&8) '
+and: et
+vinventory-error: '&cImpossible d''ouvrir l''inventaire, une erreur interne est survenue. &8(&7ID de l''inventaire : %id%&8)'
+time-year: '%years% %year% %months% %month% %days% %day% %hours% %hour% %minutes% %minute% %seconds% %second%'
+time-month: '%months% %month% %days% %day% %hours% %hour% %minutes% %minute% %seconds% %second%'
+time-day: '%days% %day% %hours% %hour% %minutes% %minute% %seconds% %second%'
+time-hour: '%hours% %hour% %minutes% %minute% %seconds% %second%'
+time-hour-simple: '%hours%:%minutes%:%seconds%'
+time-minute: '%minutes% %minute% %seconds% %second%'
+time-second: '%seconds% %second%'
+format-second: seconde
+format-seconds: secondes
+format-minute: minute
+format-minutes: minutes
+format-hour: heure
+format-hours: heures
+format-day: j
+format-days: jours
+format-month: m
+format-months: mois
+format-year: a
+format-years: ans
+command-syntax-error: '&cVous devez exécuter la commande ainsi&7 : &a%syntax%'
+command-no-permission: '&cVous n''avez pas la permission d''exécuter cette commande.'
+command-no-console: '&cSeul un joueur peut exécuter cette commande.'
+command-no-arg: '&cImpossible de trouver la commande avec ces arguments.'
+command-syntax-help: '&f%syntax% &7» &7%description%'
+command-player-not-found: '&cImpossible de trouver le joueur &f%player%&c.'
+documentation-information: '&7Documentation&8 : &fhttps://docs.zmenu.dev/'
+documentation-information-link: '&7Documentation&8 : &f%link%'
+addons-information: '&7Addons officiels :'
+addons-line: '<white> - <yellow>%plugin%<white> : par <red>%author% <click:open_url:''%url%''><green>%url%</green></click><white> (%price%)'
+inventory-not-found: '&cImpossible de trouver l''inventaire &f%toName% &cdans l''inventaire &f%name%&c.'
+inventory-open-other: '&aVous venez d''ouvrir l''inventaire &f%name%&a à &3%player%&a.'
+inventory-open-success: '&aVous venez d''ouvrir l''inventaire &f%name%&a.'
+inventory-open-error-inventory: '&cImpossible de trouver l''inventaire &f%name%&c.'
+inventory-open-error-command: '&cImpossible de trouver la commande &f%name%&c.'
+inventory-open-error-player: '&cImpossible de trouver le joueur, précisez-le.'
+inventory-open-error-console: '&cSeul un joueur peut ouvrir un inventaire.'
+inventory-open-item-error: '&cL''inventaire &f%name%&c n''a pas d''objet d''ouverture.'
+inventory-open-item-success: '&aVous venez de donner l''objet d''ouverture au joueur &f%name%&a.'
+dialog-open-success: '&aVous venez d''ouvrir le dialogue &f%name%&a.'
+dialog-open-success-other: '&aVous venez d''ouvrir le dialogue &f%name%&a à &3%player%&a.'
+dialog-open-error-not-found: '&cImpossible de trouver le dialogue &f%name%&c.'
+dialog-open-error-console: '&cSeul un joueur peut ouvrir un dialogue.'
+dialog-not-supported: '&cVotre version de Minecraft ne prend pas en charge ce menu, il faut au moins la &f%version%&c.'
+dialog-canvas-disabled: '&cLes canevas de dialogues ne sont pas activés sur ce serveur.'
+dialog-canvas-info:
+- '&fCanevas de dialogues'
+- '&7Cible du pack : &f%target%'
+- '&7Pack : &f%pack%'
+- '&7Canevas : &f%canvases% &7dans &f%dialogs% &7dialogues, &f%static% &7dessinés une seule fois pour tous les joueurs'
+- '&7Problèmes : &f%problems%'
+dialog-canvas-problem: '&e%dialog% &8» &7%problem%'
+dialog-canvas-player:
+- '&fJoueur &b%player%'
+- '&7Client : &f%version%&7, Bedrock : &f%bedrock%'
+- '&7Pack de ressources : &f%pack%'
+- '&7Voit les canevas : &f%canvas%'
+- '&7État des canevas : &f%state%'
+bedrock-open-success: '&aVous venez d''ouvrir l''inventaire bedrock &f%name%&a.'
+bedrock-open-success-other: '&aVous venez d''ouvrir l''inventaire bedrock &f%name%&a à &3%player%&a.'
+bedrock-open-error-not-found: '&cImpossible de trouver l''inventaire bedrock &f%name%&c.'
+bedrock-open-error-not-bedrock-player: '&cSeul un joueur bedrock peut ouvrir un inventaire bedrock.'
+bedrock-open-error-console: '&cSeul un joueur peut ouvrir un inventaire bedrock.'
+reload: '&aVous venez de recharger les fichiers de configuration. &8(&7%inventories% inventaires&8)'
+reload-inventory: '&aVous venez de recharger les fichiers des inventaires. &8(&7%inventories% inventaires&8)'
+reload-dialogs: '&aVous venez de recharger les fichiers des dialogues. &8(&7%dialogs% dialogues&8)'
+reload-bedrock: '&aVous venez de recharger les fichiers des inventaires bedrock. &8(&7%bedrock% inventaires bedrock&8)'
+reload-inventory-file: '&aVous venez de recharger l''inventaire &f%name%&a.'
+reload-command: '&aVous venez de recharger les fichiers des commandes.'
+reload-command-file: '&aVous venez de recharger la commande &f%name%&a.'
+reload-command-error: '&cImpossible de recharger la commande &f%name%&c.'
+reload-files: '&aVous venez de recharger config.yml et les fichiers de langue.'
+dumplog-success: '&aVous venez de générer un fichier dumplog, envoyez ce lien au support : <click:open_url:''%url%''><green>%url%</green></click>'
+dumplog-error: '&cUne erreur est survenue pendant la génération du fichier dumplog, %error%.'
+give-item-not-found: '&cL''objet d''ID &f%itemId%&c n''existe pas.'
+give-item-success-self: '&aVous avez reçu l''objet &f%itemId%&a.'
+give-item-success-other: '&aVous avez donné l''objet &f%itemId%&a à &3%player%&a.'
+animation-reset-all: '&aToutes les animations de &f%player% &aseront rejouées.'
+animation-reset-one: '&aL''animation de &f%menu% &asera rejouée pour &f%player%&a.'
+players-data-clear-all: '&aVous venez de supprimer les données de tous les joueurs.'
+players-data-clear-player: '&aVous venez de supprimer les données du joueur &f%player%&a.'
+players-data-set: '&aVous venez de définir une donnée pour &b%player% &aavec la clé &f%key%&a.'
+players-data-add: '&aVous venez d''ajouter à une donnée de &b%player% &aavec la clé &f%key%&a.'
+players-data-subtract: '&aVous venez de retirer à une donnée de &b%player% &aavec la clé &f%key%&a.'
+players-data-keys-success: '&aClés du joueur &f%player%&8 : &7%keys%'
+players-data-keys-empty: '&c&f%player% &cn''a aucune clé.'
+players-data-get-success:
+- '&fClé&8 : &7%key%'
+- '&fExpire le (timestamp)&8 : &7%expiredAt%'
+- '&fValeur&8 : &7%value%'
+players-data-get-error: '&cImpossible de trouver la clé &f%key%&c.'
+variables-get-success: '&f%scope% &7%key%&8 : &f%value% &8(&7expire&8 : &f%expiredAt%&8)'
+variables-get-error: '&cLa variable %scope% &f%key% &cn''existe pas.'
+variables-set: '&aLa variable %scope% &f%key% &avaut maintenant &f%value%&a.'
+variables-changed: '&aLa variable %scope% &f%key% &avaut maintenant &f%value%&a.'
+variables-remove: '&aLa variable %scope% &f%key% &aa été supprimée.'
+variables-keys-success: '&aVariables %scope%&8 : &7%keys%'
+variables-keys-empty: '&cIl n''y a aucune variable %scope%.'
+variables-scope-error: '&cPortée inconnue &f%scope%&c, utilisez &fserver &cou &fglobal&c.'
+variables-number-error: '&f%value% &cn''est pas un nombre.'
+storage-migrate-confirm: '&cCela copie toutes les données de zMenu vers &f%target%&c, par-dessus les valeurs qu''il a déjà. Faites-le sans joueur connecté. Relancez la commande dans les 30 secondes pour confirmer.'
+storage-migrate-start: '&7Copie des données de zMenu vers &f%target%&7...'
+storage-migrate-progress: '&8- &7%step%'
+storage-migrate-done: '&a&f%variables% &avariables, &f%inventories% &ainventaires sauvegardés, &f%worlds% &amondes visités et &f%animations% &aanimations jouées copiés vers &f%target%&a. Mettez &fstorage-type: %target% &adans config.yml et redémarrez pour l''utiliser.'
+storage-migrate-error: '&cImpossible de copier les données vers &f%target%&c : &f%error%'
+inventory-inspect-header: '&7Ce que zMenu garde pour &f%player%&7 :'
+inventory-inspect-emptied: '&8- &7Inventaire vidé par &f%mode% &7sur &f%server% &7il y a %age% minutes : &f%slots% &7objets stockés, &f%stash% &7mis de côté'
+inventory-inspect-not-emptied: '&8- &7Inventaire non vidé'
+inventory-inspect-pending: '&8- &7En attente (pas encore de place) : &f%amount% &7piles'
+inventory-inspect-quarantined: '&8- &7Objets illisibles : &f%amount%'
+inventory-inspect-set-aside: '&8- &7Mis de côté sous &f%key%&7 : &f%amount% &7piles'
+inventory-inspect-set-aside-unreadable: '&8- &7Mis de côté sous &f%key%&7 : illisible par cette version de zMenu'
+inventory-restore-confirm: '&cLes enregistrements mis de côté comme doublons suspects peuvent donner des objets une seconde fois. Vérifiez &f/zm inventory inspect %player% &cet les fichiers de &fplugins/zMenu/recovery&c, puis relancez la commande dans les 30 secondes pour confirmer.'
+inventory-restore-done: '&a&f%given% &apiles rendues à &f%player%&a ; &f%pending% &an''avaient pas de place et sont en attente, &f%unreadable% &asont toujours illisibles.'
+inventory-restore-unknown: '&cType inconnu &f%what%&c, utilisez &faside&c, &fquarantine &cou &fpending&c.'
+inventory-claim-done: '&aVous avez récupéré &f%given% &apiles ; &f%pending% &asont gardées jusqu''à ce que vous ayez de la place.'
+inventory-claim-nothing: '&7Rien n''est gardé pour vous.'
+clear-inventory-pending: '&7Votre inventaire est plein : &f%amount% &7objets sont gardés pour vous et rendus dès que vous avez de la place.'
+clear-inventory-pending-given: '&aVous avez récupéré &f%amount% &aobjets gardés pour vous.'
+clear-inventory-quarantined: '&c%amount% de vos objets n''ont pas pu être relus. Ils sont gardés en sécurité dans vos données, contactez un membre du staff.'
+players-data-load-error: '&cVos données zMenu n''ont pas pu être chargées. Reconnectez-vous.'
+players-data-load-failed: '&cImpossible de charger les données de &b%player%&c, regardez la console.'
+players-data-remove-success: '&aVous venez de supprimer la clé &f%key% &fde &b%player%&a.'
+players-data-remove-all-success: '&aVous venez de supprimer toutes les clés &b%key%&a.'
+players-data-remove-error: '&cImpossible de trouver la clé &f%key%&c.'
+players-data-convert-success: '&aVous venez de convertir les données&a.'
+players-data-convert-confirm: '&cVoulez-vous vraiment convertir les données ? Relancez la commande pour confirmer.'
+website-login-error-token: '&cVotre jeton semble invalide, réessayez.'
+website-login-error-already: '&cVous êtes déjà connecté au site.'
+website-login-error-info: '&cUne erreur est survenue pendant votre connexion, réessayez.'
+website-login-process: '&7Connexion en cours, patientez.'
+website-login-success:
+- '&aVous êtes connecté au site.'
+- '&aVous pouvez maintenant accéder à vos ressources achetées et à l''éditeur d''inventaires.'
+website-not-connect: '&cVous devez vous connecter au site pour faire cela.'
+website-already-inventory: '&cVous effectuez déjà cette action, patientez.'
+website-marketplace-wait: '&7Téléchargement des ressources, patientez avant d''ouvrir l''inventaire.'
+website-inventory-wait: '&7Téléchargement de l''inventaire &f%name%&7, patientez avant d''ouvrir l''inventaire.'
+website-inventory-exist: '&cL''inventaire existe déjà. Impossible de le télécharger.'
+website-inventory-success: '&aInventaire &f%name%&a téléchargé. &8(&7utilisez /zm reload pour charger cet inventaire&8)'
+website-inventory-error: '&cUne erreur est survenue pendant le téléchargement du fichier.'
+website-marketplace-error: '&cImpossible de récupérer les données du site, réessayez.'
+website-disconnect-success: '&cVous venez de supprimer le lien avec le site.'
+website-disconnect-error: '&cVous n''êtes pas connecté au site.'
+website-sync-pair-start: '&7Liaison de votre serveur, patientez...'
+website-sync-pair-code:
+- '&aOuvrez &f<click:open_url:''%url%''>%url%</click>&a et saisissez le code &f&l<click:copy_to_clipboard:''%code%''>%code%</click>&a pour autoriser ce serveur.'
+- '&7Une fois approuvé, lancez &f<hover:show_text:''&7Lancer cette commande''><click:run_command:''/zmenu website login''>/zmenu website login</click></hover>&7 pour ouvrir le lien en direct.'
+website-sync-pair-pending: '&7Une liaison est déjà en cours, patientez.'
+website-sync-pair-success: '&aServeur lié !'
+website-sync-pair-expired: '&cLe code de liaison a expiré ou a déjà été utilisé. Relancez &f<hover:show_text:''&7Lancer cette commande''><click:run_command:''/zmenu website login''>/zmenu website login</click></hover>&c.'
+website-sync-pair-error: '&cUne erreur est survenue pendant la liaison de votre serveur, réessayez.'
+website-sync-already-linked: '&cCe serveur est déjà lié. Utilisez &f<hover:show_text:''&7Lancer cette commande''><click:run_command:''/zmenu website connect''>/zmenu website connect</click></hover>&c.'
+website-sync-not-linked: '&cCe serveur n''est pas encore lié. Lancez d''abord &f<hover:show_text:''&7Lancer cette commande''><click:run_command:''/zmenu website login''>/zmenu website login</click></hover>&c.'
+website-sync-no-relay:
+- '&eServeur lié, mais le site n''a pas encore de relais en direct configuré.'
+- '&7La synchronisation en direct fonctionnera quand l''administrateur du site aura installé le serveur temps réel (Pusher/Soketi).'
+website-sync-connecting: '&7Ouverture de la connexion en direct, patientez...'
+website-sync-connected: '&aSynchronisation en direct connectée. Les inventaires envoyés depuis le site seront rechargés automatiquement.'
+website-sync-already-connected: '&cLa connexion en direct est déjà ouverte.'
+website-sync-connect-error: '&cImpossible d''ouvrir la connexion en direct, réessayez.'
+website-sync-auth-failed: '&cLe canal en direct n''a pas pu être authentifié. Essayez de relier le serveur avec &f<hover:show_text:''&7Lancer cette commande''><click:run_command:''/zmenu website login''>/zmenu website login</click></hover>&c.'
+website-sync-disconnected: '&cSynchronisation en direct déconnectée.'
+website-sync-unlinked: '&aCe serveur a été délié du site. Lancez &f<hover:show_text:''&7Lancer cette commande''><click:run_command:''/zmenu website login''>/zmenu website login</click></hover>&a pour le relier.'
+website-sync-not-connected: '&cLa synchronisation en direct n''est pas active.'
+website-sync-applied: '&aL''inventaire &f%name%&a a été synchronisé et rechargé depuis le site.'
+website-sync-apply-error: '&cImpossible d''appliquer l''inventaire synchronisé &f%name%&c (annulé).'
+website-sync-opened: '&aL''inventaire &f%name%&a a été ouvert pour &f%player%&a.'
+website-sync-open-offline: '&e%player%&e n''est pas connecté, l''inventaire synchronisé &f%name%&e n''a pas été ouvert.'
+website-download-error-type: '&cLe lien n''est pas un fichier yml.'
+website-download-error-name: '&cImpossible de trouver le nom du fichier.'
+website-download-error-console: '&cUne erreur est survenue, regardez la console.'
+website-download-start: '&7Début du téléchargement de l''inventaire, patientez.'
+website-download-error-host: '&cTéléchargement refusé : &7%host% &cn''est pas autorisé. &8(&7Autorisés : &f%allowed%&8)'
+website-commands:
+- '&7/zm website login &8- &fSe connecter au site'
+- '&7/zm website connect &8- &fOuvrir la connexion au site'
+- '&7/zm website unlink &8- &fDélier le serveur du site'
+- '&7/zm website download &8- &fTélécharger un inventaire'
+placeholder-never: jamais
+list-empty: '&cAucun inventaire disponible.'
+list-info: '&fInventaires de &a%plugin% &8(&7%amount%&8) : &7%inventories%'
+inventory-create-error-size: '&cLa taille de l''inventaire doit être comprise entre 9 et 54.'
+inventory-create-error-already: '&cLe fichier &f%name%&c existe déjà.'
+inventory-create-error-exception: '&cUne erreur est survenue&8 : &f%error%'
+inventory-create-success: '&aVous venez de créer l''inventaire &f%name%&a.'
+save-error-empty: '&cVous devez avoir un objet en main pour le sauvegarder.'
+save-error-name: '&cCe nom existe déjà pour cet objet, choisissez-en un autre.'
+save-error-type: '&cImpossible de trouver le type de sauvegarde.'
+save-success: '&aVous venez de sauvegarder l''objet &f%name%&a.'
+save-base64-fallback: '&eL''objet &f%name%&e a été sauvegardé en base64, car ces composants ne peuvent pas encore être écrits en YAML : &f%components%&e.'
+click-cooldown:
+  type: ACTION
+  message: '&cAttendez un peu entre deux clics.'
+currency-not-enough: '&cVous n''avez pas les moyens.'
+currency-error: '&cLa transaction n''a pas pu aboutir, rien n''a été pris.'
+global-placeholder-not-found: '&cPlaceholder global introuvable.'
+settings-editor-other: Autres
+settings-editor-file: '<gray>Fichier : <white>%file%'
+settings-editor-pending: <aqua>%count% modification(s) en attente, pas encore appliquée(s).
+settings-editor-file-problems: '<gold>%count% problème(s) dans le fichier :'
+settings-editor-file-problem: <gold> - %problem%
+settings-editor-file-problems-more: <gold> - et %count% de plus, voir la console
+settings-editor-category-pending: '%label% <aqua>(%count%)'
+settings-editor-review-count: <green>Vérifier les modifications (%count%)
+settings-editor-review: <green>Vérifier les modifications
+settings-editor-review-tooltip: Voir et appliquer les modifications en attente
+settings-editor-close: Fermer
+settings-editor-close-tooltip: Les modifications en attente sont gardées jusqu'à ce que vous quittiez le serveur
+settings-editor-previous: ◀ Précédent
+settings-editor-next: Suivant ▶
+settings-editor-reset: <yellow>Valeurs par défaut
+settings-editor-reset-tooltip: Remet les paramètres de cette page à leur valeur par défaut
+settings-editor-back: Retour
+settings-editor-back-tooltip: Garde vos modifications en attente
+settings-editor-page-title: '%title% <dark_gray>›</dark_gray> %category%'
+settings-editor-page-number: '%title% <gray>%page%/%pages%'
+settings-editor-hover-hint: <dark_gray>Survolez le nom d'un paramètre pour voir ce qu'il fait.
+settings-editor-changed: ' <aqua>[modifié]</aqua>'
+settings-editor-reload: ' <gold>[reload]</gold>'
+settings-editor-restart: ' <red>[redémarrage]</red>'
+settings-editor-label: <white>%label%</white>%badges%
+settings-editor-label-error: ' <red>✘ %problem%</red>'
+settings-editor-label-file-problem: ' <gold>⚠ dans le fichier : %problem%</gold>'
+settings-editor-locked: <white>%label%</white>%badges% <dark_gray>[verrouillé]</dark_gray> <gray>%value%
+settings-editor-sensitive: '<dark_gray>Sensible : modifiez-le dans le fichier ou depuis la console.'
+settings-editor-tooltip-hint: <gray>%hint%
+settings-editor-tooltip-error: <red>✘ %problem%
+settings-editor-tooltip-file-problem: '<gold>⚠ Dans le fichier : %problem%'
+settings-editor-tooltip-reload: <gold>S'applique après /zm reload.
+settings-editor-tooltip-restart: <red>S'applique après un redémarrage.
+settings-editor-tooltip-path: <dark_gray>%path%, par défaut %default%
+settings-editor-review-title: '%title% <dark_gray>›</dark_gray> Vérification'
+settings-editor-no-change: <gray>Aucune modification en attente.
+settings-editor-change: '<white>%label%</white> <dark_gray>%path%</dark_gray> : <red>%old%</red> → <green>%new%</green>%badges%'
+settings-editor-not-allowed: ' <red>[non autorisé]</red>'
+settings-editor-apply: <green>Appliquer
+settings-editor-apply-tooltip: Écrit les modifications dans le fichier et les applique
+settings-editor-discard: <red>Tout annuler
+settings-editor-discard-tooltip: Oublie toutes les modifications en attente
+settings-editor-saved: <green>%count% paramètre(s) enregistré(s) dans le fichier.
+settings-editor-after-reload: '<gold>%label% : s''applique après un reload.'
+settings-editor-after-restart: '<red>%label% : s''applique après un redémarrage.'
+settings-editor-reload-now: <gold>Recharger maintenant
+settings-editor-back-to-settings: Retour aux paramètres
+settings-editor-back-to-review: Retour à la vérification
+settings-editor-error: <red>%message%
+settings-editor-conflict-kept: '<gray>Vos modifications sont gardées : relisez le fichier, puis vérifiez-les avec les valeurs actuelles.'
+settings-editor-read-and-review: <yellow>Relire le fichier et vérifier
+settings-command-unknown-settings: '<red>Aucun paramétrage nommé %name%. <gray>Connus : %known%'
+settings-command-unknown-setting: <red>%settings% n'a pas de paramètre %name%.
+settings-command-not-visible: <red>Vous ne pouvez pas voir ce paramètre.
+settings-command-changed: '<green>%path%</green> : <red>%old%</red> → <green>%new%</green>%effect%'
+settings-command-after-reload: ' <gold>(s''applique après /zm reload)'
+settings-command-after-restart: ' <red>(s''applique après un redémarrage)'
+settings-command-no-change: '<gray>Rien n''a changé : il a déjà cette valeur.'
+settings-command-error: <red>%message%
+settings-command-problem: '<red>%path% : %problem%'
+settings-command-list-hint: <gray>Séparez les entrées d'une liste par \n, ou utilisez add et remove.
+settings-command-not-a-list: '<red>%path% n''est pas une liste : utilisez set.'
+settings-command-already-has: <red>%path% contient déjà %value%.
+settings-command-does-not-have: <red>%path% ne contient pas %value%.
+settings-command-header: <gold>%settings%</gold> <gray>(%file%)
+settings-command-category: <yellow>%category%
+settings-command-value: ' <white>%path%</white> <gray>=</gray> %value%%badges%'
+settings-command-file-problem-mark: ' <gold>⚠'
+settings-command-details: <white>%label%</white> <dark_gray>%path%
+settings-command-details-value: '<gray>Valeur : <white>%value%</white>, par défaut : <white>%default%</white>, type : %type%%badges%'
+settings-command-sensitive: ' <red>[sensible]'
+settings-command-file-problem: '<gold>⚠ Dans le fichier : %problem%'
+settings-command-reloaded: <green>%file% relu.
+settings-command-reloaded-problems: '<green>%file% relu, <gold>%count% problème(s) :'
+settings-command-reload-problem: <gold> - %problem%
+settings-command-exported: <green>%count% textes écrits dans %file%.
+settings-command-export-failed: '<red>Impossible d''écrire %file% : %reason%'
+settings-command-player-only: '<red>Seul un joueur peut ouvrir l''éditeur de paramètres. Depuis la console : /zm settings get|set|add|remove|reset|reload.'
+settings-command-no-dialogs: '<red>L''éditeur de paramètres a besoin des dialogues : Paper 1.21.7+ et enable-mini-message-format: true.'
+settings-command-client-no-dialogs: '<red>Le client de %player% ne peut pas afficher les dialogues : modifiez %file% à la place.'
+settings-command-not-allowed: <red>%player% ne peut pas voir ces paramètres (%permission%).
+settings-command-dialog-config-replaced: <gray>/zm dialog config est remplacé par <white>/zm settings</white> et sera supprimé.

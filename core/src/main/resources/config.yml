@@ -41,6 +41,12 @@ features:
   custom-items: true
 
 
+# Language of zMenu's messages and of /zm settings: en or fr.
+# The texts are in plugins/zMenu/lang/<code>/ (messages.yml, settings-texts.yml): change them there.
+# Another code (de, es...) creates its folder from the English files, to translate.
+language: en
+
+
 # Show information messages in the console,
 # for example when an inventory or a command has been loaded successfully.
 enable-information-message: true

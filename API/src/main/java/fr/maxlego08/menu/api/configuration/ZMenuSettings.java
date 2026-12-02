@@ -45,7 +45,11 @@ public final class ZMenuSettings {
      */
     public static final Map<Feature, Setting<Boolean>> FEATURE_SETTINGS = features();
 
-    public static final Setting<Boolean> INFORMATION_MESSAGE = Setting.bool("enable-information-message").category(GENERAL).defaultValue(true)
+    public static final Setting<String> LANGUAGE = Setting.text("language").category(GENERAL).defaultValue("en")
+            .matches("(?i)[a-z]{2,3}([_-][a-z0-9]{2,8})?", "a language code such as en or fr").label("Language")
+            .description("<gray>Language of zMenu's messages and of <white>/zm settings</white>, read from the <white>lang</white> folder. zMenu has en and fr; another code starts as a copy of the English files, to translate.")
+            .build();
+    public static final Setting<Boolean> INFORMATION_MESSAGE =Setting.bool("enable-information-message").category(GENERAL).defaultValue(true)
             .label("Information messages").description("<gray>Show in the console when an inventory or a command is loaded.").build();
     public static final Setting<Boolean> SKIP_UPDATE_CHECK = Setting.bool("skip-update-check").category(GENERAL).defaultValue(false)
             .label("Skip update check").apply(ApplyMode.RESTART).build();
@@ -186,7 +190,7 @@ public final class ZMenuSettings {
             .title("<gold>zMenu settings")
             .categories(FEATURES, GENERAL, DEBUG_LOGS, STORAGE, MENUS, CLICKS, SECURITY, PERFORMANCE, DIALOGS, WEBSITE)
             .settings(FEATURE_SETTINGS.values())
-            .settings(INFORMATION_MESSAGE, SKIP_UPDATE_CHECK, GENERATE_DEFAULT_FILE, MINI_MESSAGE_FORMAT)
+            .settings(LANGUAGE, INFORMATION_MESSAGE, SKIP_UPDATE_CHECK, GENERATE_DEFAULT_FILE, MINI_MESSAGE_FORMAT)
             .settings(DEBUG, DEBUG_TIME, PERFORMANCE_DEBUG, PERFORMANCE_THRESHOLD, PERFORMANCE_FILTER_MODE, PERFORMANCE_FILTER_OPERATIONS,
                     LOG_STORAGE_FILE, CLICK_ERROR_LOG_COOLDOWN)
             .settings(FLUSH_STORAGE_ON_QUIT, SECONDS_SAVE_PLAYER_DATA, SECONDS_SAVE_PLAYER_INVENTORIES, PLAYER_OPEN_INVENTORY_LOGS)

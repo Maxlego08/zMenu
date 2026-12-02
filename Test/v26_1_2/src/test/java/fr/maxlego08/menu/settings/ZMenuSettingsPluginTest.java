@@ -143,7 +143,7 @@ public class ZMenuSettingsPluginTest {
 
     @Test
     public void theEditorMessagesAreWrittenToMessagesYml() {
-        YamlConfiguration messages = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "messages.yml"));
+        YamlConfiguration messages = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "lang/en/messages.yml"));
 
         assertTrue(messages.contains("settings-editor-review-count"), "messages.yml has the editor texts");
         assertTrue(messages.contains("settings-command-changed"), "messages.yml has the command texts");
@@ -151,8 +151,7 @@ public class ZMenuSettingsPluginTest {
 
     @Test
     public void exportWritesTheTextsOfZMenusSettings() throws Exception {
-        File texts = new File(plugin.getDataFolder(), "settings-texts.yml");
-        texts.delete();
+        File texts = new File(plugin.getDataFolder(), "lang/en/settings-texts.yml");
 
         server.dispatchCommand(server.getConsoleSender(), "zmenu settings texts export zmenu:zmenu");
 
@@ -161,7 +160,6 @@ public class ZMenuSettingsPluginTest {
         assertTrue(content.contains("zmenu:zmenu:"));
         assertTrue(content.contains("hot-reload.delay-milliseconds:"), "ids with dots stay one key");
         assertTrue(content.contains("between: must be between %min% and %max%"));
-        texts.delete();
         plugin.reloadSettings();
     }
 }

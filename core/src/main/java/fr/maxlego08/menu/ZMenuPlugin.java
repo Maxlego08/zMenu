@@ -80,6 +80,7 @@ import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.registry.DefaultMaterialTags;
 import fr.maxlego08.menu.registry.ZRuleLoaderRegistry;
+import fr.maxlego08.menu.save.LanguageFiles;
 import fr.maxlego08.menu.save.MessageLoader;
 import fr.maxlego08.menu.sound.ZSoundService;
 import fr.maxlego08.menu.storage.ZStorageManager;
@@ -271,7 +272,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         if (!this.loadMeta()) {
             return;
         }
-        this.settingsService.texts().load();
+        LanguageFiles.migrate(this);
         this.zMenuSettings = this.settingsService.register(this, ZMenuSettings.SCHEMA);
         this.applySettings(this.zMenuSettings.snapshot());
         this.zMenuSettings.listen(update -> this.applySettings(update.after()));
@@ -559,6 +560,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private void applySettings(SettingsView values) {
         Configuration.apply(values);
         this.settingsService.setSensitiveInGame(values.get(ZMenuSettings.ALLOW_SENSITIVE_IN_GAME));
+        this.settingsService.texts().language(LanguageFiles.code(values.get(ZMenuSettings.LANGUAGE)));
     }
 
     /**

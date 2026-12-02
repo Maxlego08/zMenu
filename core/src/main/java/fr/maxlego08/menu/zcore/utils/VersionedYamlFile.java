@@ -6,6 +6,7 @@ import dev.dejvokep.boostedyaml.block.Block;
 import dev.dejvokep.boostedyaml.block.Comments;
 import dev.dejvokep.boostedyaml.block.implementation.Section;
 import dev.dejvokep.boostedyaml.dvs.versioning.BasicVersioning;
+import dev.dejvokep.boostedyaml.route.Route;
 import dev.dejvokep.boostedyaml.libs.org.snakeyaml.engine.v2.comments.CommentLine;
 import dev.dejvokep.boostedyaml.settings.updater.MergeRule;
 import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
@@ -102,9 +103,11 @@ public final class VersionedYamlFile {
     private static void removeDuplicatedHeader(YamlDocument document) {
         Iterator<Object> keys = document.getKeys().iterator();
         if (!keys.hasNext()) return;
-        Block<?> first = document.getBlock(String.valueOf(keys.next()));
+        Block<?> first = document.getBlock(Route.fromSingleKey(keys.next()));
+        Block<?> version = document.getDefaults() == null ? null : document.getDefaults().getBlock(VERSION_ROUTE);
+        if (first == null || version == null) return;
         List<CommentLine> header = Comments.get(first, NodeRole.KEY, Comments.Position.BEFORE);
-        List<CommentLine> defaults = Comments.get(document.getDefaults().getBlock(VERSION_ROUTE), NodeRole.KEY, Comments.Position.BEFORE);
+        List<CommentLine> defaults = Comments.get(version, NodeRole.KEY, Comments.Position.BEFORE);
         if (header == null || defaults == null) return;
         int common = 0;
         while (common < header.size() && common < defaults.size()

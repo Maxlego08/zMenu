@@ -21,7 +21,7 @@ import java.util.Optional;
 
 /**
  * {@code /zm settings reload [settings]}: reads a settings file again (zMenu's by default) and
- * {@code settings-texts.yml}, without reloading the menus.
+ * {@code lang/<language>/settings-texts.yml}, without reloading the menus.
  */
 public class CommandMenuSettingsReload extends SubCommand<ZMenuPlugin> {
 

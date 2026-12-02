@@ -23,6 +23,8 @@ public class Configuration {
     public static boolean HAS_DIALOG_SUPPORT = false;
     public static boolean HAS_BEDROCK_INVENTORY_SUPPORT = false;
 
+    public static String language = "en";
+
     public static boolean enableDebug = false;
 
     public static boolean enableDebugTime = false;
@@ -174,6 +176,7 @@ public class Configuration {
             }
         }
 
+        language = values.get(ZMenuSettings.LANGUAGE);
         enableDebug = values.get(ZMenuSettings.DEBUG);
         enableDebugTime = values.get(ZMenuSettings.DEBUG_TIME);
         enableInformationMessage = values.get(ZMenuSettings.INFORMATION_MESSAGE);

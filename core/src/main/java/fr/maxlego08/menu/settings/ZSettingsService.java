@@ -12,6 +12,7 @@ import fr.maxlego08.menu.api.settings.SettingsSchema;
 import fr.maxlego08.menu.api.settings.SettingsService;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
+import fr.maxlego08.menu.save.LanguageFiles;
 import net.kyori.adventure.key.Key;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -22,11 +23,14 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.logging.Logger;
 
 /**
@@ -41,8 +45,17 @@ public final class ZSettingsService implements SettingsService {
     private volatile boolean sensitiveInGame;
 
     public ZSettingsService(@NotNull MenuPlugin menuPlugin, @NotNull RegistryManager registries) {
-        this(menuPlugin, registries, new ZSettingsTexts(new File(menuPlugin.getDataFolder(), "settings-texts.yml"), menuPlugin.getLogger(),
+        this(menuPlugin, registries, new ZSettingsTexts(code -> languageFile(menuPlugin, code), menuPlugin.getLogger(),
                 () -> MessageUtils.text(Message.SETTINGS_EDITOR_OTHER)));
+    }
+
+    private static File languageFile(MenuPlugin menuPlugin, String code) {
+        try {
+            LanguageFiles.open(menuPlugin, code, LanguageFiles.SETTINGS_TEXTS, Set.of(), true);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+        return LanguageFiles.file(menuPlugin.getDataFolder(), code, LanguageFiles.SETTINGS_TEXTS);
     }
 
     /**
@@ -61,7 +74,7 @@ public final class ZSettingsService implements SettingsService {
     }
 
     /**
-     * Reads {@code settings-texts.yml} again and reports its keys that name no registered setting.
+     * Reads {@code lang/<code>/settings-texts.yml} again and reports its keys that name no registered setting.
      */
     public void reloadTexts() {
         this.texts.load();

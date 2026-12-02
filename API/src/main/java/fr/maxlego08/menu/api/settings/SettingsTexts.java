@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The texts editors show for settings: the ones of the schema, unless the server overrides them in zMenu's
- * {@code settings-texts.yml}. Every editor (the settings dialog, the commands, an addon's own) should read texts here
+ * {@code lang/<language>/settings-texts.yml}. Every editor (the settings dialog, the commands, an addon's own) should read texts here
  * rather than from {@link Setting#label()} so translations apply everywhere.
  * <p>
  * Texts are MiniMessage written by the developer or the server owner.

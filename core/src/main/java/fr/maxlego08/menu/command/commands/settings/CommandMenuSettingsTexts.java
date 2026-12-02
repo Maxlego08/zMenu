@@ -21,7 +21,7 @@ import java.util.Optional;
 
 /**
  * {@code /zm settings texts export [settings]}: writes every text of the settings (every registered settings by
- * default) and every built-in message into {@code settings-texts.yml}, for translators.
+ * default) and every built-in message into {@code lang/<language>/settings-texts.yml}, for translators.
  */
 public class CommandMenuSettingsTexts extends SubCommand<ZMenuPlugin> {
 

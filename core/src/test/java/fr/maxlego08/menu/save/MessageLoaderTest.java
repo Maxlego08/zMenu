@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,7 +45,7 @@ public class MessageLoaderTest {
         YamlDocument configuration = yaml("prefix: \"[x] \"\n");
         Map<Message, Messages.Source> sources = MessageLoader.read(configuration);
 
-        assertTrue(MessageLoader.addMissing(configuration, sources));
+        assertTrue(MessageLoader.addMissing(configuration, sources, Map.of()));
 
         assertEquals("[x] ", configuration.getString("prefix"));
         assertEquals(Message.COMMAND_SYNTAX_ERROR.defaultLines().getFirst(), configuration.getString("command-syntax-error"));
@@ -59,9 +58,9 @@ public class MessageLoaderTest {
         Map<Message, Messages.Source> sources = MessageLoader.read(configuration);
 
         assertEquals(List.of(Message.TIME_SECOND), MessageLoader.resetLegacyTimes(configuration, sources));
-        MessageLoader.addMissing(configuration, sources);
+        MessageLoader.addMissing(configuration, sources, Map.of());
 
-        assertFalse(sources.containsKey(Message.TIME_SECOND));
+        assertEquals(Messages.Source.of(Message.TIME_SECOND), sources.get(Message.TIME_SECOND));
         assertEquals(Message.TIME_SECOND.defaultLines().getFirst(), configuration.getString("time-second"));
     }
 }

@@ -627,7 +627,7 @@ implementation must provide them.
   The schema reads `config.yml` of your plugin (`SettingsSchema.Builder#file` for another file) and writes the
   changed values back at once, keeping the other keys and the comments. A validator returns a `SettingMessage`
   (`SettingMessages.message(key, …)` for the built-in texts, `SettingMessage.of("text")` for your own), and server owners
-  translate your labels, descriptions and messages in zMenu's `settings-texts.yml`; read texts through
+  translate your labels, descriptions and messages in zMenu's `lang/<language>/settings-texts.yml`; read texts through
   `SettingsService#texts()` when you show them yourself.
 - **Why**: annotations only take constants (no validator, no computed choices, no translated label), work on static
   fields by reflection, in no guaranteed order, and need the load and save code written again by hand.

@@ -22,21 +22,25 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 /**
- * The texts of the settings with the overrides of {@code settings-texts.yml}:
+ * The texts of the settings in the language of {@code config.yml}, from its {@code settings-texts.yml}
+ * ({@code plugins/zMenu/lang/<code>/settings-texts.yml}):
  * <pre>{@code
  * zmenu:zmenu:
  *   title: "..."
@@ -48,35 +52,61 @@ import java.util.stream.Collectors;
  *   between: "must be between %min% and %max%"
  * }</pre>
  * Keys are separated by {@code /} internally, so setting ids with dots ({@code hot-reload.delay-milliseconds}) stay one
- * key. A missing file or key keeps the text of the code. The file is read again with {@link #load()}; the texts are an
- * immutable map swapped at once.
+ * key. A key the file does not give keeps the text of the code (English). The file is read again with {@link #load()};
+ * the texts are an immutable map swapped at once.
  */
 public final class ZSettingsTexts implements SettingsTexts {
 
     static final String PROBLEMS = "problems";
     private static final char SEPARATOR = '/';
     private static final Set<String> TEXT_FIELDS = Set.of("label", "description");
+    private static final String VERSION = "config-version";
 
-    private final File file;
+    private final Function<String, File> files;
     private final Logger logger;
     private final Supplier<String> otherCategory;
+    private volatile String language = "en";
+    private volatile File file;
     private volatile Map<String, String> texts = Map.of();
     private final Map<String, Template> templates = new ConcurrentHashMap<>();
 
     /**
-     * @param file          {@code settings-texts.yml}
+     * @param file          the texts, whatever the language
      * @param logger        reports problems of the file
      * @param otherCategory the label of the settings without category, read each time (it comes from the messages)
      */
     public ZSettingsTexts(@NotNull File file, @NotNull Logger logger, @NotNull Supplier<String> otherCategory) {
-        this.file = file;
+        this(code -> file, logger, otherCategory);
+    }
+
+    /**
+     * @param files         gives the file of the texts of a language, created or updated first; may throw
+     *                      {@link UncheckedIOException}
+     * @param logger        reports problems of the file
+     * @param otherCategory the label of the settings without category, read each time (it comes from the messages)
+     */
+    public ZSettingsTexts(@NotNull Function<String, File> files, @NotNull Logger logger, @NotNull Supplier<String> otherCategory) {
+        this.files = files;
         this.logger = logger;
         this.otherCategory = otherCategory;
     }
 
+    /**
+     * @param language the code of the language of the texts; they are read again when it changes
+     */
+    public void language(@NotNull String language) {
+        if (this.language.equals(language) && this.file != null) return;
+        this.language = language;
+        this.load();
+    }
+
+    /**
+     * @return the file of the texts of the current language
+     */
     @NotNull
     public File file() {
-        return this.file;
+        File current = this.file;
+        return current != null ? current : this.files.apply(this.language);
     }
 
     private static YamlConfiguration newConfiguration() {
@@ -86,31 +116,44 @@ public final class ZSettingsTexts implements SettingsTexts {
     }
 
     /**
-     * Reads the file again. A file that cannot be read is reported and keeps the previous texts.
+     * Reads the file of the language again. A file that cannot be read is reported and keeps the previous texts.
      */
     public void load() {
-        if (!this.file.exists()) {
-            this.texts = Map.of();
-            return;
-        }
-        YamlConfiguration configuration = newConfiguration();
+        File current;
         try {
-            configuration.loadFromString(Files.readString(this.file.toPath(), StandardCharsets.UTF_8));
-        } catch (IOException | InvalidConfigurationException exception) {
-            this.logger.warning(this.file.getName() + " cannot be read, the previous texts are kept: " + exception.getMessage());
+            current = this.files.apply(this.language);
+        } catch (UncheckedIOException exception) {
+            this.logger.warning("The settings texts of " + this.language + " cannot be opened, the previous texts are kept: " + exception.getMessage());
             return;
         }
+        this.file = current;
         Map<String, String> loaded = new HashMap<>();
-        for (String path : configuration.getKeys(true)) {
-            Object value = configuration.get(path);
-            if (value instanceof String text) {
-                loaded.put(path, text);
-            } else if (!configuration.isConfigurationSection(path)) {
-                this.logger.warning(this.file.getName() + ", " + path + ": expected a text");
+        if (current.exists()) {
+            YamlConfiguration configuration = newConfiguration();
+            try {
+                configuration.loadFromString(Files.readString(current.toPath(), StandardCharsets.UTF_8));
+            } catch (IOException | InvalidConfigurationException exception) {
+                this.logger.warning(current.getName() + " cannot be read, the previous texts are kept: " + exception.getMessage());
+                return;
             }
+            loaded.putAll(this.texts(current.getName(), configuration));
         }
         this.texts = Map.copyOf(loaded);
         this.templates.clear();
+    }
+
+    private Map<String, String> texts(String name, YamlConfiguration configuration) {
+        Map<String, String> texts = new HashMap<>();
+        for (String path : configuration.getKeys(true)) {
+            if (path.equals(VERSION)) continue;
+            Object value = configuration.get(path);
+            if (value instanceof String text) {
+                texts.put(path, text);
+            } else if (!configuration.isConfigurationSection(path)) {
+                this.logger.warning(name + ", " + path + ": expected a text");
+            }
+        }
+        return texts;
     }
 
     /**
@@ -130,7 +173,7 @@ public final class ZSettingsTexts implements SettingsTexts {
         }
         unknown.sort(null);
         for (String line : unknown) {
-            this.logger.warning(this.file.getName() + ", " + line);
+            this.logger.warning(this.file().getName() + ", " + line);
         }
         return unknown;
     }
@@ -151,7 +194,7 @@ public final class ZSettingsTexts implements SettingsTexts {
         }
         unknown.sort(null);
         for (String line : unknown) {
-            this.logger.warning(this.file.getName() + ", " + line);
+            this.logger.warning(this.file().getName() + ", " + line);
         }
         for (Settings settings : registered) {
             unknown.addAll(this.check(settings));
@@ -256,61 +299,68 @@ public final class ZSettingsTexts implements SettingsTexts {
     }
 
     /**
-     * Writes every current text of these settings (the override when there is one, else the code's) and every built-in
-     * message into the file, keeping its other keys and comments, then reads it again. For translators.
+     * @param settings some settings
+     * @return every current text of these settings (the file's when it has one, else the code's) and of every built-in
+     * message, by the keys of its path in the file, in the order of the file
+     */
+    @NotNull
+    public Map<List<String>, String> entries(@NotNull Collection<Settings> settings) {
+        Map<List<String>, String> entries = new LinkedHashMap<>();
+        for (Settings exported : settings) {
+            String root = exported.key().asString();
+            put(entries, this.title(exported), root, "title");
+            for (SettingCategory category : exported.schema().categories()) {
+                put(entries, this.label(exported, category), root, "categories", category.id(), "label");
+                put(entries, this.description(exported, category), root, "categories", category.id(), "description");
+            }
+            for (Setting<?> setting : exported.schema().settings()) {
+                put(entries, this.label(exported, setting), root, "settings", setting.id(), "label");
+                put(entries, this.description(exported, setting), root, "settings", setting.id(), "description");
+                SettingType<?> type = setting.type() instanceof ListSettingType<?> list ? list.elementType() : setting.type();
+                if (type instanceof ChoiceSettingType<?> choices) {
+                    for (Object choice : choices.choices()) {
+                        put(entries, this.choice(exported, setting, choice), root, "settings", setting.id(), "choices", format(type, choice));
+                    }
+                }
+            }
+        }
+        Map<String, String> texts = this.texts;
+        for (Map.Entry<String, String> message : SettingMessages.defaults().entrySet()) {
+            put(entries, texts.getOrDefault(PROBLEMS + SEPARATOR + message.getKey(), message.getValue()), PROBLEMS, message.getKey());
+        }
+        return entries;
+    }
+
+    private static void put(Map<List<String>, String> entries, @Nullable String text, String... path) {
+        if (text != null) entries.put(List.of(path), text);
+    }
+
+    /**
+     * Writes every current text of these settings (the file's when it has one, else the code's) and every built-in
+     * message into the file of the language, keeping its other keys and comments, then reads it again. For translators.
      *
      * @param settings the settings to export
      * @return how many keys were written
      * @throws IOException when the file cannot be read or written
      */
     public int export(@NotNull Collection<Settings> settings) throws IOException {
+        File file = this.file();
         YamlConfiguration configuration = newConfiguration();
-        if (this.file.exists()) {
+        if (file.exists()) {
             try {
-                configuration.loadFromString(Files.readString(this.file.toPath(), StandardCharsets.UTF_8));
+                configuration.loadFromString(Files.readString(file.toPath(), StandardCharsets.UTF_8));
             } catch (InvalidConfigurationException exception) {
-                throw new IOException(this.file.getName() + " cannot be read: " + exception.getMessage(), exception);
+                throw new IOException(file.getName() + " cannot be read: " + exception.getMessage(), exception);
             }
         }
-        int written = 0;
-        for (Settings exported : settings) {
-            String root = exported.key().asString() + SEPARATOR;
-            written += put(configuration, root + "title", this.title(exported));
-            for (SettingCategory category : exported.schema().categories()) {
-                String path = root + "categories" + SEPARATOR + category.id() + SEPARATOR;
-                written += put(configuration, path + "label", this.label(exported, category));
-                written += put(configuration, path + "description", this.description(exported, category));
-            }
-            for (Setting<?> setting : exported.schema().settings()) {
-                String path = root + "settings" + SEPARATOR + setting.id() + SEPARATOR;
-                written += put(configuration, path + "label", this.label(exported, setting));
-                written += put(configuration, path + "description", this.description(exported, setting));
-                SettingType<?> type = setting.type() instanceof ListSettingType<?> list ? list.elementType() : setting.type();
-                if (type instanceof ChoiceSettingType<?> choices) {
-                    for (Object choice : choices.choices()) {
-                        written += put(configuration, path + "choices" + SEPARATOR + format(type, choice), this.choice(exported, setting, choice));
-                    }
-                }
-            }
-        }
-        for (Map.Entry<String, String> message : SettingMessages.defaults().entrySet()) {
-            String path = PROBLEMS + SEPARATOR + message.getKey();
-            if (!configuration.contains(path)) {
-                written += put(configuration, path, message.getValue());
-            }
-        }
-        File folder = this.file.getAbsoluteFile().getParentFile();
+        Map<List<String>, String> entries = this.entries(settings);
+        entries.forEach((path, text) -> configuration.set(String.join(String.valueOf(SEPARATOR), path), text));
+        File folder = file.getAbsoluteFile().getParentFile();
         if (folder != null) {
             Files.createDirectories(folder.toPath());
         }
-        Files.writeString(this.file.toPath(), configuration.saveToString(), StandardCharsets.UTF_8);
+        Files.writeString(file.toPath(), configuration.saveToString(), StandardCharsets.UTF_8);
         this.load();
-        return written;
-    }
-
-    private static int put(YamlConfiguration configuration, String path, @Nullable String text) {
-        if (text == null) return 0;
-        configuration.set(path, text);
-        return 1;
+        return entries.size();
     }
 }
