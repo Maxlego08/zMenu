@@ -4,6 +4,8 @@ import fr.maxlego08.menu.api.event.SettingsChangeEvent;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.SettingChange;
 import fr.maxlego08.menu.api.settings.SettingListener;
+import fr.maxlego08.menu.api.settings.SettingMessage;
+import fr.maxlego08.menu.api.settings.SettingMessages;
 import fr.maxlego08.menu.api.settings.SettingProblem;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsChangeCause;
@@ -117,7 +119,7 @@ public final class ZSettings implements Settings {
         } catch (IOException | InvalidConfigurationException exception) {
             this.runtime.logger().log(Level.SEVERE, "[" + this.key.asString() + "] Cannot read " + this.store.file().getName()
                     + ", the default values are used and changes are refused until it is fixed: " + exception.getMessage());
-            return new SettingsLoad(this.schema.defaults(), List.of(new SettingProblem(null, "the file cannot be read: " + exception.getMessage())));
+            return new SettingsLoad(this.schema.defaults(), List.of(new SettingProblem(null, SettingMessages.message(SettingMessages.UNREADABLE_FILE, "reason", String.valueOf(exception.getMessage())))));
         }
     }
 
@@ -148,21 +150,21 @@ public final class ZSettings implements Settings {
         if (changes.isEmpty()) {
             return CompletableFuture.completedFuture(result(SettingsCommitStatus.NO_CHANGES, changes, Map.of(), null));
         }
-        Map<Setting<?>, List<String>> invalid = transaction.validate();
+        Map<Setting<?>, List<SettingMessage>> invalid = transaction.validate();
         if (!invalid.isEmpty()) {
-            return CompletableFuture.completedFuture(result(SettingsCommitStatus.INVALID, changes, invalid, "Some values are invalid."));
+            return CompletableFuture.completedFuture(result(SettingsCommitStatus.INVALID, changes, invalid, SettingMessages.message(SettingMessages.COMMIT_INVALID)));
         }
-        Map<Setting<?>, List<String>> denied = new LinkedHashMap<>();
+        Map<Setting<?>, List<SettingMessage>> denied = new LinkedHashMap<>();
         for (SettingChange<?> change : changes) {
             if (!this.runtime.canEdit(actor, this, change.setting())) {
-                denied.put(change.setting(), List.of("you may not change this setting"));
+                denied.put(change.setting(), List.of(SettingMessages.message(SettingMessages.NOT_ALLOWED)));
             }
         }
         if (!denied.isEmpty()) {
-            return CompletableFuture.completedFuture(result(SettingsCommitStatus.DENIED, changes, denied, "You may not change some of these settings."));
+            return CompletableFuture.completedFuture(result(SettingsCommitStatus.DENIED, changes, denied, SettingMessages.message(SettingMessages.COMMIT_DENIED)));
         }
         if (this.snapshot.get() != base) {
-            return CompletableFuture.completedFuture(conflict(changes, "The settings changed since you opened them."));
+            return CompletableFuture.completedFuture(conflict(changes, SettingMessages.message(SettingMessages.COMMIT_CHANGED)));
         }
 
         CompletableFuture<SettingsCommitResult> future = new CompletableFuture<>();
@@ -170,14 +172,14 @@ public final class ZSettings implements Settings {
             try {
                 SettingsChangeEvent event = new SettingsChangeEvent(this, actor, base, pending, changes);
                 if (!this.runtime.fire(event)) {
-                    String message = event.getCancelMessage() == null ? "The change was cancelled." : event.getCancelMessage();
+                    SettingMessage message = event.getCancelMessage() == null ? SettingMessages.message(SettingMessages.COMMIT_CANCELLED) : SettingMessage.of(event.getCancelMessage());
                     future.complete(result(SettingsCommitStatus.CANCELLED, changes, Map.of(), message));
                     return;
                 }
                 this.runtime.async(() -> this.write(base, pending, changes, actor, future));
             } catch (RuntimeException exception) {
                 this.runtime.logger().log(Level.SEVERE, "[" + this.key.asString() + "] Settings change failed", exception);
-                future.complete(result(SettingsCommitStatus.FAILED, changes, Map.of(), "The change failed: " + exception.getMessage()));
+                future.complete(result(SettingsCommitStatus.FAILED, changes, Map.of(), SettingMessages.message(SettingMessages.COMMIT_FAILED, "reason", String.valueOf(exception.getMessage()))));
             }
         });
         return future;
@@ -189,7 +191,7 @@ public final class ZSettings implements Settings {
         try {
             synchronized (this.commitLock) {
                 if (this.snapshot.get() != base) {
-                    future.complete(conflict(changes, "The settings changed since you opened them."));
+                    future.complete(conflict(changes, SettingMessages.message(SettingMessages.COMMIT_CHANGED)));
                     return;
                 }
                 this.store.save(this.schema, pending, changed);
@@ -199,11 +201,11 @@ public final class ZSettings implements Settings {
                 this.problems = List.copyOf(remaining);
             }
         } catch (SettingsConflictException exception) {
-            future.complete(conflict(changes, exception.getMessage()));
+            future.complete(conflict(changes, exception.message()));
             return;
         } catch (IOException | RuntimeException exception) {
             this.runtime.logger().log(Level.SEVERE, "[" + this.key.asString() + "] Cannot write " + this.store.file().getName(), exception);
-            future.complete(result(SettingsCommitStatus.FAILED, changes, Map.of(), "The file could not be written: " + exception.getMessage()));
+            future.complete(result(SettingsCommitStatus.FAILED, changes, Map.of(), SettingMessages.message(SettingMessages.COMMIT_WRITE_FAILED, "reason", String.valueOf(exception.getMessage()))));
             return;
         }
         this.audit(actor, changes);
@@ -236,11 +238,11 @@ public final class ZSettings implements Settings {
         }
     }
 
-    private static SettingsCommitResult conflict(List<SettingChange<?>> changes, String message) {
+    private static SettingsCommitResult conflict(List<SettingChange<?>> changes, SettingMessage message) {
         return result(SettingsCommitStatus.CONFLICT, changes, Map.of(), message);
     }
 
-    private static SettingsCommitResult result(SettingsCommitStatus status, List<SettingChange<?>> changes, Map<Setting<?>, List<String>> problems, String message) {
+    private static SettingsCommitResult result(SettingsCommitStatus status, List<SettingChange<?>> changes, Map<Setting<?>, List<SettingMessage>> problems, SettingMessage message) {
         return new SettingsCommitResult(status, changes, problems, message);
     }
 

@@ -72,6 +72,6 @@ public final class EnumSettingType<E extends Enum<E>> implements ChoiceSettingTy
 
     private SettingResult<E> unknown(String text) {
         String names = this.choices.stream().map(constant -> constant.name().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", "));
-        return SettingResult.error("unknown value '" + text + "', expected one of: " + names);
+        return SettingResult.error(SettingMessages.message(SettingMessages.UNKNOWN_CHOICE, "value", text, "choices", names));
     }
 }

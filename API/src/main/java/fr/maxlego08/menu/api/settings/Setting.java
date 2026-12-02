@@ -307,9 +307,9 @@ public final class Setting<T> {
      */
     @NotNull
     public SettingResult<T> validate(@NotNull T value) {
-        List<String> problems = new ArrayList<>();
+        List<SettingMessage> problems = new ArrayList<>();
         for (SettingValidator<? super T> validator : this.validators) {
-            String problem = validator.check(value);
+            SettingMessage problem = validator.check(value);
             if (problem != null) {
                 problems.add(problem);
             }
@@ -329,7 +329,7 @@ public final class Setting<T> {
     public SettingResult<T> read(@NotNull ConfigurationSection section) {
         Object raw = section.get(this.path);
         if (raw == null || raw instanceof ConfigurationSection) {
-            return raw == null ? SettingResult.ok(this.defaultValue) : SettingResult.partial(this.defaultValue, List.of("is a section, expected a single value"));
+            return raw == null ? SettingResult.ok(this.defaultValue) : SettingResult.partial(this.defaultValue, List.of(SettingMessages.message(SettingMessages.SECTION)));
         }
         SettingResult<T> result = this.type.read(raw);
         if (!result.hasValue()) {

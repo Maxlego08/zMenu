@@ -1,11 +1,16 @@
 package fr.maxlego08.menu.command.commands.settings;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.SettingCategory;
 import fr.maxlego08.menu.api.settings.SettingProblem;
 import fr.maxlego08.menu.api.settings.Settings;
+import fr.maxlego08.menu.api.settings.SettingsTexts;
 import fr.maxlego08.menu.common.enums.Permission;
+import fr.maxlego08.menu.common.utils.Message;
+import net.kyori.adventure.text.Component;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
 import fr.robie.paperdispatch.command.SubCommand;
@@ -15,9 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-import static fr.maxlego08.menu.command.commands.settings.SettingsCommands.escape;
 import static fr.maxlego08.menu.command.commands.settings.SettingsCommands.format;
-import static fr.maxlego08.menu.command.commands.settings.SettingsCommands.send;
 
 /**
  * {@code /zm settings get <settings> [setting]}: every value the sender may see, or the details of one setting.
@@ -48,7 +51,8 @@ public class CommandMenuSettingsGet extends SubCommand<ZMenuPlugin> {
     }
 
     private void list(CommandSender sender, Settings settings) {
-        send(sender, "<gold>" + escape(settings.key().asString()) + "</gold> <gray>(" + escape(settings.plugin().getName() + "/" + settings.schema().file()) + ")");
+        SettingsTexts texts = this.plugin.getSettingsService().texts();
+        MessageUtils.message(sender, Message.SETTINGS_COMMAND_HEADER, new Placeholders().withRaw("settings", settings.key().asString()).withRaw("file", settings.plugin().getName() + "/" + settings.schema().file()));
         List<SettingCategory> categories = new ArrayList<>(settings.schema().categories());
         categories.add(null);
         for (SettingCategory category : categories) {
@@ -56,25 +60,27 @@ public class CommandMenuSettingsGet extends SubCommand<ZMenuPlugin> {
             if (shown.isEmpty() || !this.plugin.getSettingsService().canView(sender, settings, category)) {
                 continue;
             }
-            send(sender, "<yellow>" + (category == null ? "Other" : category.label()));
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_CATEGORY, new Placeholders().withFormatted("category", texts.label(settings, category)));
             for (Setting<?> setting : shown) {
                 boolean problem = settings.problems().stream().anyMatch(found -> found.setting() == setting);
-                send(sender, " <white>" + escape(setting.path()) + "</white> <gray>=</gray> " + format(setting, settings.get(setting))
-                        + SettingsCommands.applyBadge(setting) + (problem ? " <gold>⚠" : ""));
+                Component badges = SettingsCommands.applyBadge(setting, sender).append(problem ? MessageUtils.component(Message.SETTINGS_COMMAND_FILE_PROBLEM_MARK, new Placeholders(), sender) : Component.empty());
+                MessageUtils.message(sender, Message.SETTINGS_COMMAND_VALUE, new Placeholders().withRaw("path", setting.path()).withRaw("value", format(setting, settings.get(setting))).withComponent("badges", badges));
             }
         }
     }
 
     private void details(CommandSender sender, Settings settings, Setting<?> setting) {
-        send(sender, "<white>" + setting.label() + "</white> <dark_gray>" + escape(setting.path()));
-        if (setting.description() != null) {
-            send(sender, setting.description());
+        SettingsTexts texts = this.plugin.getSettingsService().texts();
+        MessageUtils.message(sender, Message.SETTINGS_COMMAND_DETAILS, new Placeholders().withFormatted("label", texts.label(settings, setting)).withRaw("path", setting.path()));
+        String description = texts.description(settings, setting);
+        if (description != null) {
+            MessageUtils.sendText(sender, description);
         }
-        send(sender, "<gray>Value: <white>" + format(setting, settings.get(setting)) + "</white>, default: <white>" + format(setting, setting.defaultValue())
-                + "</white>, type: " + escape(setting.type().id()) + SettingsCommands.applyBadge(setting) + (setting.isSensitive() ? " <red>[sensitive]" : ""));
+        Component badges = SettingsCommands.applyBadge(setting, sender).append(setting.isSensitive() ? MessageUtils.component(Message.SETTINGS_COMMAND_SENSITIVE, new Placeholders(), sender) : Component.empty());
+        MessageUtils.message(sender, Message.SETTINGS_COMMAND_DETAILS_VALUE, new Placeholders().withRaw("value", format(setting, settings.get(setting))).withRaw("default", format(setting, setting.defaultValue())).withRaw("type", setting.type().id()).withComponent("badges", badges));
         for (SettingProblem problem : settings.problems()) {
             if (problem.setting() == setting) {
-                send(sender, "<gold>⚠ In the file: " + escape(problem.message()));
+                MessageUtils.message(sender, Message.SETTINGS_COMMAND_FILE_PROBLEM, new Placeholders().withComponent("problem", SettingsCommands.text(this.plugin, sender, problem.message())));
             }
         }
     }

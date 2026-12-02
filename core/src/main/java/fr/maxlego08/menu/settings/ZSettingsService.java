@@ -10,6 +10,8 @@ import fr.maxlego08.menu.api.settings.SettingCategory;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsSchema;
 import fr.maxlego08.menu.api.settings.SettingsService;
+import fr.maxlego08.menu.common.utils.Message;
+import fr.maxlego08.menu.common.utils.MessageUtils;
 import net.kyori.adventure.key.Key;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -35,12 +37,35 @@ public final class ZSettingsService implements SettingsService {
     private final MenuPlugin menuPlugin;
     private final RegistryManager registries;
     private final SettingsRuntime runtime;
+    private final ZSettingsTexts texts;
     private volatile boolean sensitiveInGame;
 
     public ZSettingsService(@NotNull MenuPlugin menuPlugin, @NotNull RegistryManager registries) {
+        this(menuPlugin, registries, new ZSettingsTexts(new File(menuPlugin.getDataFolder(), "settings-texts.yml"), menuPlugin.getLogger(),
+                () -> MessageUtils.text(Message.SETTINGS_EDITOR_OTHER)));
+    }
+
+    /**
+     * @param texts the texts, read from their file by {@link #reloadTexts()}
+     */
+    public ZSettingsService(@NotNull MenuPlugin menuPlugin, @NotNull RegistryManager registries, @NotNull ZSettingsTexts texts) {
         this.menuPlugin = menuPlugin;
         this.registries = registries;
         this.runtime = new PaperRuntime();
+        this.texts = texts;
+    }
+
+    @Override
+    public @NotNull ZSettingsTexts texts() {
+        return this.texts;
+    }
+
+    /**
+     * Reads {@code settings-texts.yml} again and reports its keys that name no registered setting.
+     */
+    public void reloadTexts() {
+        this.texts.load();
+        this.texts.checkAll(this.all());
     }
 
     /**
@@ -62,7 +87,9 @@ public final class ZSettingsService implements SettingsService {
         }
         ZSettings settings = new ZSettings(key, plugin, schema, new SettingsFileStore(file, defaults(plugin, schema.file())), this.runtime);
         settings.reload();
-        return this.registries.writable(Registries.SETTINGS).register(plugin, settings);
+        Settings registered = this.registries.writable(Registries.SETTINGS).register(plugin, settings);
+        this.texts.check(registered);
+        return registered;
     }
 
     private static YamlConfiguration defaults(Plugin plugin, String file) {

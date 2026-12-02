@@ -2,6 +2,7 @@ package fr.maxlego08.menu.settings;
 
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.SettingChange;
+import fr.maxlego08.menu.api.settings.SettingMessage;
 import fr.maxlego08.menu.api.settings.SettingResult;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsCommitResult;
@@ -78,10 +79,10 @@ final class ZSettingsTransaction implements SettingsTransaction {
     }
 
     @Override
-    public @NotNull Map<Setting<?>, List<String>> validate() {
-        Map<Setting<?>, List<String>> problems = new LinkedHashMap<>();
+    public @NotNull Map<Setting<?>, List<SettingMessage>> validate() {
+        Map<Setting<?>, List<SettingMessage>> problems = new LinkedHashMap<>();
         for (SettingChange<?> change : this.changes()) {
-            List<String> found = validate(change);
+            List<SettingMessage> found = validate(change);
             if (!found.isEmpty()) {
                 problems.put(change.setting(), found);
             }
@@ -89,7 +90,7 @@ final class ZSettingsTransaction implements SettingsTransaction {
         return problems;
     }
 
-    private static <T> List<String> validate(SettingChange<T> change) {
+    private static <T> List<SettingMessage> validate(SettingChange<T> change) {
         return change.setting().validate(change.newValue()).problems();
     }
 

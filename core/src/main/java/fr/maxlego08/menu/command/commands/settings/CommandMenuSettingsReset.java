@@ -26,7 +26,7 @@ public class CommandMenuSettingsReset extends SubCommand<ZMenuPlugin> {
         if (target == null || target.setting() == null) {
             return CommandResultType.FAILURE;
         }
-        SettingsCommands.commit(commandDispatch.getSender(), target.settings().edit().reset(target.setting()));
+        SettingsCommands.commit(this.plugin, commandDispatch.getSender(), target.settings().edit().reset(target.setting()));
         return CommandResultType.SUCCESS;
     }
 }

@@ -59,8 +59,8 @@ public class SettingTest {
         assertEquals(Optional.of(3600), setting.attribute(SettingAttribute.MAX));
         assertEquals(Optional.of(5), setting.attribute(SettingAttribute.STEP));
         assertTrue(setting.parse("120").isSuccess());
-        assertEquals(List.of("must be between 60 and 3600"), setting.parse("7200").problems());
-        assertEquals(List.of("must be at least 0"), Setting.longNumber("cooldown").defaultValue(1L).min(0L).build().parse("-1").problems());
+        assertEquals(List.of("must be between 60 and 3600"), setting.parse("7200").problemTexts());
+        assertEquals(List.of("must be at least 0"), Setting.longNumber("cooldown").defaultValue(1L).min(0L).build().parse("-1").problemTexts());
     }
 
     @Test
@@ -69,7 +69,7 @@ public class SettingTest {
 
         SettingResult<Integer> outOfRange = setting.read(yaml("seconds-save-player-data: 7200"));
         assertEquals(7200, outOfRange.value());
-        assertEquals(List.of("must be between 60 and 3600"), outOfRange.problems());
+        assertEquals(List.of("must be between 60 and 3600"), outOfRange.problemTexts());
 
         assertEquals(SettingResult.ok(600), setting.read(yaml("")));
         assertEquals(SettingResult.ok(900), setting.read(yaml("seconds-save-player-data: 900")));
@@ -81,11 +81,11 @@ public class SettingTest {
 
         SettingResult<Integer> text = setting.read(yaml("seconds-save-player-data: often"));
         assertEquals(600, text.value());
-        assertEquals(List.of("must be a whole number"), text.problems());
+        assertEquals(List.of("must be a whole number"), text.problemTexts());
 
         SettingResult<Integer> section = setting.read(yaml("seconds-save-player-data:\n  value: 5"));
         assertEquals(600, section.value());
-        assertEquals(List.of("is a section, expected a single value"), section.problems());
+        assertEquals(List.of("is a section, expected a single value"), section.problemTexts());
     }
 
     @Test
@@ -112,7 +112,7 @@ public class SettingTest {
     public void durationBoundsUseTheirTextForm() {
         Setting<Duration> delay = Setting.duration("delay", ChronoUnit.MILLIS).defaultValue(Duration.ofMillis(500)).range(Duration.ofMillis(100), Duration.ofSeconds(5)).build();
 
-        assertEquals(List.of("must be between 100ms and 5s"), delay.parse("10s").problems());
+        assertEquals(List.of("must be between 100ms and 5s"), delay.parse("10s").problemTexts());
     }
 
     @Test
@@ -120,8 +120,8 @@ public class SettingTest {
         Setting<String> host = Setting.text("host").defaultValue("example.com").notBlank().maxLength(20).matches("[a-z.]+", "a host name").build();
 
         assertEquals(Optional.of(20), host.attribute(SettingAttribute.MAX_LENGTH));
-        assertEquals(List.of("must not be empty", "must be a host name"), host.parse(" ").problems());
-        assertEquals(List.of("must have at most 20 characters"), host.parse("abcdefghijklmnopqrstuvwxyz").problems());
+        assertEquals(List.of("must not be empty", "must be a host name"), host.parse(" ").problemTexts());
+        assertEquals(List.of("must have at most 20 characters"), host.parse("abcdefghijklmnopqrstuvwxyz").problemTexts());
     }
 
     @Test
@@ -135,8 +135,8 @@ public class SettingTest {
 
         assertTrue(hosts.isSensitive());
         assertTrue(hosts.parse("a.com\nb.com").isSuccess());
-        assertEquals(List.of("must have at most 2 entries"), hosts.parse("a.com\nb.com\nc.com").problems());
-        assertEquals(List.of("entry 1 (A B) must be a host name"), hosts.parse("A B").problems());
+        assertEquals(List.of("must have at most 2 entries"), hosts.parse("a.com\nb.com\nc.com").problemTexts());
+        assertEquals(List.of("entry 1 (A B) must be a host name"), hosts.parse("A B").problemTexts());
     }
 
     @Test

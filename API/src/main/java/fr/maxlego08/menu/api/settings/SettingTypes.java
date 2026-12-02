@@ -20,17 +20,17 @@ public final class SettingTypes {
     /**
      * A whole number that fits in an {@code int}. Read exactly: {@code 1.5} or a too large number is refused.
      */
-    public static final SettingType<Integer> INTEGER = new NumberType<>("integer", BigDecimal::intValueExact, "a whole number");
+    public static final SettingType<Integer> INTEGER = new NumberType<>("integer", BigDecimal::intValueExact, SettingMessages.WHOLE_NUMBER);
 
     /**
      * A whole number that fits in a {@code long}, read without going through {@code float} or {@code double}.
      */
-    public static final SettingType<Long> LONG = new NumberType<>("long", BigDecimal::longValueExact, "a whole number");
+    public static final SettingType<Long> LONG = new NumberType<>("long", BigDecimal::longValueExact, SettingMessages.WHOLE_NUMBER);
 
     /**
      * A decimal number, finite.
      */
-    public static final SettingType<Double> DOUBLE = new NumberType<>("decimal", BigDecimal::doubleValue, "a number");
+    public static final SettingType<Double> DOUBLE = new NumberType<>("decimal", BigDecimal::doubleValue, SettingMessages.NUMBER);
 
     /**
      * Any text; YAML numbers and booleans are read as their text.
@@ -79,7 +79,7 @@ public final class SettingTypes {
             if (raw instanceof Boolean value) {
                 return SettingResult.ok(value);
             }
-            return raw instanceof String text ? this.parse(text) : SettingResult.error("must be true or false");
+            return raw instanceof String text ? this.parse(text) : SettingResult.error(SettingMessages.message(SettingMessages.TRUE_OR_FALSE));
         }
 
         @Override
@@ -92,7 +92,7 @@ public final class SettingTypes {
             return switch (text.trim().toLowerCase(Locale.ROOT)) {
                 case "true", "yes", "on" -> SettingResult.ok(true);
                 case "false", "no", "off" -> SettingResult.ok(false);
-                default -> SettingResult.error("must be true or false");
+                default -> SettingResult.error(SettingMessages.message(SettingMessages.TRUE_OR_FALSE));
             };
         }
 
@@ -124,7 +124,7 @@ public final class SettingTypes {
             if (raw instanceof Number || raw instanceof String) {
                 return this.parse(raw.toString());
             }
-            return SettingResult.error("must be " + this.expected);
+            return SettingResult.error(SettingMessages.message(this.expected));
         }
 
         @Override
@@ -138,16 +138,16 @@ public final class SettingTypes {
             try {
                 decimal = new BigDecimal(text.trim());
             } catch (NumberFormatException exception) {
-                return SettingResult.error("must be " + this.expected);
+                return SettingResult.error(SettingMessages.message(this.expected));
             }
             try {
                 N value = this.converter.apply(decimal);
                 if (value instanceof Double number && number.isInfinite()) {
-                    return SettingResult.error("is too large");
+                    return SettingResult.error(SettingMessages.message(SettingMessages.TOO_LARGE));
                 }
                 return SettingResult.ok(value);
             } catch (ArithmeticException exception) {
-                return SettingResult.error(decimal.stripTrailingZeros().scale() > 0 ? "must be " + this.expected : "is too large");
+                return SettingResult.error(SettingMessages.message(decimal.stripTrailingZeros().scale() > 0 ? this.expected : SettingMessages.TOO_LARGE));
             }
         }
 
@@ -172,7 +172,7 @@ public final class SettingTypes {
             if (raw instanceof String || raw instanceof Number || raw instanceof Boolean || raw instanceof Character) {
                 return SettingResult.ok(raw.toString());
             }
-            return SettingResult.error("must be a text");
+            return SettingResult.error(SettingMessages.message(SettingMessages.TEXT));
         }
 
         @Override

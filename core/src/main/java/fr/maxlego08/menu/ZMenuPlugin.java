@@ -271,6 +271,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         if (!this.loadMeta()) {
             return;
         }
+        this.settingsService.texts().load();
         this.zMenuSettings = this.settingsService.register(this, ZMenuSettings.SCHEMA);
         this.applySettings(this.zMenuSettings.snapshot());
         this.zMenuSettings.listen(update -> this.applySettings(update.after()));
@@ -566,6 +567,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     public void reloadSettings() {
         this.reloadConfig();
         this.applySettings(this.zMenuSettings.reload().snapshot());
+        this.settingsService.reloadTexts();
     }
 
     /**

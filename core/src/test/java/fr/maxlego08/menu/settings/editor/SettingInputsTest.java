@@ -46,7 +46,7 @@ public class SettingInputsTest {
 
         SettingInput input = SettingInputs.input("s0", setting, true, null);
 
-        assertEquals(new SettingInput.Bool("s0", "Debug", null, true), input);
+        assertEquals("bool s0 [Debug] true", EditorTestText.describe(input));
         assertEquals(SettingResult.ok(false), SettingInputs.read(setting, input, values(Map.of("s0", false))));
         assertFalse(SettingInputs.read(setting, input, values(Map.of())).hasValue());
     }
@@ -57,7 +57,7 @@ public class SettingInputsTest {
 
         SettingInput.Choice input = assertInstanceOf(SettingInput.Choice.class, SettingInputs.input("s0", setting, Mode.SET_OP, null));
 
-        assertEquals(List.of(new SettingInput.Option("ATTACHMENT", "Attachment", false), new SettingInput.Option("SET_OP", "Set op", true)), input.choices());
+        assertEquals("choice s0 [Mode] ATTACHMENT=Attachment, SET_OP=Set op*", EditorTestText.describe(input));
         assertEquals(SettingResult.ok(Mode.ATTACHMENT), SettingInputs.read(setting, input, values(Map.of("s0", "ATTACHMENT"))));
     }
 
@@ -67,7 +67,7 @@ public class SettingInputsTest {
 
         SettingInput input = SettingInputs.input("s0", setting, 50, null);
 
-        assertEquals(new SettingInput.Slider("s0", "Delay", null, 0, 100, 5, 50), input);
+        assertEquals("slider s0 [Delay] 0.0..100.0/5.0 = 50.0", EditorTestText.describe(input));
         assertEquals(SettingResult.ok(35), SettingInputs.read(setting, input, values(Map.of("s0", 35.0001f))));
 
         Setting<Double> distance = Setting.decimal("distance").defaultValue(2.0).range(0.0, 10.0).step(0.5).build();
@@ -80,7 +80,7 @@ public class SettingInputsTest {
         Setting<Long> unbounded = Setting.longNumber("cooldown").defaultValue(250L).min(0L).build();
         Setting<Integer> fine = Setting.integer("size").defaultValue(10).range(0, 100000).step(1).build();
 
-        assertEquals(new SettingInput.Text("s0", "Delay", null, "500", SettingInputs.TEXT_LENGTH, false), SettingInputs.input("s0", bounded, 500, null));
+        assertEquals("text s0 [Delay] '500' " + SettingInputs.TEXT_LENGTH, EditorTestText.describe(SettingInputs.input("s0", bounded, 500, null)));
         assertInstanceOf(SettingInput.Text.class, SettingInputs.input("s0", unbounded, 250L, null));
         assertInstanceOf(SettingInput.Text.class, SettingInputs.input("s0", fine, 10, null));
         assertEquals(SettingResult.ok(9_000_000_000L), SettingInputs.read(unbounded, SettingInputs.input("s0", unbounded, 250L, null), values(Map.of("s0", "9000000000"))));
@@ -94,7 +94,7 @@ public class SettingInputsTest {
 
         assertTrue(input.multiline());
         assertEquals("LEFT\nRIGHT", input.initial());
-        assertTrue(SettingInputs.hint(setting).startsWith("One per line, among: left, shift_left"));
+        assertTrue(SettingInputs.hint(setting).format().startsWith("One per line, among: left, shift_left"));
         assertEquals(SettingResult.ok(List.of(ClickType.DROP)), SettingInputs.read(setting, input, values(Map.of("s0", "drop\n"))));
     }
 
@@ -104,9 +104,9 @@ public class SettingInputsTest {
 
         SettingInput input = SettingInputs.input("s0", setting, 50, "fifty");
 
-        assertEquals(new SettingInput.Text("s0", "Delay", null, "fifty", SettingInputs.TEXT_LENGTH, false), input);
+        assertEquals("text s0 [Delay] 'fifty' " + SettingInputs.TEXT_LENGTH, EditorTestText.describe(input));
         SettingResult<Integer> result = SettingInputs.read(setting, input, values(Map.of("s0", "fifty")));
-        assertEquals(List.of("must be a whole number"), result.problems());
+        assertEquals(List.of("must be a whole number"), result.problemTexts());
         assertEquals("fifty", SettingInputs.typed(input, values(Map.of("s0", "fifty"))));
     }
 

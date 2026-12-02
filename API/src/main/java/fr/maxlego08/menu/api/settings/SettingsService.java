@@ -87,4 +87,10 @@ public interface SettingsService {
      * @return whether players with the permission may change sensitive settings; the console always may
      */
     boolean allowsSensitiveInGame();
+
+    /**
+     * @return the texts of the settings, with the server's translations
+     */
+    @NotNull
+    SettingsTexts texts();
 }

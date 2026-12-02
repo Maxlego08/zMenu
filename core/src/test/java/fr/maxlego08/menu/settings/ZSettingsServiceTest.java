@@ -7,11 +7,13 @@ import fr.maxlego08.menu.api.settings.SettingCategory;
 import fr.maxlego08.menu.api.settings.SettingsSchema;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import org.bukkit.entity.Player;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.Set;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,7 +31,13 @@ public class ZSettingsServiceTest {
     @TempDir
     Path folder;
 
-    private final ZSettingsService service = new ZSettingsService(SettingsTestSupport.proxy(MenuPlugin.class, "zMenu", Set.of()), new ZRegistryManager());
+    private ZSettingsService service;
+
+    @BeforeEach
+    public void setUp() {
+        ZSettingsTexts texts = new ZSettingsTexts(this.folder.resolve("settings-texts.yml").toFile(), Logger.getAnonymousLogger(), () -> "Other");
+        this.service = new ZSettingsService(SettingsTestSupport.proxy(MenuPlugin.class, "zMenu", Set.of()), new ZRegistryManager(), texts);
+    }
 
     private ZSettings settings() {
         return new ZSettings(ZMenuKeys.fileKey("zMenu", "zmenu"), SettingsTestSupport.plugin("zMenu"), SCHEMA,

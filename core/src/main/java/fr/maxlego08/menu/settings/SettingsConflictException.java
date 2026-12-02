@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.settings;
 
+import fr.maxlego08.menu.api.settings.SettingMessage;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -7,7 +8,18 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class SettingsConflictException extends Exception {
 
-    public SettingsConflictException(@NotNull String message) {
-        super(message);
+    private final transient SettingMessage message;
+
+    public SettingsConflictException(@NotNull SettingMessage message) {
+        super(message.format());
+        this.message = message;
+    }
+
+    /**
+     * @return why, translatable
+     */
+    @NotNull
+    public SettingMessage message() {
+        return this.message;
     }
 }

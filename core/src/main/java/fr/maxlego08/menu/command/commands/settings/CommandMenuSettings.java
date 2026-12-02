@@ -1,11 +1,12 @@
 package fr.maxlego08.menu.command.commands.settings;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.settings.SettingCategory;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.common.enums.Permission;
-import fr.maxlego08.menu.common.utils.MessageUtils;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
@@ -35,6 +36,7 @@ public class CommandMenuSettings extends SubCommand<ZMenuPlugin> {
         this.addSubCommand(new CommandMenuSettingsListEntry(plugin, false));
         this.addSubCommand(new CommandMenuSettingsReset(plugin));
         this.addSubCommand(new CommandMenuSettingsReload(plugin));
+        this.addSubCommand(new CommandMenuSettingsTexts(plugin));
         this.addOptionalArgument(Commands.argument("settings", new NonSpaceStringArgumentType()).suggests((context, builder) -> {
             String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
             for (Settings settings : plugin.getSettingsService().all()) {
@@ -80,19 +82,17 @@ public class CommandMenuSettings extends SubCommand<ZMenuPlugin> {
      */
     public static boolean open(@NotNull ZMenuPlugin plugin, @NotNull CommandSender sender, @NotNull Player player, @NotNull Settings settings, @Nullable String categoryId) {
         if (plugin.getSettingsEditor() == null) {
-            MessageUtils.sendText(sender, "§cThe settings editor needs dialogs: Paper 1.21.7+ and enable-mini-message-format: true.");
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_NO_DIALOGS);
             return false;
         }
         if (!plugin.getClientVersionManager().supportsDialogs(player)) {
-            MessageUtils.sendText(sender, "§c%player%'s client cannot show dialogs: edit %file% instead.",
-                    Placeholders.raw("player", player.getName()).withRaw("file", settings.plugin().getName() + "/" + settings.schema().file()));
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_CLIENT_NO_DIALOGS, new Placeholders().withRaw("player", player.getName()).withRaw("file", settings.plugin().getName() + "/" + settings.schema().file()));
             return false;
         }
         SettingCategory category = categoryId == null ? null
                 : settings.schema().categories().stream().filter(candidate -> candidate.id().equalsIgnoreCase(categoryId)).findFirst().orElse(null);
         if (!plugin.getSettingsEditor().open(player, settings, category)) {
-            MessageUtils.sendText(sender, "§c%player% may not see these settings (%permission%).",
-                    Placeholders.raw("player", player.getName()).withRaw("permission", plugin.getSettingsService().permission(settings)));
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_NOT_ALLOWED, new Placeholders().withRaw("player", player.getName()).withRaw("permission", plugin.getSettingsService().permission(settings)));
             return false;
         }
         return true;
@@ -102,13 +102,13 @@ public class CommandMenuSettings extends SubCommand<ZMenuPlugin> {
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         Player player = commandDispatch.getSenderAsPlayer();
         if (player == null) {
-            MessageUtils.sendText(commandDispatch.getSender(), "§cOnly a player can open the settings editor. From the console: /zm settings get|set|add|remove|reset|reload.");
+            MessageUtils.message(commandDispatch.getSender(), Message.SETTINGS_COMMAND_PLAYER_ONLY);
             return CommandResultType.FAILURE;
         }
         String name = commandDispatch.getOptionalArgument("settings", String.class).orElse(null);
         Optional<Settings> settings = find(this.plugin, name);
         if (settings.isEmpty()) {
-            MessageUtils.sendText(commandDispatch.getSender(), "§cNo settings named %name%.", Placeholders.raw("name", String.valueOf(name)));
+            MessageUtils.message(commandDispatch.getSender(), Message.SETTINGS_COMMAND_UNKNOWN_SETTINGS, new Placeholders().withRaw("name", String.valueOf(name)).withRaw("known", ""));
             return CommandResultType.FAILURE;
         }
         String category = commandDispatch.getOptionalArgument("category", String.class).orElse(null);

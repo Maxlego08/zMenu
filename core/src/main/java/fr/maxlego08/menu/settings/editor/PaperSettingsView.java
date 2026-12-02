@@ -12,7 +12,6 @@ import io.papermc.paper.registry.data.dialog.input.TextDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +33,6 @@ public final class PaperSettingsView implements SettingsPageView {
     private static final int MULTILINE_LINES = 6;
 
     private final DialogClicks clicks;
-    private final MiniMessage miniMessage = MiniMessage.miniMessage();
 
     public PaperSettingsView(@NotNull DialogClicks clicks) {
         this.clicks = clicks;
@@ -47,14 +45,14 @@ public final class PaperSettingsView implements SettingsPageView {
 
     private Dialog dialog(Player player, SettingsPage page) {
         List<DialogBody> body = new ArrayList<>();
-        for (String line : page.body()) {
-            body.add(DialogBody.plainMessage(this.text(line), BODY_WIDTH));
+        for (Component line : page.body()) {
+            body.add(DialogBody.plainMessage(line, BODY_WIDTH));
         }
         List<DialogInput> inputs = new ArrayList<>();
         for (SettingInput input : page.inputs()) {
             inputs.add(this.input(input));
         }
-        DialogBase base = DialogBase.builder(this.text(page.title()))
+        DialogBase base = DialogBase.builder(page.title())
                 .canCloseWithEscape(true)
                 .pause(false)
                 .afterAction(DialogBase.DialogAfterAction.CLOSE)
@@ -76,14 +74,14 @@ public final class PaperSettingsView implements SettingsPageView {
     }
 
     private ActionButton button(Player player, SettingsPage.Button button) {
-        return ActionButton.create(this.text(button.label()), button.tooltip() == null ? null : this.text(button.tooltip()), BUTTON_WIDTH,
+        return ActionButton.create(button.label(), button.tooltip(), BUTTON_WIDTH,
                 this.clicks.dialogAction(player.getUniqueId(), (clicker, response) -> button.action().run(clicker, values(response)), 1, LIFETIME));
     }
 
     private DialogInput input(SettingInput input) {
-        Component label = this.text(input.label());
+        Component label = input.label();
         if (input.tooltip() != null) {
-            label = label.hoverEvent(HoverEvent.showText(this.text(input.tooltip())));
+            label = label.hoverEvent(HoverEvent.showText(input.tooltip()));
         }
         return switch (input) {
             case SettingInput.Bool bool -> DialogInput.bool(bool.key(), label, bool.initial(), "true", "false");
@@ -92,7 +90,7 @@ public final class PaperSettingsView implements SettingsPageView {
             case SettingInput.Choice choice -> {
                 List<SingleOptionDialogInput.OptionEntry> entries = new ArrayList<>();
                 for (SettingInput.Option option : choice.choices()) {
-                    entries.add(SingleOptionDialogInput.OptionEntry.create(option.id(), this.text(option.label()), option.selected()));
+                    entries.add(SingleOptionDialogInput.OptionEntry.create(option.id(), option.label(), option.selected()));
                 }
                 yield DialogInput.singleOption(choice.key(), WIDTH, entries, label, true);
             }
@@ -100,10 +98,6 @@ public final class PaperSettingsView implements SettingsPageView {
                     text.multiline() ? TextDialogInput.MultilineOptions.create(MULTILINE_LINES, null) : null);
             default -> throw new IllegalArgumentException("Unknown input " + input);
         };
-    }
-
-    private Component text(String miniMessage) {
-        return this.miniMessage.deserialize(miniMessage);
     }
 
     private static InputValues values(@Nullable DialogResponseView response) {

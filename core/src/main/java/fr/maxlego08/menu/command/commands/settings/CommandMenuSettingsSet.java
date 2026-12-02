@@ -1,18 +1,19 @@
 package fr.maxlego08.menu.command.commands.settings;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.settings.ListSettingType;
 import fr.maxlego08.menu.api.settings.SettingResult;
 import fr.maxlego08.menu.api.settings.SettingsTransaction;
 import fr.maxlego08.menu.common.enums.Permission;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
 import fr.robie.paperdispatch.command.SubCommand;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
-import static fr.maxlego08.menu.command.commands.settings.SettingsCommands.escape;
-import static fr.maxlego08.menu.command.commands.settings.SettingsCommands.send;
 
 /**
  * {@code /zm settings set <settings> <setting> <value>}: changes one setting, checked like in the editor. For a list,
@@ -48,13 +49,13 @@ public class CommandMenuSettingsSet extends SubCommand<ZMenuPlugin> {
         SettingsTransaction transaction = target.settings().edit();
         SettingResult<?> result = transaction.setText(target.setting(), value);
         if (!result.isSuccess()) {
-            send(sender, "<red>" + escape(target.setting().path()) + ": " + escape(String.join(", ", result.problems())));
+            result.problems().forEach(problem -> MessageUtils.message(sender, Message.SETTINGS_COMMAND_PROBLEM, new Placeholders().withRaw("path", target.setting().path()).withComponent("problem", SettingsCommands.text(this.plugin, sender, problem))));
             if (target.setting().type() instanceof ListSettingType<?>) {
-                send(sender, "<gray>Separate the entries of a list with \\n, or use add and remove.");
+                MessageUtils.message(sender, Message.SETTINGS_COMMAND_LIST_HINT);
             }
             return CommandResultType.FAILURE;
         }
-        SettingsCommands.commit(sender, transaction);
+        SettingsCommands.commit(this.plugin, sender, transaction);
         return CommandResultType.SUCCESS;
     }
 }

@@ -21,9 +21,9 @@ import java.util.function.Function;
 public final class SettingResult<T> {
 
     private final T value;
-    private final List<String> problems;
+    private final List<SettingMessage> problems;
 
-    private SettingResult(@Nullable T value, @NotNull List<String> problems) {
+    private SettingResult(@Nullable T value, @NotNull List<SettingMessage> problems) {
         this.value = value;
         this.problems = List.copyOf(problems);
     }
@@ -42,7 +42,7 @@ public final class SettingResult<T> {
      * @return a result without value
      */
     @NotNull
-    public static <T> SettingResult<T> error(@NotNull String problem) {
+    public static <T> SettingResult<T> error(@NotNull SettingMessage problem) {
         return new SettingResult<>(null, List.of(problem));
     }
 
@@ -52,7 +52,7 @@ public final class SettingResult<T> {
      * @return a result with this value and these problems
      */
     @NotNull
-    public static <T> SettingResult<T> partial(@NotNull T value, @NotNull List<String> problems) {
+    public static <T> SettingResult<T> partial(@NotNull T value, @NotNull List<SettingMessage> problems) {
         return new SettingResult<>(Objects.requireNonNull(value, "value"), problems);
     }
 
@@ -97,8 +97,16 @@ public final class SettingResult<T> {
      * @return the problems, in the order they were found
      */
     @NotNull
-    public List<String> problems() {
+    public List<SettingMessage> problems() {
         return this.problems;
+    }
+
+    /**
+     * @return the problems in English
+     */
+    @NotNull
+    public List<String> problemTexts() {
+        return this.problems.stream().map(SettingMessage::format).toList();
     }
 
     /**
@@ -118,11 +126,11 @@ public final class SettingResult<T> {
      * @return this result with the problems added
      */
     @NotNull
-    public SettingResult<T> withProblems(@NotNull List<String> problems) {
+    public SettingResult<T> withProblems(@NotNull List<SettingMessage> problems) {
         if (problems.isEmpty()) {
             return this;
         }
-        List<String> all = new ArrayList<>(this.problems);
+        List<SettingMessage> all = new ArrayList<>(this.problems);
         all.addAll(problems);
         return new SettingResult<>(this.value, all);
     }

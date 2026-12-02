@@ -1,11 +1,12 @@
 package fr.maxlego08.menu.command.commands.dialogs;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.command.commands.settings.CommandMenuSettings;
 import fr.maxlego08.menu.common.enums.Permission;
-import fr.maxlego08.menu.common.utils.MessageUtils;
+import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
@@ -38,16 +39,16 @@ public class CommandDialogOpenConfig extends SubCommand<ZMenuPlugin> {
 
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
-        MessageUtils.sendText(commandDispatch.getSender(), "§7/zm dialog config is replaced by §f/zm settings§7 and will be removed.");
+        MessageUtils.message(commandDispatch.getSender(), Message.SETTINGS_COMMAND_DIALOG_CONFIG_REPLACED);
         String name = commandDispatch.getArgument("plugin-name", String.class);
         Player targetPlayer = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
         if (targetPlayer == null) {
-            MessageUtils.sendText(commandDispatch.getSender(), "§cYou must be a player to open the settings editor.");
+            MessageUtils.message(commandDispatch.getSender(), Message.SETTINGS_COMMAND_PLAYER_ONLY);
             return CommandResultType.FAILURE;
         }
         Optional<Settings> settings = CommandMenuSettings.find(this.plugin, name);
         if (settings.isEmpty()) {
-            MessageUtils.sendText(commandDispatch.getSender(), "§cNo settings named %name%.", Placeholders.raw("name", String.valueOf(name)));
+            MessageUtils.message(commandDispatch.getSender(), Message.SETTINGS_COMMAND_UNKNOWN_SETTINGS, new Placeholders().withRaw("name", name).withRaw("known", ""));
             return CommandResultType.FAILURE;
         }
         return CommandMenuSettings.open(this.plugin, commandDispatch.getSender(), targetPlayer, settings.get(), null)

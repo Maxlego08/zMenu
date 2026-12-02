@@ -10,6 +10,8 @@ import fr.maxlego08.menu.api.settings.ChoiceSettingType;
 import fr.maxlego08.menu.api.settings.ListSettingType;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.SettingChange;
+import fr.maxlego08.menu.api.settings.SettingMessage;
+import fr.maxlego08.menu.api.settings.SettingMessages;
 import fr.maxlego08.menu.api.settings.SettingTypes;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsCommitResult;
@@ -19,7 +21,7 @@ import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +32,8 @@ import java.util.Optional;
 
 /**
  * What the {@code /zm settings} sub-commands share: finding settings, suggesting them, writing values and reporting
- * a commit. Values are escaped before they are shown, so a value is never read as MiniMessage.
+ * a commit. Messages are the compiled templates of {@code messages.yml}; values from players and files are values of
+ * the templates, shown as written.
  */
 final class SettingsCommands {
 
@@ -41,17 +44,16 @@ final class SettingsCommands {
     private SettingsCommands() {
     }
 
-    static void send(@NotNull CommandSender sender, @NotNull String miniMessage) {
-        sender.sendMessage(MessageUtils.component(Message.PREFIX, new Placeholders(), sender).append(MiniMessage.miniMessage().deserialize(miniMessage)));
-    }
-
-    static String escape(@NotNull String text) {
-        return MiniMessage.miniMessage().escapeTags(text);
+    /**
+     * @return the message translated, its arguments shown as written
+     */
+    static Component text(@NotNull ZMenuPlugin plugin, @NotNull CommandSender sender, @NotNull SettingMessage message) {
+        return plugin.getSettingsService().texts().render(message, sender);
     }
 
     @SuppressWarnings("unchecked")
     static <T> String format(@NotNull Setting<T> setting, @NotNull Object value) {
-        return escape(setting.format((T) value).replace("\n", ", "));
+        return setting.format((T) value).replace("\n", ", ");
     }
 
     /**
@@ -143,8 +145,7 @@ final class SettingsCommands {
     static @Nullable Target target(@NotNull ZMenuPlugin plugin, @NotNull CommandSender sender, @NotNull String settingsName, @Nullable String settingName) {
         Optional<Settings> settings = CommandMenuSettings.find(plugin, settingsName);
         if (settings.isEmpty()) {
-            send(sender, "<red>No settings named " + escape(settingsName) + ". <gray>Known: " + escape(String.join(", ",
-                    plugin.getSettingsService().all().stream().map(known -> known.key().asString()).toList())));
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_UNKNOWN_SETTINGS, new Placeholders().withRaw("name", settingsName).withRaw("known", String.join(", ", plugin.getSettingsService().all().stream().map(known -> known.key().asString()).toList())));
             return null;
         }
         if (settingName == null) {
@@ -152,11 +153,11 @@ final class SettingsCommands {
         }
         Optional<Setting<?>> setting = setting(settings.get(), settingName);
         if (setting.isEmpty()) {
-            send(sender, "<red>" + escape(settings.get().key().asString()) + " has no setting " + escape(settingName) + ".");
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_UNKNOWN_SETTING, new Placeholders().withRaw("settings", settings.get().key().asString()).withRaw("name", settingName));
             return null;
         }
         if (!plugin.getSettingsService().canView(sender, settings.get(), setting.get().category())) {
-            send(sender, "<red>You may not see this setting.");
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_NOT_VISIBLE);
             return null;
         }
         return new Target(settings.get(), setting.get());
@@ -172,44 +173,49 @@ final class SettingsCommands {
     /**
      * Commits a transaction for the sender and reports the outcome to them.
      */
-    static void commit(@NotNull CommandSender sender, @NotNull SettingsTransaction transaction) {
+    static void commit(@NotNull ZMenuPlugin plugin, @NotNull CommandSender sender, @NotNull SettingsTransaction transaction) {
         transaction.commit(sender).whenComplete((result, error) -> {
             if (error != null) {
-                send(sender, "<red>The change failed: " + escape(String.valueOf(error.getMessage())));
+                MessageUtils.message(sender, Message.SETTINGS_COMMAND_ERROR, new Placeholders().withComponent("message", text(plugin, sender, SettingMessages.message(SettingMessages.COMMIT_FAILED, "reason", String.valueOf(error.getMessage())))));
             } else {
-                report(sender, result);
+                report(plugin, sender, result);
             }
         });
     }
 
-    private static void report(CommandSender sender, SettingsCommitResult result) {
+    private static void report(ZMenuPlugin plugin, CommandSender sender, SettingsCommitResult result) {
         switch (result.status()) {
             case APPLIED -> {
                 for (SettingChange<?> change : result.changes()) {
                     Setting<?> setting = change.setting();
-                    String effect = switch (setting.applyMode()) {
-                        case LIVE -> "";
-                        case RELOAD -> " <gold>(takes effect after /zm reload)";
-                        case RESTART -> " <red>(takes effect after a restart)";
+                    Component effect = switch (setting.applyMode()) {
+                        case LIVE -> Component.empty();
+                        case RELOAD -> MessageUtils.component(Message.SETTINGS_COMMAND_AFTER_RELOAD, new Placeholders(), sender);
+                        case RESTART -> MessageUtils.component(Message.SETTINGS_COMMAND_AFTER_RESTART, new Placeholders(), sender);
                     };
-                    send(sender, "<green>" + escape(setting.path()) + "</green>: <red>" + format(setting, change.oldValue()) + "</red> → <green>"
-                            + format(setting, change.newValue()) + "</green>" + effect);
+                    MessageUtils.message(sender, Message.SETTINGS_COMMAND_CHANGED, new Placeholders().withRaw("path", setting.path()).withRaw("old", format(setting, change.oldValue())).withRaw("new", format(setting, change.newValue())).withComponent("effect", effect));
                 }
             }
-            case NO_CHANGES -> send(sender, "<gray>Nothing changed: it already has this value.");
+            case NO_CHANGES -> MessageUtils.message(sender, Message.SETTINGS_COMMAND_NO_CHANGE);
             default -> {
-                send(sender, "<red>" + escape(String.valueOf(result.message())));
+                if (result.message() != null) {
+                    MessageUtils.message(sender, Message.SETTINGS_COMMAND_ERROR, new Placeholders().withComponent("message", text(plugin, sender, result.message())));
+                }
                 result.problems().forEach((setting, problems) -> problems.forEach(problem ->
-                        send(sender, "<red>" + escape(setting.path()) + ": " + escape(problem))));
+                        MessageUtils.message(sender, Message.SETTINGS_COMMAND_PROBLEM, new Placeholders().withRaw("path", setting.path()).withComponent("problem", text(plugin, sender, problem)))));
             }
         }
     }
 
     /**
      * @param setting a setting
+     * @param sender  who reads it
      * @return a short word for when a change of it takes effect, for listings
      */
-    static String applyBadge(@NotNull Setting<?> setting) {
-        return setting.applyMode() == ApplyMode.LIVE ? "" : setting.applyMode() == ApplyMode.RELOAD ? " <gold>[reload]" : " <red>[restart]";
+    static Component applyBadge(@NotNull Setting<?> setting, @NotNull CommandSender sender) {
+        if (setting.applyMode() == ApplyMode.LIVE) {
+            return Component.empty();
+        }
+        return MessageUtils.component(setting.applyMode() == ApplyMode.RELOAD ? Message.SETTINGS_EDITOR_RELOAD : Message.SETTINGS_EDITOR_RESTART, new Placeholders(), sender);
     }
 }

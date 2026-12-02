@@ -13,8 +13,9 @@ public interface SettingValidator<T> {
 
     /**
      * @param value the value to check
-     * @return what is wrong with it, or null when it is valid
+     * @return what is wrong with it ({@link SettingMessages} for the built-in messages, {@link SettingMessage#of(String)}
+     * for a text shown as written), or null when it is valid
      */
     @Nullable
-    String check(@NotNull T value);
+    SettingMessage check(@NotNull T value);
 }

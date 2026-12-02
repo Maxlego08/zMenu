@@ -11,6 +11,7 @@ import fr.maxlego08.menu.settings.SettingsFileStore;
 import fr.maxlego08.menu.settings.SettingsTestSupport;
 import fr.maxlego08.menu.settings.ZSettings;
 import fr.maxlego08.menu.settings.ZSettingsService;
+import fr.maxlego08.menu.settings.ZSettingsTexts;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,7 +26,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Logger;
 
+import static fr.maxlego08.menu.settings.editor.EditorTestText.plain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -58,6 +61,7 @@ public class SettingsEditorTest {
     private File file;
     private ZSettings settings;
     private ZSettingsService service;
+    private ZSettingsTexts texts;
     private SettingsEditor editor;
     private final List<SettingsPage> pages = new ArrayList<>();
     private int reloads;
@@ -78,7 +82,8 @@ public class SettingsEditorTest {
         this.settings = new ZSettings(ZMenuKeys.fileKey("Test", "test"), SettingsTestSupport.plugin("Test"), SCHEMA,
                 new SettingsFileStore(this.file, null), new SettingsTestSupport.DirectRuntime());
         this.settings.reload();
-        this.service = new ZSettingsService(SettingsTestSupport.proxy(MenuPlugin.class, "zMenu", Set.of()), new ZRegistryManager());
+        this.texts = new ZSettingsTexts(this.folder.resolve("settings-texts.yml").toFile(), Logger.getAnonymousLogger(), () -> "Other");
+        this.service = new ZSettingsService(SettingsTestSupport.proxy(MenuPlugin.class, "zMenu", Set.of()), new ZRegistryManager(), this.texts);
         this.editor = new SettingsEditor(this.service, (player, page) -> this.pages.add(page), (player, task) -> task.run(), "zmenu.reload",
                 player -> this.reloads++);
         this.admin = SettingsTestSupport.player("Admin", BASE, "zmenu.reload");
@@ -90,7 +95,7 @@ public class SettingsEditorTest {
 
     private void click(String label, Map<String, Object> values) {
         SettingsPage.Button button = this.page().button(label);
-        assertNotNull(button, "no button " + label + " on " + this.page().title() + ", buttons " + this.page().buttons());
+        assertNotNull(button, "no button " + label + " on " + plain(this.page().title()) + ", buttons " + this.page().buttons());
         button.action().run(this.admin, SettingInputsTest.values(values));
     }
 
@@ -99,13 +104,13 @@ public class SettingsEditorTest {
     }
 
     private String key(Class<? extends SettingInput> type, String label) {
-        return this.page().inputs().stream().filter(type::isInstance).filter(input -> input.label().contains(label)).findFirst().orElseThrow().key();
+        return this.page().inputs().stream().filter(type::isInstance).filter(input -> plain(input.label()).contains(label)).findFirst().orElseThrow().key();
     }
 
     private Map<String, Object> generalValues(boolean debug, Object delay, String menu) {
         Map<String, Object> values = new HashMap<>();
         values.put(this.key(SettingInput.Bool.class, "Debug"), debug);
-        String delayKey = this.page().inputs().stream().filter(input -> input.label().contains("Delay")).findFirst().orElseThrow().key();
+        String delayKey = this.page().inputs().stream().filter(input -> plain(input.label()).contains("Delay")).findFirst().orElseThrow().key();
         values.put(delayKey, delay);
         values.put(this.key(SettingInput.Text.class, "Main menu"), menu);
         return values;
@@ -115,9 +120,9 @@ public class SettingsEditorTest {
     public void homeListsTheCategoriesThePlayerMaySee() {
         assertTrue(this.editor.open(this.admin, this.settings, null));
 
-        assertEquals("Test settings", this.page().title());
+        assertEquals("Test settings", plain(this.page().title()));
         assertEquals(List.of("General", "Security", "Bulk", "Close"), this.labels());
-        assertTrue(this.page().body().getFirst().contains("Test/config.yml"));
+        assertTrue(plain(this.page().body()).getFirst().contains("Test/config.yml"));
 
         Player helper = SettingsTestSupport.player("Helper", BASE + ".security");
         this.editor.open(helper, this.settings, null);
@@ -127,8 +132,8 @@ public class SettingsEditorTest {
     }
 
     private List<String> labels() {
-        List<String> labels = new ArrayList<>(this.page().buttons().stream().map(SettingsPage.Button::label).toList());
-        if (this.page().exit() != null) labels.add(this.page().exit().label());
+        List<String> labels = new ArrayList<>(this.page().buttons().stream().map(button -> plain(button.label())).toList());
+        if (this.page().exit() != null) labels.add(plain(this.page().exit().label()));
         return labels;
     }
 
@@ -136,15 +141,15 @@ public class SettingsEditorTest {
     public void aCategoryPageHasAnInputPerEditableSetting() {
         this.editor.open(this.admin, this.settings, GENERAL);
 
-        assertEquals("Test settings <dark_gray>›</dark_gray> General", this.page().title());
+        assertEquals("Test settings › General", plain(this.page().title()));
         List<SettingInput> inputs = this.page().inputs();
         assertEquals(3, inputs.size(), "debug-level stays hidden while debug is off");
-        assertEquals(new SettingInput.Bool("s0", "<white>Debug</white>", inputs.get(0).tooltip(), false), inputs.get(0));
-        assertEquals(new SettingInput.Slider("s1", "<white>Delay</white> <gold>[reload]</gold>", inputs.get(1).tooltip(), 0, 100, 5, 50), inputs.get(1));
-        assertEquals(new SettingInput.Text("s2", "<white>Main menu</white>", inputs.get(2).tooltip(), "example", SettingInputs.TEXT_LENGTH, false), inputs.get(2));
-        assertTrue(inputs.get(1).tooltip().contains("Takes effect after /zm reload."));
-        assertTrue(inputs.get(1).tooltip().contains("delay, default 50"));
-        assertEquals(List.of("Main options", "<dark_gray>Hover the name of a setting for what it does."), this.page().body(),
+        assertEquals("bool s0 [Debug] false", EditorTestText.describe(inputs.get(0)));
+        assertEquals("slider s1 [Delay [reload]] 0.0..100.0/5.0 = 50.0", EditorTestText.describe(inputs.get(1)));
+        assertEquals("text s2 [Main menu] 'example' " + SettingInputs.TEXT_LENGTH, EditorTestText.describe(inputs.get(2)));
+        assertTrue(plain(inputs.get(1).tooltip()).contains("Takes effect after /zm reload."));
+        assertTrue(plain(inputs.get(1).tooltip()).contains("delay, default 50"));
+        assertEquals(List.of("Main options", "Hover the name of a setting for what it does."), plain(this.page().body()),
                 "the details are in the hover of each input, not above them");
     }
 
@@ -153,8 +158,8 @@ public class SettingsEditorTest {
         this.editor.open(this.admin, this.settings, SECURITY);
 
         assertTrue(this.page().inputs().isEmpty());
-        assertTrue(this.page().body().stream().anyMatch(line -> line.contains("[locked]")));
-        assertTrue(this.page().body().stream().anyMatch(line -> line.contains("Sensitive")));
+        assertTrue(plain(this.page().body()).stream().anyMatch(line -> line.contains("[locked]")));
+        assertTrue(plain(this.page().body()).stream().anyMatch(line -> line.contains("Sensitive")));
     }
 
     @Test
@@ -163,12 +168,12 @@ public class SettingsEditorTest {
 
         this.click("Back", this.generalValues(true, 30f, " "));
 
-        assertTrue(this.page().title().endsWith("General"), "the page is shown again");
+        assertTrue(plain(this.page().title()).endsWith("General"), "the page is shown again");
         SettingInput menu = this.page().inputs().get(2);
-        assertEquals("<white>Main menu</white> <red>✘ must not be empty</red>", menu.label(), "the problem is next to the input");
+        assertEquals("Main menu ✘ must not be empty", plain(menu.label()), "the problem is next to the input");
         assertEquals(" ", ((SettingInput.Text) menu).initial());
-        assertTrue(menu.tooltip().contains("<red>✘ must not be empty"));
-        assertTrue(this.page().inputs().stream().anyMatch(input -> input.label().contains("Debug level")), "debug is on in the draft, so its child shows");
+        assertTrue(plain(menu.tooltip()).contains("✘ must not be empty"));
+        assertTrue(this.page().inputs().stream().anyMatch(input -> plain(input.label()).contains("Debug level")), "debug is on in the draft, so its child shows");
     }
 
     @Test
@@ -176,21 +181,21 @@ public class SettingsEditorTest {
         this.editor.open(this.admin, this.settings, GENERAL);
         this.click("Back", this.generalValues(true, 30f, "hub"));
 
-        assertTrue(this.labels().contains("General <aqua>(3)"));
-        this.click("<green>Review changes (3)");
-        assertEquals(3, this.page().body().size());
-        assertTrue(this.page().body().stream().anyMatch(line -> line.contains("<red>example</red> → <green>hub</green>")));
+        assertTrue(this.labels().contains("General (3)"));
+        this.click("Review changes (3)");
+        assertEquals(3, plain(this.page().body()).size());
+        assertTrue(plain(this.page().body()).stream().anyMatch(line -> line.contains("example → hub")));
 
-        this.click("<green>Apply");
+        this.click("Apply");
 
-        assertTrue(this.page().body().getFirst().contains("3 settings saved"));
-        assertTrue(this.page().body().stream().anyMatch(line -> line.contains("Delay: takes effect after a reload.")));
+        assertTrue(plain(this.page().body()).getFirst().contains("3 setting(s) saved"));
+        assertTrue(plain(this.page().body()).stream().anyMatch(line -> line.contains("Delay: takes effect after a reload.")));
         YamlConfiguration written = YamlConfiguration.loadConfiguration(this.file);
         assertEquals("hub", written.getString("main-menu"));
         assertEquals(30, written.getInt("delay"));
         assertTrue(this.settings.get(DEBUG));
 
-        this.click("<gold>Reload now");
+        this.click("Reload now");
         assertEquals(1, this.reloads);
     }
 
@@ -200,7 +205,7 @@ public class SettingsEditorTest {
         this.click("Back", this.generalValues(true, 50f, "example"));
 
         this.editor.open(this.admin, this.settings, null);
-        assertTrue(this.labels().contains("<green>Review changes (1)"));
+        assertTrue(this.labels().contains("Review changes (1)"));
 
         this.editor.forget(this.admin.getUniqueId());
         this.editor.open(this.admin, this.settings, null);
@@ -212,7 +217,7 @@ public class SettingsEditorTest {
         this.editor.open(this.admin, this.settings, BULK);
 
         assertEquals(SettingsEditor.PAGE_SIZE, this.page().inputs().size());
-        assertTrue(this.page().title().endsWith("1/2"));
+        assertTrue(plain(this.page().title()).endsWith("1/2"));
         assertNull(this.page().button("◀ Previous"));
 
         Map<String, Object> firstPage = new HashMap<>();
@@ -221,20 +226,20 @@ public class SettingsEditorTest {
         }
         this.click("Next ▶", firstPage);
 
-        assertTrue(this.page().title().endsWith("2/2"));
+        assertTrue(plain(this.page().title()).endsWith("2/2"));
         assertEquals(2, this.page().inputs().size());
         assertNotNull(this.page().button("◀ Previous"));
         this.click("Back", Map.of("s0", false, "s1", false));
-        assertTrue(this.labels().contains("Bulk <aqua>(1)"), "the first page's change is kept");
+        assertTrue(this.labels().contains("Bulk (1)"), "the first page's change is kept");
     }
 
     @Test
     public void resetPutsThePageBackToTheDefaults() {
         this.editor.open(this.admin, this.settings, GENERAL);
         this.click("Back", this.generalValues(true, 80f, "hub"));
-        this.click("General <aqua>(3)");
+        this.click("General (3)");
 
-        this.click("<yellow>Reset to defaults");
+        this.click("Reset to defaults");
 
         assertEquals(false, ((SettingInput.Bool) this.page().inputs().getFirst()).initial());
         this.click("Back", this.generalValues(false, 50f, "example"));
@@ -245,16 +250,16 @@ public class SettingsEditorTest {
     public void aConflictKeepsTheChangesForAnotherReview() throws Exception {
         this.editor.open(this.admin, this.settings, GENERAL);
         this.click("Back", this.generalValues(false, 50f, "hub"));
-        this.click("<green>Review changes (1)");
+        this.click("Review changes (1)");
         Files.writeString(this.file.toPath(), "debug: true\nmain-menu: example\n");
 
-        this.click("<green>Apply");
+        this.click("Apply");
 
-        assertTrue(this.page().body().getFirst().contains("changed on disk"));
-        this.click("<yellow>Read the file and review");
+        assertTrue(plain(this.page().body()).getFirst().contains("changed on disk"));
+        this.click("Read the file and review");
         assertTrue(this.settings.get(DEBUG), "the file was read again");
-        assertTrue(this.page().body().stream().anyMatch(line -> line.contains("→ <green>hub</green>")));
-        this.click("<green>Apply");
+        assertTrue(plain(this.page().body()).stream().anyMatch(line -> line.contains("→ hub")));
+        this.click("Apply");
         assertEquals("hub", YamlConfiguration.loadConfiguration(this.file).getString("main-menu"));
         assertTrue(YamlConfiguration.loadConfiguration(this.file).getBoolean("debug"), "the hand edit is kept");
     }
@@ -269,27 +274,55 @@ public class SettingsEditorTest {
         SettingInput delay = this.page().inputs().get(1);
         assertInstanceOf(SettingInput.Text.class, delay);
         assertEquals("500", ((SettingInput.Text) delay).initial());
-        assertEquals("<white>Delay</white> <gold>[reload]</gold> <gold>⚠ in the file: must be between 0 and 100</gold>", delay.label());
+        assertEquals("Delay [reload] ⚠ in the file: must be between 0 and 100", plain(delay.label()));
     }
 
     @Test
-    public void userTextIsEscaped() {
+    public void typedTextIsShownAsWritten() {
         this.editor.open(this.admin, this.settings, GENERAL);
         this.click("Back", this.generalValues(false, 50f, "<red>hub"));
-        this.click("<green>Review changes (1)");
+        this.click("Review changes (1)");
 
-        assertTrue(this.page().body().stream().anyMatch(line -> line.contains("\\<red>hub")));
+        assertTrue(plain(this.page().body()).stream().anyMatch(line -> line.contains("example → <red>hub")));
     }
 
     @Test
     public void discardForgetsEveryChange() {
         this.editor.open(this.admin, this.settings, GENERAL);
         this.click("Back", this.generalValues(true, 50f, "example"));
-        this.click("<green>Review changes (1)");
+        this.click("Review changes (1)");
 
-        this.click("<red>Discard all");
+        this.click("Discard all");
 
         assertFalse(this.labels().stream().anyMatch(label -> label.contains("Review")));
         assertFalse(this.settings.get(DEBUG));
+    }
+
+    @Test
+    public void translatedTextsAreUsedAndTypedValuesStayEscaped() throws Exception {
+        Files.writeString(this.folder.resolve("settings-texts.yml"), """
+                test:test:
+                  title: "Réglages"
+                  categories:
+                    general: { label: "Général" }
+                  settings:
+                    main-menu: { label: "Menu principal", description: "Ouvert par défaut." }
+                problems:
+                  not-empty: "ne doit pas être vide"
+                  line: "ligne %index% (%value%) : %problem%"
+                """);
+        this.texts.load();
+
+        this.editor.open(this.admin, this.settings, null);
+        assertEquals("Réglages", plain(this.page().title()));
+        assertTrue(this.labels().contains("Général"));
+
+        this.click("Général");
+        SettingInput menu = this.page().inputs().get(2);
+        assertEquals("Menu principal", plain(menu.label()));
+        assertTrue(plain(menu.tooltip()).contains("Ouvert par défaut."));
+
+        this.click("Back", Map.of("s0", false, "s1", 50f, "s2", " "));
+        assertEquals("Menu principal ✘ ne doit pas être vide", plain(this.page().inputs().get(2).label()));
     }
 }

@@ -145,7 +145,7 @@ public final class SettingsSchema {
         for (Setting<?> setting : this.settings) {
             SettingResult<?> result = setting.read(section);
             values.put(setting, result.value());
-            for (String problem : result.problems()) {
+            for (SettingMessage problem : result.problems()) {
                 problems.add(new SettingProblem(setting, problem));
             }
         }

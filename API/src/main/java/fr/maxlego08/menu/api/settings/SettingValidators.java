@@ -46,9 +46,10 @@ public final class SettingValidators {
                 return null;
             }
             if (min != null && max != null) {
-                return "must be between " + formatter.apply(min) + " and " + formatter.apply(max);
+                return SettingMessages.message(SettingMessages.BETWEEN, "min", formatter.apply(min), "max", formatter.apply(max));
             }
-            return tooSmall ? "must be at least " + formatter.apply(min) : "must be at most " + formatter.apply(max);
+            return tooSmall ? SettingMessages.message(SettingMessages.AT_LEAST, "min", formatter.apply(min))
+                    : SettingMessages.message(SettingMessages.AT_MOST, "max", formatter.apply(max));
         };
     }
 
@@ -61,7 +62,7 @@ public final class SettingValidators {
         if (maxLength < 0) {
             throw new IllegalArgumentException("maxLength must not be negative");
         }
-        return value -> value.length() > maxLength ? "must have at most " + maxLength + " characters" : null;
+        return value -> value.length() > maxLength ? SettingMessages.message(SettingMessages.MAX_LENGTH, "max", maxLength) : null;
     }
 
     /**
@@ -69,7 +70,7 @@ public final class SettingValidators {
      */
     @NotNull
     public static SettingValidator<String> notBlank() {
-        return value -> value.isBlank() ? "must not be empty" : null;
+        return value -> value.isBlank() ? SettingMessages.message(SettingMessages.NOT_EMPTY) : null;
     }
 
     /**
@@ -80,7 +81,7 @@ public final class SettingValidators {
     @NotNull
     public static SettingValidator<String> matches(@NotNull String regex, @NotNull String description) {
         Pattern pattern = Pattern.compile(regex);
-        return value -> pattern.matcher(value).matches() ? null : "must be " + description;
+        return value -> pattern.matcher(value).matches() ? null : SettingMessages.message(SettingMessages.PATTERN, "description", description);
     }
 
     /**
@@ -98,9 +99,10 @@ public final class SettingValidators {
                 return null;
             }
             if (max == Integer.MAX_VALUE) {
-                return "must have at least " + min + " entries";
+                return SettingMessages.message(SettingMessages.ENTRIES_AT_LEAST, "min", min);
             }
-            return min == 0 ? "must have at most " + max + " entries" : "must have between " + min + " and " + max + " entries";
+            return min == 0 ? SettingMessages.message(SettingMessages.ENTRIES_AT_MOST, "max", max)
+                    : SettingMessages.message(SettingMessages.ENTRIES_BETWEEN, "min", min, "max", max);
         };
     }
 
@@ -112,9 +114,9 @@ public final class SettingValidators {
     public static <E> SettingValidator<List<E>> each(@NotNull SettingValidator<? super E> validator) {
         return value -> {
             for (int index = 0; index < value.size(); index++) {
-                String problem = validator.check(value.get(index));
+                SettingMessage problem = validator.check(value.get(index));
                 if (problem != null) {
-                    return "entry " + (index + 1) + " (" + value.get(index) + ") " + problem;
+                    return SettingMessages.message(SettingMessages.ENTRY, "index", index + 1, "value", value.get(index), "problem", problem);
                 }
             }
             return null;
@@ -128,7 +130,7 @@ public final class SettingValidators {
     @NotNull
     public static <T> SettingValidator<T> oneOf(@NotNull Collection<? extends T> allowed) {
         Set<T> copy = Set.copyOf(allowed);
-        return value -> copy.contains(value) ? null : "must be one of " + copy;
+        return value -> copy.contains(value) ? null : SettingMessages.message(SettingMessages.ONE_OF, "values", copy);
     }
 
     /**

@@ -57,7 +57,7 @@ public final class DurationSettingType implements SettingType<Duration> {
         if (raw instanceof Number || raw instanceof String) {
             return this.parse(raw.toString());
         }
-        return SettingResult.error("must be a duration such as 500ms, 10s or 5m");
+        return SettingResult.error(SettingMessages.message(SettingMessages.DURATION));
     }
 
     @Override
@@ -77,7 +77,7 @@ public final class DurationSettingType implements SettingType<Duration> {
                 return SettingResult.ok(Duration.of(new BigDecimal(trimmed).longValueExact(), this.unit));
             }
             if (!PARTS.matcher(trimmed).matches()) {
-                return SettingResult.error("must be a duration such as 500ms, 10s or 5m");
+                return SettingResult.error(SettingMessages.message(SettingMessages.DURATION));
             }
             Duration total = Duration.ZERO;
             Matcher matcher = PART.matcher(trimmed);
@@ -87,7 +87,7 @@ public final class DurationSettingType implements SettingType<Duration> {
             }
             return SettingResult.ok(total);
         } catch (ArithmeticException | NumberFormatException exception) {
-            return SettingResult.error("is too long");
+            return SettingResult.error(SettingMessages.message(SettingMessages.TOO_LONG));
         }
     }
 

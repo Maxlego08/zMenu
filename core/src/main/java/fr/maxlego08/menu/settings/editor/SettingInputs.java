@@ -1,12 +1,16 @@
 package fr.maxlego08.menu.settings.editor;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.api.settings.ChoiceSettingType;
 import fr.maxlego08.menu.api.settings.ListSettingType;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.SettingAttribute;
+import fr.maxlego08.menu.api.settings.SettingMessage;
+import fr.maxlego08.menu.api.settings.SettingMessages;
 import fr.maxlego08.menu.api.settings.SettingResult;
 import fr.maxlego08.menu.api.settings.SettingType;
 import fr.maxlego08.menu.api.settings.SettingTypes;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,7 +50,7 @@ public final class SettingInputs {
      */
     @NotNull
     public static <T> SettingInput input(@NotNull String key, @NotNull Setting<T> setting, @NotNull T value, @Nullable String typed) {
-        return input(key, setting, value, typed, setting.label(), null);
+        return input(key, setting, value, typed, MessageUtils.format(setting.label()), null, choice -> MessageUtils.format(defaultChoiceLabel(setting, choice)));
     }
 
     /**
@@ -56,11 +60,12 @@ public final class SettingInputs {
      * @param typed   text the player typed that is not a valid value, shown again instead of the value, or null
      * @param label   the label next to the input
      * @param tooltip the text shown when the label is hovered, or null
+     * @param choiceLabels the label of each choice, for settings with choices
      * @return the input
      */
     @NotNull
     public static <T> SettingInput input(@NotNull String key, @NotNull Setting<T> setting, @NotNull T value, @Nullable String typed,
-                                         @NotNull String label, @Nullable String tooltip) {
+                                         @NotNull Component label, @Nullable Component tooltip, @NotNull Function<Object, Component> choiceLabels) {
         SettingType<T> type = setting.type();
         if (type == SettingTypes.BOOLEAN) {
             return new SettingInput.Bool(key, label, tooltip, (Boolean) value);
@@ -68,7 +73,7 @@ public final class SettingInputs {
         if (type instanceof ChoiceSettingType<T> choices && choices.choices().size() <= CHOICE_LIMIT) {
             List<SettingInput.Option> options = new ArrayList<>();
             for (T choice : choices.choices()) {
-                options.add(new SettingInput.Option(type.format(choice), choiceLabel(setting, choice), choice.equals(value)));
+                options.add(new SettingInput.Option(type.format(choice), choiceLabels.apply(choice), choice.equals(value)));
             }
             return new SettingInput.Choice(key, label, tooltip, options);
         }
@@ -87,7 +92,7 @@ public final class SettingInputs {
         return type == SettingTypes.INTEGER || type == SettingTypes.LONG || type == SettingTypes.DOUBLE;
     }
 
-    private static SettingInput slider(String key, Setting<?> setting, Number value, String label, String tooltip) {
+    private static SettingInput slider(String key, Setting<?> setting, Number value, Component label, Component tooltip) {
         Number min = setting.attribute(SettingAttribute.MIN).orElse(null);
         Number max = setting.attribute(SettingAttribute.MAX).orElse(null);
         Number step = setting.attribute(SettingAttribute.STEP).orElse(null);
@@ -103,13 +108,19 @@ public final class SettingInputs {
         return new SettingInput.Slider(key, label, tooltip, (float) low, (float) high, step.floatValue(), (float) current);
     }
 
+    /**
+     * @param setting a setting with choices
+     * @param choice  one of them
+     * @return the {@link SettingAttribute#CHOICE_LABEL} of the setting, else the name made readable
+     */
+    @NotNull
     @SuppressWarnings("unchecked")
-    private static <T> String choiceLabel(Setting<?> setting, T choice) {
+    public static String defaultChoiceLabel(@NotNull Setting<?> setting, @NotNull Object choice) {
         Function<Object, String> labeler = setting.attribute(SettingAttribute.CHOICE_LABEL).orElse(null);
         if (labeler != null) {
             return labeler.apply(choice);
         }
-        String name = choice instanceof Enum<?> constant ? constant.name() : ((Setting<T>) setting).format(choice);
+        String name = choice instanceof Enum<?> constant ? constant.name() : ((Setting<Object>) setting).format(choice);
         return humanize(name);
     }
 
@@ -120,15 +131,16 @@ public final class SettingInputs {
 
     /**
      * @param setting a setting
-     * @return a hint about what to type, for lists of choices, or null
+     * @return a hint about what to type, for lists, or null
      */
     @Nullable
-    public static String hint(@NotNull Setting<?> setting) {
+    public static SettingMessage hint(@NotNull Setting<?> setting) {
         if (setting.type() instanceof ListSettingType<?> list && list.elementType() instanceof ChoiceSettingType<?> choices) {
-            return "One per line, among: " + choices.choices().stream().map(choice -> format(list.elementType(), choice)).collect(Collectors.joining(", "));
+            String names = choices.choices().stream().map(choice -> format(list.elementType(), choice)).collect(Collectors.joining(", "));
+            return SettingMessages.message(SettingMessages.LIST_HINT_CHOICES, "choices", names);
         }
         if (setting.type() instanceof ListSettingType<?>) {
-            return "One per line.";
+            return SettingMessages.message(SettingMessages.LIST_HINT);
         }
         return null;
     }
@@ -151,21 +163,21 @@ public final class SettingInputs {
         return switch (input) {
             case SettingInput.Bool bool -> {
                 Boolean value = values.bool(bool.key());
-                yield value == null ? SettingResult.error("no value was sent") : setting.parse(value.toString());
+                yield value == null ? SettingResult.error(SettingMessages.message(SettingMessages.NO_VALUE)) : setting.parse(value.toString());
             }
             case SettingInput.Slider slider -> {
                 Float value = values.number(slider.key());
-                yield value == null ? SettingResult.error("no value was sent") : setting.parse(sliderText(setting, value));
+                yield value == null ? SettingResult.error(SettingMessages.message(SettingMessages.NO_VALUE)) : setting.parse(sliderText(setting, value));
             }
             case SettingInput.Choice choice -> {
                 String value = values.text(choice.key());
-                yield value == null ? SettingResult.error("no value was sent") : setting.parse(value);
+                yield value == null ? SettingResult.error(SettingMessages.message(SettingMessages.NO_VALUE)) : setting.parse(value);
             }
             case SettingInput.Text text -> {
                 String value = values.text(text.key());
-                yield value == null ? SettingResult.error("no value was sent") : setting.parse(value);
+                yield value == null ? SettingResult.error(SettingMessages.message(SettingMessages.NO_VALUE)) : setting.parse(value);
             }
-            default -> SettingResult.error("unknown input");
+            default -> SettingResult.error(SettingMessage.of("unknown input"));
         };
     }
 

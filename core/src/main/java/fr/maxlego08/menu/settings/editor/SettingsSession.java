@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.settings.editor;
 
 import fr.maxlego08.menu.api.settings.Setting;
+import fr.maxlego08.menu.api.settings.SettingMessage;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsTransaction;
 import org.jetbrains.annotations.NotNull;
@@ -17,7 +18,7 @@ import java.util.Map;
 final class SettingsSession {
 
     final Settings settings;
-    final Map<Setting<?>, List<String>> errors = new LinkedHashMap<>();
+    final Map<Setting<?>, List<SettingMessage>> errors = new LinkedHashMap<>();
     final Map<Setting<?>, String> typed = new HashMap<>();
     SettingsTransaction transaction;
 

@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.settings.editor;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -7,8 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * One page of the settings editor, independent of Paper. Texts are MiniMessage; values typed by players are escaped
- * by the editor before they get here.
+ * One page of the settings editor, independent of Paper, its texts already rendered for the player.
  *
  * @param title   the title
  * @param body    the lines above the inputs
@@ -17,7 +18,7 @@ import java.util.List;
  * @param exit    the button at the bottom (also run by Escape when the client supports it), or null
  * @param columns how many buttons per row
  */
-public record SettingsPage(@NotNull String title, @NotNull List<String> body, @NotNull List<SettingInput> inputs,
+public record SettingsPage(@NotNull Component title, @NotNull List<Component> body, @NotNull List<SettingInput> inputs,
                            @NotNull List<Button> buttons, @Nullable Button exit, int columns) {
 
     public SettingsPage {
@@ -31,7 +32,7 @@ public record SettingsPage(@NotNull String title, @NotNull List<String> body, @N
      * @param tooltip the tooltip, or null
      * @param action  what a click does
      */
-    public record Button(@NotNull String label, @Nullable String tooltip, @NotNull Action action) {
+    public record Button(@NotNull Component label, @Nullable Component tooltip, @NotNull Action action) {
     }
 
     /**
@@ -48,14 +49,23 @@ public record SettingsPage(@NotNull String title, @NotNull List<String> body, @N
     }
 
     /**
-     * @param label the label of a button
+     * @param label the label of a button, as plain text
      * @return the button of this label, or null
      */
     @Nullable
     public Button button(@NotNull String label) {
-        if (this.exit != null && this.exit.label().equals(label)) {
+        if (this.exit != null && plain(this.exit.label()).equals(label)) {
             return this.exit;
         }
-        return this.buttons.stream().filter(button -> button.label().equals(label)).findFirst().orElse(null);
+        return this.buttons.stream().filter(button -> plain(button.label()).equals(label)).findFirst().orElse(null);
+    }
+
+    /**
+     * @param text a rendered text
+     * @return its plain text
+     */
+    @NotNull
+    public static String plain(@NotNull Component text) {
+        return PlainTextComponentSerializer.plainText().serialize(text);
     }
 }

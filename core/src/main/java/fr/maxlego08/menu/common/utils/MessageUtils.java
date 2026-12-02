@@ -135,6 +135,15 @@ public abstract class MessageUtils extends LocationUtils {
         return TextService.get().flow().format(text, Placeholder.empty(), viewer);
     }
 
+    /**
+     * @param text text written in code or by the server owner (MiniMessage or legacy codes), without value
+     * @return the text formatted, without viewer
+     */
+    @NotNull
+    public static Component format(@NotNull String text) {
+        return TextService.get().flow().format(text);
+    }
+
     private static void send(CommandSender sender, CompiledMessage message, boolean prefix, Placeholders values) {
         for (Template template : prefix ? message.prefixed() : message.templates()) {
             sender.sendMessage(template.render(values.values(), sender));

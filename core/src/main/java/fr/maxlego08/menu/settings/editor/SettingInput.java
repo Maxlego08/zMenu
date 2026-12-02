@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.settings.editor;
 
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -7,7 +8,7 @@ import java.util.List;
 
 /**
  * One input of a settings page, independent of Paper so the editor can be tested without a server.
- * {@link PaperSettingsView} turns it into a dialog input. Labels are MiniMessage.
+ * {@link PaperSettingsView} turns it into a dialog input.
  */
 public interface SettingInput {
 
@@ -21,13 +22,13 @@ public interface SettingInput {
      * @return the label, next to the input
      */
     @NotNull
-    String label();
+    Component label();
 
     /**
      * @return the text shown when the label is hovered, or null
      */
     @Nullable
-    String tooltip();
+    Component tooltip();
 
     /**
      * @param key     the key
@@ -35,7 +36,7 @@ public interface SettingInput {
      * @param tooltip the text shown when the label is hovered, or null
      * @param initial the value shown
      */
-    record Bool(@NotNull String key, @NotNull String label, @Nullable String tooltip, boolean initial) implements SettingInput {
+    record Bool(@NotNull String key, @NotNull Component label, @Nullable Component tooltip, boolean initial) implements SettingInput {
     }
 
     /**
@@ -47,7 +48,7 @@ public interface SettingInput {
      * @param step    the step
      * @param initial the value shown, between min and max
      */
-    record Slider(@NotNull String key, @NotNull String label, @Nullable String tooltip, float min, float max, float step, float initial) implements SettingInput {
+    record Slider(@NotNull String key, @NotNull Component label, @Nullable Component tooltip, float min, float max, float step, float initial) implements SettingInput {
     }
 
     /**
@@ -56,7 +57,7 @@ public interface SettingInput {
      * @param tooltip the text shown when the label is hovered, or null
      * @param choices the choices, one selected
      */
-    record Choice(@NotNull String key, @NotNull String label, @Nullable String tooltip, @NotNull List<Option> choices) implements SettingInput {
+    record Choice(@NotNull String key, @NotNull Component label, @Nullable Component tooltip, @NotNull List<Option> choices) implements SettingInput {
 
         public Choice {
             choices = List.copyOf(choices);
@@ -68,7 +69,7 @@ public interface SettingInput {
      * @param label    the label
      * @param selected whether it is the selected option
      */
-    record Option(@NotNull String id, @NotNull String label, boolean selected) {
+    record Option(@NotNull String id, @NotNull Component label, boolean selected) {
     }
 
     /**
@@ -79,6 +80,6 @@ public interface SettingInput {
      * @param maxLength the largest number of characters
      * @param multiline whether the text has several lines
      */
-    record Text(@NotNull String key, @NotNull String label, @Nullable String tooltip, @NotNull String initial, int maxLength, boolean multiline) implements SettingInput {
+    record Text(@NotNull String key, @NotNull Component label, @Nullable Component tooltip, @NotNull String initial, int maxLength, boolean multiline) implements SettingInput {
     }
 }

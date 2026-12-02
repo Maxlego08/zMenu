@@ -204,3 +204,86 @@ click-cooldown:
 currency-not-enough: '&cYou cannot afford this.'
 currency-error: '&cThe transaction could not be completed, nothing was taken.'
 global-placeholder-not-found: '&cGlobal placeholder not found.'
+settings-editor-other: Other
+settings-editor-file: '<gray>File: <white>%file%'
+settings-editor-pending: <aqua>%count% pending change(s), not applied yet.
+settings-editor-file-problems: '<gold>%count% problem(s) in the file:'
+settings-editor-file-problem: <gold> - %problem%
+settings-editor-file-problems-more: <gold> - and %count% more, see the console
+settings-editor-category-pending: '%label% <aqua>(%count%)'
+settings-editor-review-count: <green>Review changes (%count%)
+settings-editor-review: <green>Review changes
+settings-editor-review-tooltip: See and apply the pending changes
+settings-editor-close: Close
+settings-editor-close-tooltip: Pending changes are kept until you leave the server
+settings-editor-previous: ◀ Previous
+settings-editor-next: Next ▶
+settings-editor-reset: <yellow>Reset to defaults
+settings-editor-reset-tooltip: Puts the settings of this page back to their default value
+settings-editor-back: Back
+settings-editor-back-tooltip: Keeps your changes as pending
+settings-editor-page-title: '%title% <dark_gray>›</dark_gray> %category%'
+settings-editor-page-number: '%title% <gray>%page%/%pages%'
+settings-editor-hover-hint: <dark_gray>Hover the name of a setting for what it does.
+settings-editor-changed: ' <aqua>[changed]</aqua>'
+settings-editor-reload: ' <gold>[reload]</gold>'
+settings-editor-restart: ' <red>[restart]</red>'
+settings-editor-label: <white>%label%</white>%badges%
+settings-editor-label-error: ' <red>✘ %problem%</red>'
+settings-editor-label-file-problem: ' <gold>⚠ in the file: %problem%</gold>'
+settings-editor-locked: <white>%label%</white>%badges% <dark_gray>[locked]</dark_gray> <gray>%value%
+settings-editor-sensitive: '<dark_gray>Sensitive: change it in the file or from the console.'
+settings-editor-tooltip-hint: <gray>%hint%
+settings-editor-tooltip-error: <red>✘ %problem%
+settings-editor-tooltip-file-problem: '<gold>⚠ In the file: %problem%'
+settings-editor-tooltip-reload: <gold>Takes effect after /zm reload.
+settings-editor-tooltip-restart: <red>Takes effect after a restart.
+settings-editor-tooltip-path: <dark_gray>%path%, default %default%
+settings-editor-review-title: '%title% <dark_gray>›</dark_gray> Review'
+settings-editor-no-change: <gray>No pending change.
+settings-editor-change: '<white>%label%</white> <dark_gray>%path%</dark_gray>: <red>%old%</red> → <green>%new%</green>%badges%'
+settings-editor-not-allowed: ' <red>[not allowed]</red>'
+settings-editor-apply: <green>Apply
+settings-editor-apply-tooltip: Writes the changes in the file and applies them
+settings-editor-discard: <red>Discard all
+settings-editor-discard-tooltip: Forgets every pending change
+settings-editor-saved: <green>%count% setting(s) saved to the file.
+settings-editor-after-reload: '<gold>%label%: takes effect after a reload.'
+settings-editor-after-restart: '<red>%label%: takes effect after a restart.'
+settings-editor-reload-now: <gold>Reload now
+settings-editor-back-to-settings: Back to the settings
+settings-editor-back-to-review: Back to the review
+settings-editor-error: <red>%message%
+settings-editor-conflict-kept: '<gray>Your changes are kept: read the file again, then review them against the current values.'
+settings-editor-read-and-review: <yellow>Read the file and review
+settings-command-unknown-settings: '<red>No settings named %name%. <gray>Known: %known%'
+settings-command-unknown-setting: <red>%settings% has no setting %name%.
+settings-command-not-visible: <red>You may not see this setting.
+settings-command-changed: '<green>%path%</green>: <red>%old%</red> → <green>%new%</green>%effect%'
+settings-command-after-reload: ' <gold>(takes effect after /zm reload)'
+settings-command-after-restart: ' <red>(takes effect after a restart)'
+settings-command-no-change: '<gray>Nothing changed: it already has this value.'
+settings-command-error: <red>%message%
+settings-command-problem: '<red>%path%: %problem%'
+settings-command-list-hint: <gray>Separate the entries of a list with \n, or use add and remove.
+settings-command-not-a-list: '<red>%path% is not a list: use set.'
+settings-command-already-has: <red>%path% already has %value%.
+settings-command-does-not-have: <red>%path% has no %value%.
+settings-command-header: <gold>%settings%</gold> <gray>(%file%)
+settings-command-category: <yellow>%category%
+settings-command-value: ' <white>%path%</white> <gray>=</gray> %value%%badges%'
+settings-command-file-problem-mark: ' <gold>⚠'
+settings-command-details: <white>%label%</white> <dark_gray>%path%
+settings-command-details-value: '<gray>Value: <white>%value%</white>, default: <white>%default%</white>, type: %type%%badges%'
+settings-command-sensitive: ' <red>[sensitive]'
+settings-command-file-problem: '<gold>⚠ In the file: %problem%'
+settings-command-reloaded: <green>%file% read again.
+settings-command-reloaded-problems: '<green>%file% read again, <gold>%count% problem(s):'
+settings-command-reload-problem: <gold> - %problem%
+settings-command-exported: <green>%count% texts written to %file%.
+settings-command-export-failed: '<red>Cannot write %file%: %reason%'
+settings-command-player-only: '<red>Only a player can open the settings editor. From the console: /zm settings get|set|add|remove|reset|reload.'
+settings-command-no-dialogs: '<red>The settings editor needs dialogs: Paper 1.21.7+ and enable-mini-message-format: true.'
+settings-command-client-no-dialogs: '<red>%player%''s client cannot show dialogs: edit %file% instead.'
+settings-command-not-allowed: <red>%player% may not see these settings (%permission%).
+settings-command-dialog-config-replaced: <gray>/zm dialog config is replaced by <white>/zm settings</white> and will be removed.

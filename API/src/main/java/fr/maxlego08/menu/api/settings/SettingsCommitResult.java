@@ -14,10 +14,10 @@ import java.util.Map;
  * @param status   what happened
  * @param changes  the changes asked for, applied only when the status is {@link SettingsCommitStatus#APPLIED}
  * @param problems why, by setting, for {@link SettingsCommitStatus#INVALID} and {@link SettingsCommitStatus#DENIED}
- * @param message  a sentence for the actor when the status is not {@code APPLIED} or {@code NO_CHANGES}, else null
+ * @param message  why, for the actor, when the status is not {@code APPLIED} or {@code NO_CHANGES}, else null
  */
 public record SettingsCommitResult(@NotNull SettingsCommitStatus status, @NotNull List<SettingChange<?>> changes,
-                                   @NotNull Map<Setting<?>, List<String>> problems, @Nullable String message) {
+                                   @NotNull Map<Setting<?>, List<SettingMessage>> problems, @Nullable SettingMessage message) {
 
     public SettingsCommitResult {
         changes = List.copyOf(changes);

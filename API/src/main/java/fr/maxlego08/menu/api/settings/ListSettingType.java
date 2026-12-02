@@ -39,15 +39,15 @@ public final class ListSettingType<E> implements SettingType<List<E>> {
     public @NotNull SettingResult<List<E>> read(@NotNull Object raw) {
         List<?> elements = raw instanceof List<?> list ? list : List.of(raw);
         List<E> values = new ArrayList<>(elements.size());
-        List<String> problems = new ArrayList<>();
+        List<SettingMessage> problems = new ArrayList<>();
         for (int index = 0; index < elements.size(); index++) {
             Object element = elements.get(index);
-            SettingResult<E> result = element == null ? SettingResult.error("is empty") : this.elementType.read(element);
+            SettingResult<E> result = element == null ? SettingResult.error(SettingMessages.message(SettingMessages.EMPTY_ENTRY)) : this.elementType.read(element);
             if (result.hasValue()) {
                 values.add(result.value());
             }
-            for (String problem : result.problems()) {
-                problems.add("entry " + (index + 1) + " (" + element + ") " + problem);
+            for (SettingMessage problem : result.problems()) {
+                problems.add(SettingMessages.message(SettingMessages.ENTRY, "index", index + 1, "value", String.valueOf(element), "problem", problem));
             }
         }
         return SettingResult.partial(List.copyOf(values), problems);
@@ -73,7 +73,7 @@ public final class ListSettingType<E> implements SettingType<List<E>> {
             }
             SettingResult<E> result = this.elementType.parse(line.trim());
             if (!result.isSuccess()) {
-                return SettingResult.error("line " + number + " (" + line.trim() + ") " + String.join(", ", result.problems()));
+                return SettingResult.error(SettingMessages.message(SettingMessages.LINE, "index", number, "value", line.trim(), "problem", result.problems().getFirst()));
             }
             values.add(result.value());
         }

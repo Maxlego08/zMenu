@@ -32,9 +32,9 @@ public class SettingTypesTest {
         assertEquals(SettingResult.ok(600), SettingTypes.INTEGER.read(600L));
         assertEquals(SettingResult.ok(10), SettingTypes.INTEGER.read(10.0));
         assertEquals(SettingResult.ok(42), SettingTypes.INTEGER.parse(" 42 "));
-        assertEquals(List.of("must be a whole number"), SettingTypes.INTEGER.read(1.5).problems());
-        assertEquals(List.of("is too large"), SettingTypes.INTEGER.read(3_000_000_000L).problems());
-        assertEquals(List.of("must be a whole number"), SettingTypes.INTEGER.parse("ten").problems());
+        assertEquals(List.of("must be a whole number"), SettingTypes.INTEGER.read(1.5).problemTexts());
+        assertEquals(List.of("is too large"), SettingTypes.INTEGER.read(3_000_000_000L).problemTexts());
+        assertEquals(List.of("must be a whole number"), SettingTypes.INTEGER.parse("ten").problemTexts());
         assertFalse(SettingTypes.INTEGER.read(List.of(1)).hasValue());
     }
 
@@ -43,7 +43,7 @@ public class SettingTypesTest {
         long beyondFloat = (1L << 24) + 1;
         assertEquals(SettingResult.ok(beyondFloat), SettingTypes.LONG.read(beyondFloat));
         assertEquals(SettingResult.ok(Long.MAX_VALUE), SettingTypes.LONG.parse(Long.toString(Long.MAX_VALUE)));
-        assertEquals(List.of("is too large"), SettingTypes.LONG.parse("9223372036854775808").problems());
+        assertEquals(List.of("is too large"), SettingTypes.LONG.parse("9223372036854775808").problemTexts());
     }
 
     @Test
@@ -52,7 +52,7 @@ public class SettingTypesTest {
         assertEquals(SettingResult.ok(0.25), SettingTypes.DOUBLE.parse("0.25"));
         assertEquals("2", SettingTypes.DOUBLE.format(2.0));
         assertEquals("0.1", SettingTypes.DOUBLE.format(0.1));
-        assertEquals(List.of("is too large"), SettingTypes.DOUBLE.parse("1e400").problems());
+        assertEquals(List.of("is too large"), SettingTypes.DOUBLE.parse("1e400").problemTexts());
         assertFalse(SettingTypes.DOUBLE.parse("NaN").hasValue());
     }
 
@@ -71,7 +71,7 @@ public class SettingTypesTest {
         assertEquals(SettingResult.ok(Mode.NONE), type.read(Mode.NONE));
         assertEquals("SET_OP", type.write(Mode.SET_OP));
         assertEquals(List.of(Mode.ATTACHMENT, Mode.SET_OP, Mode.NONE), type.choices());
-        assertEquals(List.of("unknown value 'deop', expected one of: attachment, set_op, none"), type.parse("deop").problems());
+        assertEquals(List.of("unknown value 'deop', expected one of: attachment, set_op, none"), type.parse("deop").problemTexts());
     }
 
     @Test
@@ -81,7 +81,7 @@ public class SettingTypesTest {
 
         assertEquals(List.of(Mode.NONE, Mode.ATTACHMENT), result.value());
         assertEquals(1, result.problems().size());
-        assertTrue(result.problems().getFirst().startsWith("entry 2 (deop) unknown value"));
+        assertTrue(result.problemTexts().getFirst().startsWith("entry 2 (deop) unknown value"));
         assertEquals(SettingResult.ok(List.of(Mode.NONE)), type.read("none"));
         assertEquals(List.of("NONE", "SET_OP"), type.write(List.of(Mode.NONE, Mode.SET_OP)));
     }
@@ -95,7 +95,7 @@ public class SettingTypesTest {
         assertEquals(SettingResult.ok(List.of()), type.parse(""));
 
         SettingResult<List<Integer>> invalid = SettingTypes.list(SettingTypes.INTEGER).parse("1\ntwo");
-        assertEquals(List.of("line 2 (two) must be a whole number"), invalid.problems());
+        assertEquals(List.of("line 2 (two) must be a whole number"), invalid.problemTexts());
     }
 
     @Test

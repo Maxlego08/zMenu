@@ -140,4 +140,28 @@ public class ZMenuSettingsPluginTest {
         assertTrue(YamlConfiguration.loadConfiguration(configFile()).getStringList("all-clicks-type").contains("DROP"));
         assertFalse(YamlConfiguration.loadConfiguration(configFile()).getStringList("all-clicks-type").isEmpty());
     }
+
+    @Test
+    public void theEditorMessagesAreWrittenToMessagesYml() {
+        YamlConfiguration messages = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "messages.yml"));
+
+        assertTrue(messages.contains("settings-editor-review-count"), "messages.yml has the editor texts");
+        assertTrue(messages.contains("settings-command-changed"), "messages.yml has the command texts");
+    }
+
+    @Test
+    public void exportWritesTheTextsOfZMenusSettings() throws Exception {
+        File texts = new File(plugin.getDataFolder(), "settings-texts.yml");
+        texts.delete();
+
+        server.dispatchCommand(server.getConsoleSender(), "zmenu settings texts export zmenu:zmenu");
+
+        assertTrue(texts.exists());
+        String content = Files.readString(texts.toPath());
+        assertTrue(content.contains("zmenu:zmenu:"));
+        assertTrue(content.contains("hot-reload.delay-milliseconds:"), "ids with dots stay one key");
+        assertTrue(content.contains("between: must be between %min% and %max%"));
+        texts.delete();
+        plugin.reloadSettings();
+    }
 }

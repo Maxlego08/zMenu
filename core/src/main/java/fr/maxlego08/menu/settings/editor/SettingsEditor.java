@@ -1,9 +1,13 @@
 package fr.maxlego08.menu.settings.editor;
 
+import fr.maxlego08.menu.common.utils.MessageUtils;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.settings.ApplyMode;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.SettingCategory;
 import fr.maxlego08.menu.api.settings.SettingChange;
+import fr.maxlego08.menu.api.settings.SettingMessage;
+import fr.maxlego08.menu.api.settings.SettingMessages;
 import fr.maxlego08.menu.api.settings.SettingProblem;
 import fr.maxlego08.menu.api.settings.SettingResult;
 import fr.maxlego08.menu.api.settings.Settings;
@@ -11,8 +15,11 @@ import fr.maxlego08.menu.api.settings.SettingsCommitResult;
 import fr.maxlego08.menu.api.settings.SettingsCommitStatus;
 import fr.maxlego08.menu.api.settings.SettingsService;
 import fr.maxlego08.menu.api.settings.SettingsSnapshot;
+import fr.maxlego08.menu.api.settings.SettingsTexts;
 import fr.maxlego08.menu.api.settings.SettingsTransaction;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import fr.maxlego08.menu.common.utils.Message;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,13 +33,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+
 /**
  * The in-game settings editor: a home page with the categories, a page per category (paged), a review of the pending
  * changes and the outcome of applying them. Pending changes are kept per player while they move between pages, until
  * they apply, discard or close the editor, or leave the server.
  * <p>
  * What a player sees and may change follows {@link SettingsService#canView} and {@link SettingsService#canEdit}; the
- * commit checks the permissions again.
+ * commit checks the permissions again. The texts of the editor are the compiled templates of {@code messages.yml}
+ * ({@link Message}), the texts of the settings and their problems come from {@link SettingsService#texts()}. Values
+ * from players and files are values of the templates, shown as written.
  */
 public final class SettingsEditor {
 
@@ -47,7 +57,7 @@ public final class SettingsEditor {
     private final Map<UUID, SettingsSession> sessions = new ConcurrentHashMap<>();
 
     /**
-     * @param service          checks the permissions
+     * @param service          checks the permissions and gives the texts
      * @param view             shows the pages
      * @param playerThread     runs a task on the thread of a player
      * @param reloadPermission the permission of the reload offered after a change that needs one
@@ -104,10 +114,14 @@ public final class SettingsEditor {
     }
 
     private record Section(@Nullable SettingCategory category) {
+    }
 
-        String label() {
-            return this.category == null ? "Other" : this.category.label();
-        }
+    private SettingsTexts texts() {
+        return this.service.texts();
+    }
+
+    private Component problem(SettingMessage message, Player player) {
+        return this.texts().render(message, player);
     }
 
     private List<Section> sections(Player player, Settings settings) {
@@ -116,8 +130,8 @@ public final class SettingsEditor {
             sections.add(new Section(category));
         }
         sections.add(new Section(null));
-        SettingsSnapshot values = this.sessions.containsKey(player.getUniqueId()) && this.sessions.get(player.getUniqueId()).settings == settings
-                ? this.sessions.get(player.getUniqueId()).transaction.pending() : settings.snapshot();
+        SettingsSession current = this.sessions.get(player.getUniqueId());
+        SettingsSnapshot values = current != null && current.settings == settings ? current.transaction.pending() : settings.snapshot();
         sections.removeIf(section -> !this.service.canView(player, settings, section.category())
                 || settings.schema().settings(section.category()).stream().noneMatch(setting -> setting.isVisible(values)));
         return sections;
@@ -128,47 +142,55 @@ public final class SettingsEditor {
         return session.settings.schema().settings(section.category()).stream().filter(setting -> setting.isVisible(pending)).toList();
     }
 
-    private static String escape(String text) {
-        return MiniMessage.miniMessage().escapeTags(text);
+    private static <T> String shown(Setting<T> setting, Object value) {
+        @SuppressWarnings("unchecked") T typed = (T) value;
+        return setting.format(typed).replace("\n", ", ");
     }
 
-    private static <T> String formatted(Setting<T> setting, Object value) {
-        @SuppressWarnings("unchecked") T typed = (T) value;
-        return escape(setting.format(typed).replace("\n", ", "));
+    private String label(SettingsSession session, Setting<?> setting) {
+        return this.texts().label(session.settings, setting);
+    }
+
+    private Component title(SettingsSession session) {
+        return MessageUtils.format(this.texts().title(session.settings));
     }
 
     private void showHome(Player player, SettingsSession session) {
         Settings settings = session.settings;
         List<SettingChange<?>> changes = session.transaction.changes();
-        List<String> body = new ArrayList<>();
-        body.add("<gray>File: <white>" + escape(settings.plugin().getName() + "/" + settings.schema().file()));
+        List<Component> body = new ArrayList<>();
+        body.add(MessageUtils.component(Message.SETTINGS_EDITOR_FILE, new Placeholders().withRaw("file", settings.plugin().getName() + "/" + settings.schema().file()), player));
         if (!changes.isEmpty()) {
-            body.add("<aqua>" + changes.size() + " pending change" + (changes.size() > 1 ? "s" : "") + ", not applied yet.");
+            body.add(MessageUtils.component(Message.SETTINGS_EDITOR_PENDING, new Placeholders().withNumber("count", changes.size()), player));
         }
         List<SettingProblem> problems = settings.problems();
         if (!problems.isEmpty()) {
-            body.add("<gold>" + problems.size() + " problem" + (problems.size() > 1 ? "s" : "") + " in the file:");
-            problems.stream().limit(MAX_FILE_PROBLEMS).forEach(problem -> body.add("<gold> - " + escape(problem.toString())));
+            body.add(MessageUtils.component(Message.SETTINGS_EDITOR_FILE_PROBLEMS, new Placeholders().withNumber("count", problems.size()), player));
+            problems.stream().limit(MAX_FILE_PROBLEMS).forEach(problem -> body.add(MessageUtils.component(Message.SETTINGS_EDITOR_FILE_PROBLEM, new Placeholders().withComponent("problem", problem.setting() == null ? this.problem(problem.message(), player)
+                            : Component.text(problem.setting().path() + ": ").append(this.problem(problem.message(), player))), player)));
             if (problems.size() > MAX_FILE_PROBLEMS) {
-                body.add("<gold> - and " + (problems.size() - MAX_FILE_PROBLEMS) + " more, see the console");
+                body.add(MessageUtils.component(Message.SETTINGS_EDITOR_FILE_PROBLEMS_MORE, new Placeholders().withNumber("count", problems.size() - MAX_FILE_PROBLEMS), player));
             }
         }
 
         List<SettingsPage.Button> buttons = new ArrayList<>();
         for (Section section : this.sections(player, settings)) {
             long pending = changes.stream().filter(change -> change.setting().category() == section.category()).count();
-            String description = section.category() == null ? null : section.category().description();
-            buttons.add(new SettingsPage.Button(section.label() + (pending > 0 ? " <aqua>(" + pending + ")" : ""), description,
+            String label = this.texts().label(settings, section.category());
+            Component buttonLabel = pending > 0 ? MessageUtils.component(Message.SETTINGS_EDITOR_CATEGORY_PENDING, new Placeholders().withFormatted("label", label).withNumber("count", pending), player)
+                    : MessageUtils.format(label);
+            String description = this.texts().description(settings, section.category());
+            buttons.add(new SettingsPage.Button(buttonLabel, description == null ? null : MessageUtils.format(description),
                     (clicker, values) -> this.showSection(clicker, session, section, 0)));
         }
         if (!changes.isEmpty()) {
-            buttons.add(new SettingsPage.Button("<green>Review changes (" + changes.size() + ")", "See and apply the pending changes",
-                    (clicker, values) -> this.showReview(clicker, session)));
+            buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_REVIEW_COUNT, new Placeholders().withNumber("count", changes.size()), player),
+                    MessageUtils.component(Message.SETTINGS_EDITOR_REVIEW_TOOLTIP, new Placeholders(), player), (clicker, values) -> this.showReview(clicker, session)));
         }
-        SettingsPage.Button close = new SettingsPage.Button("Close", changes.isEmpty() ? null : "Pending changes are kept until you leave the server",
-                (clicker, values) -> {
-                });
-        this.view.show(player, new SettingsPage(settings.schema().title(), body, List.of(), buttons, close, 2));
+        SettingsPage.Button close = new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_CLOSE, new Placeholders(), player),
+                changes.isEmpty() ? null : MessageUtils.component(Message.SETTINGS_EDITOR_CLOSE_TOOLTIP, new Placeholders(), player), (clicker, values) -> {
+        });
+        this.view.show(player, new SettingsPage(this.title(session), body, List.of(), buttons, close, 2));
     }
 
     private void showSection(Player player, SettingsSession session, Section section, int requestedPage) {
@@ -177,38 +199,39 @@ public final class SettingsEditor {
         int page = Math.clamp(requestedPage, 0, pages - 1);
         List<Setting<?>> shown = visible.subList(page * PAGE_SIZE, Math.min(visible.size(), (page + 1) * PAGE_SIZE));
 
-        List<String> body = new ArrayList<>();
-        if (section.category() != null && section.category().description() != null) {
-            body.add(section.category().description());
+        List<Component> body = new ArrayList<>();
+        String description = this.texts().description(session.settings, section.category());
+        if (description != null) {
+            body.add(MessageUtils.format(description));
         }
         int helpLine = body.size();
         Map<String, SettingInput> inputs = new LinkedHashMap<>();
         Map<String, Setting<?>> inputSettings = new LinkedHashMap<>();
         for (Setting<?> setting : shown) {
             boolean editable = this.service.canEdit(player, session.settings, setting);
-            body.addAll(this.bodyLines(session, setting, editable));
             if (editable) {
                 String key = "s" + inputs.size();
-                inputs.put(key, input(key, setting, session, this.label(session, setting), this.tooltip(session, setting)));
+                inputs.put(key, this.input(key, setting, session, player));
                 inputSettings.put(key, setting);
+            } else {
+                body.addAll(this.lockedLines(session, setting, player));
             }
         }
-
         if (!inputs.isEmpty()) {
-            body.add(helpLine, "<dark_gray>Hover the name of a setting for what it does.");
+            body.add(helpLine, MessageUtils.component(Message.SETTINGS_EDITOR_HOVER_HINT, new Placeholders(), player));
         }
 
         List<SettingsPage.Button> buttons = new ArrayList<>();
         if (page > 0) {
-            buttons.add(new SettingsPage.Button("◀ Previous", null,
+            buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_PREVIOUS, new Placeholders(), player), null,
                     (clicker, values) -> this.readThen(clicker, session, section, page, inputs, inputSettings, values, () -> this.showSection(clicker, session, section, page - 1))));
         }
         if (page < pages - 1) {
-            buttons.add(new SettingsPage.Button("Next ▶", null,
+            buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_NEXT, new Placeholders(), player), null,
                     (clicker, values) -> this.readThen(clicker, session, section, page, inputs, inputSettings, values, () -> this.showSection(clicker, session, section, page + 1))));
         }
         if (!inputSettings.isEmpty()) {
-            buttons.add(new SettingsPage.Button("<yellow>Reset to defaults", "Puts the settings of this page back to their default value",
+            buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_RESET, new Placeholders(), player), MessageUtils.component(Message.SETTINGS_EDITOR_RESET_TOOLTIP, new Placeholders(), player),
                     (clicker, values) -> {
                         for (Setting<?> setting : inputSettings.values()) {
                             session.transaction.reset(setting);
@@ -217,28 +240,41 @@ public final class SettingsEditor {
                         this.showSection(clicker, session, section, page);
                     }));
         }
-        buttons.add(new SettingsPage.Button("<green>Review changes", "See and apply the pending changes",
+        buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_REVIEW, new Placeholders(), player), MessageUtils.component(Message.SETTINGS_EDITOR_REVIEW_TOOLTIP, new Placeholders(), player),
                 (clicker, values) -> this.readThen(clicker, session, section, page, inputs, inputSettings, values, () -> this.showReview(clicker, session))));
-        SettingsPage.Button back = new SettingsPage.Button("Back", "Keeps your changes as pending",
+        SettingsPage.Button back = new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_BACK, new Placeholders(), player), MessageUtils.component(Message.SETTINGS_EDITOR_BACK_TOOLTIP, new Placeholders(), player),
                 (clicker, values) -> this.readThen(clicker, session, section, page, inputs, inputSettings, values, () -> this.showHome(clicker, session)));
 
-        String title = session.settings.schema().title() + " <dark_gray>›</dark_gray> " + section.label() + (pages > 1 ? " <gray>" + (page + 1) + "/" + pages : "");
+        Component title = MessageUtils.component(Message.SETTINGS_EDITOR_PAGE_TITLE, new Placeholders().withComponent("title", this.title(session)).withFormatted("category", this.texts().label(session.settings, section.category())), player);
+        if (pages > 1) {
+            title = MessageUtils.component(Message.SETTINGS_EDITOR_PAGE_NUMBER, new Placeholders().withComponent("title", title).withNumber("page", page + 1).withNumber("pages", pages), player);
+        }
         this.view.show(player, new SettingsPage(title, body, List.copyOf(inputs.values()), buttons, back, 2));
     }
 
-    private static <T> SettingInput input(String key, Setting<T> setting, SettingsSession session, String label, String tooltip) {
-        return SettingInputs.input(key, setting, session.transaction.pending().get(setting), session.typed.get(setting), label, tooltip);
+    private <T> SettingInput input(String key, Setting<T> setting, SettingsSession session, Player player) {
+        return SettingInputs.input(key, setting, session.transaction.pending().get(setting), session.typed.get(setting),
+                this.inputLabel(session, setting, player), this.tooltip(session, setting, player),
+                choice -> MessageUtils.format(this.texts().choice(session.settings, setting, choice)));
     }
 
-    private static String badges(SettingsSession session, Setting<?> setting) {
-        StringBuilder badges = new StringBuilder();
-        if (session.transaction.changes().stream().anyMatch(change -> change.setting() == setting)) badges.append(" <aqua>[changed]</aqua>");
-        if (setting.applyMode() == ApplyMode.RELOAD) badges.append(" <gold>[reload]</gold>");
-        if (setting.applyMode() == ApplyMode.RESTART) badges.append(" <red>[restart]</red>");
-        return badges.toString();
+    private static Component badges(SettingsSession session, Setting<?> setting, Player player) {
+        Component badges = Component.empty();
+        if (session.transaction.changes().stream().anyMatch(change -> change.setting() == setting)) {
+            badges = badges.append(MessageUtils.component(Message.SETTINGS_EDITOR_CHANGED, new Placeholders(), player));
+        }
+        return badges.append(applyBadge(setting, player));
     }
 
-    private static List<String> fileProblems(SettingsSession session, Setting<?> setting) {
+    private static Component applyBadge(Setting<?> setting, Player player) {
+        return switch (setting.applyMode()) {
+            case LIVE -> Component.empty();
+            case RELOAD -> MessageUtils.component(Message.SETTINGS_EDITOR_RELOAD, new Placeholders(), player);
+            case RESTART -> MessageUtils.component(Message.SETTINGS_EDITOR_RESTART, new Placeholders(), player);
+        };
+    }
+
+    private static List<SettingMessage> fileProblems(SettingsSession session, Setting<?> setting) {
         return session.settings.problems().stream().filter(problem -> problem.setting() == setting).map(SettingProblem::message).toList();
     }
 
@@ -246,44 +282,45 @@ public final class SettingsEditor {
      * The label next to the input: the name, its badges, and its first problem, so what matters stays next to the
      * input (dialogs show every text line above every input).
      */
-    private String label(SettingsSession session, Setting<?> setting) {
-        StringBuilder label = new StringBuilder("<white>").append(setting.label()).append("</white>").append(badges(session, setting));
-        List<String> errors = session.errors.getOrDefault(setting, List.of());
-        List<String> fileProblems = fileProblems(session, setting);
+    private Component inputLabel(SettingsSession session, Setting<?> setting, Player player) {
+        Component label = MessageUtils.component(Message.SETTINGS_EDITOR_LABEL, new Placeholders().withFormatted("label", this.label(session, setting)).withComponent("badges", badges(session, setting, player)), player);
+        List<SettingMessage> errors = session.errors.getOrDefault(setting, List.of());
+        List<SettingMessage> fileProblems = fileProblems(session, setting);
         if (!errors.isEmpty()) {
-            label.append(" <red>✘ ").append(escape(errors.getFirst())).append("</red>");
+            label = label.append(MessageUtils.component(Message.SETTINGS_EDITOR_LABEL_ERROR, new Placeholders().withComponent("problem", this.problem(errors.getFirst(), player)), player));
         } else if (!fileProblems.isEmpty()) {
-            label.append(" <gold>⚠ in the file: ").append(escape(fileProblems.getFirst())).append("</gold>");
+            label = label.append(MessageUtils.component(Message.SETTINGS_EDITOR_LABEL_FILE_PROBLEM, new Placeholders().withComponent("problem", this.problem(fileProblems.getFirst(), player)), player));
         }
-        return label.toString();
+        return label;
     }
 
-    private String tooltip(SettingsSession session, Setting<?> setting) {
-        List<String> lines = new ArrayList<>();
-        lines.add("<white>" + setting.label());
-        if (setting.description() != null) lines.add(setting.description());
-        String hint = SettingInputs.hint(setting);
-        if (hint != null) lines.add("<gray>" + escape(hint));
-        for (String error : session.errors.getOrDefault(setting, List.of())) lines.add("<red>✘ " + escape(error));
-        for (String problem : fileProblems(session, setting)) lines.add("<gold>⚠ In the file: " + escape(problem));
-        if (setting.applyMode() == ApplyMode.RELOAD) lines.add("<gold>Takes effect after /zm reload.");
-        if (setting.applyMode() == ApplyMode.RESTART) lines.add("<red>Takes effect after a restart.");
-        lines.add("<dark_gray>" + escape(setting.path()) + ", default " + formatted(setting, setting.defaultValue()));
-        return String.join("\n", lines);
+    private Component tooltip(SettingsSession session, Setting<?> setting, Player player) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(MessageUtils.format("<white>" + this.texts().label(session.settings, setting)));
+        String description = this.texts().description(session.settings, setting);
+        if (description != null) lines.add(MessageUtils.format(description));
+        SettingMessage hint = SettingInputs.hint(setting);
+        if (hint != null) lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_HINT, new Placeholders().withComponent("hint", this.problem(hint, player)), player));
+        for (SettingMessage error : session.errors.getOrDefault(setting, List.of())) {
+            lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_ERROR, new Placeholders().withComponent("problem", this.problem(error, player)), player));
+        }
+        for (SettingMessage problem : fileProblems(session, setting)) {
+            lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_FILE_PROBLEM, new Placeholders().withComponent("problem", this.problem(problem, player)), player));
+        }
+        if (setting.applyMode() == ApplyMode.RELOAD) lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_RELOAD, new Placeholders(), player));
+        if (setting.applyMode() == ApplyMode.RESTART) lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_RESTART, new Placeholders(), player));
+        lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_PATH, new Placeholders().withRaw("path", setting.path()).withRaw("default", shown(setting, setting.defaultValue())), player));
+        return Component.join(JoinConfiguration.newlines(), lines);
     }
 
     /**
-     * The lines above the inputs, for the settings the player may only read; the others have their name, status and
+     * The lines above the inputs, for a setting the player may only read; the others have their name, status and
      * problem in the label of their input and the details in its hover.
      */
-    private List<String> bodyLines(SettingsSession session, Setting<?> setting, boolean editable) {
-        if (editable) {
-            return List.of();
-        }
-        List<String> lines = new ArrayList<>();
-        lines.add("<white>" + setting.label() + "</white>" + badges(session, setting) + " <dark_gray>[locked]</dark_gray> <gray>"
-                + formatted(setting, session.transaction.pending().get(setting)));
-        if (setting.isSensitive()) lines.add("<dark_gray>Sensitive: change it in the file or from the console.");
+    private List<Component> lockedLines(SettingsSession session, Setting<?> setting, Player player) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_LOCKED, new Placeholders().withFormatted("label", this.label(session, setting)).withComponent("badges", badges(session, setting, player)).withRaw("value", shown(setting, session.transaction.pending().get(setting))), player));
+        if (setting.isSensitive()) lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_SENSITIVE, new Placeholders(), player));
         return lines;
     }
 
@@ -320,43 +357,42 @@ public final class SettingsEditor {
 
     private void showReview(Player player, SettingsSession session) {
         List<SettingChange<?>> changes = session.transaction.changes();
-        List<String> body = new ArrayList<>();
+        List<Component> body = new ArrayList<>();
         if (changes.isEmpty()) {
-            body.add("<gray>No pending change.");
+            body.add(MessageUtils.component(Message.SETTINGS_EDITOR_NO_CHANGE, new Placeholders(), player));
         }
         for (SettingChange<?> change : changes) {
             Setting<?> setting = change.setting();
-            StringBuilder line = new StringBuilder("<white>").append(setting.label()).append("</white> <dark_gray>").append(escape(setting.path()))
-                    .append("</dark_gray>: <red>").append(formatted(setting, change.oldValue())).append("</red> → <green>")
-                    .append(formatted(setting, change.newValue())).append("</green>");
-            if (setting.applyMode() == ApplyMode.RELOAD) line.append(" <gold>[reload]</gold>");
-            if (setting.applyMode() == ApplyMode.RESTART) line.append(" <red>[restart]</red>");
-            if (!this.service.canEdit(player, session.settings, setting)) line.append(" <red>[not allowed]</red>");
-            body.add(line.toString());
-            for (String error : session.errors.getOrDefault(setting, List.of())) {
-                body.add("<red>✘ " + escape(error));
+            Component badges = applyBadge(setting, player);
+            if (!this.service.canEdit(player, session.settings, setting)) {
+                badges = badges.append(MessageUtils.component(Message.SETTINGS_EDITOR_NOT_ALLOWED, new Placeholders(), player));
+            }
+            body.add(MessageUtils.component(Message.SETTINGS_EDITOR_CHANGE, new Placeholders().withFormatted("label", this.label(session, setting)).withRaw("path", setting.path()).withRaw("old", shown(setting, change.oldValue())).withRaw("new", shown(setting, change.newValue())).withComponent("badges", badges), player));
+            for (SettingMessage error : session.errors.getOrDefault(setting, List.of())) {
+                body.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_ERROR, new Placeholders().withComponent("problem", this.problem(error, player)), player));
             }
         }
         List<SettingsPage.Button> buttons = new ArrayList<>();
         if (!changes.isEmpty()) {
-            buttons.add(new SettingsPage.Button("<green>Apply", "Writes the changes in the file and applies them",
+            buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_APPLY, new Placeholders(), player), MessageUtils.component(Message.SETTINGS_EDITOR_APPLY_TOOLTIP, new Placeholders(), player),
                     (clicker, values) -> this.apply(clicker, session)));
-            buttons.add(new SettingsPage.Button("<red>Discard all", "Forgets every pending change",
+            buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_DISCARD, new Placeholders(), player), MessageUtils.component(Message.SETTINGS_EDITOR_DISCARD_TOOLTIP, new Placeholders(), player),
                     (clicker, values) -> {
                         session.restart();
                         this.showHome(clicker, session);
                     }));
         }
-        SettingsPage.Button back = new SettingsPage.Button("Back", null, (clicker, values) -> this.showHome(clicker, session));
-        this.view.show(player, new SettingsPage(session.settings.schema().title() + " <dark_gray>›</dark_gray> Review", body, List.of(), buttons, back, 2));
+        SettingsPage.Button back = new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_BACK, new Placeholders(), player), null, (clicker, values) -> this.showHome(clicker, session));
+        Component title = MessageUtils.component(Message.SETTINGS_EDITOR_REVIEW_TITLE, new Placeholders().withComponent("title", this.title(session)), player);
+        this.view.show(player, new SettingsPage(title, body, List.of(), buttons, back, 2));
     }
 
     private void apply(Player player, SettingsSession session) {
         SettingsTransaction transaction = session.transaction;
         transaction.commit(player).whenComplete((result, error) -> this.playerThread.accept(player, () -> {
             if (error != null) {
-                this.showResult(player, session, new SettingsCommitResult(SettingsCommitStatus.FAILED,
-                        transaction.changes(), Map.of(), "The change failed: " + error.getMessage()));
+                this.showResult(player, session, new SettingsCommitResult(SettingsCommitStatus.FAILED, transaction.changes(), Map.of(),
+                        SettingMessages.message(SettingMessages.COMMIT_FAILED, "reason", String.valueOf(error.getMessage()))));
             } else {
                 this.showResult(player, session, result);
             }
@@ -364,24 +400,26 @@ public final class SettingsEditor {
     }
 
     private void showResult(Player player, SettingsSession session, SettingsCommitResult result) {
-        List<String> body = new ArrayList<>();
+        List<Component> body = new ArrayList<>();
         List<SettingsPage.Button> buttons = new ArrayList<>();
-        SettingsPage.Button back = new SettingsPage.Button("Back", null, (clicker, values) -> this.showHome(clicker, session));
+        SettingsPage.Button back = new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_BACK, new Placeholders(), player), null, (clicker, values) -> this.showHome(clicker, session));
+        Component message = result.message() == null ? Component.empty()
+                : MessageUtils.component(Message.SETTINGS_EDITOR_ERROR, new Placeholders().withComponent("message", this.problem(result.message(), player)), player);
         switch (result.status()) {
             case APPLIED -> {
-                body.add("<green>" + result.changes().size() + " setting" + (result.changes().size() > 1 ? "s" : "") + " saved to the file.");
+                body.add(MessageUtils.component(Message.SETTINGS_EDITOR_SAVED, new Placeholders().withNumber("count", result.changes().size()), player));
                 boolean needsReload = false;
                 for (SettingChange<?> change : result.pendingEffect()) {
                     boolean restart = change.setting().applyMode() == ApplyMode.RESTART;
                     needsReload |= !restart;
-                    body.add((restart ? "<red>" : "<gold>") + change.setting().label() + ": takes effect after " + (restart ? "a restart." : "a reload."));
+                    body.add(MessageUtils.component(restart ? Message.SETTINGS_EDITOR_AFTER_RESTART : Message.SETTINGS_EDITOR_AFTER_RELOAD, new Placeholders().withFormatted("label", this.label(session, change.setting())), player));
                 }
                 session.restart();
                 if (needsReload && player.hasPermission(this.reloadPermission)) {
-                    buttons.add(new SettingsPage.Button("<gold>Reload now", null, (clicker, values) -> this.reload.accept(clicker)));
+                    buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_RELOAD_NOW, new Placeholders(), player), null, (clicker, values) -> this.reload.accept(clicker)));
                 }
-                buttons.add(new SettingsPage.Button("Back to the settings", null, (clicker, values) -> this.showHome(clicker, session)));
-                back = new SettingsPage.Button("Close", null, (clicker, values) -> this.forget(clicker.getUniqueId()));
+                buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_BACK_TO_SETTINGS, new Placeholders(), player), null, (clicker, values) -> this.showHome(clicker, session)));
+                back = new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_CLOSE, new Placeholders(), player), null, (clicker, values) -> this.forget(clicker.getUniqueId()));
             }
             case NO_CHANGES -> {
                 this.showHome(player, session);
@@ -389,24 +427,24 @@ public final class SettingsEditor {
             }
             case INVALID, DENIED -> {
                 session.errors.putAll(result.problems());
-                body.add("<red>" + escape(String.valueOf(result.message())));
-                buttons.add(new SettingsPage.Button("Back to the review", null, (clicker, values) -> this.showReview(clicker, session)));
+                body.add(message);
+                buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_BACK_TO_REVIEW, new Placeholders(), player), null, (clicker, values) -> this.showReview(clicker, session)));
             }
             case CONFLICT -> {
-                body.add("<red>" + escape(String.valueOf(result.message())));
-                body.add("<gray>Your changes are kept: read the file again, then review them against the current values.");
-                buttons.add(new SettingsPage.Button("<yellow>Read the file and review", null, (clicker, values) -> {
+                body.add(message);
+                body.add(MessageUtils.component(Message.SETTINGS_EDITOR_CONFLICT_KEPT, new Placeholders(), player));
+                buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_READ_AND_REVIEW, new Placeholders(), player), null, (clicker, values) -> {
                     session.settings.reload();
                     this.rebase(session);
                     this.showReview(clicker, session);
                 }));
             }
             case CANCELLED, FAILED -> {
-                body.add("<red>" + escape(String.valueOf(result.message())));
-                buttons.add(new SettingsPage.Button("Back to the review", null, (clicker, values) -> this.showReview(clicker, session)));
+                body.add(message);
+                buttons.add(new SettingsPage.Button(MessageUtils.component(Message.SETTINGS_EDITOR_BACK_TO_REVIEW, new Placeholders(), player), null, (clicker, values) -> this.showReview(clicker, session)));
             }
         }
-        this.view.show(player, new SettingsPage(session.settings.schema().title(), body, List.of(), buttons, back, 1));
+        this.view.show(player, new SettingsPage(this.title(session), body, List.of(), buttons, back, 1));
     }
 
     private void rebase(SettingsSession session) {

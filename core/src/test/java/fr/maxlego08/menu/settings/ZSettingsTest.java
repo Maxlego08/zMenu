@@ -143,7 +143,7 @@ public class ZSettingsTest {
         SettingsCommitResult result = this.commit(this.settings.edit().set(SAVE_INTERVAL, 10));
 
         assertEquals(SettingsCommitStatus.INVALID, result.status());
-        assertEquals(List.of("must be between 60 and 3600"), result.problems().get(SAVE_INTERVAL));
+        assertEquals("must be between 60 and 3600", result.problems().get(SAVE_INTERVAL).getFirst().format());
         assertEquals(600, this.settings.get(SAVE_INTERVAL));
         assertEquals(FILE, this.fileText());
     }
@@ -170,7 +170,7 @@ public class ZSettingsTest {
         SettingsCommitResult result = this.commit(this.settings.edit().set(DEBUG, true));
 
         assertEquals(SettingsCommitStatus.CANCELLED, result.status());
-        assertEquals("Maintenance", result.message());
+        assertEquals("Maintenance", result.message().format());
         assertFalse(this.settings.get(DEBUG));
         assertEquals(FILE, this.fileText());
     }
@@ -195,7 +195,7 @@ public class ZSettingsTest {
         SettingsCommitResult result = this.commit(this.settings.edit().set(DEBUG, true));
 
         assertEquals(SettingsCommitStatus.CONFLICT, result.status());
-        assertTrue(result.message().contains("changed on disk"));
+        assertTrue(result.message().format().contains("changed on disk"));
         assertEquals(byHand, this.fileText());
         assertFalse(this.settings.get(DEBUG));
 

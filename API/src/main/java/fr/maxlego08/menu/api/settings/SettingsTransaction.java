@@ -82,7 +82,7 @@ public interface SettingsTransaction {
      * @return the problems of the changed values, by setting; empty when every change is valid
      */
     @NotNull
-    Map<Setting<?>, List<String>> validate();
+    Map<Setting<?>, List<SettingMessage>> validate();
 
     /**
      * Applies the changes: checks them, checks that {@code actor} may make them, fires

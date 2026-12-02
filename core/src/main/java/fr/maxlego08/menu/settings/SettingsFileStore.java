@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.settings;
 
 import fr.maxlego08.menu.api.settings.Setting;
+import fr.maxlego08.menu.api.settings.SettingMessages;
 import fr.maxlego08.menu.api.settings.SettingsSchema;
 import fr.maxlego08.menu.api.settings.SettingsSnapshot;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -90,10 +91,10 @@ public final class SettingsFileStore {
     public synchronized void save(@NotNull SettingsSchema schema, @NotNull SettingsSnapshot snapshot, @NotNull Collection<? extends Setting<?>> settings)
             throws IOException, SettingsConflictException {
         if (this.broken || this.configuration == null) {
-            throw new SettingsConflictException(this.file.getName() + " could not be read: fix it and reload before changing the settings");
+            throw new SettingsConflictException(SettingMessages.message(SettingMessages.COMMIT_FILE_UNREADABLE, "file", this.file.getName()));
         }
         if (!this.fingerprint.equals(this.fingerprintOnDisk())) {
-            throw new SettingsConflictException(this.file.getName() + " changed on disk: reload it before changing the settings");
+            throw new SettingsConflictException(SettingMessages.message(SettingMessages.COMMIT_FILE_CHANGED, "file", this.file.getName()));
         }
         YamlConfiguration copy = new YamlConfiguration();
         try {
