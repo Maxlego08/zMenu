@@ -199,6 +199,12 @@
 * A failed database write no longer loses the player variable changes of that batch: they are written again by the next batches, and dropped with an error only after 30 failures in a row. API: a `VariableStore` writing a batch without a transaction fails with `UnappliedMutationsException` listing the changes it did not write, so additions are not counted twice.
 * An item built from the item cache is a copy: giving it (`item-give`, `/zm give`) could change the amount of the cached item, so later gives handed out fewer items until a reload.
 * `/zm reload` and joining no longer remove the custom item id from players' items whose id is not loaded, such as after an error in `items/*.yml`; they work again once the file is fixed.
+* A shift-click or a double-click in the player inventory no longer moves items into a menu with a draggable button: they could land in an empty slot and be lost when it closed.
+* A command whose name or alias is the alias of another command is refused with an error naming that command, instead of silently removing it.
+* A title animation started for a window the player already left is no longer started, and starting one stops the one it replaces: such an animation kept resending an old window, without end with `cycles: 0`.
+* A menu's `local-placeholders` no longer leak into the global placeholders of the menus loaded after it. API: `MenuPlugin#getGlobalPlaceholders()` is unmodifiable.
+* The click cooldown, the default player values and the global placeholders are safe to read on Folia and from asynchronous placeholder requests during `/zm reload`.
+* Small leaks: the inventory resync of `packet_event` menus is no longer lost for a player who disconnects right after a click, the canvas warnings remember at most 1000 values, and a menu failing to open after its player left no longer creates a new session for them.
 * A failed database read no longer gives the first world join items again, nor plays again the animations played once: they are skipped until the next join. API: `StorageManager#getVisitedWorlds` and `#loadPlayedAnimations` throw `StorageReadException` instead of returning an empty result.
 
 ## Internal Changes

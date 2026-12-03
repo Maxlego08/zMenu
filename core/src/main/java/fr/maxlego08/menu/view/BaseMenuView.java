@@ -423,7 +423,10 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
 
     @Override
     public void setPlayerTitleAnimation(PlayerTitleAnimation playerTitleAnimation){
+        PlayerTitleAnimation previous = this.playerTitleAnimation;
         this.playerTitleAnimation = playerTitleAnimation;
+        if (previous != null && previous != playerTitleAnimation) previous.stop();
+        if (playerTitleAnimation != null && this.isClosed()) playerTitleAnimation.stop();
     }
 
     @Override

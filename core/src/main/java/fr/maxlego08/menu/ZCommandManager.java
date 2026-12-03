@@ -78,8 +78,14 @@ public class ZCommandManager implements CommandManager {
         labels.addFirst(built.getName());
         for (String label : labels) {
             BaseCommand<?> existing = manager.getCommand(this.plugin, label);
-            if (existing != null && !this.commands.containsValue(existing)) {
+            if (existing == null) continue;
+            Optional<RegisteredCommand> owner = this.owner(existing);
+            if (owner.isEmpty()) {
                 Logger.info("Unable to add the command /" + command.name() + ": /" + label + " is already a command of zMenu", LogType.ERROR);
+                return false;
+            }
+            if (!owner.get().name().equals(command.name())) {
+                Logger.info("Unable to add the command /" + command.name() + ": /" + label + " is already taken by the command /" + owner.get().name(), LogType.ERROR);
                 return false;
             }
         }
@@ -92,6 +98,13 @@ public class ZCommandManager implements CommandManager {
             Logger.info("Command /" + command.name() + " successfully register.", LogType.SUCCESS);
         }
         return true;
+    }
+
+    private Optional<RegisteredCommand> owner(BaseCommand<?> built) {
+        for (Map.Entry<RegisteredCommand, BaseCommand<ZMenuPlugin>> entry : this.commands.entrySet()) {
+            if (entry.getValue() == built) return Optional.of(entry.getKey());
+        }
+        return Optional.empty();
     }
 
     private ICommandManager<ZMenuPlugin> dispatchManager() {

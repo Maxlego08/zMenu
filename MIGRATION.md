@@ -73,6 +73,9 @@ The deprecations added for the new text engine are listed in [Text and placehold
 | `loadItemStack(YamlConfiguration, String, File)` | `getItemStackService().load(configuration, path, file)` |
 | `getDataManager()` | `getVariableService()`, see [Player data](#player-data) |
 
+`getGlobalPlaceholders()` returns an unmodifiable map, replaced as a whole on reload: copy it
+(`new HashMap<>(plugin.getGlobalPlaceholders())`) before adding values.
+
 ### Registering through the registries
 
 The register methods of the managers are removed. Register in the matching registry from your `onEnable`:

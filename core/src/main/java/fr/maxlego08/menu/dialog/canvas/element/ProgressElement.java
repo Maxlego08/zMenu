@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
+import com.google.common.cache.CacheBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
@@ -13,9 +14,9 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
@@ -47,7 +48,7 @@ import java.util.function.Function;
 public record ProgressElement(@NotNull String name, @NotNull PackValue texture, @Nullable PackValue background, @NotNull String value, @NotNull String max,
                              int steps, @NotNull PositionValue x, @NotNull PositionValue y) implements CanvasElement, CanvasLayoutable {
 
-    private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+    private static final Set<String> REPORTED = Collections.newSetFromMap(CacheBuilder.newBuilder().maximumSize(1000).<String, Boolean>build().asMap());
 
     @Override
     public int preferredWidth(@NotNull Function<String, Optional<ResolvedGlyph>> glyphs) {

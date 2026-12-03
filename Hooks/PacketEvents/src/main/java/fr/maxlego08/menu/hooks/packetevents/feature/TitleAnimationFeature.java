@@ -47,6 +47,11 @@ public class TitleAnimationFeature {
         if (session.getAnimationContainerId() == containerId) return;
 
         this.runInventoryTask(player, () -> {
+            WrapperPlayServerOpenWindow latest = session.getLastOpenWindow();
+            if (latest != null && latest.getContainerId() != containerId) {
+                this.release(player, session, containerId);
+                return;
+            }
             Inventory topInventory = player.getOpenInventory().getTopInventory();
             boolean started = false;
             if (topInventory != null && topInventory.getHolder() instanceof MenuView baseInventory && baseInventory.getTitleAnimation() != null) {

@@ -28,12 +28,13 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public class MenuViewListener extends ListenerAdapter {
 
     private final ZMenuPlugin plugin;
-    private final Map<UUID, Long> cooldownClick = new HashMap<>();
+    private final Map<UUID, Long> cooldownClick = new ConcurrentHashMap<>();
     private static final int OUTSIDE_RAW_SLOT = -999;
     private final Cache<String, Long> clickErrorLastLog = CacheBuilder.newBuilder().maximumSize(500).build();
 
@@ -78,11 +79,20 @@ public class MenuViewListener extends ListenerAdapter {
             boolean inPlayerInventory = event.getClickedInventory().getType().equals(InventoryType.PLAYER);
 
             boolean disableClick = inPlayerInventory ? inventory.isDisablePlayerInventoryClick() : inventory.isDisableClick();
-            if (disableClick) event.setCancelled(true);
+            if (disableClick || (inPlayerInventory && movesIntoMenu(event.getAction()))) event.setCancelled(true);
 
             inventory.onInventoryClick(event, this.plugin, player);
             this.handleClick(inPlayerInventory, player, inventory, event);
         }
+    }
+
+    /**
+     * A click in the player's inventory that would move items between it and the menu without a
+     * button seeing them: a shift-click puts the item in the first free menu slot, a double-click
+     * gathers matching items from the menu too. Draggable buttons only take items placed on them.
+     */
+    private static boolean movesIntoMenu(InventoryAction action) {
+        return action == InventoryAction.MOVE_TO_OTHER_INVENTORY || action == InventoryAction.COLLECT_TO_CURSOR;
     }
 
     private void handleClick(boolean inPlayerInventory, Player player, BaseMenuView inventory, InventoryClickEvent event) {

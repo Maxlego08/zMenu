@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
+import com.google.common.cache.CacheBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
@@ -7,10 +8,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -40,7 +41,7 @@ public record PackValue(@NotNull String raw, @NotNull List<String> values, @NotN
                         @Nullable String writtenDefault, @NotNull UnaryOperator<String> normalize) {
 
     private static final Pattern PLACEHOLDER = Pattern.compile("%[^%\\s]+%");
-    private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+    private static final Set<String> REPORTED = Collections.newSetFromMap(CacheBuilder.newBuilder().maximumSize(1000).<String, Boolean>build().asMap());
 
     public PackValue {
         values = List.copyOf(values);

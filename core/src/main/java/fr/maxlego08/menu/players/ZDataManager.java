@@ -34,7 +34,7 @@ import java.util.function.Function;
 public class ZDataManager implements DataManager {
 
     private final ZMenuPlugin plugin;
-    private final Map<String, String> defaultValues = new HashMap<>();
+    private volatile Map<String, String> defaultValues = Map.of();
 
     public ZDataManager(ZMenuPlugin plugin) {
         super();
@@ -128,8 +128,9 @@ public class ZDataManager implements DataManager {
         Section configurationSection = configuration.getSection("values");
         if (configurationSection == null) return;
 
-        this.defaultValues.clear();
-        configurationSection.getRoutesAsStrings(false).forEach(key -> this.defaultValues.put(key, configuration.getString("values." + key)));
+        Map<String, String> values = new HashMap<>();
+        configurationSection.getRoutesAsStrings(false).forEach(key -> values.put(key, configuration.getString("values." + key)));
+        this.defaultValues = Collections.unmodifiableMap(values);
     }
 
     /**
@@ -206,7 +207,8 @@ public class ZDataManager implements DataManager {
     }
 
     private String getDefaultKey(String key) {
-        return this.defaultValues.containsKey(key) ? this.defaultValues.get(key) : "Key '" + key + "' doesn't exist for this player";
+        Map<String, String> values = this.defaultValues;
+        return values.containsKey(key) ? values.get(key) : "Key '" + key + "' doesn't exist for this player";
     }
 
     @Override

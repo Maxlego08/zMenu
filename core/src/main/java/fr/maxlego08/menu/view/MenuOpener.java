@@ -147,8 +147,8 @@ public final class MenuOpener {
     private void openFailed(Player player, ContainerMenuView view, SessionBefore before) {
         view.close(CloseReason.OPEN_FAILED);
 
-        ZMenuSession session = ((ZInventoryManager) this.plugin.getInventoryManager()).session(player);
-        if (session.currentView().orElse(null) == view) {
+        if (this.plugin.getInventoryManager().findSession(player.getUniqueId()).orElse(null) instanceof ZMenuSession session
+                && session.currentView().orElse(null) == view) {
             if (before.menu() != null) session.opened(before.menu(), before.view(), before.page(), before.maxPage(), before.history());
             else session.clear();
         }

@@ -394,7 +394,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
         YamlConfiguration configuration = yamlFileEntry.get().getYamlConfiguration();
 
-        Map<String, Object> placeholders = this.plugin.getGlobalPlaceholders();
+        Map<String, Object> placeholders = new HashMap<>(this.plugin.getGlobalPlaceholders());
 
         this.loadLocalPlaceholders(configuration, placeholders);
 

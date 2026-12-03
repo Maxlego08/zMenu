@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
+import com.google.common.cache.CacheBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
@@ -7,10 +8,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A coordinate of a canvas element: a number, or a placeholder resolved when the canvas is drawn.
@@ -31,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public record PositionValue(@NotNull String raw, @Nullable Integer fixed, @NotNull List<Integer> values) {
 
     private static final int MAX_VALUES = 256;
-    private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+    private static final Set<String> REPORTED = Collections.newSetFromMap(CacheBuilder.newBuilder().maximumSize(1000).<String, Boolean>build().asMap());
 
     public PositionValue {
         values = List.copyOf(values);

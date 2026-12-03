@@ -150,7 +150,8 @@ public interface MenuPlugin extends Plugin {
      * These placeholders are used for dynamic content replacement
      * throughout the plugin.
      *
-     * @return A map containing global placeholders and their values.
+     * @return A map containing global placeholders and their values, unmodifiable: copy it to add
+     * values of your own.
      */
     Map<String, Object> getGlobalPlaceholders();
 

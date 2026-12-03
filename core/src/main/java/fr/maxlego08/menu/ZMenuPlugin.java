@@ -169,7 +169,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private final ItemStackService itemStackService = new ZItemStackService(this);
     private final SoundService soundService = new ZSoundService();
     private final ItemComponentService componentsManager;
-    private final Map<String, Object> globalPlaceholders = new HashMap<>();
+    private volatile Map<String, Object> globalPlaceholders = Map.of();
     private final ToastHelper toastHelper;
     private final AttributApplier attributApplier;
     private final File configFile;
@@ -915,7 +915,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
     public void loadGlobalPlaceholders() {
 
-        this.globalPlaceholders.clear();
+        this.globalPlaceholders = Map.of();
         File file = new File(this.getDataFolder(), "global-placeholders.yml");
         YamlDocument configuration;
         try {
@@ -924,9 +924,11 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
             this.getLogger().log(Level.SEVERE, "Unable to load global-placeholders.yml", exception);
             return;
         }
+        Map<String, Object> placeholders = new HashMap<>();
         configuration.getRoutesAsStrings(false).stream()
                 .filter(key -> !key.equals(VersionedYamlFile.VERSION_ROUTE))
-                .forEach(key -> this.globalPlaceholders.put(key, configuration.get(key)));
+                .forEach(key -> placeholders.put(key, configuration.get(key)));
+        this.globalPlaceholders = Collections.unmodifiableMap(placeholders);
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWi
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Packet state of one online player, shared by every packet feature.
@@ -30,6 +31,8 @@ public class PacketSession {
     private volatile Map<Integer, WrapperPlayServerSetPlayerInventory> pendingSlots;
 
     private volatile boolean clickLimited;
+
+    private final AtomicBoolean resyncQueued = new AtomicBoolean();
     private volatile long lastClickTime;
 
     public WrapperPlayServerOpenWindow getLastOpenWindow() {
@@ -170,5 +173,16 @@ public class PacketSession {
     public void clearClickLimiter() {
         this.clickLimited = false;
         this.lastClickTime = 0L;
+    }
+
+    /**
+     * @return whether this call queued the resync of the inventory, false when one is queued already
+     */
+    public boolean queueResync() {
+        return this.resyncQueued.compareAndSet(false, true);
+    }
+
+    public void resyncDone() {
+        this.resyncQueued.set(false);
     }
 }

@@ -17,9 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Hides the player inventory with packets for menus using {@link PacketClearInventoryMode}.
@@ -36,7 +34,6 @@ public class HiddenInventoryFeature {
 
     private final MenuPlugin plugin;
     private final PacketSessionStore sessions;
-    private final Set<UUID> resyncs = ConcurrentHashMap.newKeySet();
 
     public HiddenInventoryFeature(MenuPlugin plugin, PacketSessionStore sessions) {
         this.plugin = plugin;
@@ -110,10 +107,9 @@ public class HiddenInventoryFeature {
      */
     public void onClickWindow(@NotNull Player player, @NotNull PacketSession session) {
         if (session.getHiddenSlots().isEmpty()) return;
-        UUID uniqueId = player.getUniqueId();
-        if (!this.resyncs.add(uniqueId)) return;
+        if (!session.queueResync()) return;
         this.plugin.getScheduler().runAtEntityLater(player, () -> {
-            this.resyncs.remove(uniqueId);
+            session.resyncDone();
             if (player.isOnline()) player.updateInventory();
         }, 1);
     }

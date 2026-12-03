@@ -407,4 +407,32 @@ public class YamlCommandTest {
         assertTrue(manager.getBuiltCommand(command).isEmpty());
         assertInstanceOf(fr.maxlego08.menu.command.commands.CommandMenu.class, plugin.getCommandDispatchManager().getCommand(plugin, "zm"));
     }
+
+    @Test
+    public void aCommandNamedLikeTheAliasOfAnotherIsRefused() {
+        ZCommandManager manager = (ZCommandManager) plugin.getCommandManager();
+        RegisteredCommand shop = manager.register(plugin, definition("""
+                commands:
+                  cmd:
+                    name: aliasshop
+                    aliases: [aliasstore]
+                    executes:
+                      actions: []
+                """));
+        RegisteredCommand store = manager.register(plugin, definition("""
+                commands:
+                  cmd:
+                    name: aliasstore
+                    executes:
+                      actions: []
+                """));
+        try {
+            assertTrue(manager.getBuiltCommand(store).isEmpty());
+            BaseCommand<ZMenuPlugin> built = manager.getBuiltCommand(shop).orElseThrow();
+            assertTrue(plugin.getCommandDispatchManager().isRegistered(built));
+        } finally {
+            manager.unregister(shop);
+            manager.unregister(store);
+        }
+    }
 }
