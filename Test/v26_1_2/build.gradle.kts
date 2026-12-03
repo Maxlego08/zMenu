@@ -10,6 +10,7 @@ dependencies {
     testImplementation(libs.paperApi2612)
     testImplementation(libs.mockbukkit2612)
     testImplementation(libs.floodgate) // ZBedrockManager is built in the tests, without Geyser
+    testImplementation(libs.placeholderapi) // DistantPlaceholder is built in the tests, without PlaceholderAPI enabled
     paperweightDevelopmentBundle(libs.paperDevBundle2612)
 }
 
