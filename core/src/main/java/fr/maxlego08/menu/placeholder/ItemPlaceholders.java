@@ -2,8 +2,11 @@ package fr.maxlego08.menu.placeholder;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.item.dupe.DupeManager;
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.PlaceholderValue;
+import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 import fr.maxlego08.menu.common.utils.ZUtils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -11,33 +14,55 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.*;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 
+/**
+ * {@code item_<source>:<slot>_<property>}: a property of an item of the player's open inventory, own inventory or
+ * armor. {@code name} and {@code lore} are the item's components, shown as they are on the item.
+ */
 public class ItemPlaceholders extends ZUtils {
 
-    public void register(MenuPlugin plugin) {
-        LocalPlaceholder placeholder = LocalPlaceholder.getInstance();
-        placeholder.register("item_", (offlinePlayer, value) -> {
-            if (!offlinePlayer.isOnline()) {
-                return "";
-            }
+    /**
+     * @param plugin zMenu
+     * @return the placeholder, to register in {@link fr.maxlego08.menu.api.registry.Registries#PLACEHOLDER}
+     */
+    public ZMenuPlaceholder create(MenuPlugin plugin) {
+        return ZMenuPlaceholder.prefix("item_").withoutPlayer("").resolve(context -> {
+            Player player = context.onlinePlayer();
+            if (player == null) return PlaceholderValue.text("");
 
-            Player player = offlinePlayer.getPlayer();
-            if (player == null) return "";
-
-            String[] parts = value.split("_", 2);
-            if (parts.length < 2) return "invalid placeholder";
+            String[] parts = context.argument().split("_", 2);
+            if (parts.length < 2) return PlaceholderValue.text("invalid placeholder");
 
             try {
                 ItemStack item = getItem(player, parts[0]);
-                if (item == null) return "";
+                if (item == null) return PlaceholderValue.text("");
 
-                return this.getProperty(plugin.getDupeManager(), item, parts[1]);
+                Component component = component(item, parts[1]);
+                if (component != null) return PlaceholderValue.component(component);
+                return PlaceholderValue.text(this.getProperty(plugin.getDupeManager(), item, parts[1]));
             } catch (Exception e) {
-                return "exception";
+                return PlaceholderValue.text("exception");
             }
         });
+    }
+
+    /**
+     * @return the name or lore of the item as a component, {@link Component#empty()} when it has none, or null for
+     * the other properties
+     */
+    private static @Nullable Component component(ItemStack item, String property) {
+        if (!property.equals("name") && !property.equals("lore")) return null;
+        ItemMeta meta = item.getItemMeta();
+        if (property.equals("name")) {
+            Component name = meta != null && meta.hasDisplayName() ? meta.displayName() : null;
+            return name == null ? Component.empty() : name;
+        }
+        List<Component> lore = meta != null && meta.hasLore() ? meta.lore() : null;
+        return lore == null ? Component.empty() : Component.join(JoinConfiguration.newlines(), lore);
     }
 
     public static ItemStack getItem(Player player, String input){

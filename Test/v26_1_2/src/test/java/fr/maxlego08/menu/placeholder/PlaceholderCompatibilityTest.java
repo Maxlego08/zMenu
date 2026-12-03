@@ -7,16 +7,21 @@ import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.PlaceholderService;
+import fr.maxlego08.menu.api.text.placeholder.PlaceholderValue;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableScope;
 import fr.maxlego08.menu.common.utils.builder.TimerBuilder;
 import fr.maxlego08.menu.runtime.MenuRuntimeTestBase;
 import fr.maxlego08.menu.variables.ZVariableService;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -28,14 +33,16 @@ import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -317,6 +324,24 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
     }
 
     @Test
+    public void anArgumentIsPlainAndAnItemNameAComponent() {
+        PlayerMock player = emptyPlayer();
+        ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
+        ItemMeta meta = sword.getItemMeta();
+        meta.displayName(Component.text("Sword", NamedTextColor.AQUA));
+        sword.setItemMeta(meta);
+        player.getInventory().setItem(0, sword);
+        plugin.getCommandManager().setPlayerArgument(player, "reason", "<red>typed");
+        PlaceholderService service = plugin.getInventoryManager().getPlaceholderService();
+
+        assertAll(
+                () -> assertInstanceOf(PlaceholderValue.Plain.class, service.resolve("argument_reason", player)),
+                () -> assertEquals("<red>typed", expansion(player, "argument_reason")),
+                () -> assertInstanceOf(PlaceholderValue.ComponentValue.class, service.resolve("item_player:0_name", player)),
+                () -> assertEquals("§bSword", expansion(player, "item_player:0_name")));
+    }
+
+    @Test
     public void canvasStates() {
         CanvasManager canvasManager = plugin.getCanvasManager();
         assertNotNull(canvasManager, "dialogs and canvases are supported on this server");
@@ -334,12 +359,26 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
     public void withoutAPlayer() throws IOException {
         globalServerName();
         List<Executable> checks = new ArrayList<>();
-        for (String key : List.of("player_page", "player_next_page", "player_previous_page", "player_max_page",
-                "player_previous_inventories", "pagination_page_shop", "pagination_page_one_indexed_shop", "pagination_next_page_shop",
-                "pagination_previous_page_shop", "pagination_max_page_shop", "statistic_hours_played", "statistic_time_played",
-                "player_empty_slots", "player_item_count_diamond", "item_player:0_material", "argument_target", "canvas_shop:tab")) {
-            checks.add(() -> assertThrows(NullPointerException.class, () -> expansion(null, key), key + " throws without a player"));
-        }
+        Map<String, String> withoutPlayer = new LinkedHashMap<>();
+        withoutPlayer.put("player_page", "0");
+        withoutPlayer.put("player_next_page", "1");
+        withoutPlayer.put("player_previous_page", "0");
+        withoutPlayer.put("player_max_page", "0");
+        withoutPlayer.put("player_previous_inventories", "0");
+        withoutPlayer.put("pagination_page_shop", "0");
+        withoutPlayer.put("pagination_page_one_indexed_shop", "1");
+        withoutPlayer.put("pagination_next_page_shop", "2");
+        withoutPlayer.put("pagination_previous_page_shop", "0");
+        withoutPlayer.put("pagination_max_page_shop", "1");
+        withoutPlayer.put("pagination_max_page_shop:4", "5");
+        withoutPlayer.put("statistic_hours_played", "0");
+        withoutPlayer.put("player_empty_slots", "0");
+        withoutPlayer.put("player_item_count_diamond", "0");
+        withoutPlayer.put("item_player:0_material", "");
+        withoutPlayer.put("canvas_shop:tab", "");
+        withoutPlayer.forEach((key, value) -> checks.add(() -> assertEquals(value, expansion(null, key), key + " without a player")));
+        checks.add(() -> assertEquals(TimerBuilder.getStringTime(0), expansion(null, "statistic_time_played")));
+        checks.add(() -> assertNull(expansion(null, "argument_target"), "an argument has no value without a player"));
         checks.add(() -> assertEquals("&ctest", expansion(null, "test")));
         checks.add(() -> assertEquals("3.0", expansion(null, "math_1+2")));
         checks.add(() -> assertEquals("Lobby", expansion(null, "global_placeholders_server_name")));

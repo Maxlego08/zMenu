@@ -31,6 +31,7 @@ import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.api.registry.AutoRegistration;
 import fr.maxlego08.menu.api.registry.RegistrationContext;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
@@ -38,6 +39,7 @@ import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.font.FontImage;
 import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 import fr.maxlego08.menu.api.text.toast.ToastHelper;
 import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.api.version.ClientVersionProvider;
@@ -400,16 +402,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.updateHotReload();
         ZMenuSettingsEffects.install(this, this.zMenuSettings);
 
-        LocalPlaceholder localPlaceholder = LocalPlaceholder.getInstance();
-        localPlaceholder.register("argument_", (offlinePlayer, value) -> {
-            Optional<String> optional = this.commandManager.getPlayerArgument(offlinePlayer.getUniqueId(), value);
-            return optional.orElse(null);
-        });
-
-        new MenuPlaceholders().register(this);
-        new ItemPlaceholders().register(this);
-
-        ((ZDataManager) this.dataManager).registerPlaceholder(localPlaceholder);
+        this.registerPlaceholders();
 
         new Metrics(this, 14951);
 
@@ -808,6 +801,23 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     @Override
     public void registerPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer) {
         LocalPlaceholder.getInstance().register(startWith, biConsumer);
+    }
+
+    /**
+     * Registers zMenu's own {@code %zmenu_…%} placeholders in {@link Registries#PLACEHOLDER}; the canvas ones are
+     * registered by the canvas manager.
+     */
+    private void registerPlaceholders() {
+        List<ZMenuPlaceholder> placeholders = new ArrayList<>(new MenuPlaceholders().create(this));
+        placeholders.add(new ItemPlaceholders().create(this));
+        placeholders.addAll(((ZDataManager) this.dataManager).placeholders());
+        placeholders.add(ZMenuPlaceholder.prefix("argument_")
+                .plain(context -> context.player() == null ? null : this.commandManager.getPlayerArgument(context.player().getUniqueId(), context.argument()).orElse(null)));
+
+        WritableRegistry<ZMenuPlaceholder> registry = this.inventoryManager.getRegistries().writable(Registries.PLACEHOLDER);
+        for (ZMenuPlaceholder placeholder : placeholders) {
+            registry.register(this, placeholder);
+        }
     }
 
     @Override

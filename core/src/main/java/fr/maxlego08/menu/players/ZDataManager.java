@@ -4,7 +4,7 @@ import dev.dejvokep.boostedyaml.YamlDocument;
 import dev.dejvokep.boostedyaml.block.implementation.Section;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
 import fr.maxlego08.menu.api.variable.Variable;
@@ -168,37 +168,42 @@ public class ZDataManager implements DataManager {
     }
 
     /**
-     * Registers {@code <scope>_key_exist_}, {@code <scope>_value_}, {@code <scope>_expire_format_},
+     * Creates {@code <scope>_key_exist_}, {@code <scope>_value_}, {@code <scope>_expire_format_},
      * {@code <scope>_expire_} and {@code <scope>_is_expired_} for the player, server and global
      * scopes, such as {@code %zmenu_global_value_event_started%}.
      */
-    public void registerPlaceholder(LocalPlaceholder localPlaceholder) {
+    public List<ZMenuPlaceholder> placeholders() {
+        List<ZMenuPlaceholder> placeholders = new ArrayList<>();
         for (VariableScope scope : VariableScope.values()) {
             String prefix = scope.id() + "_";
 
-            localPlaceholder.register(prefix + "key_exist_", (offlinePlayer, key) -> {
-                if (scope == VariableScope.PLAYER && offlinePlayer == null) return "false";
-                return String.valueOf(this.placeholderVariable(scope, offlinePlayer, key).isPresent());
-            });
-
-            localPlaceholder.register(prefix + "value_", (offlinePlayer, key) -> this.handlePlaceholder(scope, offlinePlayer, key, Variable::text));
-
-            localPlaceholder.register(prefix + "expire_format_", (offlinePlayer, key) -> this.handlePlaceholder(scope, offlinePlayer, key, variable -> {
-                if (variable.expiresAt() <= 0) {
-                    return MessageUtils.text(Message.PLACEHOLDER_NEVER);
-                }
-
-                long seconds = Math.abs(System.currentTimeMillis() - variable.expiresAt()) / 1000;
-                return TimerBuilder.getStringTime(seconds);
+            placeholders.add(ZMenuPlaceholder.prefix(prefix + "key_exist_").text(context -> {
+                if (scope == VariableScope.PLAYER && context.player() == null) return "false";
+                return String.valueOf(this.placeholderVariable(scope, context.player(), context.argument()).isPresent());
             }));
 
-            localPlaceholder.register(prefix + "expire_", (offlinePlayer, key) -> this.handlePlaceholder(scope, offlinePlayer, key, variable -> String.valueOf(variable.expiresAt())));
+            placeholders.add(ZMenuPlaceholder.prefix(prefix + "value_")
+                    .text(context -> this.handlePlaceholder(scope, context.player(), context.argument(), Variable::text)));
 
-            localPlaceholder.register(prefix + "is_expired_", (offlinePlayer, key) -> {
-                if (scope == VariableScope.PLAYER && offlinePlayer == null) return "true";
-                return String.valueOf(this.placeholderVariable(scope, offlinePlayer, key).isEmpty());
-            });
+            placeholders.add(ZMenuPlaceholder.prefix(prefix + "expire_format_")
+                    .text(context -> this.handlePlaceholder(scope, context.player(), context.argument(), variable -> {
+                        if (variable.expiresAt() <= 0) {
+                            return MessageUtils.text(Message.PLACEHOLDER_NEVER);
+                        }
+
+                        long seconds = Math.abs(System.currentTimeMillis() - variable.expiresAt()) / 1000;
+                        return TimerBuilder.getStringTime(seconds);
+                    })));
+
+            placeholders.add(ZMenuPlaceholder.prefix(prefix + "expire_")
+                    .text(context -> this.handlePlaceholder(scope, context.player(), context.argument(), variable -> String.valueOf(variable.expiresAt()))));
+
+            placeholders.add(ZMenuPlaceholder.prefix(prefix + "is_expired_").text(context -> {
+                if (scope == VariableScope.PLAYER && context.player() == null) return "true";
+                return String.valueOf(this.placeholderVariable(scope, context.player(), context.argument()).isEmpty());
+            }));
         }
+        return placeholders;
     }
 
     private String handlePlaceholder(VariableScope scope, OfflinePlayer offlinePlayer, String key, Function<Variable, String> consumer) {

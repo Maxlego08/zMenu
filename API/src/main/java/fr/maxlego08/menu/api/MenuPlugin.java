@@ -233,14 +233,18 @@ public interface MenuPlugin extends Plugin {
     boolean isFolia();
 
     /**
-     * Registers a placeholder that can be used globally in the plugin.
-     * This method allows you to register a placeholder that can be used in any menu item stack.
-     * The placeholder is specified by the given startWith string, and the biConsumer parameter
-     * is a function that takes an OfflinePlayer and returns a string. The return value of this
-     * function is the replacement string for the given placeholder.
+     * Registers a {@code %zmenu_<startWith>…%} placeholder of the first shape: a
+     * {@link fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder.Match#PREFIX prefix} whose function gets the
+     * player (null when there is none) and the rest of the key, and gives formatted text, or null to leave the
+     * placeholder as written. A name already registered keeps its first placeholder.
      *
-     * @param startWith  the startWith string for the placeholder.
-     * @param biConsumer the function that provides the replacement string for the placeholder.
+     * <p>The placeholder is owned by zMenu, so it stays when your plugin disables. New code registers a
+     * {@link fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder} (built with {@code ZMenuPlaceholder.exact} or
+     * {@code prefix}) in {@link fr.maxlego08.menu.api.registry.Registries#PLACEHOLDER} through
+     * {@link #registerAddon}, which also says whether it needs a player and whether its value is shown as written.</p>
+     *
+     * @param startWith  the name, written after {@code zmenu_}
+     * @param biConsumer gives the value from the player and the argument
      */
     void registerPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer);
 

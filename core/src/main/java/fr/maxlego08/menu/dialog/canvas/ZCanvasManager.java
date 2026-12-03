@@ -15,6 +15,7 @@ import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
+import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.dialog.canvas.check.CanvasChecker;
 import fr.maxlego08.menu.dialog.canvas.element.*;
@@ -136,12 +137,13 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         for (ActionLoader loader : CanvasStateActions.loaders(this.plugin)) {
             registries.writable(Registries.ACTION).register(this.plugin, loader, loader.aliases());
         }
-        this.plugin.registerPlaceholder("canvas_", (offlinePlayer, argument) -> {
+        registries.writable(Registries.PLACEHOLDER).register(this.plugin, ZMenuPlaceholder.prefix("canvas_").withoutPlayer("").text(context -> {
+            String argument = context.argument();
             int separator = argument.lastIndexOf(':');
             if (separator <= 0) return "";
-            String value = this.stateService.get(offlinePlayer.getUniqueId(), argument.substring(0, separator), argument.substring(separator + 1));
+            String value = this.stateService.get(context.player().getUniqueId(), argument.substring(0, separator), argument.substring(separator + 1));
             return value == null ? "" : value;
-        });
+        }));
 
         AutoRegistrar autoRegistrar = new AutoRegistrar(this.plugin, registries);
         autoRegistrar.registerZMenu(AutoRegistrar.GLYPH_PROVIDER);
