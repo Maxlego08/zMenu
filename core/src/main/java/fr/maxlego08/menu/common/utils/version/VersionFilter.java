@@ -42,6 +42,9 @@ public class VersionFilter {
      */
     public static final String INDEX = "META-INF/zmenu/auto.idx";
 
+    static final int JAVA_21_CLASS_FILE_VERSION = 65;
+    static final String JAVA_25_MINECRAFT_VERSION = "26.1";
+
     private static final Map<ClassLoader, Map<String, Set<String>>> INDEX_CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
     private VersionFilter() {
@@ -108,7 +111,7 @@ public class VersionFilter {
             @NotNull P plugin,
             @NotNull Class<A> annotation,
             @NotNull ClassRegistry<T, P> registry) {
-        return register(plugin.getClass().getClassLoader(), packageName, plugin, annotation, registry, VersionFilter::passes);
+        return register(plugin.getClass().getClassLoader(), packageName, plugin, annotation, registry, VersionFilter::passes, maxClassFileVersion());
     }
 
     static <T, A extends Annotation, P extends Plugin> int register(
@@ -118,11 +121,27 @@ public class VersionFilter {
             @NotNull Class<A> annotation,
             @NotNull ClassRegistry<T, P> registry,
             @NotNull Predicate<Class<?>> filter) {
+        return register(classLoader, packageName, plugin, annotation, registry, filter, Integer.MAX_VALUE);
+    }
+
+    static <T, A extends Annotation, P extends Plugin> int register(
+            @NotNull ClassLoader classLoader,
+            @NotNull String packageName,
+            P plugin,
+            @NotNull Class<A> annotation,
+            @NotNull ClassRegistry<T, P> registry,
+            @NotNull Predicate<Class<?>> filter,
+            int maxClassFileVersion) {
 
         int count = 0;
 
         for (String className : indexedClasses(classLoader, annotation.getName(), packageName)) {
             try {
+                int classFileVersion = classFileVersion(classLoader, className);
+                if (classFileVersion > maxClassFileVersion) {
+                    if (Configuration.enableDebug) Logger.info("Skipping " + className + ": its class file version " + classFileVersion + " is newer than this server reads (" + maxClassFileVersion + ")");
+                    continue;
+                }
                 Class<?> clazz = Class.forName(className, false, classLoader);
                 if (!registry.getExpectedType().isAssignableFrom(clazz)) continue;
                 if (!filter.test(clazz)) continue;
@@ -136,6 +155,33 @@ public class VersionFilter {
         }
 
         return count;
+    }
+
+    /**
+     * The newest class file major version this server can load: the running Java's, and no newer than Java 21's
+     * ({@value #JAVA_21_CLASS_FILE_VERSION}) before Minecraft {@value #JAVA_25_MINECRAFT_VERSION}, whose Paper reads
+     * every plugin class with an ASM that does not know later class files. zMenu's Paper 26 modules are compiled
+     * for Java 25 and are left out there before they are loaded.
+     */
+    static int maxClassFileVersion() {
+        int runtime = Runtime.version().feature() + 44;
+        if (MinecraftVersion.getCurrentVersion().isAtLeast(MinecraftVersion.parse(JAVA_25_MINECRAFT_VERSION))) return runtime;
+        return Math.min(runtime, JAVA_21_CLASS_FILE_VERSION);
+    }
+
+    /**
+     * The major version of the class file of {@code className} read from {@code classLoader} without loading the
+     * class, or {@code 0} when it cannot be read, so that the class is then loaded and any error reported as before.
+     */
+    static int classFileVersion(@NotNull ClassLoader classLoader, @NotNull String className) {
+        try (InputStream stream = classLoader.getResourceAsStream(className.replace('.', '/') + ".class")) {
+            if (stream == null) return 0;
+            byte[] header = stream.readNBytes(8);
+            if (header.length < 8 || (header[0] & 0xFF) != 0xCA || (header[1] & 0xFF) != 0xFE || (header[2] & 0xFF) != 0xBA || (header[3] & 0xFF) != 0xBE) return 0;
+            return ((header[6] & 0xFF) << 8) | (header[7] & 0xFF);
+        } catch (IOException exception) {
+            return 0;
+        }
     }
 
     /**
