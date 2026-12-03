@@ -27,6 +27,15 @@ public interface StorageManager extends Listener {
 
     boolean isEnable();
 
+    /**
+     * Reads the worlds a player has already entered. This hits the database, so it must not be
+     * called from the main thread.
+     *
+     * @param playerId the player
+     * @return the names of the worlds visited, empty when storage is disabled
+     * @throws StorageReadException when the read fails, so a failure is never taken for a player who
+     *                              visited nothing
+     */
     @NotNull
     Set<String> getVisitedWorlds(@NotNull UUID playerId);
 
@@ -41,6 +50,8 @@ public interface StorageManager extends Listener {
      *
      * @param playerId the player
      * @return the time each animation last played, in milliseconds since the epoch
+     * @throws StorageReadException when the read fails, so a failure is never taken for a player who
+     *                              saw nothing
      */
     @NotNull
     Map<String, Long> loadPlayedAnimations(@NotNull UUID playerId);

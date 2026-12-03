@@ -49,13 +49,32 @@ class ItemCacheTest {
     }
 
     @Test
-    @DisplayName("Static item: kept, the same built item is given again")
+    @DisplayName("Static item: kept, a copy of the same built item is given again")
     void staticItem() throws Exception {
         MenuItem item = load("item:\n  material: DIAMOND\n  name: '<green>Sale: 50%'\n  lore:\n    - '&7No placeholder'\n");
         PlayerMock player = server.addPlayer();
         assertTrue(item.isStatic());
         ItemStack first = item.build(player);
-        assertSame(first, item.build(player));
+        ItemStack kept = item.getCacheItemStack();
+        assertNotNull(kept);
+
+        ItemStack second = item.build(player);
+        assertSame(kept, item.getCacheItemStack());
+        assertEquals(first, second);
+        assertNotSame(first, second);
+    }
+
+    @Test
+    @DisplayName("Changing a given item, as addItem does with its amount, leaves the kept item as built")
+    void givenItemIsACopy() throws Exception {
+        MenuItem item = load("item:\n  material: DIAMOND\n  amount: 16\n  name: 'Fixed'\n");
+        PlayerMock player = server.addPlayer();
+        item.build(player).setAmount(3);
+        ItemStack given = item.build(player);
+        given.setAmount(5);
+
+        assertEquals(16, item.getCacheItemStack().getAmount());
+        assertEquals(16, item.build(player).getAmount());
     }
 
     @Test
@@ -89,14 +108,18 @@ class ItemCacheTest {
         MenuItem item = load("item:\n  material: STONE\n  name: '<gold>Fixed'\n");
         PlayerMock player = server.addPlayer();
         assertTrue(item.isStatic());
-        ItemStack before = item.build(player);
-        assertSame(before, item.build(player));
+        item.build(player);
+        ItemStack before = item.getCacheItemStack();
+        item.build(player);
+        assertSame(before, item.getCacheItemStack());
 
         TextService.get().flow().tags(TagResolver.empty());
         assertTrue(item.isStatic());
-        ItemStack after = item.build(player);
+        item.build(player);
+        ItemStack after = item.getCacheItemStack();
         assertNotSame(before, after);
-        assertSame(after, item.build(player));
+        item.build(player);
+        assertSame(after, item.getCacheItemStack());
     }
 
     @Test
@@ -104,13 +127,15 @@ class ItemCacheTest {
     void changedCopyBuildsItsOwnItem() throws Exception {
         MenuItem item = load("item:\n  material: DIAMOND\n  name: 'Fixed'\n");
         PlayerMock player = server.addPlayer();
-        ItemStack before = item.build(player);
+        item.build(player);
+        ItemStack before = item.getCacheItemStack();
 
         MenuItem changed = item.toBuilder().displayName("Other").build();
         ItemStack after = changed.build(player);
 
-        assertNotSame(before, after);
+        assertNotSame(before, changed.getCacheItemStack());
         assertEquals("Other", PlainTextComponentSerializer.plainText().serialize(after.getItemMeta().displayName()));
-        assertSame(before, item.build(player), "the original is not changed");
+        item.build(player);
+        assertSame(before, item.getCacheItemStack(), "the original is not changed");
     }
 }

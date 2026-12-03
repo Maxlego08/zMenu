@@ -32,6 +32,11 @@ public interface VariableStore {
 
     /**
      * Applies changes in the order given.
+     *
+     * <p>When it fails, the changes are written again later. A store that writes them in one
+     * transaction just fails; one that writes them one by one fails with an
+     * {@link UnappliedMutationsException} listing those it did not write, so an addition is never
+     * counted twice.</p>
      */
     @NotNull
     CompletableFuture<Void> apply(@NotNull List<VariableMutation> mutations);

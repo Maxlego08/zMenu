@@ -166,6 +166,10 @@ public class MenuViewListener extends ListenerAdapter {
             this.closeView(player, oldView, CloseReason.DEATH);
             return;
         }
+        if (event.getReason() == InventoryCloseEvent.Reason.DISCONNECT) {
+            this.closeView(player, oldView, CloseReason.QUIT);
+            return;
+        }
         if (!this.plugin.isEnabled()) {
             this.closeView(player, oldView, CloseReason.CLOSED);
             return;

@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.SessionStore;
 import fr.maxlego08.menu.api.storage.spi.StorageEvent;
+import fr.maxlego08.menu.api.storage.spi.UnappliedMutationsException;
 import fr.maxlego08.menu.api.storage.spi.VariableMutation;
 import fr.maxlego08.menu.api.storage.spi.VariableStore;
 import fr.maxlego08.menu.common.utils.Message;
@@ -38,6 +39,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
@@ -64,6 +66,7 @@ public class ZVariableService implements VariableService, Listener {
     private static final long HANDOFF_POLL_MILLIS = 250;
     private static final long JOIN_TIMEOUT_SECONDS = 60;
     private static final long LOCAL_WRITES_TTL_MILLIS = TimeUnit.MINUTES.toMillis(1);
+    private static final int MAX_WRITE_ATTEMPTS = 30;
 
     private final MenuPlugin plugin;
     private final VariableStore store;
@@ -93,6 +96,11 @@ public class ZVariableService implements VariableService, Listener {
      * A value read for another server's change is only kept if none of them ran meanwhile.
      */
     private final Map<VariableRef, LocalWrites> localWrites = new ConcurrentHashMap<>();
+
+    /**
+     * How many writes in a row failed, per variable whose change waits to be tried again.
+     */
+    private final Map<VariableRef, Integer> failedWrites = new ConcurrentHashMap<>();
 
     /**
      * @param broker               carries changes between servers, or null on a single server
@@ -430,8 +438,34 @@ public class ZVariableService implements VariableService, Listener {
         mutations.forEach(mutation -> refs.add(mutation.ref()));
         this.beginWrites(refs);
         return this.logFailure(this.store.apply(mutations), "write the variables")
-                .whenComplete((ignored, throwable) -> this.endWrites(refs))
+                .whenComplete((ignored, throwable) -> {
+                    if (throwable == null) refs.forEach(this.failedWrites::remove);
+                    else this.requeue(mutations, throwable);
+                    this.endWrites(refs);
+                })
                 .thenRun(() -> this.publishChanged(refs));
+    }
+
+    /**
+     * Puts the changes a failed write did not store back in front of the ones made since, so the
+     * next batch writes them. A change failing {@link #MAX_WRITE_ATTEMPTS} times is dropped, so one
+     * the database always refuses cannot hold back every other one.
+     */
+    private void requeue(List<VariableMutation> mutations, Throwable throwable) {
+        Throwable cause = throwable instanceof CompletionException && throwable.getCause() != null ? throwable.getCause() : throwable;
+        List<VariableMutation> unapplied = cause instanceof UnappliedMutationsException partial ? partial.getUnapplied() : mutations;
+        synchronized (this.writeLock) {
+            for (VariableMutation failed : unapplied) {
+                VariableRef ref = failed.ref();
+                int attempts = this.failedWrites.merge(ref, 1, Integer::sum);
+                if (attempts >= MAX_WRITE_ATTEMPTS) {
+                    this.failedWrites.remove(ref);
+                    Logger.error("The variable " + ref.name() + " of " + ref.owner() + " could not be written after " + attempts + " attempts, its change is dropped.", null);
+                    continue;
+                }
+                this.pending.compute(ref, (key, newer) -> newer == null ? failed : merge(failed, newer));
+            }
+        }
     }
 
     /**

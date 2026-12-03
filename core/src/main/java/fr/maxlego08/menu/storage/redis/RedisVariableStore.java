@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.storage.redis;
 
+import fr.maxlego08.menu.api.storage.spi.UnappliedMutationsException;
 import fr.maxlego08.menu.api.storage.spi.VariableMutation;
 import fr.maxlego08.menu.api.storage.spi.VariableStore;
 import fr.maxlego08.menu.api.variable.Variable;
@@ -198,11 +199,15 @@ final class RedisVariableStore implements VariableStore {
     public @NotNull CompletableFuture<Void> apply(@NotNull List<VariableMutation> mutations) {
         if (mutations.isEmpty()) return CompletableFuture.completedFuture(null);
         return this.connection.threads().write(() -> {
-            for (VariableMutation mutation : mutations) {
-                switch (mutation) {
-                    case VariableMutation.Set set -> this.set(set.variable());
-                    case VariableMutation.Increment increment -> this.increment(increment.ref(), increment.delta(), increment.expiresAtIfCreated());
-                    case VariableMutation.Delete delete -> this.delete(delete.ref());
+            for (int index = 0; index < mutations.size(); index++) {
+                try {
+                    switch (mutations.get(index)) {
+                        case VariableMutation.Set set -> this.set(set.variable());
+                        case VariableMutation.Increment increment -> this.increment(increment.ref(), increment.delta(), increment.expiresAtIfCreated());
+                        case VariableMutation.Delete delete -> this.delete(delete.ref());
+                    }
+                } catch (RuntimeException exception) {
+                    throw new UnappliedMutationsException(mutations.subList(index, mutations.size()), exception);
                 }
             }
         });

@@ -9,6 +9,7 @@ import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.api.storage.StorageManager;
+import fr.maxlego08.menu.api.storage.StorageReadException;
 import fr.maxlego08.menu.api.storage.spi.InventoryOpenRecord;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.StorageCapability;
@@ -314,12 +315,12 @@ public class ZStorageManager implements StorageManager {
         });
     }
 
-    private <T> T await(Supplier<CompletableFuture<T>> read, T fallback, String action) {
+    private <T> T await(Supplier<CompletableFuture<T>> read, String action) {
         try {
             return read.get().join();
         } catch (Exception exception) {
             Logger.error("Unable to " + action, exception);
-            return fallback;
+            throw new StorageReadException("Unable to " + action, exception);
         }
     }
 
@@ -419,7 +420,7 @@ public class ZStorageManager implements StorageManager {
     public @NonNull Set<String> getVisitedWorlds(@NonNull UUID playerId) {
         if (!this.isEnable()) return Set.of();
 
-        return this.await(() -> this.provider.worldVisits().load(playerId), Set.of(), "load the visited worlds of " + playerId);
+        return this.await(() -> this.provider.worldVisits().load(playerId), "load the visited worlds of " + playerId);
     }
 
     @Override
@@ -433,7 +434,7 @@ public class ZStorageManager implements StorageManager {
     public @NonNull Map<String, Long> loadPlayedAnimations(@NonNull UUID playerId) {
         if (!this.isEnable()) return Map.of();
 
-        return this.await(() -> this.provider.animations().load(playerId), Map.of(), "load the played animations of " + playerId);
+        return this.await(() -> this.provider.animations().load(playerId), "load the played animations of " + playerId);
     }
 
     @Override

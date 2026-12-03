@@ -3,6 +3,7 @@ package fr.maxlego08.menu.animation;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.slot.AnimationHistory;
 import fr.maxlego08.menu.api.storage.StorageManager;
+import fr.maxlego08.menu.api.storage.StorageReadException;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -38,7 +39,12 @@ public class ZAnimationHistory implements AnimationHistory {
         }
 
         this.plugin.getScheduler().runAsync(task -> {
-            Map<String, Long> played = new ConcurrentHashMap<>(storageManager.loadPlayedAnimations(uniqueId));
+            Map<String, Long> played;
+            try {
+                played = new ConcurrentHashMap<>(storageManager.loadPlayedAnimations(uniqueId));
+            } catch (StorageReadException exception) {
+                return;
+            }
             if (!player.isOnline()) return;
 
             this.playedAt.merge(uniqueId, played, (known, loaded) -> {

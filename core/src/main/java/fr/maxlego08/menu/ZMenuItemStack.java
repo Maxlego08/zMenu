@@ -95,7 +95,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     private MenuItemRarity itemRarity;
     private TrimConfiguration trimConfiguration;
 
-    private transient ItemStack cacheItemStack;
+    private transient volatile ItemStack cacheItemStack;
     /**
      * The text engine's revision the cached item was built at: an older one is built again.
      */
@@ -203,10 +203,11 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         var performanceDebug = PerformanceDebug.create("menuItemStack:" + this.path + ":" + this.filePath);
 
         performanceDebug.start("build.shouldUseCache");
-        if (this.shouldUseCache(useCache)) {
+        ItemStack cached = this.cacheItemStack;
+        if (cached != null && this.shouldUseCache(useCache)) {
             performanceDebug.end();
             performanceDebug.printSummary();
-            return this.cacheItemStack;
+            return cached.clone();
         }
         performanceDebug.end();
 
@@ -266,7 +267,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
 
         if (Configuration.enableCacheItemStack && this.isStatic()) {
-            this.cacheItemStack = itemStack;
+            this.cacheItemStack = itemStack.clone();
             this.cacheRevision = revision;
         }
 

@@ -195,6 +195,11 @@
 * `back` returns to the page the player left instead of page 1.
 * The menu a player sees (`getCurrentPlayerInventory`, now `MenuService#session(player).currentMenu()`) is forgotten when they leave the menus, instead of only when they quit; it was also recorded for a menu its open requirement refused.
 * `back` now works from a dialog or a Bedrock form opened from a menu (the `back` action used to find nothing there), and dialogs and Bedrock forms use the page and the history a `PlayerOpenInventoryEvent` listener sets.
+* A player disconnecting or kicked with a menu open now closes it: its close actions and `MenuCloseEvent` run, and the items they put in `item_drag` slots are given back instead of lost.
+* A failed database write no longer loses the player variable changes of that batch: they are written again by the next batches, and dropped with an error only after 30 failures in a row. API: a `VariableStore` writing a batch without a transaction fails with `UnappliedMutationsException` listing the changes it did not write, so additions are not counted twice.
+* An item built from the item cache is a copy: giving it (`item-give`, `/zm give`) could change the amount of the cached item, so later gives handed out fewer items until a reload.
+* `/zm reload` and joining no longer remove the custom item id from players' items whose id is not loaded, such as after an error in `items/*.yml`; they work again once the file is fixed.
+* A failed database read no longer gives the first world join items again, nor plays again the animations played once: they are skipped until the next join. API: `StorageManager#getVisitedWorlds` and `#loadPlayedAnimations` throw `StorageReadException` instead of returning an empty result.
 
 ## Internal Changes
 

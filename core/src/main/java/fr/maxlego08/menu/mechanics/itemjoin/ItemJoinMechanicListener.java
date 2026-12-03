@@ -3,6 +3,7 @@ package fr.maxlego08.menu.mechanics.itemjoin;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
+import fr.maxlego08.menu.api.storage.StorageReadException;
 import org.bukkit.Material;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
@@ -105,7 +106,11 @@ public class ItemJoinMechanicListener extends MechanicListener {
         UUID uniqueId = player.getUniqueId();
         this.plugin.getScheduler().runAsync(task -> {
             Set<String> worlds = ConcurrentHashMap.newKeySet();
-            worlds.addAll(this.plugin.getStorageManager().getVisitedWorlds(uniqueId));
+            try {
+                worlds.addAll(this.plugin.getStorageManager().getVisitedWorlds(uniqueId));
+            } catch (StorageReadException exception) {
+                return;
+            }
 
             this.plugin.getScheduler().runAtEntity(player, entityTask -> {
                 if (!player.isOnline()) return;

@@ -34,6 +34,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 public class ZItemManager implements CustomItemService {
@@ -43,7 +44,7 @@ public class ZItemManager implements CustomItemService {
 
     private final Map<String, MechanicListener> mechanicListeners = new HashMap<>();
 
-    private final Map<String, CustomItemData> customItems = new HashMap<>();
+    private final Map<String, CustomItemData> customItems = new ConcurrentHashMap<>();
 
     private boolean isFirstLoad = true;
 
@@ -242,14 +243,6 @@ public class ZItemManager implements CustomItemService {
 
             String itemId = meta.getPersistentDataContainer().get(this.itemIdKey, PersistentDataType.STRING);
             if (itemId == null) continue;
-
-            if (!this.isCustomItem(itemId)) {
-                meta.getPersistentDataContainer().remove(this.itemIdKey);
-                meta.getPersistentDataContainer().remove(this.ownerKey);
-                itemStack.setItemMeta(meta);
-                player.getInventory().setItem(i, itemStack);
-                continue;
-            }
 
             CustomItemData itemData = this.customItems.get(itemId);
             if (itemData == null || itemData.skipItemUpdate()) continue;

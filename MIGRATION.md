@@ -169,6 +169,27 @@ Optional<Variable> coins = variables.getCached(VariableRef.player(player.getUniq
 | `execute(Player, DataManager)`, `execute(Player, DataManager, Placeholders)` | `execute(Player, Placeholders)` |
 | `toData(OfflinePlayer)`, `toData(OfflinePlayer, Placeholders)` | nothing: the action writes its variable through `VariableService` |
 
+`StorageManager#getVisitedWorlds` and `#loadPlayedAnimations` throw `StorageReadException` (`api.storage`) when the
+database cannot be read, instead of returning an empty set or map. An empty result now always means "nothing yet";
+catch the exception and skip what you would grant once.
+
+```java
+// Before
+Set<String> worlds = storage.getVisitedWorlds(playerId);
+
+// After
+Set<String> worlds;
+try {
+    worlds = storage.getVisitedWorlds(playerId);
+} catch (StorageReadException exception) {
+    return;
+}
+```
+
+A `VariableStore` that writes a batch without a transaction (as Mongo or Redis do) fails `apply` with an
+`UnappliedMutationsException` listing the changes it did not write; zMenu writes those again later. A store failing
+with any other exception has the whole batch written again.
+
 ### Unused types
 
 Removed, nothing replaces them: `annotations.PaperOnly`, `annotations.SpigotOnly`, `utils.PlatformType`,
