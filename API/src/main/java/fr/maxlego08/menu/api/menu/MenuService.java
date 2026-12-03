@@ -357,6 +357,14 @@ public interface MenuService extends Listener {
     PaginationManager getPaginationManager();
 
     /**
+     * Gets the service resolving the {@code %zmenu_…%} placeholders of
+     * {@link fr.maxlego08.menu.api.registry.Registries#PLACEHOLDER}.
+     *
+     * @return the placeholder service
+     */
+    @NotNull fr.maxlego08.menu.api.text.placeholder.PlaceholderService getPlaceholderService();
+
+    /**
      * Gets the manager holding the named animations: the files of the {@code animations} folder and
      * the ones registered by plugins.
      *

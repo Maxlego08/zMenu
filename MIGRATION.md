@@ -581,7 +581,34 @@ implementation must provide them.
 | `Placeholders#placeholders()` | `flatten()` |
 | `Placeholders#parse(String, String, String)` | `register(key, value)`, then `parse(String)` |
 
-`LocalPlaceholder`, `DistantPlaceholder` and `AutoPlaceholder` are unchanged.
+`LocalPlaceholder`, `DistantPlaceholder` and `AutoPlaceholder` keep their methods.
+
+### `%zmenu_…%` placeholders: `ZMenuPlaceholder` and `PlaceholderService`
+
+`Registries.PLACEHOLDER` now holds `ZMenuPlaceholder` instead of `AutoPlaceholder`. `AutoPlaceholder` implements
+`ZMenuPlaceholder` (a prefix whose function also gets a null player), so registering one still works; code that reads
+the registry gets `ZMenuPlaceholder` entries.
+
+| Before | After |
+|---|---|
+| `KeyedRegistry<AutoPlaceholder>` from `registry(Registries.PLACEHOLDER)` | `KeyedRegistry<ZMenuPlaceholder>` |
+| `new AutoPlaceholder("name_", (player, argument) -> …)` | `ZMenuPlaceholder.prefix("name_").text(context -> …)`, or `exact("name")` for a name without argument |
+| reading `player == null` in the function | `.withoutPlayer("0")`: the function only runs with a player |
+| `LocalPlaceholder.getInstance().onRequest(player, key)` | `MenuService#getPlaceholderService().resolve(key, player)` (a `PlaceholderValue`) |
+| `LocalPlaceholder.getInstance().setPlaceholders(player, text)` | `PlaceholderService#parse(text, player)` |
+
+```java
+// Before
+registry.register(new AutoPlaceholder("coins", (player, argument) -> String.valueOf(coins(player))));
+
+// After
+registry.register(ZMenuPlaceholder.exact("coins")
+        .withoutPlayer("0")
+        .text(context -> String.valueOf(coins(context.player()))));
+```
+
+An exact name wins over a prefix, and the longest prefix wins over a shorter one, whatever the registration order.
+A value is `text` (formatted text, as before), `plain` (shown as written) or `component`.
 
 ## Configuration
 

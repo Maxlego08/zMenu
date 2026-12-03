@@ -30,7 +30,7 @@ import fr.maxlego08.menu.api.rule.RuleLoader;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.storage.spi.StorageProvider;
 import fr.maxlego08.menu.api.text.TextTag;
-import fr.maxlego08.menu.api.text.placeholder.AutoPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 
 public final class Registries {
     public static final RegistryType<SlotAnimationLoader> SLOT_ANIMATION = RegistryType.createOpen(ZMenuKeys.key("slot_animation"), SlotAnimationLoader.class);
@@ -154,10 +154,10 @@ public final class Registries {
     public static final RegistryType<TextTag> TEXT_TAG =RegistryType.createOpen(ZMenuKeys.key("text_tag"), TextTag.class);
 
     /**
-     * The {@code %zmenu_<prefix>...%} placeholders, by prefix ({@code zmenu:player_}): zMenu's, and the ones addons
-     * register. {@link fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder} reads them.
+     * The {@code %zmenu_<name>...%} placeholders, by name ({@code zmenu:player_}): zMenu's, and the ones addons
+     * register. {@link fr.maxlego08.menu.api.text.placeholder.PlaceholderService} resolves them.
      */
-    public static final RegistryType<AutoPlaceholder> PLACEHOLDER = RegistryType.createOpen(ZMenuKeys.key("placeholder"), AutoPlaceholder.class);
+    public static final RegistryType<ZMenuPlaceholder> PLACEHOLDER = RegistryType.createOpen(ZMenuKeys.key("placeholder"), ZMenuPlaceholder.class);
 
     /**
      * The patterns menus can use, by their {@code name}: zMenu's {@code patterns} folder and the ones registered from

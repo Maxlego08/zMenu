@@ -1,6 +1,8 @@
 package fr.maxlego08.menu;
 
 import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.text.placeholder.PlaceholderService;
+import fr.maxlego08.menu.placeholder.ZPlaceholderService;
 
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.animation.ZAnimationManager;
@@ -110,6 +112,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private final ZPaginationManager paginationManager = new ZPaginationManager();
     private final AnimationManager animationManager;
     private final ZRegistryManager registries = new ZRegistryManager();
+    private final ZPlaceholderService placeholderService = new ZPlaceholderService(() -> this.registries.registry(Registries.PLACEHOLDER).values());
     private final AddonRegistrations addonRegistrations;
     private boolean slotAnimationsLoaded;
     private final Map<String, List<Menu>> inventories = new ConcurrentHashMap<>();
@@ -139,6 +142,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.registries.writable(Registries.CLEAR_INVENTORY_MODE).register(plugin, ClearInventoryMode.DEFAULT);
         this.registries.writable(CoreRegistries.VIEW_FACTORY).register(plugin, new ViewFactory(ZMenuType.defaultKey(InventoryType.CHEST), ContainerMenuView::new));
         this.registries.listen(Registries.TEXT_TAG, new TextTagSync());
+        this.registries.listen(Registries.PLACEHOLDER, this.placeholderService);
         this.registries.listen(Registries.PERMISSIBLE, this.waitingInventoriesLoader(InventoryRequirementType.PERMISSIBLE));
         this.registries.listen(Registries.ACTION, this.waitingInventoriesLoader(InventoryRequirementType.ACTION));
         this.registries.listen(Registries.BUTTON, this.waitingInventoriesLoader(InventoryRequirementType.BUTTON));
@@ -238,6 +242,11 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     @Override
     public PaginationManager getPaginationManager() {
         return this.paginationManager;
+    }
+
+    @Override
+    public @NotNull PlaceholderService getPlaceholderService() {
+        return this.placeholderService;
     }
 
     @Override

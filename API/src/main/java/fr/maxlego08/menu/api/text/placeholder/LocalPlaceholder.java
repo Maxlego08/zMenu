@@ -1,7 +1,6 @@
 package fr.maxlego08.menu.api.text.placeholder;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
 import org.bukkit.OfflinePlayer;
@@ -25,6 +24,7 @@ public class LocalPlaceholder {
      * Placeholders registered before zMenu's registries exist; moved into {@link Registries#PLACEHOLDER} once they do.
      */
     private final List<AutoPlaceholder> pending = new ArrayList<>();
+    private volatile boolean hasPending;
     private MenuPlugin plugin;
 
     /**
@@ -55,42 +55,50 @@ public class LocalPlaceholder {
      */
     public synchronized void register(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer) {
         this.pending.add(new AutoPlaceholder(startWith, biConsumer));
+        this.hasPending = true;
         this.flush();
     }
 
     /**
-     * @return the placeholder registry, once zMenu has created it
+     * @return the placeholder service, once zMenu has created it
      */
-    private @Nullable KeyedRegistry<AutoPlaceholder> registry() {
+    private @Nullable PlaceholderService service() {
         if (this.plugin == null || this.plugin.getInventoryManager() == null) return null;
-        try {
-            return this.plugin.getInventoryManager().getRegistries().registry(Registries.PLACEHOLDER);
-        } catch (IllegalArgumentException exception) {
-            return null;
-        }
+        return this.plugin.getInventoryManager().getPlaceholderService();
     }
 
-    private synchronized void flush() {
-        if (this.pending.isEmpty() || this.registry() == null) return;
-        WritableRegistry<AutoPlaceholder> writable = this.plugin.getInventoryManager().getRegistries().writable(Registries.PLACEHOLDER);
-        for (AutoPlaceholder placeholder : this.pending) {
-            if (!writable.contains(placeholder.key())) {
-                writable.register(this.plugin.getName(), placeholder);
+    private void flush() {
+        if (!this.hasPending) return;
+        synchronized (this) {
+            if (this.pending.isEmpty() || this.service() == null) return;
+            WritableRegistry<ZMenuPlaceholder> writable = this.plugin.getInventoryManager().getRegistries().writable(Registries.PLACEHOLDER);
+            for (AutoPlaceholder placeholder : this.pending) {
+                if (!writable.contains(placeholder.key())) {
+                    writable.register(this.plugin.getName(), placeholder);
+                }
             }
+            this.pending.clear();
+            this.hasPending = false;
         }
-        this.pending.clear();
     }
 
     /**
-     * @param offlinePlayer
-     * @param placeholder
-     * @return replaced string
+     * Replaces the {@code %zmenu_…%} placeholders of a text, through {@link PlaceholderService#parse} once zMenu is
+     * enabled.
+     *
+     * @param offlinePlayer the player, or null
+     * @param placeholder   the text
+     * @return the text with the values
      */
     public String setPlaceholders(OfflinePlayer offlinePlayer, String placeholder) {
 
         if (placeholder == null || !placeholder.contains("%")) {
             return placeholder;
         }
+
+        this.flush();
+        PlaceholderService service = this.service();
+        if (service != null) return service.parse(placeholder, offlinePlayer);
 
         Matcher matcher = this.pattern.matcher(placeholder);
         while (matcher.find()) {
@@ -127,10 +135,12 @@ public class LocalPlaceholder {
     public String onRequest(OfflinePlayer offlinePlayer, String string) {
 
         this.flush();
-        KeyedRegistry<AutoPlaceholder> registry = this.registry();
+        PlaceholderService service = this.service();
+        if (service != null) return service.resolve(string, offlinePlayer).asText();
+
         List<AutoPlaceholder> placeholders;
         synchronized (this) {
-            placeholders = registry == null ? List.copyOf(this.pending) : registry.values();
+            placeholders = List.copyOf(this.pending);
         }
         AutoPlaceholder best = null;
         for (AutoPlaceholder autoPlaceholder : placeholders) {

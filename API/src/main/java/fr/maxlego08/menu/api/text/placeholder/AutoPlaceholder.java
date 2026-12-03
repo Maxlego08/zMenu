@@ -1,47 +1,42 @@
 package fr.maxlego08.menu.api.text.placeholder;
 
-import fr.maxlego08.menu.api.ZMenuKeys;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.key.Keyed;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.BiFunction;
 
-public record AutoPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer) implements Keyed {
+/**
+ * A placeholder of the first shape: a prefix, resolved with the player (possibly null) and the rest of the key, giving
+ * formatted text or null. What {@link fr.maxlego08.menu.api.MenuPlugin#registerPlaceholder} registers.
+ *
+ * @param startWith  the name, a {@link Match#PREFIX prefix}
+ * @param biConsumer gives the value from the player and the argument, or null for no value
+ */
+public record AutoPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer) implements ZMenuPlaceholder {
 
-    /**
-     * The key in {@link fr.maxlego08.menu.api.registry.Registries#PLACEHOLDER}, read from {@link #startWith()}.
-     *
-     * @return the key
-     */
     @Override
-    public @NotNull Key key() {
-        return ZMenuKeys.parse(this.startWith);
-    }
-
-
-    /**
-     * @param startWith
-     * @param biConsumer
-     */
-    public AutoPlaceholder {
-    }
-
-    /**
-     * @return the startWith
-     */
-    @Override
-    public String startWith() {
+    public @NotNull String name() {
         return this.startWith;
     }
 
-    /**
-     * @return the biConsumer
-     */
     @Override
-    public BiFunction<OfflinePlayer, String, String> biConsumer() {
-        return this.biConsumer;
+    public @NotNull Match match() {
+        return Match.PREFIX;
+    }
+
+    @Override
+    public boolean needsPlayer() {
+        return false;
+    }
+
+    @Override
+    public @NotNull String withoutPlayer() {
+        return "";
+    }
+
+    @Override
+    public @NotNull PlaceholderValue resolve(@NotNull PlaceholderContext context) {
+        return PlaceholderValue.text(this.biConsumer.apply(context.player(), context.argument()));
     }
 
     public String accept(OfflinePlayer offlinePlayer, String value) {
