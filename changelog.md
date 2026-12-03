@@ -200,6 +200,7 @@
 * An item built from the item cache is a copy: giving it (`item-give`, `/zm give`) could change the amount of the cached item, so later gives handed out fewer items until a reload.
 * `/zm reload` and joining no longer remove the custom item id from players' items whose id is not loaded, such as after an error in `items/*.yml`; they work again once the file is fixed.
 * A shift-click or a double-click in the player inventory no longer moves items into a menu with a draggable button: they could land in an empty slot and be lost when it closed.
+* `/zm reload` sends the command tree to online players once, instead of once per YAML command (paper-dispatch 1.2.1).
 * A command whose name or alias is the alias of another command is refused with an error naming that command, instead of silently removing it.
 * A title animation started for a window the player already left is no longer started, and starting one stops the one it replaces: such an animation kept resending an old window, without end with `cycles: 0`.
 * A menu's `local-placeholders` no longer leak into the global placeholders of the menus loaded after it. API: `MenuPlugin#getGlobalPlaceholders()` is unmodifiable.

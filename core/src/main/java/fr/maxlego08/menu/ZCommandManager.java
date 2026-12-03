@@ -158,31 +158,36 @@ public class ZCommandManager implements CommandManager {
 
     @Override
     public void loadCommands() {
-        this.unregisterCommands(this.plugin);
-        this.playerArguments.clear();
+        this.dispatchManager().batch(() -> {
+            this.unregisterCommands(this.plugin);
+            this.playerArguments.clear();
 
-        File folder = new File(this.plugin.getDataFolder(), "commands");
-        if (!folder.exists()) {
-            folder.mkdir();
-        }
+            File folder = new File(this.plugin.getDataFolder(), "commands");
+            if (!folder.exists()) {
+                folder.mkdir();
+            }
 
-        try (var files = Files.walk(folder.toPath())) {
-            files.skip(1).map(Path::toFile)
-                    .filter(File::isFile)
-                    .filter(file -> file.getName().endsWith(".yml"))
-                    .sorted()
-                    .forEach(file -> this.loadFile(this.plugin, file));
-        } catch (IOException exception) {
-            Logger.error(exception);
-        }
+            try (var files = Files.walk(folder.toPath())) {
+                files.skip(1).map(Path::toFile)
+                        .filter(File::isFile)
+                        .filter(file -> file.getName().endsWith(".yml"))
+                        .sorted()
+                        .forEach(file -> this.loadFile(this.plugin, file));
+            } catch (IOException exception) {
+                Logger.error(exception);
+            }
 
-        this.dispatchManager().flushRegistrations();
+            this.dispatchManager().flushRegistrations();
+        });
     }
 
     @Override
     public @NotNull Collection<RegisteredCommand> loadCommand(@NotNull Plugin plugin, @NotNull File file) {
-        Collection<RegisteredCommand> loaded = this.loadFile(plugin, file);
-        this.dispatchManager().flushRegistrations();
+        List<RegisteredCommand> loaded = new ArrayList<>();
+        this.dispatchManager().batch(() -> {
+            loaded.addAll(this.loadFile(plugin, file));
+            this.dispatchManager().flushRegistrations();
+        });
         return loaded;
     }
 
@@ -244,10 +249,13 @@ public class ZCommandManager implements CommandManager {
         RegisteredCommand reloaded = this.find(command.plugin(), file, command.name());
         if (reloaded == null) return false;
 
-        this.unregister(command);
-        boolean tracked = this.track(reloaded);
-        this.dispatchManager().flushRegistrations();
-        return tracked;
+        boolean[] tracked = new boolean[1];
+        this.dispatchManager().batch(() -> {
+            this.unregister(command);
+            tracked[0] = this.track(reloaded);
+            this.dispatchManager().flushRegistrations();
+        });
+        return tracked[0];
     }
 
     @Nullable

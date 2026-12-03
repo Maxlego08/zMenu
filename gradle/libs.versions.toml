@@ -31,7 +31,7 @@ jedis = "5.2.0"
 jedis-mock = "1.1.4"
 mongodb-driver = "5.2.0"
 mongo-java-server = "1.45.0"
-paper-dispatch = "1.2.0"
+paper-dispatch = "1.2.1"
 minimessageflow = "1.5.1"
 faststats = "0.30.1"
 
