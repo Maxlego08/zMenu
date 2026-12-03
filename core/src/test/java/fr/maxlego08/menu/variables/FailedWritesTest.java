@@ -89,6 +89,16 @@ class FailedWritesTest {
     }
 
     @Test
+    void aLeavingPlayerIsWrittenAgainBeforeBeingReleased() {
+        this.service.increment(this.coins, BigDecimal.TEN, null).join();
+        this.store.failures = 2;
+
+        this.service.releasePlayer(this.player).join();
+        assertEquals("10", this.stored(this.coins));
+        assertFalse(this.service.hasPending(VariableScope.PLAYER, this.player.toString()));
+    }
+
+    @Test
     void aChangeAlwaysRefusedIsDroppedInTheEnd() {
         this.service.set(this.rank, "gold", null);
         this.store.failures = Integer.MAX_VALUE;

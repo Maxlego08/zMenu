@@ -215,6 +215,7 @@
 * A `config.yml` that cannot be read on `/zm reload` keeps the current settings instead of switching every setting back to its default.
 * Loading a menu file of an addon again replaces its menu instead of keeping both.
 * A player who quits while their played animations are still being read no longer stays in memory.
+* When writing the variables of a player who leaves fails, zMenu tries twice more before handing the player over to the next server, which then reads their latest values instead of older ones.
 * Disabling zMenu removes its resource pack listener from the open connections and stops the Redis subscriber even when it is still connecting.
 * A failed database read no longer gives the first world join items again, nor plays again the animations played once: they are skipped until the next join. API: `StorageManager#getVisitedWorlds` and `#loadPlayedAnimations` throw `StorageReadException` instead of returning an empty result.
 

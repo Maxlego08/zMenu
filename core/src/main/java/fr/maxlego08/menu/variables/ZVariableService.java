@@ -67,6 +67,8 @@ public class ZVariableService implements VariableService, Listener {
     private static final long JOIN_TIMEOUT_SECONDS = 60;
     private static final long LOCAL_WRITES_TTL_MILLIS = TimeUnit.MINUTES.toMillis(1);
     private static final int MAX_WRITE_ATTEMPTS = 30;
+    private static final int RELEASE_ATTEMPTS = 3;
+    private static final long RELEASE_RETRY_MILLIS = 500;
 
     private final MenuPlugin plugin;
     private final VariableStore store;
@@ -413,16 +415,23 @@ public class ZVariableService implements VariableService, Listener {
 
     /**
      * Stores what a leaving player changed, then releases them, so the server they join next reads
-     * up-to-date values.
+     * up-to-date values. A failed write is tried again {@link #RELEASE_ATTEMPTS} times before the
+     * player is released anyway, so the next server never waits for a database that stays down.
      */
     @NotNull
     CompletableFuture<Void> releasePlayer(@NotNull UUID playerId) {
-        String owner = playerId.toString();
-        CompletableFuture<Void> stored = this.flushOwner(VariableScope.PLAYER, owner);
+        CompletableFuture<Void> stored = this.storeLeaving(playerId.toString(), RELEASE_ATTEMPTS);
         if (this.sessions == null) return stored;
         return stored.handle((ignored, throwable) -> null)
                 .thenCompose(ignored -> this.sessions.release(playerId, this.serverId))
                 .thenRun(() -> this.publish(List.of(new StorageEvent.SessionReleased(this.serverId, playerId))));
+    }
+
+    private CompletableFuture<Void> storeLeaving(String owner, int attempts) {
+        CompletableFuture<Void> stored = this.flushOwner(VariableScope.PLAYER, owner);
+        if (attempts <= 1) return stored;
+        return stored.exceptionallyCompose(throwable -> CompletableFuture.runAsync(() -> {
+        }, CompletableFuture.delayedExecutor(RELEASE_RETRY_MILLIS, TimeUnit.MILLISECONDS)).thenCompose(ignored -> this.storeLeaving(owner, attempts - 1)));
     }
 
     private CompletableFuture<Void> flushOwner(VariableScope scope, String owner) {
