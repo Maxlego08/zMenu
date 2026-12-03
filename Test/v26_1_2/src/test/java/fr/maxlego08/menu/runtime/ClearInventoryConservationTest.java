@@ -7,6 +7,8 @@ import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.inventory.hidden.HiddenClearInventoryMode;
+import fr.maxlego08.menu.inventory.hidden.HiddenInventoryBridge;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -45,7 +47,10 @@ public class ClearInventoryConservationTest extends MenuRuntimeTestBase {
     private static final Material[] REAL = {Material.DIRT, Material.EMERALD, Material.DIAMOND, Material.STONE, Material.GOLD_INGOT};
     private static final Material[] TAKEN = {Material.DIRT, Material.EMERALD, Material.DIAMOND, Material.STONE};
     private static final int STEPS = 30;
+    private static final Key HIDDEN_KEY = ZMenuKeys.key("cons_hidden");
 
+    private final RecordingHiddenInventory hiddenInventory = new RecordingHiddenInventory(plugin);
+    private HiddenInventoryBridge bridge;
     private final List<Menu> menus = new ArrayList<>();
     private final List<String> log = new ArrayList<>();
     private final Set<String> setAside = new HashSet<>();
@@ -61,10 +66,16 @@ public class ClearInventoryConservationTest extends MenuRuntimeTestBase {
         if (!this.manager.getRegistries().registry(Registries.CLEAR_INVENTORY_MODE).contains(HidingMode.KEY)) {
             this.manager.getRegistries().writable(Registries.CLEAR_INVENTORY_MODE).register("test", new HidingMode());
         }
+        if (!this.manager.getRegistries().registry(Registries.CLEAR_INVENTORY_MODE).contains(HIDDEN_KEY)) {
+            HiddenClearInventoryMode mode = new HiddenClearInventoryMode(HIDDEN_KEY, this.hiddenInventory);
+            this.manager.getRegistries().writable(Registries.CLEAR_INVENTORY_MODE).register("test", mode);
+            this.bridge = new HiddenInventoryBridge(this.hiddenInventory, mode);
+        }
         String button = "items:\n  hand:\n    slot: %d\n" + item("GOLD_INGOT");
         this.menus.add(this.withButton(this.load("cons_default_button", "size: 9\nname: \"a\"\nclear-inventory: true\n" + button.formatted(0)), 0));
         this.menus.add(this.load("cons_default", "size: 9\nname: \"b\"\nclear-inventory: true\nitems: {}\n"));
         this.menus.add(this.withButton(this.load("cons_hiding_button", "size: 9\nname: \"c\"\nclear-inventory: true\nclear-inventory-type: zmenu:cons_hiding\n" + button.formatted(4)), 4));
+        this.menus.add(this.withButton(this.load("cons_hidden_button", "size: 9\nname: \"f\"\nclear-inventory: true\nclear-inventory-type: zmenu:cons_hidden\n" + button.formatted(2)), 2));
         this.menus.add(this.withButton(this.load("cons_plain_button", "size: 9\nname: \"d\"\n" + button.formatted(1)), 1));
         this.menus.add(this.load("cons_plain", "size: 9\nname: \"e\"\nitems: {}\n"));
     }
@@ -73,9 +84,15 @@ public class ClearInventoryConservationTest extends MenuRuntimeTestBase {
     public void noItemIsEverLostOrDuplicated() throws IOException {
         this.loadMenus();
         int seeds = Integer.getInteger("zmenu.conservation.seeds", 1000);
-        for (int seed = 1; seed <= seeds; seed++) {
-            this.run(seed);
+        this.manager.registerInventoryListener(this.bridge);
+        try {
+            for (int seed = 1; seed <= seeds; seed++) {
+                this.run(seed);
+            }
+        } finally {
+            this.manager.unregisterInventoryListener(this.bridge);
         }
+        if (this.hiddenInventory.sentTo(2).stream().noneMatch("GOLD_INGOT"::equals)) fail("the hidden mode never showed its button");
         System.out.println("[conservation] " + seeds + " seeds, " + this.setAside.size() + " copies set aside as suspected duplicates (kept, not lost)");
     }
 
@@ -183,10 +200,12 @@ public class ClearInventoryConservationTest extends MenuRuntimeTestBase {
         held.add(player.getItemOnCursor());
 
         boolean menuShown = holder((PlayerMock) player) instanceof MenuView view && !view.isClosed();
+        boolean hiddenShown = menuShown && ((MenuView) holder((PlayerMock) player)).getClearInventoryMode().key().equals(HIDDEN_KEY);
         for (ItemStack itemStack : held) {
             if (itemStack == null || itemStack.isEmpty()) continue;
             if (this.isMarked(itemStack)) {
                 if (noMenu && !menuShown) this.failWith(seed, "a menu item is left outside a menu: " + itemStack);
+                if (hiddenShown) this.failWith(seed, "a hidden inventory button was written in the real inventory: " + itemStack);
                 continue;
             }
             actual.merge(itemStack.getType(), itemStack.getAmount(), Integer::sum);

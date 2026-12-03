@@ -1,13 +1,7 @@
 package fr.maxlego08.menu.hooks.packetevents.session;
 
-import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOpenWindow;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPlayerInventory;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
-
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Packet state of one online player, shared by every packet feature.
@@ -26,13 +20,7 @@ public class PacketSession {
     private int heldContainerId = -1;
     private WrapperPlayServerWindowItems heldWindowItems;
 
-    private final Map<Integer, ItemStack> hiddenSlots = new ConcurrentHashMap<>();
-    private final Map<Integer, Integer> topSizes = new ConcurrentHashMap<>();
-    private volatile Map<Integer, WrapperPlayServerSetPlayerInventory> pendingSlots;
-
     private volatile boolean clickLimited;
-
-    private final AtomicBoolean resyncQueued = new AtomicBoolean();
     private volatile long lastClickTime;
 
     public WrapperPlayServerOpenWindow getLastOpenWindow() {
@@ -114,46 +102,6 @@ public class PacketSession {
         return wrapper;
     }
 
-    /**
-     * Player inventory slots shown with a fake item, by player slot (0-8 hotbar, 9-35 storage, 40 offhand).
-     */
-    public Map<Integer, ItemStack> getHiddenSlots() {
-        return this.hiddenSlots;
-    }
-
-    /**
-     * Size of the top inventory of each window, read from its last {@code WINDOW_ITEMS} packet.
-     */
-    public Map<Integer, Integer> getTopSizes() {
-        return this.topSizes;
-    }
-
-    /**
-     * Slot packets waiting for the flush that follows the menu opening, or null when nothing is waiting.
-     */
-    public Map<Integer, WrapperPlayServerSetPlayerInventory> getPendingSlots() {
-        return this.pendingSlots;
-    }
-
-    public Map<Integer, WrapperPlayServerSetPlayerInventory> getOrCreatePendingSlots() {
-        Map<Integer, WrapperPlayServerSetPlayerInventory> pending = this.pendingSlots;
-        if (pending == null) {
-            pending = new ConcurrentHashMap<>();
-            this.pendingSlots = pending;
-        }
-        return pending;
-    }
-
-    public void clearPendingSlots() {
-        this.pendingSlots = null;
-    }
-
-    public void clearHiddenInventory() {
-        this.hiddenSlots.clear();
-        this.topSizes.clear();
-        this.pendingSlots = null;
-    }
-
     public boolean isClickLimited() {
         return this.clickLimited;
     }
@@ -173,16 +121,5 @@ public class PacketSession {
     public void clearClickLimiter() {
         this.clickLimited = false;
         this.lastClickTime = 0L;
-    }
-
-    /**
-     * @return whether this call queued the resync of the inventory, false when one is queued already
-     */
-    public boolean queueResync() {
-        return this.resyncQueued.compareAndSet(false, true);
-    }
-
-    public void resyncDone() {
-        this.resyncQueued.set(false);
     }
 }

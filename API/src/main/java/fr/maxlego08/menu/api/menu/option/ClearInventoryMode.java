@@ -15,9 +15,10 @@ import java.util.Locale;
  * <p>A mode only decides how the slots look. Taking the items out, keeping them and giving them back is done by
  * {@link fr.maxlego08.menu.api.menu.saved.ClearedInventoryService}, the same way for every mode.</p>
  *
- * <p>{@link #DEFAULT} ({@code zmenu:default}) takes the items out until the menu closes. The PacketEvents hook adds
- * {@code zmenu:packet_event}, which leaves them on the server and hides them from the client. A menu naming a mode
- * nobody registered uses {@link #DEFAULT}.</p>
+ * <p>{@link #DEFAULT} ({@code zmenu:default}) takes the items out until the menu closes. {@code zmenu:nms} leaves them on
+ * the server and hides them from the client with zMenu's own packet handler, and the PacketEvents hook adds
+ * {@code zmenu:packet_event}, which does the same through PacketEvents. A menu naming a mode nobody registered uses
+ * {@link #DEFAULT}.</p>
  */
 public interface ClearInventoryMode extends Keyed {
 

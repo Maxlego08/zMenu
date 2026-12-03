@@ -65,17 +65,17 @@ public class PacketRouter implements PacketListener {
             if (player == null) return;
             PacketSession session = this.sessions.getOrCreate(player.getUniqueId());
             WrapperPlayServerWindowItems wrapper = new WrapperPlayServerWindowItems(event);
-            this.hiddenInventoryFeature.rewriteWindowItems(event, session, wrapper);
+            this.hiddenInventoryFeature.rewriteWindowItems(event, player.getUniqueId(), wrapper);
             this.titleFeature.onWindowItems(session, wrapper);
             this.titleAnimationFeature.onWindowItems(event, player, session, wrapper);
         } else if (packetType == PacketType.Play.Server.SET_SLOT) {
-            PacketSession session = this.sessions.get(event.getUser().getUUID());
-            if (session == null) return;
-            this.hiddenInventoryFeature.rewriteSetSlot(event, session, new WrapperPlayServerSetSlot(event));
+            UUID playerUniqueId = event.getUser().getUUID();
+            if (playerUniqueId == null || this.hiddenInventoryFeature.state(playerUniqueId) == null) return;
+            this.hiddenInventoryFeature.rewriteSetSlot(event, playerUniqueId, new WrapperPlayServerSetSlot(event));
         } else if (packetType == PacketType.Play.Server.SET_PLAYER_INVENTORY) {
-            PacketSession session = this.sessions.get(event.getUser().getUUID());
-            if (session == null) return;
-            this.hiddenInventoryFeature.rewriteSetPlayerInventory(event, session, new WrapperPlayServerSetPlayerInventory(event));
+            UUID playerUniqueId = event.getUser().getUUID();
+            if (playerUniqueId == null || this.hiddenInventoryFeature.state(playerUniqueId) == null) return;
+            this.hiddenInventoryFeature.rewriteSetPlayerInventory(event, playerUniqueId, new WrapperPlayServerSetPlayerInventory(event));
         }
     }
 
@@ -88,14 +88,15 @@ public class PacketRouter implements PacketListener {
             PacketSession session = this.sessions.get(player.getUniqueId());
             if (session == null) return;
             this.clickLimiterFeature.onClickWindow(event, player, session);
-            if (!event.isCancelled()) this.hiddenInventoryFeature.onClickWindow(player, session);
+            if (!event.isCancelled()) this.hiddenInventoryFeature.onClickWindow(player);
         } else if (packetType == PacketType.Play.Client.CLIENT_STATUS) {
-            PacketSession session = this.sessions.get(event.getUser().getUUID());
-            if (session == null) return;
+            UUID playerUniqueId = event.getUser().getUUID();
+            if (playerUniqueId == null) return;
             WrapperPlayClientClientStatus status = new WrapperPlayClientClientStatus(event);
             if (status.getAction() == WrapperPlayClientClientStatus.Action.PERFORM_RESPAWN) {
-                session.clearHiddenInventory();
-                session.clearClickLimiter();
+                this.hiddenInventoryFeature.onRespawn(playerUniqueId);
+                PacketSession session = this.sessions.get(playerUniqueId);
+                if (session != null) session.clearClickLimiter();
             }
         }
     }
@@ -103,6 +104,8 @@ public class PacketRouter implements PacketListener {
     @Override
     public void onUserDisconnect(UserDisconnectEvent event) {
         UUID playerUniqueId = event.getUser().getUUID();
+        if (playerUniqueId == null) return;
         this.sessions.remove(playerUniqueId);
+        this.hiddenInventoryFeature.forget(playerUniqueId);
     }
 }
