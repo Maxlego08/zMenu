@@ -222,19 +222,26 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
     /**
      * Writes what an asynchronous opening prepared and shows the view, on the player's thread. Nothing is written when
-     * the view was closed, or the player left, in the meantime.
+     * the view was closed, or the player left, in the meantime. When writing fails, the opening is undone like when
+     * building it fails.
      */
     private void applyRenderPlan(RenderPlan plan) {
         this.renderPlan = null;
         Player player = this.player;
         if (player == null) return;
+        Runnable failed = this.whenFailed;
         if (this.isClosed() || !player.isOnline()) {
-            Runnable failed = this.whenFailed;
             if (failed != null) failed.run();
             return;
         }
 
-        plan.apply();
+        try {
+            plan.apply();
+        } catch (RuntimeException exception) {
+            Logger.error(exception);
+            if (failed != null) failed.run();
+            return;
+        }
         this.slotAnimator.playOpenAnimation();
         this.perfDebug.printSummary();
 

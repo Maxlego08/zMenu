@@ -14,7 +14,8 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Loads the Bedrock inventory support when Geyser or Floodgate is enabled.
+ * Loads the Bedrock inventory support when Floodgate is enabled: Bedrock players are detected and forms are sent through
+ * its API, which Geyser alone does not provide.
  */
 @AutoHook
 public class BedrockHook implements PluginHook {
@@ -26,7 +27,7 @@ public class BedrockHook implements PluginHook {
 
     @Override
     public boolean isAvailable(@NotNull HookPhase phase) {
-        return phase == HookPhase.LATE_ENABLE && (isEnabled("Geyser-Spigot") || isEnabled("floodgate"));
+        return phase == HookPhase.LATE_ENABLE && isEnabled("floodgate");
     }
 
     private static boolean isEnabled(String name) {
@@ -38,7 +39,7 @@ public class BedrockHook implements PluginHook {
     public void onLateEnable(@NotNull HookContext context) {
         boolean loaded = false;
         try {
-            Logger.info("Geyser or Floodgate detected, loading Bedrock Inventory support");
+            Logger.info("Floodgate detected, loading Bedrock Inventory support");
             MenuPlugin plugin = context.getPlugin();
             BedrockService bedrockManager = new ZBedrockManager(plugin);
             context.setBedrockManager(bedrockManager);

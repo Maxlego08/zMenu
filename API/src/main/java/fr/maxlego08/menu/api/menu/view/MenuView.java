@@ -105,19 +105,39 @@ public interface MenuView extends InventoryHolder {
     @NotNull
     Inventory getInventory();
 
-    @Contract("_, null -> null; _, !null -> !null")
+    /**
+     * Places an item in a slot of this view.
+     *
+     * @return the placed item, or {@code null} when the item is {@code null} or this view is already closed
+     */
+    @Contract("_, null -> null")
     @Nullable
     PlacedItem addItem(int slot, @Nullable ItemStack itemStack);
 
-    @Contract("_, null, _ -> null; _, !null, _ -> !null")
+    /**
+     * Places an item in a slot of this view.
+     *
+     * @return the placed item, or {@code null} when the item is {@code null} or this view is already closed
+     */
+    @Contract("_, null, _ -> null")
     @Nullable
     PlacedItem addItem(int slot, @Nullable ItemStack itemStack, boolean enableAntiDupe);
 
-    @Contract("_, _, null -> null; _, _, !null -> !null")
+    /**
+     * Places an item in a slot of this view.
+     *
+     * @return the placed item, or {@code null} when the item is {@code null} or this view is already closed
+     */
+    @Contract("_, _, null -> null")
     @Nullable
     PlacedItem addItem(boolean inPlayerInventory, int slot, @Nullable ItemStack itemStack);
 
-    @Contract("_, _, null, _ -> null; _, _, !null, _ -> !null")
+    /**
+     * Places an item in a slot of this view.
+     *
+     * @return the placed item, or {@code null} when the item is {@code null} or this view is already closed
+     */
+    @Contract("_, _, null, _ -> null")
     @Nullable
     PlacedItem addItem(boolean inPlayerInventory, int slot, @Nullable ItemStack itemStack, boolean enableAntiDupe);
 

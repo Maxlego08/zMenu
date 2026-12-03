@@ -458,10 +458,15 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     }
 
     /**
-     * @return true when a Bedrock bridge is installed <i>and</i> healthy
+     * @return true when Floodgate is installed <i>and</i> enabled: Bedrock players and forms go through its API, so Geyser
+     * alone is not enough
      */
     private boolean hasBedrockSupport() {
-        return this.isEnable(Plugins.GEYSER) || this.isEnable(Plugins.FLOODGATE);
+        if (this.isEnable(Plugins.FLOODGATE)) return true;
+        if (this.isEnable(Plugins.GEYSER)) {
+            Logger.info("Geyser is installed without Floodgate: Bedrock inventories are disabled, install Floodgate to use them.", Logger.LogType.WARNING);
+        }
+        return false;
     }
 
     private void registerAutoListeners() {

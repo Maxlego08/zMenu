@@ -584,6 +584,8 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     @Override
     public @NotNull OpenResult open(@NotNull MenuOpenRequest request) {
 
+        if (!request.player().isOnline()) return OpenResult.FAILED;
+
         MenuOpenEvent event = new MenuOpenEvent(request);
         event.call();
         if (event.isCancelled()) return OpenResult.CANCELLED;
@@ -622,6 +624,10 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
     @Override
     public @NotNull ZMenuSession session(@NotNull Player player) {
+        if (!player.isOnline()) {
+            ZMenuSession session = this.sessions.get(player.getUniqueId());
+            return session == null ? new ZMenuSession(player.getUniqueId()) : session;
+        }
         return this.sessions.computeIfAbsent(player.getUniqueId(), ZMenuSession::new);
     }
 

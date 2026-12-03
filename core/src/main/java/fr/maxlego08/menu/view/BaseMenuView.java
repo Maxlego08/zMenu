@@ -245,6 +245,8 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
             return null;
         }
 
+        if (this.isClosed()) return null;
+
         ItemStack displayStack = itemStack.clone();
 
         if (inPlayerInventory || (Configuration.enableAntiDupe && enableAntiDupe)) {

@@ -164,7 +164,8 @@ public interface MenuService extends Listener {
     /**
      * Opens a menu. This is the only way menus are opened: every other {@code open} method builds a request and
      * calls this one. Fires {@link fr.maxlego08.menu.api.event.MenuOpenEvent}, whose listeners may change
-     * or cancel the request, then updates the player's {@link MenuSession}.
+     * or cancel the request, then updates the player's {@link MenuSession}. A player who is no longer online gets
+     * {@link OpenResult#FAILED}, without the event.
      *
      * @param request what to open
      * @return what came of it
@@ -271,7 +272,8 @@ public interface MenuService extends Listener {
 
     /**
      * @param player the player
-     * @return the session of the player, created when they have none
+     * @return the session of the player, created when they have none; for a player who is no longer online and has
+     * none, an empty session that is not kept
      */
     @NotNull MenuSession session(@NotNull Player player);
 
