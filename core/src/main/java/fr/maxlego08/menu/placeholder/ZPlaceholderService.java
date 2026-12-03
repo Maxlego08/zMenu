@@ -14,8 +14,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Finds placeholders through an index of the registry, built again on each change: a map of the exact names, a map of
@@ -27,13 +31,17 @@ public final class ZPlaceholderService implements PlaceholderService, RegistryLi
     private static final String PREFIX = "%zmenu_";
 
     private final Supplier<Collection<ZMenuPlaceholder>> placeholders;
+    private final Logger logger;
+    private final Set<Key> failed = ConcurrentHashMap.newKeySet();
     private volatile Index index = Index.EMPTY;
 
     /**
      * @param placeholders reads the placeholders of the registry
+     * @param logger       where the error of a placeholder is logged, once per placeholder
      */
-    public ZPlaceholderService(@NotNull Supplier<Collection<ZMenuPlaceholder>> placeholders) {
+    public ZPlaceholderService(@NotNull Supplier<Collection<ZMenuPlaceholder>> placeholders, @NotNull Logger logger) {
         this.placeholders = placeholders;
+        this.logger = logger;
         this.rebuild();
     }
 
@@ -67,7 +75,14 @@ public final class ZPlaceholderService implements PlaceholderService, RegistryLi
         if (placeholder == null) return PlaceholderValue.none();
         if (player == null && placeholder.needsPlayer()) return PlaceholderValue.text(placeholder.withoutPlayer());
         String argument = placeholder.match() == ZMenuPlaceholder.Match.PREFIX ? key.substring(placeholder.name().length()) : "";
-        return placeholder.resolve(new PlaceholderContext(player, argument));
+        try {
+            return placeholder.resolve(new PlaceholderContext(player, argument));
+        } catch (RuntimeException | LinkageError exception) {
+            if (this.failed.add(placeholder.key())) {
+                this.logger.log(Level.WARNING, "The placeholder %zmenu_" + key + "% failed; it is left as written (logged once for " + placeholder.key().asString() + ")", exception);
+            }
+            return PlaceholderValue.none();
+        }
     }
 
     /**

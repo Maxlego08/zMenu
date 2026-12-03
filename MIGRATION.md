@@ -608,7 +608,12 @@ registry.register(ZMenuPlaceholder.exact("coins")
 ```
 
 An exact name wins over a prefix, and the longest prefix wins over a shorter one, whatever the registration order.
-A value is `text` (formatted text, as before), `plain` (shown as written) or `component`.
+A value is `text` (formatted text, as before), `plain` (shown as written) or `component`. In zMenu's text engine a
+`plain` value and a `component` are inserted without being parsed; through PlaceholderAPI, which takes text, a
+component is given as legacy text.
+
+A placeholder that throws no longer fails the text: it is left as written and the error is logged once.
+`PlaceholderService.installed()` gives zMenu's service from code that has no `MenuPlugin` at hand.
 
 ## Configuration
 

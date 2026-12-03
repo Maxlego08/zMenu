@@ -12,6 +12,22 @@ import org.jetbrains.annotations.Nullable;
 public interface PlaceholderService {
 
     /**
+     * @return zMenu's service, or null before zMenu is enabled
+     */
+    static @Nullable PlaceholderService installed() {
+        return PlaceholderServices.service;
+    }
+
+    /**
+     * Sets the service {@link #installed()} gives. Called by zMenu when it creates its managers.
+     *
+     * @param service the service, or null to remove it
+     */
+    static void install(@Nullable PlaceholderService service) {
+        PlaceholderServices.service = service;
+    }
+
+    /**
      * @param key the key, without {@code %} and without {@code zmenu_} ({@code pagination_page_shop})
      * @return the placeholder answering it: the exact one of that name, else the longest prefix it starts with; null
      * when none does
@@ -21,7 +37,8 @@ public interface PlaceholderService {
 
     /**
      * Resolves a key. A placeholder that needs a player gives its {@link ZMenuPlaceholder#withoutPlayer()} value
-     * without one. An exception thrown by the placeholder reaches the caller.
+     * without one. A placeholder that throws gives {@link PlaceholderValue#none()}; the error is logged once per
+     * placeholder.
      *
      * @param key    the key, without {@code %} and without {@code zmenu_}
      * @param player the player, or null

@@ -112,7 +112,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private final ZPaginationManager paginationManager = new ZPaginationManager();
     private final AnimationManager animationManager;
     private final ZRegistryManager registries = new ZRegistryManager();
-    private final ZPlaceholderService placeholderService = new ZPlaceholderService(() -> this.registries.registry(Registries.PLACEHOLDER).values());
+    private final ZPlaceholderService placeholderService;
     private final AddonRegistrations addonRegistrations;
     private boolean slotAnimationsLoaded;
     private final Map<String, List<Menu>> inventories = new ConcurrentHashMap<>();
@@ -133,6 +133,8 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     public ZInventoryManager(@NotNull ZMenuPlugin plugin) {
         super();
         this.plugin = plugin;
+        this.placeholderService = new ZPlaceholderService(() -> this.registries.registry(Registries.PLACEHOLDER).values(), plugin.getLogger());
+        PlaceholderService.install(this.placeholderService);
         this.animationManager = new ZAnimationManager(plugin, this.registries);
         this.addonRegistrations = new AddonRegistrations(plugin, this.registries);
         this.registries.provider(Registries.INVENTORY, ZMenuKeys.NAMESPACE, this::provideInventories);

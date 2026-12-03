@@ -6,7 +6,6 @@ import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.text.placeholder.PlaceholderService;
 import fr.maxlego08.menu.api.text.placeholder.PlaceholderValue;
 import fr.maxlego08.menu.api.variable.VariableRef;
@@ -16,6 +15,7 @@ import fr.maxlego08.menu.runtime.MenuRuntimeTestBase;
 import fr.maxlego08.menu.variables.ZVariableService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
@@ -41,6 +41,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -61,7 +62,7 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
     }
 
     private static String expansion(@Nullable OfflinePlayer player, String key) {
-        return new DistantPlaceholder(LocalPlaceholder.getInstance()).onRequest(player, key);
+        return new DistantPlaceholder(plugin).onRequest(player, key);
     }
 
     private static String string(@Nullable OfflinePlayer player, String key) {
@@ -70,12 +71,12 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
 
     /**
      * @return the checks that the three ways in give the same value for an online player; for an offline one, the
-     * engine has no viewer and leaves the placeholder as written
+     * engine has no viewer and gives the value without a player
      */
     private static Executable same(OfflinePlayer player, String key, String expected) {
-        String engineExpected = player instanceof Player ? expected : "%zmenu_" + key + "%";
         return () -> assertAll(key,
-                () -> assertEquals(engineExpected, engine(player, key), "engine " + key),
+                () -> assertEquals(player instanceof Player ? expected : engine(null, key), engine(player, key), "engine " + key),
+                () -> assertNotEquals("%zmenu_" + key + "%", engine(player, key), "engine answers " + key),
                 () -> assertEquals(expected, expansion(player, key), "expansion " + key),
                 () -> assertEquals(expected, string(player, key), "string " + key));
     }
@@ -342,6 +343,34 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
     }
 
     @Test
+    public void theEngineShowsAnArgumentAsTypedAndAnItemNameAsItIs() {
+        PlayerMock player = emptyPlayer();
+        ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
+        ItemMeta meta = sword.getItemMeta();
+        meta.displayName(Component.text("Sword", NamedTextColor.AQUA));
+        sword.setItemMeta(meta);
+        player.getInventory().setItem(0, sword);
+        plugin.getCommandManager().setPlayerArgument(player, "reason", "<red>typed &ahere");
+
+        Component argument = TextService.compileItemLine("Reason: %zmenu_argument_reason%").render(new Placeholders().values(), player);
+        Component name = TextService.compileItemLine("%zmenu_item_player:0_name%").render(new Placeholders().values(), player);
+        Component formatted = TextService.compileItemLine("%zmenu_test%").render(new Placeholders().values(), player);
+
+        assertAll(
+                () -> assertEquals("Reason: <red>typed &ahere", PlainTextComponentSerializer.plainText().serialize(argument)),
+                () -> assertTrue(argument.children().stream().allMatch(child -> child.color() == null), "no colour from what the player typed"),
+                () -> assertEquals("Sword", PlainTextComponentSerializer.plainText().serialize(name)),
+                () -> assertTrue(containsColor(name, NamedTextColor.AQUA), "the item's own colour"),
+                () -> assertEquals("test", PlainTextComponentSerializer.plainText().serialize(formatted)),
+                () -> assertTrue(containsColor(formatted, NamedTextColor.RED), "a text value is still formatted"));
+    }
+
+    private static boolean containsColor(Component component, NamedTextColor color) {
+        if (color.equals(component.color())) return true;
+        return component.children().stream().anyMatch(child -> containsColor(child, color));
+    }
+
+    @Test
     public void canvasStates() {
         CanvasManager canvasManager = plugin.getCanvasManager();
         assertNotNull(canvasManager, "dialogs and canvases are supported on this server");
@@ -386,7 +415,7 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
         checks.add(() -> assertEquals("false", expansion(null, "player_key_exist_coins")));
         checks.add(() -> assertEquals("true", expansion(null, "player_is_expired_coins")));
         checks.add(() -> assertEquals("Key 'coins' doesn't exist for this player", expansion(null, "player_value_coins")));
-        checks.add(() -> assertEquals("%zmenu_test%", engine(null, "test"), "the engine needs a viewer"));
+        checks.add(() -> assertEquals("&ctest", engine(null, "test"), "the engine answers without a viewer"));
         assertAll(checks);
     }
 

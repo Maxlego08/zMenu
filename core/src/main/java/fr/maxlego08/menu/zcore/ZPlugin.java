@@ -56,7 +56,7 @@ public abstract class ZPlugin extends JavaPlugin {
         this.gson = this.getGsonBuilder().create();
         this.persist = new Persist(this);
 
-        Placeholder.Placeholders.getPlaceholder();
+        Placeholder.Placeholders.setup((ZMenuPlugin) this);
     }
 
     protected void postEnable() {

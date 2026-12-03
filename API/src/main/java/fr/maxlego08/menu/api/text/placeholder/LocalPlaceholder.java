@@ -64,7 +64,7 @@ public class LocalPlaceholder {
      */
     private @Nullable PlaceholderService service() {
         if (this.plugin == null || this.plugin.getInventoryManager() == null) return null;
-        return this.plugin.getInventoryManager().getPlaceholderService();
+        return PlaceholderService.installed();
     }
 
     private void flush() {

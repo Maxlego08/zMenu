@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.api.text;
 
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.robie.minimessageflow.*;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.format.Style;
@@ -67,7 +66,7 @@ public interface TextService {
                 .failedModifier(FailedModifier.EMPTY)
                 .placeholdersInFormattedValues(true)
                 .resolver(TextService::player)
-                .resolver(TextService::zmenu);
+                .resolver(ZMenuPlaceholderResolver.INSTANCE);
     }
 
     /**
@@ -202,17 +201,6 @@ public interface TextService {
      */
     static @Nullable String source(@Nullable TextTemplate template) {
         return template == null ? null : template.source();
-    }
-
-    /**
-     * zMenu's own placeholders ({@code %zmenu_...%}), asked directly, with or without PlaceholderAPI.
-     */
-    private static @Nullable String zmenu(@NotNull String key, @Nullable Pointered viewer) {
-        if (!key.startsWith(ZMENU_PREFIX) || !(viewer instanceof OfflinePlayer player)) {
-            return null;
-        }
-        String value = LocalPlaceholder.getInstance().onRequest(player, key.substring(ZMENU_PREFIX.length()));
-        return value == null ? null : value.replace('\uF000', '%');
     }
 
     private static @Nullable String player(@NotNull String key, @Nullable Pointered viewer) {

@@ -10,12 +10,14 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Unit tests for the index and the text scanner of {@link ZPlaceholderService}.
@@ -23,7 +25,28 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class ZPlaceholderServiceTest {
 
     private final List<ZMenuPlaceholder> registered = new ArrayList<>();
-    private final ZPlaceholderService service = new ZPlaceholderService(() -> this.registered);
+    private final List<LogRecord> logged = new ArrayList<>();
+    private final ZPlaceholderService service = new ZPlaceholderService(() -> this.registered, this.logger());
+
+    private Logger logger() {
+        Logger logger = Logger.getAnonymousLogger();
+        logger.setUseParentHandlers(false);
+        logger.addHandler(new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                ZPlaceholderServiceTest.this.logged.add(record);
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        });
+        return logger;
+    }
 
     private void register(ZMenuPlaceholder placeholder) {
         this.registered.add(placeholder);
@@ -97,10 +120,15 @@ class ZPlaceholderServiceTest {
     }
 
     @Test
-    void anExceptionReachesTheCaller() {
+    void aFailingPlaceholderHasNoValueAndIsLoggedOnce() {
         this.register(new AutoPlaceholder("broken_", (player, argument) -> player.getName()));
+        this.register(ZMenuPlaceholder.exact("b").text(context -> "B"));
 
-        assertThrows(NullPointerException.class, () -> this.text("broken_a"));
+        assertSame(PlaceholderValue.none(), this.service.resolve("broken_a", null));
+        assertSame(PlaceholderValue.none(), this.service.resolve("broken_b", null));
+        assertEquals("%zmenu_broken_a% B", this.service.parse("%zmenu_broken_a% %zmenu_b%", null));
+        assertEquals(1, this.logged.size());
+        assertInstanceOf(NullPointerException.class, this.logged.getFirst().getThrown());
     }
 
     @Test
