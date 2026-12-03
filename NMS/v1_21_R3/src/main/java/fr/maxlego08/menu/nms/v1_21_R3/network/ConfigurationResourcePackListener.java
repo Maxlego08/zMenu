@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -13,11 +14,15 @@ import io.papermc.paper.network.ChannelInitializeListenerHolder;
 import net.kyori.adventure.key.Key;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerConnectionListener;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public final class ConfigurationResourcePackListener {
@@ -41,8 +46,26 @@ public final class ConfigurationResourcePackListener {
         });
     }
 
+    /**
+     * Stops adding the handler to new connections and removes it from the open ones, so no channel keeps a
+     * reference to the plugin once it is disabled.
+     */
     public static void unregister() {
         ChannelInitializeListenerHolder.removeListener(LISTENER_KEY);
+        ServerConnectionListener listener = MinecraftServer.getServer().getConnection();
+        if (listener == null) return;
+        List<Connection> connections = listener.getConnections();
+        List<Channel> channels = new ArrayList<>();
+        synchronized (connections) {
+            for (Connection connection : connections) {
+                if (connection.channel != null) channels.add(connection.channel);
+            }
+        }
+        for (Channel channel : channels) {
+            channel.eventLoop().execute(() -> {
+                if (channel.pipeline().get(HANDLER) != null) channel.pipeline().remove(HANDLER);
+            });
+        }
     }
 
     private static MethodHandle findProfileId() {

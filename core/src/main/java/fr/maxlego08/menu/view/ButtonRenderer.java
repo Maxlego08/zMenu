@@ -198,7 +198,7 @@ final class ButtonRenderer extends ZUtils {
             if (button.isClickable()) {
                 itemButton.setClick(event -> {
                     event.setCancelled(true);
-                    if (event.getClick() == ClickType.DOUBLE_CLICK) return;
+                    if (Configuration.disableDoubleClickEvent && event.getClick() == ClickType.DOUBLE_CLICK) return;
                     if (!this.isClickTypeAllowed(button, event.getClick())) return;
 
                     button.onClick(this.view.player, event, this.view, slot, placeholders.child());

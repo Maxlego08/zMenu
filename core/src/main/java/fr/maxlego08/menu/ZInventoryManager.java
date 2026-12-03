@@ -276,9 +276,9 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             return report.applied() ? inventory : null;
         }
 
-        List<Menu> inventories = this.inventories.getOrDefault(plugin.getName(), new ArrayList<>());
+        List<Menu> inventories = this.inventories.computeIfAbsent(plugin.getName(), name -> new CopyOnWriteArrayList<>());
+        inventories.removeIf(other -> other.key().equals(inventory.key()));
         inventories.add(inventory);
-        this.inventories.put(plugin.getName(), inventories);
         this.otherInventories.put(inventory.key(), inventory);
         this.inventoryLoaded(plugin, file, inventory);
 
@@ -535,16 +535,9 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             return;
         }
 
-        String pluginName = inventory.getPlugin().getName();
-        List<Menu> inventories = this.inventories.getOrDefault(pluginName, new ArrayList<>());
-        inventories.remove(inventory);
-        this.inventories.put(pluginName, inventories);
-        if (this.otherInventories.remove(inventory.key(), inventory)) {
-            inventories.stream()
-                    .filter(other -> other.key().equals(inventory.key()))
-                    .reduce((first, second) -> second)
-                    .ifPresent(other -> this.otherInventories.put(other.key(), other));
-        }
+        List<Menu> inventories = this.inventories.get(inventory.getPlugin().getName());
+        if (inventories != null) inventories.remove(inventory);
+        this.otherInventories.remove(inventory.key(), inventory);
     }
 
     /**

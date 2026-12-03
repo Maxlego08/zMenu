@@ -211,6 +211,11 @@
 * `/zm download` has connection and read timeouts, checks the allowed hosts at every redirect (also 307 and 308, and relative ones) and no longer follows a redirect when it downloads the file; a response without a content type is an error instead of an exception.
 * A menu waiting for a pattern or a plugin no longer risks a `ConcurrentModificationException` when what it waits for arrives.
 * The bStats metrics of zMenu were sent under the name `zAuctionHouseV2`.
+* `disable-double-click-event: false` now lets double clicks run a button's actions; it had no effect.
+* A `config.yml` that cannot be read on `/zm reload` keeps the current settings instead of switching every setting back to its default.
+* Loading a menu file of an addon again replaces its menu instead of keeping both.
+* A player who quits while their played animations are still being read no longer stays in memory.
+* Disabling zMenu removes its resource pack listener from the open connections and stops the Redis subscriber even when it is still connecting.
 * A failed database read no longer gives the first world join items again, nor plays again the animations played once: they are skipped until the next join. API: `StorageManager#getVisitedWorlds` and `#loadPlayedAnimations` throw `StorageReadException` instead of returning an empty result.
 
 ## Internal Changes

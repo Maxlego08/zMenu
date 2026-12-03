@@ -37,7 +37,12 @@ public final class RedisMessageBroker implements MessageBroker {
     private final JedisPubSub subscription = new JedisPubSub() {
         @Override
         public void onMessage(String channel, String message) {
-            RedisMessageBroker.this.receive(message);
+            if (RedisMessageBroker.this.running) RedisMessageBroker.this.receive(message);
+        }
+
+        @Override
+        public void onSubscribe(String channel, int subscribedChannels) {
+            if (!RedisMessageBroker.this.running) this.unsubscribe();
         }
     };
     private volatile boolean running;
@@ -60,8 +65,13 @@ public final class RedisMessageBroker implements MessageBroker {
         this.thread.start();
     }
 
+    /**
+     * Stops listening. A subscription still connecting closes itself as soon as it opens, so the
+     * thread never stays blocked on Redis.
+     */
     public void stop() {
         this.running = false;
+        this.listeners.clear();
         try {
             if (this.subscription.isSubscribed()) this.subscription.unsubscribe();
         } catch (RuntimeException ignored) {

@@ -205,7 +205,7 @@ public class ZSettingsTest {
     }
 
     @Test
-    public void anUnreadableFileGivesDefaultsAndRefusesChanges() throws Exception {
+    public void anUnreadableFileAtStartGivesDefaultsAndRefusesChanges() throws Exception {
         String broken = "enable-debug: [true\n";
         Files.writeString(this.file.toPath(), broken);
 
@@ -216,6 +216,19 @@ public class ZSettingsTest {
         assertNull(load.problems().getFirst().setting());
         assertEquals(SettingsCommitStatus.CONFLICT, this.commit(this.settings.edit().set(DEBUG, true)).status());
         assertEquals(broken, this.fileText());
+    }
+
+    @Test
+    public void aFileBrokenOnReloadKeepsTheCurrentValues() throws Exception {
+        Files.writeString(this.file.toPath(), "enable-debug: true\n");
+        this.settings.reload();
+        assertTrue(this.settings.get(DEBUG));
+
+        Files.writeString(this.file.toPath(), "enable-debug: [false\n");
+        SettingsLoad load = this.settings.reload();
+
+        assertTrue(this.settings.get(DEBUG));
+        assertEquals(1, load.problems().size());
     }
 
     @Test

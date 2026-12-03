@@ -24,6 +24,12 @@ public class ZAnimationHistory implements AnimationHistory {
      */
     private final Map<UUID, Map<String, Long>> playedAt = new ConcurrentHashMap<>();
 
+    /**
+     * The read in progress for each player. A read only lands while it is still the current one, so it never
+     * brings back a player that has quit in the meantime.
+     */
+    private final Map<UUID, Object> loads = new ConcurrentHashMap<>();
+
     public ZAnimationHistory(@NotNull MenuPlugin plugin) {
         this.plugin = plugin;
     }
@@ -38,6 +44,8 @@ public class ZAnimationHistory implements AnimationHistory {
             return;
         }
 
+        Object load = new Object();
+        this.loads.put(uniqueId, load);
         this.plugin.getScheduler().runAsync(task -> {
             Map<String, Long> played;
             try {
@@ -45,11 +53,13 @@ public class ZAnimationHistory implements AnimationHistory {
             } catch (StorageReadException exception) {
                 return;
             }
-            if (!player.isOnline()) return;
-
-            this.playedAt.merge(uniqueId, played, (known, loaded) -> {
-                loaded.forEach((key, playedAt) -> known.merge(key, playedAt, Math::max));
-                return known;
+            this.loads.computeIfPresent(uniqueId, (id, current) -> {
+                if (current != load) return current;
+                this.playedAt.merge(uniqueId, played, (known, loaded) -> {
+                    loaded.forEach((key, playedAt) -> known.merge(key, playedAt, Math::max));
+                    return known;
+                });
+                return null;
             });
         });
     }
@@ -61,6 +71,7 @@ public class ZAnimationHistory implements AnimationHistory {
 
     @Override
     public void unload(@NotNull UUID uniqueId) {
+        this.loads.remove(uniqueId);
         this.playedThisSession.remove(uniqueId);
         this.playedAt.remove(uniqueId);
     }

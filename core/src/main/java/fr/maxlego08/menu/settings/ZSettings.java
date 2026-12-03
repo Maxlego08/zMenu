@@ -118,8 +118,8 @@ public final class ZSettings implements Settings {
             return this.schema.read(this.store.load());
         } catch (IOException | InvalidConfigurationException exception) {
             this.runtime.logger().log(Level.SEVERE, "[" + this.key.asString() + "] Cannot read " + this.store.file().getName()
-                    + ", the default values are used and changes are refused until it is fixed: " + exception.getMessage());
-            return new SettingsLoad(this.schema.defaults(), List.of(new SettingProblem(null, SettingMessages.message(SettingMessages.UNREADABLE_FILE, "reason", String.valueOf(exception.getMessage())))));
+                    + ", the current values are kept and changes are refused until it is fixed: " + exception.getMessage());
+            return new SettingsLoad(this.snapshot.get(), List.of(new SettingProblem(null, SettingMessages.message(SettingMessages.UNREADABLE_FILE, "reason", String.valueOf(exception.getMessage())))));
         }
     }
 

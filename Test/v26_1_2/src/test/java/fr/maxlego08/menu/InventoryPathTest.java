@@ -228,6 +228,20 @@ public class InventoryPathTest {
     }
 
     @Test
+    public void loadingAnAddonFileAgainReplacesItsMenu() throws IOException, InventoryException {
+        this.reload(false);
+        this.loadAddon("paths_addon_only", "First");
+        this.loadAddon("paths_addon_only", "Second");
+
+        assertEquals(1, this.inventoryManager.getInventories(addon).size());
+        assertEquals("Second", this.title("zEssentials:paths_addon_only"));
+
+        this.inventoryManager.deleteInventory(this.find("zEssentials:paths_addon_only").orElseThrow());
+        assertTrue(this.inventoryManager.getInventories(addon).isEmpty());
+        assertFalse(this.find("zEssentials:paths_addon_only").isPresent());
+    }
+
+    @Test
     public void onARootFileKeepsItsNameAndAFolderFileNeedsItsFullPath() throws IOException {
         this.write("paths_root", menu("Root"));
         this.write("paths_admin/paths_shop", menu("Admin"));
