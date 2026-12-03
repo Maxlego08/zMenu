@@ -1046,8 +1046,8 @@ do nothing without one, and `check-inventory` fails.
 ## Clearing the player inventory: `ClearInventoryMode`
 
 The `ClearInvType` enum is replaced by `ClearInventoryMode` (`api.menu.option`), a registry of modes,
-`Registries.CLEAR_INVENTORY_MODE`. zMenu registers `zmenu:default` (`ClearInventoryMode.DEFAULT`), the PacketEvents hook
-`zmenu:packet_event`. Menu files keep `clear-inventory-type: PACKET_EVENT` (read as `zmenu:packet_event`, case ignored);
+`Registries.CLEAR_INVENTORY_MODE`. zMenu registers `zmenu:default` (`ClearInventoryMode.DEFAULT`) and `zmenu:nms`
+(hides the inventory with zMenu's packet handler, recommended), the PacketEvents hook `zmenu:packet_event`. Menu files keep `clear-inventory-type: PACKET_EVENT` (read as `zmenu:packet_event`, case ignored);
 a mode nobody registered falls back to the default. An addon adds its own mode by registering an instance:
 
 ```java

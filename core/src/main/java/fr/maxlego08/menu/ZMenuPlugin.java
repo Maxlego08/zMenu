@@ -520,6 +520,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         files.add("inventories/examples/playtimes.yml");
         files.add("inventories/examples/switch.yml");
         files.add("inventories/examples/item_drag.yml");
+        files.add("inventories/examples/hidden_inventory.yml");
 
         files.add("animations/fancy_open.yml");
         files.add("animations/wave_in.yml");
