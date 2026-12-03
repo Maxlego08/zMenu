@@ -130,6 +130,23 @@ public class ZSettingsTest {
     }
 
     @Test
+    public void aSettingAddedToTheFileGetsTheCommentsOfTheJar() throws Exception {
+        YamlConfiguration defaults = new YamlConfiguration();
+        defaults.loadFromString("# Shows hidden errors, from the jar.\nenable-debug: false\n# The menu of /menu.\n# Any menu of the inventories folder.\nmain-menu: example # a name\n");
+        ZSettings withDefaults = this.create(defaults);
+        withDefaults.reload();
+
+        SettingsCommitResult result = this.commit(withDefaults.edit().set(MAIN_MENU, "shop").set(DEBUG, true));
+
+        assertEquals(SettingsCommitStatus.APPLIED, result.status());
+        YamlConfiguration written = YamlConfiguration.loadConfiguration(this.file);
+        assertEquals("shop", written.getString("main-menu"));
+        assertEquals(List.of("The menu of /menu.", "Any menu of the inventories folder."), written.getComments("main-menu"));
+        assertEquals(List.of("a name"), written.getInlineComments("main-menu"));
+        assertEquals(List.of("Shows hidden errors."), written.getComments("enable-debug"), "the comments of the file are kept");
+    }
+
+    @Test
     public void commitWithoutChangeWritesNothing() throws Exception {
         SettingsCommitResult result = this.commit(this.settings.edit().set(DEBUG, false));
 

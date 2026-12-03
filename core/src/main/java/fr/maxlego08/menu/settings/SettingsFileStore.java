@@ -20,6 +20,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collection;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Set;
 
 /**
  * The file of a {@link SettingsSchema}. Keeps the file as it was last read or written, writes only the settings it is
@@ -102,7 +104,9 @@ public final class SettingsFileStore {
         } catch (InvalidConfigurationException exception) {
             throw new IOException("Cannot copy " + this.file.getName(), exception);
         }
+        Set<String> existing = copy.getKeys(true);
         schema.write(copy, snapshot, settings);
+        this.copyDefaultComments(copy, existing);
         byte[] bytes = copy.saveToString().getBytes(StandardCharsets.UTF_8);
         this.write(bytes);
         if (this.defaults != null) {
@@ -110,6 +114,29 @@ public final class SettingsFileStore {
         }
         this.configuration = copy;
         this.fingerprint = fingerprint(bytes);
+    }
+
+    /**
+     * Gives the keys the write added to the file the comments they have in the defaults, so a setting written back
+     * after it was removed from the file comes back with its explanation.
+     */
+    private void copyDefaultComments(YamlConfiguration copy, Set<String> existing) {
+        if (this.defaults == null) {
+            return;
+        }
+        for (String path : copy.getKeys(true)) {
+            if (existing.contains(path) || !this.defaults.contains(path, true)) {
+                continue;
+            }
+            List<String> comments = this.defaults.getComments(path);
+            if (!comments.isEmpty()) {
+                copy.setComments(path, comments);
+            }
+            List<String> inline = this.defaults.getInlineComments(path);
+            if (!inline.isEmpty()) {
+                copy.setInlineComments(path, inline);
+            }
+        }
     }
 
     private void write(byte[] bytes) throws IOException {
