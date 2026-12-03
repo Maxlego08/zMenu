@@ -165,6 +165,36 @@ class SimpleRegistryTest {
     }
 
     @Test
+    void aRegistryCreatedByAnAddonGoesWithItAndCanBeCreatedAgain() {
+        RegistryType<SlotAnimationLoader> addonType = RegistryType.createOpen(ZMenuKeys.key("test_addon_owned"), SlotAnimationLoader.class);
+        ZRegistryManager manager = new ZRegistryManager();
+        manager.create(addonType, "addon");
+        manager.writable(addonType).register("addon", factory("spiral"));
+
+        manager.unregisterOwner("addon", SimpleRegistryTest.class.getClassLoader());
+        assertTrue(manager.find(addonType.key()).isEmpty());
+
+        manager.create(addonType, "addon");
+        assertEquals(0, manager.registry(addonType).size());
+    }
+
+    @Test
+    void theRegistryListenersOfADisabledAddonAreRemoved() {
+        ZRegistryManager manager = new ZRegistryManager();
+        List<Key> seen = new ArrayList<>();
+        manager.listen(Registries.SLOT_ANIMATION, new RegistryListener<>() {
+            @Override
+            public void onRegister(@NotNull Key key, @NotNull SlotAnimationLoader value, @NotNull String owner) {
+                seen.add(key);
+            }
+        });
+
+        manager.unregisterOwner("addon", SimpleRegistryTest.class.getClassLoader());
+        manager.writable(Registries.SLOT_ANIMATION).register("other", factory("glow"));
+        assertTrue(seen.isEmpty());
+    }
+
+    @Test
     void slotAnimationsAcceptARegistrationAfterTheServerHasLoaded() {
         ZRegistryManager manager = new ZRegistryManager();
         manager.freezeStatic();

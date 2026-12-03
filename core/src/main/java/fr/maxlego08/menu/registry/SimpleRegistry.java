@@ -64,6 +64,17 @@ public final class SimpleRegistry<T extends Keyed> implements KeyedRegistry<T>, 
         return () -> this.listeners.remove(listener);
     }
 
+    /**
+     * Removes the listeners whose class a class loader defined, those of a plugin that disables.
+     *
+     * @return how many were removed
+     */
+    public int removeListeners(@NotNull ClassLoader loader) {
+        int before = this.listeners.size();
+        this.listeners.removeIf(listener -> listener.getClass().getClassLoader() == loader);
+        return before - this.listeners.size();
+    }
+
     @Override
     public <V extends T> @NotNull V register(@NotNull String owner, @NotNull V value) {
         Key key = value.key();

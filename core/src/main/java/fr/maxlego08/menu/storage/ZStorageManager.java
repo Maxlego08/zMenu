@@ -184,8 +184,8 @@ public class ZStorageManager implements StorageManager {
 
         this.flush();
 
-        target.open(new StorageContext(this.plugin, targetConfiguration, this.plugin.getDataFolder(), this.plugin.getLogger(), this.variableService.serverId())).join();
         try {
+            target.open(new StorageContext(this.plugin, targetConfiguration, this.plugin.getDataFolder(), this.plugin.getLogger(), this.variableService.serverId())).join();
             return new StorageMigration(this.provider, target, progress).run();
         } finally {
             target.close().join();

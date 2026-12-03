@@ -106,7 +106,7 @@ public final class AddonRegistrations {
 
         @Override
         public <T extends Keyed> void createRegistry(@NotNull RegistryType<T> type) {
-            AddonRegistrations.this.registries.create(type);
+            AddonRegistrations.this.registries.create(type, this.addon.getName());
         }
 
         @Override

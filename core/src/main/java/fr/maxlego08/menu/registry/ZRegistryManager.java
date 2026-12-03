@@ -36,6 +36,7 @@ public final class ZRegistryManager implements RegistryManager {
     private final Map<Key, List<Provider<?>>> providers = new LinkedHashMap<>();
     private final Map<Key, List<Validator<?>>> validators = new LinkedHashMap<>();
     private final Map<Key, List<RegistryListener<?>>> reloadListeners = new ConcurrentHashMap<>();
+    private final Map<Key, String> creators = new ConcurrentHashMap<>();
 
     /**
      * Logs the issues of a reload, and its rejection.
@@ -95,6 +96,41 @@ public final class ZRegistryManager implements RegistryManager {
         this.registries.put(type.key(), type.isReloadable() ? new SnapshotRegistry<>(type) : new SimpleRegistry<>(type));
         this.types.put(type.key(), type);
         this.creationOrder.add(type);
+    }
+
+    /**
+     * Creates a registry a plugin owns: it is removed with everything in it when that plugin disables.
+     */
+    public synchronized <T extends Keyed> void create(@NotNull RegistryType<T> type, @NotNull String owner) {
+        this.create(type);
+        this.creators.put(type.key(), owner);
+    }
+
+    /**
+     * Removes everything a disabling plugin left: what it registered (see {@link #unregisterOpen}), the registries it
+     * created, and the registry listeners its classes define.
+     *
+     * @param owner  the name the plugin registered with
+     * @param loader the class loader of the plugin
+     */
+    public synchronized void unregisterOwner(@NotNull String owner, @NotNull ClassLoader loader) {
+        this.unregisterOpen(owner);
+        for (RegistryType<?> type : List.copyOf(this.creationOrder)) {
+            if (!owner.equals(this.creators.get(type.key()))) continue;
+            this.creators.remove(type.key());
+            this.registries.remove(type.key());
+            this.types.remove(type.key());
+            this.creationOrder.remove(type);
+            this.providers.remove(type.key());
+            this.validators.remove(type.key());
+            this.reloadListeners.remove(type.key());
+        }
+        for (KeyedRegistry<?> registry : this.registries.values()) {
+            if (registry instanceof SimpleRegistry<?> simple) simple.removeListeners(loader);
+        }
+        for (List<RegistryListener<?>> listeners : this.reloadListeners.values()) {
+            listeners.removeIf(listener -> listener.getClass().getClassLoader() == loader);
+        }
     }
 
     /**

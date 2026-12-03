@@ -121,8 +121,20 @@ public final class SqlStorageProvider implements StorageProvider {
                 ? new SqliteConnection(databaseConfiguration, context.dataFolder(), logger)
                 : new HikariDatabaseConnection(databaseConfiguration, logger);
 
+        try {
+            return this.open(context, configuration, type, connection, logger);
+        } catch (RuntimeException exception) {
+            if (this.broker != null) this.broker.stop();
+            this.broker = null;
+            this.database = null;
+            connection.disconnect();
+            return CompletableFuture.failedFuture(exception);
+        }
+    }
+
+    private CompletableFuture<Void> open(StorageContext context, StorageConfiguration configuration, DatabaseType type, DatabaseConnection connection, Logger logger) {
         if (!connection.isValid()) {
-            return CompletableFuture.failedFuture(new IllegalStateException("Unable to connect to the " + type + " database"));
+            throw new IllegalStateException("Unable to connect to the " + type + " database");
         }
 
         if (MIGRATIONS_REGISTERED.compareAndSet(false, true)) {
@@ -139,15 +151,10 @@ public final class SqlStorageProvider implements StorageProvider {
         MigrationManager.execute(connection, logger);
 
         RequestHelper requestHelper = new RequestHelper(connection, logger).setStrictReads(true);
-        try {
-            int copied = copyLegacyPlayerData(requestHelper);
-            if (copied > 0) context.logger().info("Copied " + copied + " player data values to the variables table.");
-            int inventories = SqlSavedInventoryStore.copyLegacyInventories(requestHelper, context.serverId());
-            if (inventories > 0) context.logger().info("Copied " + inventories + " saved inventories to this server (" + context.serverId() + ").");
-        } catch (RuntimeException exception) {
-            connection.disconnect();
-            return CompletableFuture.failedFuture(exception);
-        }
+        int copied = copyLegacyPlayerData(requestHelper);
+        if (copied > 0) context.logger().info("Copied " + copied + " player data values to the variables table.");
+        int inventories = SqlSavedInventoryStore.copyLegacyInventories(requestHelper, context.serverId());
+        if (inventories > 0) context.logger().info("Copied " + inventories + " saved inventories to this server (" + context.serverId() + ").");
 
         this.databaseType = type;
         this.database = new SqlDatabase(connection, requestHelper);

@@ -25,6 +25,9 @@ import java.util.Locale;
 
 public class ZWebsiteManager extends ZUtils implements WebsiteManager {
 
+    private static final int CONNECT_TIMEOUT_MS = 10_000;
+    private static final int READ_TIMEOUT_MS = 30_000;
+
     private final String API_URL;
 
     private final ZMenuPlugin plugin;
@@ -115,6 +118,8 @@ public class ZWebsiteManager extends ZUtils implements WebsiteManager {
             URL url = new URI(finalUrl).toURL();
             HttpURLConnection httpURLConnection = (HttpURLConnection) url.openConnection();
             httpURLConnection.setInstanceFollowRedirects(false);
+            httpURLConnection.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            httpURLConnection.setReadTimeout(READ_TIMEOUT_MS);
             try {
                 if (!this.isYmlFile(httpURLConnection)) {
                     return DownloadResult.ERROR_INVALID_FILE_TYPE;
@@ -136,6 +141,7 @@ public class ZWebsiteManager extends ZUtils implements WebsiteManager {
             final String finalFileName = fileName;
             HttpRequest request = new HttpRequest(finalUrl, new JsonObject());
             request.setMethod("GET");
+            request.setFollowRedirects(false);
             request.submitForFileDownload(this.plugin, file, isSuccess -> message(sender, isSuccess ? Message.WEBSITE_INVENTORY_SUCCESS : Message.WEBSITE_INVENTORY_ERROR, Placeholders.raw("name", finalFileName)));
 
             return DownloadResult.SUCCESS;
@@ -170,25 +176,29 @@ public class ZWebsiteManager extends ZUtils implements WebsiteManager {
             throw new DisallowedHostException("Disallowed host in redirect chain");
         }
 
-        URL url = new URI(urlString).toURL();
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setInstanceFollowRedirects(false);
-        int status = conn.getResponseCode();
-
-        if (status == HttpURLConnection.HTTP_MOVED_TEMP || status == HttpURLConnection.HTTP_MOVED_PERM || status == HttpURLConnection.HTTP_SEE_OTHER) {
-            String location = conn.getHeaderField("Location");
-            if (location == null || location.isBlank()) {
-                throw new IOException("Redirect has no Location header");
-            }
-            return this.resolveRedirectChain(location, hopCount + 1);
+        URI uri = new URI(urlString);
+        HttpURLConnection conn = (HttpURLConnection) uri.toURL().openConnection();
+        String location;
+        try {
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
+            int status = conn.getResponseCode();
+            if (status < 300 || status >= 400 || status == HttpURLConnection.HTTP_NOT_MODIFIED) return urlString;
+            location = conn.getHeaderField("Location");
+        } finally {
+            conn.disconnect();
         }
 
-        return urlString;
+        if (location == null || location.isBlank()) {
+            throw new IOException("Redirect has no Location header");
+        }
+        return this.resolveRedirectChain(uri.resolve(location).toString(), hopCount + 1);
     }
 
     private boolean isYmlFile(HttpURLConnection connection) throws IOException {
         String contentType = connection.getContentType();
-        return contentType.contains("text/yaml") || contentType.contains("application/x-yaml");
+        return contentType != null && (contentType.contains("text/yaml") || contentType.contains("application/x-yaml"));
     }
 
     private String getFileNameFromContentDisposition(HttpURLConnection conn) {

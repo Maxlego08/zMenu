@@ -42,7 +42,8 @@ public class ZItemManager implements CustomItemService {
     private final NamespacedKey ownerKey;
     private final MenuPlugin menuPlugin;
 
-    private final Map<String, MechanicListener> mechanicListeners = new HashMap<>();
+    private final Map<String, MechanicListener> mechanicListeners = new ConcurrentHashMap<>();
+    private final Map<String, Plugin> mechanicOwners = new ConcurrentHashMap<>();
 
     private final Map<String, CustomItemData> customItems = new ConcurrentHashMap<>();
 
@@ -174,6 +175,20 @@ public class ZItemManager implements CustomItemService {
         }
         plugin.getServer().getPluginManager().registerEvents(listener, plugin);
         this.mechanicListeners.put(mechanicId, listener);
+        this.mechanicOwners.put(mechanicId, plugin);
+    }
+
+    /**
+     * Forgets the mechanic listeners of a plugin that disables, so they can be registered again when it is enabled once
+     * more; Bukkit already removed them from its handlers.
+     */
+    public void unregisterListeners(Plugin plugin) {
+        this.mechanicOwners.entrySet().removeIf(entry -> {
+            if (entry.getValue() != plugin) return false;
+            MechanicListener listener = this.mechanicListeners.remove(entry.getKey());
+            if (listener != null) HandlerList.unregisterAll(listener);
+            return true;
+        });
     }
 
     @Override

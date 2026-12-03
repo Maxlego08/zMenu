@@ -48,9 +48,14 @@ public final class RedisConnection {
      */
     public static RedisConnection open(RedisSettings settings, Logger logger) {
         UnifiedJedis jedis = connect(settings);
-        jedis.ping();
         RedisConnection connection = new RedisConnection(jedis, settings.keyPrefix());
-        connection.checkPersistence(settings, logger);
+        try {
+            jedis.ping();
+            connection.checkPersistence(settings, logger);
+        } catch (RuntimeException exception) {
+            connection.abort();
+            throw exception;
+        }
         return connection;
     }
 
@@ -133,6 +138,18 @@ public final class RedisConnection {
      */
     public RedisMessageBroker broker(String channel, String serverId, Logger logger) {
         return new RedisMessageBroker(this, channel, serverId, logger);
+    }
+
+    /**
+     * Closes a connection that failed to open, without waiting.
+     */
+    private void abort() {
+        try {
+            this.close(0, TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            this.jedis.close();
+        }
     }
 
     /**

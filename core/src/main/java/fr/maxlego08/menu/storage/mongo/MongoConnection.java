@@ -42,9 +42,14 @@ public final class MongoConnection {
     public static MongoConnection open(MongoSettings settings) {
         MongoClient client = MongoClients.create(settings.uri());
         MongoDatabase database = client.getDatabase(settings.database());
-        database.runCommand(new Document("ping", 1));
         MongoConnection connection = new MongoConnection(client, database, settings.collectionPrefix());
-        connection.createIndexes();
+        try {
+            database.runCommand(new Document("ping", 1));
+            connection.createIndexes();
+        } catch (RuntimeException exception) {
+            connection.abort();
+            throw exception;
+        }
         return connection;
     }
 
@@ -96,6 +101,18 @@ public final class MongoConnection {
      */
     public MongoPollingBroker broker(String serverId, Logger logger) {
         return new MongoPollingBroker(this, serverId, logger);
+    }
+
+    /**
+     * Closes a connection that failed to open, without waiting.
+     */
+    private void abort() {
+        try {
+            this.close(0, TimeUnit.SECONDS);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            this.client.close();
+        }
     }
 
     /**

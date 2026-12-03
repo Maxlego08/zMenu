@@ -100,6 +100,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -112,7 +113,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private final AddonRegistrations addonRegistrations;
     private boolean slotAnimationsLoaded;
     private final Map<String, List<Menu>> inventories = new ConcurrentHashMap<>();
-    private final List<MenuListener> inventoryListeners = new ArrayList<>();
+    private final List<MenuListener> inventoryListeners = new CopyOnWriteArrayList<>();
     private final ZMenuPlugin plugin;
     private final Map<UUID, ZMenuSession> sessions = new ConcurrentHashMap<>();
 
@@ -929,23 +930,21 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
     public void loadElement(InventoryRequirementType type, String value) {
 
-        Iterator<InventoryLoadRequirement> iterator = this.inventoryLoadRequirements.iterator();
-        while (iterator.hasNext()) {
-            InventoryLoadRequirement inventoryLoadRequirement = iterator.next();
+        List<InventoryLoadRequirement> ready = new ArrayList<>();
+        for (InventoryLoadRequirement inventoryLoadRequirement : this.inventoryLoadRequirements) {
             inventoryLoadRequirement.removeRequirement(type, value);
+            if (inventoryLoadRequirement.canLoad()) ready.add(inventoryLoadRequirement);
+        }
+        this.inventoryLoadRequirements.removeAll(ready);
 
-            if (inventoryLoadRequirement.canLoad()) {
-                if (Configuration.enableInformationMessage) {
-                    Logger.info("Conditions are met to load the file " + inventoryLoadRequirement.getFile().getPath(), LogType.SUCCESS);
-                }
-
-                try {
-                    this.loadInventory(inventoryLoadRequirement.getPlugin(), inventoryLoadRequirement.getFile());
-                } catch (InventoryException exception) {
-                    Logger.error(exception);
-                } finally {
-                    iterator.remove();
-                }
+        for (InventoryLoadRequirement inventoryLoadRequirement : ready) {
+            if (Configuration.enableInformationMessage) {
+                Logger.info("Conditions are met to load the file " + inventoryLoadRequirement.getFile().getPath(), LogType.SUCCESS);
+            }
+            try {
+                this.loadInventory(inventoryLoadRequirement.getPlugin(), inventoryLoadRequirement.getFile());
+            } catch (InventoryException exception) {
+                Logger.error(exception);
             }
         }
     }
@@ -958,6 +957,13 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     @Override
     public void unregisterInventoryListener(MenuListener inventoryListener) {
         this.inventoryListeners.remove(inventoryListener);
+    }
+
+    /**
+     * Removes the menu listeners whose class a disabling plugin defined.
+     */
+    public void unregisterInventoryListeners(@NotNull ClassLoader loader) {
+        this.inventoryListeners.removeIf(listener -> listener.getClass().getClassLoader() == loader);
     }
 
     @Override

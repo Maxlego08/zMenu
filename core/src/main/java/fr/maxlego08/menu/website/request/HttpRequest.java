@@ -38,6 +38,7 @@ public class HttpRequest {
     private String bearer;
 
     private String method = "POST";
+    private boolean followRedirects = true;
 
     public HttpRequest(String url, JsonObject data) {
         this.url = url;
@@ -46,6 +47,13 @@ public class HttpRequest {
 
     public void setMethod(String method) {
         this.method = method;
+    }
+
+    /**
+     * @param followRedirects false to fail on a redirect instead of following it, for a URL whose host was checked
+     */
+    public void setFollowRedirects(boolean followRedirects) {
+        this.followRedirects = followRedirects;
     }
 
     public void setBearer(String bearer) {
@@ -165,6 +173,7 @@ public class HttpRequest {
             connection = (HttpURLConnection) url.openConnection();
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);
+            connection.setInstanceFollowRedirects(this.followRedirects);
             connection.setRequestMethod(this.method);
             connection.addRequestProperty("Accept", "application/yaml");
 

@@ -262,7 +262,7 @@ public class Metrics {
     public JsonObject getPluginData() {
         JsonObject data = new JsonObject();
 
-        String pluginName = "zAuctionHouseV2";
+        String pluginName = this.plugin.getName();
         String pluginVersion = this.plugin.getDescription().getVersion();
 
         data.addProperty("pluginName", pluginName); // Append the name of the plugin

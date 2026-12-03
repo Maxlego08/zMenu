@@ -205,6 +205,11 @@
 * A menu's `local-placeholders` no longer leak into the global placeholders of the menus loaded after it. API: `MenuPlugin#getGlobalPlaceholders()` is unmodifiable.
 * The click cooldown, the default player values and the global placeholders are safe to read on Folia and from asynchronous placeholder requests during `/zm reload`.
 * Small leaks: the inventory resync of `packet_event` menus is no longer lost for a player who disconnects right after a click, the canvas warnings remember at most 1000 values, and a menu failing to open after its player left no longer creates a new session for them.
+* An addon that disables leaves nothing behind in zMenu: the registries it created (it can create them again when enabled once more instead of skipping the rest of its registration), its registry and menu listeners, its mechanic listeners, commands and menus are removed with it.
+* A storage that fails to open (wrong password, Redis without AOF and `require-aof`, a failed migration, `/zm storage migrate` to an unreachable database) closes its connection pool instead of keeping it and its threads.
+* `/zm download` has connection and read timeouts, checks the allowed hosts at every redirect (also 307 and 308, and relative ones) and no longer follows a redirect when it downloads the file; a response without a content type is an error instead of an exception.
+* A menu waiting for a pattern or a plugin no longer risks a `ConcurrentModificationException` when what it waits for arrives.
+* The bStats metrics of zMenu were sent under the name `zAuctionHouseV2`.
 * A failed database read no longer gives the first world join items again, nor plays again the animations played once: they are skipped until the next join. API: `StorageManager#getVisitedWorlds` and `#loadPlayedAnimations` throw `StorageReadException` instead of returning an empty result.
 
 ## Internal Changes
