@@ -19,4 +19,9 @@ public class Base64Loader extends MaterialLoader {
     public ItemStack load(@NonNull Player player, @NonNull YamlConfiguration configuration, @NonNull String path, @NonNull String materialString) {
         return ItemStackUtils.deserializeItemStack(materialString);
     }
+
+    @Override
+    public boolean isCacheable() {
+        return true;
+    }
 }

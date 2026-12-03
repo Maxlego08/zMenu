@@ -108,15 +108,28 @@ class FailedWritesTest {
         assertFalse(this.service.hasPending(VariableScope.PLAYER, this.player.toString()));
     }
 
+    @Test
+    void aGlobalIncrementThatFailedIsWrittenByTheNextBatch() {
+        VariableRef total = VariableRef.global("total");
+        this.store.incrementFailures = 1;
+
+        assertThrows(Exception.class, () -> this.service.increment(total, BigDecimal.TEN, null).join());
+        assertEquals(null, this.stored(total));
+
+        this.service.flush(true).join();
+        assertEquals("10", this.stored(total));
+    }
+
     /**
      * Fails the next {@link #failures} batches as a whole, or writes the first change of the next
-     * batch and fails on the rest when {@link #partial} is set.
+     * batch and fails on the rest when {@link #partial} is set; fails the next {@link #incrementFailures} increments.
      */
     private static final class FailingStore implements VariableStore {
 
         private final VariableStore delegate;
         private int failures;
         private boolean partial;
+        private int incrementFailures;
 
         private FailingStore(VariableStore delegate) {
             this.delegate = delegate;
@@ -148,6 +161,10 @@ class FailedWritesTest {
 
         @Override
         public @NotNull CompletableFuture<BigDecimal> incrementAndGet(@NotNull VariableRef ref, @NotNull BigDecimal delta, long expiresAtIfCreated) {
+            if (this.incrementFailures > 0) {
+                this.incrementFailures--;
+                return CompletableFuture.failedFuture(new IllegalStateException("down"));
+            }
             return this.delegate.incrementAndGet(ref, delta, expiresAtIfCreated);
         }
 

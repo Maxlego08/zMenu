@@ -35,13 +35,16 @@ public class RefreshSlotAction extends ActionHelper {
         Placeholders placeholders = context.placeholders();
 
         List<Button> buttons = inventoryEngine.getButtons();
+        int pageOffset = (inventoryEngine.getPage() - 1) * inventoryEngine.getInventory().getSize();
 
         for (Button b : buttons) {
 
             if (b == null) continue;
             if (b.isPlayerInventory() != this.isInPlayerInventory) continue;
 
+            int offset = b.isPermanent() ? 0 : pageOffset;
             int[] matchingSlots = b.getSlots().stream()
+                    .map(slot -> slot - offset)
                     .filter(this.slots::contains)
                     .mapToInt(Integer::intValue)
                     .toArray();

@@ -57,4 +57,17 @@ public abstract class MaterialLoader implements Keyed {
     @Nullable
     public abstract ItemStack load(@NotNull Player player, @Nullable YamlConfiguration configuration,@NotNull String path,@NotNull String materialString);
 
+    /**
+     * Whether an item built from a material of this loader, written without placeholders, can be kept and given to
+     * every player until the next reload instead of being built again on each render. Return {@code true} only when
+     * {@link #load} ignores the player and gives the same item for the same material string every time. A {@code null}
+     * result is never kept, so a plugin that has not loaded its items yet is asked again.
+     *
+     * @return true when the built item can be cached; false by default
+     */
+    @Contract(pure = true)
+    public boolean isCacheable() {
+        return false;
+    }
+
 }

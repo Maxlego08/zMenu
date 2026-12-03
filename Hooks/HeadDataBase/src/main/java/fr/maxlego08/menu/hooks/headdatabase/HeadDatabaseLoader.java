@@ -14,6 +14,8 @@ import org.jspecify.annotations.NonNull;
 @RequiresPlugin("HeadDatabase")
 public class HeadDatabaseLoader extends MaterialLoader {
 
+    private final HeadDatabaseAPI api = new HeadDatabaseAPI();
+
     public HeadDatabaseLoader() {
         super("hdb");
     }
@@ -23,14 +25,18 @@ public class HeadDatabaseLoader extends MaterialLoader {
 
         try {
 
-            HeadDatabaseAPI api = new HeadDatabaseAPI();
-            return api.getItemHead(materialString);
+            return this.api.getItemHead(materialString);
 
         } catch (Exception exception) {
             Logger.error(exception);
         }
 
         return null;
+    }
+
+    @Override
+    public boolean isCacheable() {
+        return true;
     }
 
 }

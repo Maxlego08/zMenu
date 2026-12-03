@@ -417,14 +417,28 @@ public class ZVariableService implements VariableService, Listener {
      * Stores what a leaving player changed, then releases them, so the server they join next reads
      * up-to-date values. A failed write is tried again {@link #RELEASE_ATTEMPTS} times before the
      * player is released anyway, so the next server never waits for a database that stays down.
+     * A player who joined this server again while their changes were being written keeps their
+     * session: it is claimed again after the release, which could otherwise land after the new claim.
      */
     @NotNull
     CompletableFuture<Void> releasePlayer(@NotNull UUID playerId) {
         CompletableFuture<Void> stored = this.storeLeaving(playerId.toString(), RELEASE_ATTEMPTS);
         if (this.sessions == null) return stored;
-        return stored.handle((ignored, throwable) -> null)
-                .thenCompose(ignored -> this.sessions.release(playerId, this.serverId))
-                .thenRun(() -> this.publish(List.of(new StorageEvent.SessionReleased(this.serverId, playerId))));
+        return stored.handle((ignored, throwable) -> null).thenCompose(ignored -> this.releaseSession(playerId));
+    }
+
+    private CompletableFuture<Void> releaseSession(UUID playerId) {
+        if (this.isOnlineHere(playerId)) return CompletableFuture.completedFuture(null);
+        return this.sessions.release(playerId, this.serverId).thenCompose(ignored -> {
+            if (this.isOnlineHere(playerId)) return this.sessions.claim(playerId, this.serverId, System.currentTimeMillis());
+            this.publish(List.of(new StorageEvent.SessionReleased(this.serverId, playerId)));
+            return CompletableFuture.completedFuture(null);
+        });
+    }
+
+    private boolean isOnlineHere(UUID playerId) {
+        OwnerCache cache = this.owners.get(new OwnerKey(VariableScope.PLAYER, playerId.toString()));
+        return cache != null && cache.online;
     }
 
     private CompletableFuture<Void> storeLeaving(String owner, int attempts) {
@@ -659,7 +673,8 @@ public class ZVariableService implements VariableService, Listener {
         }
         return result.whenComplete((value, throwable) -> {
             if (throwable != null) {
-                Logger.error("Unable to add to the variable " + ref.name(), throwable);
+                Logger.error("Unable to add to the variable " + ref.name() + ", it will be written with the next batch", throwable);
+                this.requeue(List.of(increment), throwable);
                 this.endWrites(refs);
                 return;
             }

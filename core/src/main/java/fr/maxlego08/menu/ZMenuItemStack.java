@@ -227,7 +227,10 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
         performanceDebug.start("build.createItemStack");
         boolean editContextItem = context.getItemStack() != null;
-        ItemStack itemStack = this.applySpecialItemStack(player, offlinePlayer, placeholders, amount, editContextItem ? context.getItemStack() : this.createItemStack(player, placeholders, offlinePlayer, amount));
+        ItemStack created = editContextItem ? context.getItemStack() : this.createItemStack(player, placeholders, offlinePlayer, amount);
+        boolean loaderFailed = created == null;
+        if (loaderFailed) created = this.createDefaultItemStack(player, null, amount, placeholders);
+        ItemStack itemStack = this.applySpecialItemStack(player, offlinePlayer, placeholders, amount, created);
         performanceDebug.end();
 
         performanceDebug.start("build.applyItemMeta");
@@ -266,7 +269,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         performanceDebug.end();
 
 
-        if (Configuration.enableCacheItemStack && this.isStatic()) {
+        if (Configuration.enableCacheItemStack && !loaderFailed && this.isStatic()) {
             this.cacheItemStack = itemStack.clone();
             this.cacheRevision = revision;
         }
@@ -335,15 +338,16 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         return this.targetPlayer != null ? OfflinePlayerCache.get(this.dataText(this.targetPlayer, placeholders, player)) : null;
     }
 
-    private ItemStack createItemStack(Player player, Placeholders placeholders, OfflinePlayer offlinePlayer, int amount) {
+    /**
+     * @return the item of the material, or {@code null} when a plugin's material loader gave none (its item does not
+     * exist, or the plugin has not loaded its items yet)
+     */
+    private @Nullable ItemStack createItemStack(Player player, Placeholders placeholders, OfflinePlayer offlinePlayer, int amount) {
         Material material = this.resolveMaterial(player, placeholders, offlinePlayer);
         ItemStack itemStack = this.resolveCustomItem(player, placeholders, material);
-
-        if (itemStack == null) {
-            itemStack = this.createDefaultItemStack(player, material, amount, placeholders);
-        }
-
-        return itemStack;
+        if (itemStack != null) return itemStack;
+        if (this.staticMaterialLoader().isPresent()) return null;
+        return this.createDefaultItemStack(player, material, amount, placeholders);
     }
 
     private Material resolveMaterial(Player player, Placeholders placeholders, OfflinePlayer offlinePlayer) {
@@ -1274,17 +1278,23 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         this.itemComponents.add(itemMetadata);
     }
 
+    /**
+     * @return true when the material is read per build: it has placeholders, or a plugin builds it and its loader is not
+     * {@link MaterialLoader#isCacheable() cacheable}
+     */
     public boolean isDynamicMaterial() {
         if (this.material == null) return false;
         if (!this.material.isStatic()) return true;
-        String material = this.material.source();
-        if (material.contains(":")) {
-            String[] values = material.split(":", 2);
-            if (values.length == 2) {
-                return this.findMaterialLoader(values[0]).isPresent();
-            }
-        }
-        return false;
+        return this.staticMaterialLoader().map(loader -> !loader.isCacheable()).orElse(false);
+    }
+
+    /**
+     * @return the loader of a material written without placeholders as {@code <loader>:<value>}
+     */
+    private Optional<MaterialLoader> staticMaterialLoader() {
+        if (this.material == null || !this.material.isStatic()) return Optional.empty();
+        String[] values = this.material.source().split(":", 2);
+        return values.length == 2 ? this.findMaterialLoader(values[0]) : Optional.empty();
     }
 
     private Optional<MaterialLoader> findMaterialLoader(String prefix) {

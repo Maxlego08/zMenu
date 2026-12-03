@@ -115,7 +115,7 @@ final class ButtonRenderer extends ZUtils {
         }
 
         this.view.perfDebug.start("getRealSlot." + button.getName());
-        int slot = button.getRealSlot(button.isPlayerInventory() ? 36 : this.view.inventorySize(), this.view.page);
+        int slot = button.getRealSlot(this.view.inventorySize(), this.view.page);
         this.view.perfDebug.end();
 
         RenderPlan plan = this.view.renderPlan;
@@ -157,13 +157,16 @@ final class ButtonRenderer extends ZUtils {
         int maxSlotSize = button.isPlayerInventory() ? 36 : this.view.inventorySize();
 
         if (button.getPlayerHead() != null && itemStack.getItemMeta() instanceof SkullMeta) {
+            ItemStack headItem = itemStack.clone();
             this.view.plugin.getScheduler().runAsync(w -> {
-                var updatedItemStack = this.view.plugin.getItemStackService().applyPlayerHead(itemStack, button, targetPlayer, placeholders);
+                var updatedItemStack = this.view.plugin.getItemStackService().applyPlayerHead(headItem, button, targetPlayer, placeholders);
                 this.view.plugin.getScheduler().runAtEntity(this.view.player, w2 -> {
+                    if (this.view.isClosed()) return;
                     for (int slot : slots) {
                         if (slot < 0 || slot >= maxSlotSize) continue;
 
                         int animationSlot = this.view.toAnimationSlot(button.isPlayerInventory(), slot);
+                        if (this.view.slotStates.get(animationSlot).button() != button) continue;
 
                         if (!this.view.slotAnimator.replaceItemToReveal(animationSlot, updatedItemStack)) {
                             this.view.updateItem(button.isPlayerInventory(), slot, updatedItemStack, true);

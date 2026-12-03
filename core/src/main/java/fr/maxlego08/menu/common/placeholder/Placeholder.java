@@ -23,13 +23,15 @@ public interface Placeholder {
 
     List<String> setPlaceholders(OfflinePlayer player, List<String> list);
 
+    /**
+     * Goes through PlaceholderAPI only, once: zMenu's placeholders are resolved by its expansion in the same pass, so a
+     * value they return (a command argument a player typed) is never parsed again.
+     */
     class Api implements Placeholder {
-        private final Placeholder localPlaceholder;
 
         public Api() {
             PlaceholderExpansion expansion = new fr.maxlego08.menu.placeholder.DistantPlaceholder(LocalPlaceholder.getInstance());
             expansion.register();
-            this.localPlaceholder = new Local();
         }
 
         @Override
@@ -39,7 +41,7 @@ public interface Placeholder {
 
         @Override
         public String setPlaceholders(OfflinePlayer player, String string) {
-            return PlaceholderAPI.setPlaceholders(player, this.localPlaceholder.setPlaceholders(player, string)).replace("\uF000", "%");
+            return PlaceholderAPI.setPlaceholders(player, string).replace("\uF000", "%");
         }
 
         @Override

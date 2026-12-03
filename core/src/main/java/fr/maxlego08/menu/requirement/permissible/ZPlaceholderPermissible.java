@@ -93,8 +93,9 @@ public class ZPlaceholderPermissible extends PlaceholderPermissible {
             OfflinePlayer offlinePlayer = uuid != null
                     ? Objects.requireNonNull(fr.robie.paperdispatch.cache.OfflinePlayerCache.getGlobalInstance()).get(uuid)
                     : OfflinePlayerCache.get(parsedTargetPlayer);
-            valueAsString = plugin.parse(offlinePlayer.hasPlayedBefore() ? offlinePlayer : player, placeholders.parse(TextService.source(this.placeholder)));
-            resultAsString = plugin.parse(offlinePlayer.hasPlayedBefore() ? offlinePlayer : player, placeholders.parse(TextService.source(this.value)));
+            OfflinePlayer parsedFor = offlinePlayer.hasPlayedBefore() ? offlinePlayer : player;
+            valueAsString = plugin.parse(parsedFor, placeholders.parse(TextService.source(this.placeholder)));
+            resultAsString = plugin.parse(parsedFor, placeholders.parse(TextService.source(this.value)));
         }
 
         if (this.action.equals(PlaceholderAction.BOOLEAN)) {

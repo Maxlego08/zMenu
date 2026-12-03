@@ -107,6 +107,27 @@ public class MenuPlayerInventoryTest extends MenuRuntimeTestBase {
     }
 
     @Test
+    public void aPlayerInventoryButtonOfTheSecondPageIsShownInItsSlotOnThatPageOnly() throws IOException {
+        Menu menu = this.load("player_button_page", "size: 54\nname: \"Player button page\"\nclear-inventory: true\n"
+                + "items:\n  hand:\n    slot: 5\n    page: 2\n" + item("GOLD_INGOT"));
+        Button button = ((ContainerMenu) menu).getButtons().iterator().next();
+        button.setPlayerInventory(true);
+        PlayerMock player = this.playerWithDirt();
+
+        this.open(player, menu, 1);
+        assertEquals(0, count(player.getInventory(), Material.GOLD_INGOT), "not on the first page");
+
+        this.open(player, menu, 2);
+        this.ticks(3L);
+        assertEquals(2, view(player).getPage());
+        assertEquals(Material.GOLD_INGOT, player.getInventory().getItem(5).getType(), "in the slot written in the file");
+        assertEquals(1, count(player.getInventory(), Material.GOLD_INGOT));
+
+        this.leave(player);
+        assertEquals(0, count(player.getInventory(), Material.GOLD_INGOT));
+    }
+
+    @Test
     public void anItemTheplayerGetsWhileTheMenuIsOpenIsKept() throws IOException {
         Menu menu = this.clearing("clear_e");
         PlayerMock player = this.playerWithDirt();

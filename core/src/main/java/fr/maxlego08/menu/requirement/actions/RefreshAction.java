@@ -19,7 +19,7 @@ public class RefreshAction extends Action {
         MenuView inventory = context.view().orElse(null);
         Placeholders placeholders = context.placeholders();
         if (button != null && inventory != null) {
-            inventory.cancel(SlotRef.of(button.isPlayerInventory(), button.getSlot()));
+            inventory.cancel(SlotRef.of(button.isPlayerInventory(), button.getRealSlot(inventory.getInventory().getSize(), inventory.getPage())));
             inventory.buildButton(button.getMasterParentButton(), placeholders);
         }
     }

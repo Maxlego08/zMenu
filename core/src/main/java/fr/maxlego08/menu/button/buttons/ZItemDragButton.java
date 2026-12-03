@@ -107,7 +107,7 @@ public class ZItemDragButton extends ItemDragButton {
     public void onRender(Player player, MenuView inventoryEngine) {
         if (inventoryEngine.getPage() == this.getPage() || this.isPermanent()) {
 
-            int inventorySize = this.isPlayerInventory() ? 36 : inventoryEngine.getInventory().getSize();
+            int inventorySize = inventoryEngine.getInventory().getSize();
 
             int[] slots = this.getSlots().stream()
                     .map(slot -> this.isPermanent() ? slot : slot - ((this.getPage() - 1) * inventorySize))

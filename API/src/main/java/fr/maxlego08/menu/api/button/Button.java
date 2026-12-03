@@ -185,7 +185,7 @@ public abstract class Button extends PlaceholderButton {
     public void onRender(Player player, MenuView inventoryEngine) {
         if (inventoryEngine.getPage() == this.getPage() || this.isPermanent()) {
 
-            int inventorySize = this.isPlayerInventory() ? 36 : inventoryEngine.getInventory().getSize();
+            int inventorySize = inventoryEngine.getInventory().getSize();
 
             List<Integer> slotList = new ArrayList<>(this.getSlots());
             int[] slots = new int[slotList.size()];

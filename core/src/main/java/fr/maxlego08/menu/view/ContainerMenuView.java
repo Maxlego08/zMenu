@@ -390,13 +390,14 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
      * mode that only hides the inventory draws it with packets over the real item. Otherwise an animation only draws
      * over menu items: a slot holding a real item of the player (put there while the animation plays) is left alone,
      * and what it draws is always marked as this view's, so a frame or an item revealed again can never become a real
-     * item.</p>
+     * item. In the menu, with {@code enable-anti-dupe}, what it draws is marked too, like the buttons it covers.</p>
      */
     void setAnimationSlotItem(int slot, ItemStack itemStack) {
         int size = this.inventorySize();
 
         if (!AnimationSlots.isPlayer(size, slot)) {
-            this.getInventory().setItem(slot, itemStack);
+            boolean mark = Configuration.enableAntiDupe && this.isRealItem(itemStack);
+            this.getInventory().setItem(slot, mark ? this.markItem(itemStack.clone()) : itemStack);
             return;
         }
         if (this.player == null) return;

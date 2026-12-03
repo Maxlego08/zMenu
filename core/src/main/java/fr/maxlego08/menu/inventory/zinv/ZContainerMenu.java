@@ -234,8 +234,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         PaginateButton largest = null;
         int largestSize = Integer.MIN_VALUE;
         for (Button button : this.allButtons()) {
-            int pageSize = button.isPlayerInventory() ? PLAYER_INVENTORY_SIZE : this.size;
-            maxPage = Math.max(maxPage, button.getSlot() / pageSize + 1);
+            maxPage = Math.max(maxPage, button.isPlayerInventory() ? pageOf(button) : button.getSlot() / this.size + 1);
             if (button instanceof PaginateButton paginateButton) {
                 int paginationSize = paginateButton.getPaginationSize(player);
                 if (largest == null || paginationSize > largestSize) {
@@ -261,14 +260,23 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         return this.onPage(pattern.buttons(), page);
     }
 
+    /**
+     * The buttons shown on a page. Every slot is moved by the size of the menu per page, as the button loader wrote it;
+     * a button in the player inventory, whose 36 slots are more than a small menu has, is on its own page only.
+     */
     private List<Button> onPage(Collection<Button> buttons, int page) {
         List<Button> sorted = new ArrayList<>();
         for (Button button : buttons) {
             int pageSize = button.isPlayerInventory() ? PLAYER_INVENTORY_SIZE : this.size;
-            int slot = button.getRealSlot(pageSize, page);
+            if (button.isPlayerInventory() && !button.isPermanent() && pageOf(button) != page) continue;
+            int slot = button.getRealSlot(this.size, page);
             if (slot >= 0 && slot < pageSize) sorted.add(button);
         }
         return sorted;
+    }
+
+    private static int pageOf(Button button) {
+        return Math.max(1, button.getPage());
     }
 
     private List<Button> allButtons() {
@@ -424,9 +432,12 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     private static void hidePlayerInventoryButtons(Player player, MenuView view) {
         ClearInventoryMode mode = view.getClearInventoryMode();
         if (mode.storesInventory()) return;
+        int menuSize = view.getInventory().getSize();
         for (Button button : view.getButtons()) {
             if (!button.isPlayerInventory()) continue;
-            for (int slot : button.getSlots()) {
+            int offset = button.isPermanent() ? 0 : (pageOf(button) - 1) * menuSize;
+            for (int configured : button.getSlots()) {
+                int slot = configured - offset;
                 if (slot >= 0 && slot < PLAYER_INVENTORY_SIZE) mode.clearButtonSlot(player, slot);
             }
         }

@@ -118,6 +118,12 @@ public class LocalPlaceholder {
         return parsed;
     }
 
+    /**
+     * Resolves {@code %zmenu_<string>%} with the placeholder of the longest prefix {@code string} starts with, so
+     * {@code pagination_page_one_indexed_} wins over {@code pagination_page_}; the rest of {@code string} is its argument.
+     *
+     * @return the value, or {@code null} when no placeholder matches
+     */
     public String onRequest(OfflinePlayer offlinePlayer, String string) {
 
         this.flush();
@@ -126,15 +132,15 @@ public class LocalPlaceholder {
         synchronized (this) {
             placeholders = registry == null ? List.copyOf(this.pending) : registry.values();
         }
+        AutoPlaceholder best = null;
         for (AutoPlaceholder autoPlaceholder : placeholders) {
-            if (!string.startsWith(autoPlaceholder.startWith())) {
-                continue;
+            String startWith = autoPlaceholder.startWith();
+            if (string.startsWith(startWith) && (best == null || startWith.length() > best.startWith().length())) {
+                best = autoPlaceholder;
             }
-            String value = string.replace(autoPlaceholder.startWith(), "");
-            return autoPlaceholder.accept(offlinePlayer, value);
         }
 
-        return null;
+        return best == null ? null : best.accept(offlinePlayer, string.substring(best.startWith().length()));
     }
 
     public String getPrefix() {
