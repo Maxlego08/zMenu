@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.bedrock.BedrockService;
 import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.requirement.actions.BedrockAction;
+import org.jspecify.annotations.NonNull;
 
 import java.io.File;
 import java.util.List;
@@ -21,7 +22,7 @@ public class BedrockLoader extends ActionLoader {
     }
 
     @Override
-    public Action load(String path, TypedMapAccessor accessor, File file) {
+    public Action load(@NonNull String path, @NonNull TypedMapAccessor accessor, @NonNull File file) {
         String bedrock = accessor.getString("bedrock");
         String plugin = accessor.getString("plugin", null);
         List<String> arguments = accessor.getStringList("arguments");

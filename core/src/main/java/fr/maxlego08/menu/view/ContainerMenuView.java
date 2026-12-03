@@ -1,32 +1,29 @@
 package fr.maxlego08.menu.view;
 
-import fr.maxlego08.menu.api.menu.context.MenuContext;
-import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.animation.slot.*;
+import fr.maxlego08.menu.api.animation.slot.Animation;
+import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
+import fr.maxlego08.menu.api.animation.slot.AnimationSlots;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuListener;
-import fr.maxlego08.menu.api.animation.title.TitleAnimation;
-import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
-import fr.maxlego08.menu.api.menu.view.CloseReason;
-import fr.maxlego08.menu.api.menu.view.MenuView;
-import fr.maxlego08.menu.api.menu.view.InventoryResult;
-import fr.maxlego08.menu.api.menu.view.PlacedItem;
-import fr.maxlego08.menu.api.menu.view.SlotRef;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
-import fr.maxlego08.menu.api.menu.session.MenuHistory;
+import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.menu.type.ChestMenu;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.type.FillItem;
+import fr.maxlego08.menu.api.menu.view.*;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.view.BaseMenuView;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
@@ -34,7 +31,9 @@ import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.*;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -489,17 +488,4 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         Player targetPlayer = Bukkit.getPlayer(targetName);
         return targetPlayer != null ? targetPlayer : this.player;
     }
-
-    /**
-     * Whether a button should react to a given click type.
-     *
-     * <p>A click type is allowed when it is listed in {@code all-clicks-type}, or when one of the
-     * button's own click-requirements names it explicitly. The second case matters so that a
-     * requirement written with {@code click_type: [DROP]} keeps working: the admin asked for that
-     * click type, so the button has a requirement covering it.</p>
-     *
-     * @param button    The button being clicked.
-     * @param clickType The click type received.
-     * @return True when the click should be dispatched to the button.
-     */
 }

@@ -7,6 +7,7 @@ import fr.maxlego08.menu.api.annotation.AutoActionLoader;
 import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.requirement.actions.ItemGiveAction;
+import org.jspecify.annotations.NonNull;
 
 import java.io.File;
 import java.util.Map;
@@ -21,7 +22,7 @@ public class ItemGiveLoader extends ActionLoader {
     }
 
     @Override
-    public Action load(String path, TypedMapAccessor accessor, File file) {
+    public Action load(@NonNull String path, @NonNull TypedMapAccessor accessor, @NonNull File file) {
         MenuItem menuItemStack = this.menuPlugin.getItemStackService().load(file, (Map<String, Object>) accessor.getObject("item"));
         return new ItemGiveAction(menuItemStack);
     }

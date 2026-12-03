@@ -64,7 +64,7 @@ class AnimationActionsTest {
 
     private static final class TestAction extends Action {
         @Override
-        protected void execute(fr.maxlego08.menu.api.menu.context.MenuContext context) {
+        protected void execute(fr.maxlego08.menu.api.menu.context.@NonNull MenuContext context) {
         }
     }
 
