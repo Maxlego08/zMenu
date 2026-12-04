@@ -1053,7 +1053,7 @@ settings:
 ```
 
 `Menu#getSettings()` and `Menu#getEffectiveSettings()` are new default methods (`MenuSettings.EMPTY`); dialogs and
-Bedrock forms return the zMenu settings of their own `settings` section, as addon sections are not read there. A
+Bedrock forms return the settings of their own `settings` section, which only takes `enable-toast`. A
 `Pattern` has `settings()` (default `MenuSettings.EMPTY`); `ContainerMenu#getEffectiveSettings()` merges the settings
 of its patterns, in order, then its own (`MenuSettings#withAll`), and is what `view.setting` reads. Code that read
 `ContainerMenu#getSettings()` to know the value for a menu reads `getEffectiveSettings()` instead. In core,

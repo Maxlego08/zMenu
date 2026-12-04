@@ -67,7 +67,7 @@ public class BedrockLoader implements Loader<AbstractBedrockInventory<?,?,?>> {
         bedrockInventory.setOpenActions(this.menuPlugin.getButtonManager().loadActions(configuration, "open-actions", file));
         bedrockInventory.setCloseActions(this.menuPlugin.getButtonManager().loadActions(configuration, "close-actions", file));
         try {
-            bedrockInventory.setSettings(MenuSettingsSupport.readZMenuOnly(configuration));
+            bedrockInventory.setSettings(MenuSettingsSupport.readFormSettings(configuration));
         } catch (IllegalArgumentException exception) {
             throw new InventoryException(exception.getMessage() + " in " + file.getAbsolutePath(), exception);
         }

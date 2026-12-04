@@ -93,7 +93,7 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
         dialogInventory.setOpenActions(this.menuPlugin.getButtonManager().loadActions(configuration, "open-actions", file));
         dialogInventory.setCloseActions(this.menuPlugin.getButtonManager().loadActions(configuration, "close-actions", file));
         try {
-            dialogInventory.setSettings(MenuSettingsSupport.readZMenuOnly(configuration));
+            dialogInventory.setSettings(MenuSettingsSupport.readFormSettings(configuration));
         } catch (IllegalArgumentException exception) {
             throw new InventoryException(exception.getMessage() + " in " + file.getAbsolutePath(), exception);
         }

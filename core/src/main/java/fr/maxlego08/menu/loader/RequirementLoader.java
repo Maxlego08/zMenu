@@ -51,7 +51,7 @@ public class RequirementLoader implements Loader<Requirement> {
         List<Permissible> permissibles = buttonManager.loadPermissible((List<Map<String, Object>>) configuration.getList(path + "requirements", configuration.getList(path + "requirement", new ArrayList<>())), path, file);
         List<Action> successActions = buttonManager.loadActions((List<Map<String, Object>>) configuration.getList(path + "success", new ArrayList<>()), path + "success", file, actionPatterns,true,false);
         List<Action> denyActions = buttonManager.loadActions((List<Map<String, Object>>) configuration.getList(path + "deny", new ArrayList<>()), path + "deny", file, actionPatterns,false,false);
-        List<ClickType> clickTypes = ClickTypeParser.parse(configuration.getStringList(path + "clicks"), MenuSettingsSupport.allClickTypes(configuration));
+        List<ClickType> clickTypes = ClickTypeParser.parse(configuration.getStringList(path + "clicks"), MenuSettingsSupport.allClickTypes(configuration, this.plugin.getPatternManager()));
         int miniumRequirement = configuration.getInt(path + "minimumRequirement", configuration.getInt(path + "minimum-requirement", permissibles.size()));
 
         return new ZRequirement(miniumRequirement, permissibles, denyActions, successActions, clickTypes);

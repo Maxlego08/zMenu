@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.option.MenuSettings;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.SettingResult;
 import fr.maxlego08.menu.api.settings.Settings;
@@ -105,30 +106,56 @@ public final class MenuSettingsSupport {
     }
 
     /**
-     * Reads the {@code settings} section of a dialog or a Bedrock form, which only holds zMenu's settings: they load
-     * with zMenu, before the addons.
+     * The settings a dialog or a Bedrock form may change: the others do nothing there.
+     */
+    public static final List<Setting<?>> FORM_SETTINGS = List.of(ZMenuSettings.TOAST);
+
+    /**
+     * Reads the {@code settings} section of a dialog or a Bedrock form, which only holds {@link #FORM_SETTINGS}: they
+     * load with zMenu, before the addons, and the other settings do nothing there.
      *
      * @param configuration the file
      * @return the settings, {@link MenuSettings#EMPTY} without a section
      * @throws IllegalArgumentException when the section is wrong
      */
-    public static @NotNull MenuSettings readZMenuOnly(@NotNull ConfigurationSection configuration) {
+    public static @NotNull MenuSettings readFormSettings(@NotNull ConfigurationSection configuration) {
         ConfigurationSection section = configuration.getConfigurationSection(MenuSettings.SECTION);
-        return section == null ? MenuSettings.EMPTY : MenuSettings.read(section, ZMenuSettings.SCHEMA.settings());
+        return section == null ? MenuSettings.EMPTY : MenuSettings.read(section, FORM_SETTINGS);
     }
 
     /**
      * The click types {@code ALL} means in a file: the {@code all-clicks-type} of its {@code settings} section, else
-     * the server's. Read while the buttons of a menu or a pattern load, before the menu itself exists.
+     * the one of the last of its patterns that changes it, else the server's. Read while the buttons of a menu or a
+     * pattern load, before the menu itself exists.
      *
-     * @param configuration a menu or pattern file
+     * @param configuration  a menu or pattern file
+     * @param patternManager the patterns, or null to ignore them
      * @return the click types
      */
-    public static @NotNull List<ClickType> allClickTypes(@NotNull ConfigurationSection configuration) {
+    public static @NotNull List<ClickType> allClickTypes(@NotNull ConfigurationSection configuration, @Nullable PatternManager patternManager) {
         ConfigurationSection section = configuration.getConfigurationSection(MenuSettings.SECTION);
-        if (section == null || !section.isSet(ZMenuSettings.ALL_CLICKS_TYPE.path())) return Configuration.allClicksType;
-        SettingResult<List<ClickType>> result = ZMenuSettings.ALL_CLICKS_TYPE.read(section);
-        return result.isSuccess() ? result.value() : Configuration.allClicksType;
+        if (section != null && section.isSet(ZMenuSettings.ALL_CLICKS_TYPE.path())) {
+            SettingResult<List<ClickType>> result = ZMenuSettings.ALL_CLICKS_TYPE.read(section);
+            if (result.isSuccess()) return result.value();
+        }
+        if (patternManager != null) {
+            List<String> names = configuration.getStringList("patterns");
+            for (int index = names.size() - 1; index >= 0; index--) {
+                Optional<List<ClickType>> fromPattern = patternManager.getPattern(names.get(index))
+                        .flatMap(pattern -> pattern.settings().get(ZMenuSettings.ALL_CLICKS_TYPE));
+                if (fromPattern.isPresent()) return fromPattern.get();
+            }
+        }
+        return Configuration.allClicksType;
+    }
+
+    /**
+     * @param menuSettings the settings of a menu or a pattern
+     * @param settings     the settings of a plugin
+     * @return whether the menu or pattern changes one of the plugin's settings
+     */
+    public static boolean uses(@NotNull MenuSettings menuSettings, @NotNull Settings settings) {
+        return menuSettings.overridden().stream().anyMatch(settings.schema()::contains);
     }
 
     /**

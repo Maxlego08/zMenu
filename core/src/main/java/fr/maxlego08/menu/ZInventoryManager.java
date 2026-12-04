@@ -1,7 +1,9 @@
 package fr.maxlego08.menu;
 
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.placeholder.PlaceholderService;
+import fr.maxlego08.menu.pattern.ZPatternManager;
 import fr.maxlego08.menu.placeholder.ZPlaceholderService;
 
 import fr.maxlego08.menu.loader.context.ZLoadContext;
@@ -103,6 +105,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
@@ -155,7 +158,32 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             public void onRegister(@NotNull Key key, @NotNull Settings value, @NotNull String owner) {
                 ZInventoryManager.this.loadElement(InventoryRequirementType.SETTINGS, MenuSettingsSupport.prefix(value));
             }
+
+            @Override
+            public void onUnregister(@NotNull Key key, @NotNull Settings value) {
+                ZInventoryManager.this.settingsRemoved(value);
+            }
         });
+    }
+
+    /**
+     * A plugin removed its settings, when it is disabled: the patterns and menus changing them wait for the plugin
+     * again, so that its settings, registered anew, apply to them.
+     */
+    private void settingsRemoved(Settings removed) {
+        if (removed.schema() == ZMenuSettings.SCHEMA || !this.plugin.isEnabled()) return;
+        Set<String> patterns = this.plugin.getPatternManager() instanceof ZPatternManager manager ? manager.unloadPatternsUsing(removed) : Set.of();
+        for (Menu menu : this.getInventories()) {
+            if (menu.getFile() == null) continue;
+            boolean usesPattern = menu instanceof ContainerMenu container && container.getPatterns().stream().anyMatch(pattern -> patterns.contains(pattern.name()));
+            if (!usesPattern && !MenuSettingsSupport.uses(menu.getSettings(), removed)) continue;
+            this.deleteInventory(menu);
+            try {
+                this.loadInventory(menu.getPlugin(), menu.getFile());
+            } catch (InventoryException exception) {
+                Logger.error(exception);
+            }
+        }
     }
 
     private void registerAction(ActionLoader loader) {

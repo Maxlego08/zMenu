@@ -34,6 +34,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -60,6 +61,7 @@ public class ZPatternManager implements PatternManager {
     private final Map<Key, ActionPattern> codeActionPatterns = new ConcurrentHashMap<>();
     private final ZRegistryManager registries;
     private final Map<File, Set<String>> waitingPatterns = new ConcurrentHashMap<>();
+    private final Map<Key, File> patternFiles = new ConcurrentHashMap<>();
 
     /**
      * @param plugin the plugin, whose inventory manager (and so the registries) is already built
@@ -68,8 +70,11 @@ public class ZPatternManager implements PatternManager {
         this.plugin = plugin;
         this.registries = plugin.getInventoryManager().getRegistries();
         this.registries.provider(Registries.PATTERN, ZMenuKeys.NAMESPACE,
-                context -> this.provide(context, "patterns", this::parsePattern, this.codePatterns,
-                        pattern -> context.onPublish(() -> this.patternLoaded(pattern))));
+                context -> {
+                    this.waitingPatterns.clear();
+                    this.provide(context, "patterns", this::parsePattern, this.codePatterns,
+                            pattern -> context.onPublish(() -> this.patternLoaded(pattern)));
+                });
         this.registries.provider(Registries.ACTION_PATTERN, ZMenuKeys.NAMESPACE,
                 context -> this.provide(context, "actions_patterns", this::parseActionPattern, this.codeActionPatterns, pattern -> {
                 }));
@@ -95,6 +100,27 @@ public class ZPatternManager implements PatternManager {
                 Logger.info(entry.getKey().getPath() + " cannot be loaded: " + exception.getMessage(), Logger.LogType.ERROR);
             }
         }
+    }
+
+    /**
+     * Takes out the patterns of files that change settings of a plugin whose settings are removed: they wait for the
+     * plugin again, so that its settings, registered anew, apply to them.
+     *
+     * @param removed the settings removed
+     * @return the names of the patterns taken out
+     */
+    public @NotNull Set<String> unloadPatternsUsing(@NotNull Settings removed) {
+        String prefix = MenuSettingsSupport.prefix(removed);
+        Set<String> names = new HashSet<>();
+        for (Pattern pattern : this.getPatterns()) {
+            File file = this.patternFiles.get(pattern.key());
+            if (file == null || !MenuSettingsSupport.uses(pattern.settings(), removed)) continue;
+            this.codePatterns.remove(pattern.key());
+            this.remove(Registries.PATTERN, pattern.key());
+            this.waitingPatterns.computeIfAbsent(file, ignored -> ConcurrentHashMap.newKeySet()).add(prefix);
+            names.add(pattern.name());
+        }
+        return names;
     }
 
     private ZRegistryManager registries() {
@@ -171,7 +197,9 @@ public class ZPatternManager implements PatternManager {
         }
         this.waitingPatterns.remove(file);
         Loader<Pattern> loader = new PatternLoader(this.plugin);
-        return loader.load(ZLoadContext.of(this.plugin, this.plugin, file, configuration));
+        Pattern pattern = loader.load(ZLoadContext.of(this.plugin, this.plugin, file, configuration));
+        if (pattern != null) this.patternFiles.put(pattern.key(), file);
+        return pattern;
     }
 
     @Nullable

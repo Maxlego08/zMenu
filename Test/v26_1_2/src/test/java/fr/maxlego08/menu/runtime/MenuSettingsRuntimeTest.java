@@ -8,6 +8,7 @@ import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsSchema;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.plugin.Plugin;
@@ -238,6 +239,110 @@ public class MenuSettingsRuntimeTest extends MenuRuntimeTestBase {
             server.getPluginManager().disablePlugin(addon);
             patternFile.delete();
         }
+    }
+
+    @Test
+    public void aMenuWaitsAgainWhenItsAddonIsDisabled() throws Exception {
+        File file = this.write("settings_addon_again", """
+                name: "Settings"
+                size: 9
+                settings:
+                  againaddon:
+                    max-claims: 7
+                items: {}
+                """);
+        var key = ZMenuKeys.fileKey(ZMenuKeys.NAMESPACE, "runtime_settings_addon_again");
+        Plugin addon = MockBukkit.createMockPlugin("AgainAddon");
+        plugin.getSettingsService().register(addon, ADDON_SCHEMA);
+        try {
+            this.manager.loadInventory(plugin, file);
+            assertTrue(this.manager.getInventory(key).isPresent());
+
+            server.getPluginManager().disablePlugin(addon);
+            assertTrue(this.manager.getInventory(key).isEmpty(), "the menu waits for the addon again");
+
+            server.getPluginManager().enablePlugin(addon);
+            plugin.getSettingsService().register(addon, ADDON_SCHEMA);
+            Menu menu = this.manager.getInventory(key).orElseThrow();
+            assertEquals(Optional.of(7), menu.getSettings().get(MAX_CLAIMS));
+        } finally {
+            server.getPluginManager().disablePlugin(addon);
+        }
+    }
+
+    @Test
+    public void aMenuWaitsAgainWhenTheAddonOfItsPatternIsDisabled() throws Exception {
+        File patternFile = new File(plugin.getDataFolder(), "patterns/runtime_again_pattern.yml");
+        patternFile.getParentFile().mkdirs();
+        Files.writeString(patternFile.toPath(), """
+                name: "runtime_again_pattern"
+                size: 9
+                settings:
+                  patternagainaddon:
+                    max-claims: 4
+                items: {}
+                """);
+        Plugin addon = MockBukkit.createMockPlugin("PatternAgainAddon");
+        plugin.getSettingsService().register(addon, ADDON_SCHEMA);
+        try {
+            plugin.getPatternManager().loadPattern(patternFile);
+            Menu menu = this.load("settings_again_with_pattern", """
+                    name: "Pattern"
+                    size: 9
+                    patterns: [ "runtime_again_pattern" ]
+                    items: {}
+                    """);
+            assertEquals(Optional.of(4), menu.getEffectiveSettings().get(MAX_CLAIMS));
+
+            server.getPluginManager().disablePlugin(addon);
+            assertTrue(plugin.getPatternManager().getPattern("runtime_again_pattern").isEmpty());
+            assertTrue(this.manager.getInventory(menu.key()).isEmpty(), "the menu waits for its pattern");
+
+            server.getPluginManager().enablePlugin(addon);
+            plugin.getSettingsService().register(addon, ADDON_SCHEMA);
+            Menu again = this.manager.getInventory(menu.key()).orElseThrow();
+            assertEquals(Optional.of(4), again.getEffectiveSettings().get(MAX_CLAIMS));
+        } finally {
+            server.getPluginManager().disablePlugin(addon);
+            plugin.getPatternManager().getPattern("runtime_again_pattern").ifPresent(plugin.getPatternManager()::unregisterPattern);
+            patternFile.delete();
+        }
+    }
+
+    @Test
+    public void allClicksTypeOfAPatternIsWhatAllMeansInTheMenu() throws Exception {
+        File patternFile = new File(plugin.getDataFolder(), "patterns/runtime_clicks_pattern.yml");
+        patternFile.getParentFile().mkdirs();
+        Files.writeString(patternFile.toPath(), """
+                name: "runtime_clicks_pattern"
+                size: 9
+                settings:
+                  all-clicks-type: [ LEFT ]
+                items: {}
+                """);
+        Pattern pattern = plugin.getPatternManager().loadPattern(patternFile);
+        try {
+            YamlConfiguration menu = new YamlConfiguration();
+            menu.set("patterns", List.of("runtime_clicks_pattern"));
+            assertEquals(List.of(ClickType.LEFT), MenuSettingsSupport.allClickTypes(menu, plugin.getPatternManager()));
+
+            menu.set("settings.all-clicks-type", List.of("RIGHT"));
+            assertEquals(List.of(ClickType.RIGHT), MenuSettingsSupport.allClickTypes(menu, plugin.getPatternManager()), "the menu's own value wins");
+        } finally {
+            plugin.getPatternManager().unregisterPattern(pattern);
+            patternFile.delete();
+        }
+    }
+
+    @Test
+    public void dialogsAndFormsOnlyTakeTheSettingsThatApplyToThem() {
+        YamlConfiguration toast = new YamlConfiguration();
+        toast.set("settings.enable-toast", false);
+        assertEquals(Optional.of(false), MenuSettingsSupport.readFormSettings(toast).get(ZMenuSettings.TOAST));
+
+        YamlConfiguration move = new YamlConfiguration();
+        move.set("settings.close-on-move", false);
+        assertThrows(IllegalArgumentException.class, () -> MenuSettingsSupport.readFormSettings(move));
     }
 
     @Test
