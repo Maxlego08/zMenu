@@ -211,9 +211,6 @@ public interface MenuView extends InventoryHolder {
     @NotNull
     ClearInventoryMode getClearInventoryMode();
 
-    @Contract(pure = true)
-    boolean isClickLimiterEnabled();
-
     /**
      * Reads a setting of zMenu for this view: the value its menu sets in its {@code settings} section, else the
      * current value of {@code config.yml}.

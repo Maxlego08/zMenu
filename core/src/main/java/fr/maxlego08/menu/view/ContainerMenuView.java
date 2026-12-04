@@ -276,11 +276,6 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     }
 
     @Override
-    public boolean isClickLimiterEnabled() {
-        return this.inventory == null || this.inventory.isClickLimiterEnabled();
-    }
-
-    @Override
     protected @NotNull MenuSettings menuSettings() {
         return this.inventory == null ? MenuSettings.EMPTY : this.inventory.getSettings();
     }

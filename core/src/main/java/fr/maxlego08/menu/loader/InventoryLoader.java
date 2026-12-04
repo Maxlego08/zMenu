@@ -35,6 +35,7 @@ import fr.maxlego08.menu.inventory.zinv.ZContainerMenuBuilder;
 import fr.maxlego08.menu.itemstack.FullSimilar;
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.registry.CoreRegistries;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
@@ -104,7 +105,6 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
                 .clearInventoryMode(this.readClearInventoryMode(configuration, file))
                 .cancelItemPickup(configuration.getBoolean(path + "cancel-item-pickup", configuration.getBoolean(path + "cancelItemPickup", false)))
                 .targetPlayerNamePlaceholder(configuration.getString(path + "target-player-name-placeholder", configuration.getString(path + "target_player_name_placeholder", "%player_name%")))
-                .clickLimiter(configuration.getBoolean(path + "click-limiter-enabled", true))
                 .settings(this.readSettings(configuration, file))
                 .replacement(this.readReplacement(configuration))
                 .titleAnimation(this.loadTitleAnimation(configuration, file))
@@ -208,12 +208,24 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
 
     private @NotNull MenuSettings readSettings(YamlConfiguration configuration, File file) throws InventoryException {
         ConfigurationSection section = configuration.getConfigurationSection(MenuSettings.SECTION);
-        if (section == null) return MenuSettings.EMPTY;
         try {
-            return MenuSettings.read(section, ZMenuSettings.SCHEMA.settings());
+            MenuSettings settings = section == null ? MenuSettings.EMPTY : MenuSettingsSupport.read(section, this.plugin.getSettingsService());
+            return this.readLegacyClickLimiter(configuration, file, settings);
         } catch (IllegalArgumentException exception) {
             throw new InventoryException(exception.getMessage() + " in " + file.getAbsolutePath(), exception);
         }
+    }
+
+    /**
+     * Reads the key {@code click-limiter-enabled} of the menus written before 1.2.0.0: {@code false} turns the packet
+     * click limiter off for the menu, unless its {@code settings} already set it.
+     */
+    private @NotNull MenuSettings readLegacyClickLimiter(YamlConfiguration configuration, File file, MenuSettings settings) {
+        if (!configuration.isSet("click-limiter-enabled")) return settings;
+        Logger.info("The key click-limiter-enabled of " + file.getAbsolutePath() + " is replaced by "
+                + MenuSettings.SECTION + "." + ZMenuSettings.PACKET_CLICK_LIMITER.path() + ", see MIGRATION.md", Logger.LogType.WARNING);
+        if (configuration.getBoolean("click-limiter-enabled") || settings.get(ZMenuSettings.PACKET_CLICK_LIMITER).isPresent()) return settings;
+        return settings.with(ZMenuSettings.PACKET_CLICK_LIMITER, false);
     }
 
     private @Nullable InventoryReplacement readReplacement(YamlConfiguration configuration) {

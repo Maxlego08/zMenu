@@ -50,7 +50,6 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
     private boolean clearInventory;
     private ClearInventoryMode clearInventoryMode = ClearInventoryMode.DEFAULT;
     private boolean cancelItemPickup;
-    private boolean clickLimiter = true;
     private MenuSettings settings = MenuSettings.EMPTY;
     private String targetPlayerNamePlaceholder = "%player_name%";
     private Requirement openRequirement;
@@ -214,16 +213,6 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
     @Override
     public @NotNull ZContainerMenuBuilder cancelItemPickup(boolean cancelItemPickup) {
         this.cancelItemPickup = cancelItemPickup;
-        return this;
-    }
-
-    public boolean clickLimiter() {
-        return this.clickLimiter;
-    }
-
-    @Override
-    public @NotNull ZContainerMenuBuilder clickLimiter(boolean enabled) {
-        this.clickLimiter = enabled;
         return this;
     }
 

@@ -334,11 +334,13 @@ enable-inventory-paths: false
 enable-open-message: true
 
 # Run the toast actions of menus (a notification in the top right corner of the screen).
+# A menu can change it for itself, in the "settings" section of its file.
 enable-toast: true
 
 
 # Action types that are NOT run as close actions when a player switches to another zMenu inventory.
 # This prevents actions like "open another inventory" or "go back" from reopening old menus.
+# A menu can change it for itself, in the "settings" section of its file.
 skip-close-actions-on-inventory-switch:
   - inventory
   - inv
@@ -402,6 +404,7 @@ hot-reload:
 # on a button runs its actions and commands without checking any requirement at all.
 #
 # Only disable this if enforcing it breaks a menu you cannot change.
+# A menu can change it for itself, in the "settings" section of its file.
 enforce-click-types: true
 
 
@@ -451,6 +454,9 @@ enable-packet-event-click-limiter: false
 
 # Minimum time in milliseconds between two click packets. Lower values are more permissive.
 packet-event-click-limiter-milliseconds: 150
+
+# A menu can change both for itself, in the "settings" section of its file (this replaces the
+# menu key click-limiter-enabled). They are read when the menu opens.
 
 
 

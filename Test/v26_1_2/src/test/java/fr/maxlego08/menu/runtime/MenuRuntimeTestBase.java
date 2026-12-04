@@ -74,12 +74,20 @@ public abstract class MenuRuntimeTestBase {
         YamlFileCache.clearCache();
     }
 
-    protected Menu load(String name, String yaml) throws IOException {
+    /**
+     * Writes a menu file deleted after the test, without loading it.
+     */
+    protected File write(String name, String yaml) throws IOException {
         File file = new File(plugin.getDataFolder(), "inventories/runtime_" + name + ".yml");
         file.getParentFile().mkdirs();
         Files.writeString(file.toPath(), yaml);
         this.created.add(file);
         YamlFileCache.clearCache();
+        return file;
+    }
+
+    protected Menu load(String name, String yaml) throws IOException {
+        File file = this.write(name, yaml);
         Menu menu;
         try {
             menu = this.manager.loadInventory(plugin, file);

@@ -20,7 +20,7 @@ public class PacketSession {
     private int heldContainerId = -1;
     private WrapperPlayServerWindowItems heldWindowItems;
 
-    private volatile boolean clickLimited;
+    private volatile long clickLimitMilliseconds;
     private volatile long lastClickTime;
 
     public WrapperPlayServerOpenWindow getLastOpenWindow() {
@@ -102,12 +102,15 @@ public class PacketSession {
         return wrapper;
     }
 
-    public boolean isClickLimited() {
-        return this.clickLimited;
+    /**
+     * @return the time between two clicks of the open menu, 0 when its clicks are not limited
+     */
+    public long getClickLimitMilliseconds() {
+        return this.clickLimitMilliseconds;
     }
 
-    public void setClickLimited(boolean clickLimited) {
-        this.clickLimited = clickLimited;
+    public void setClickLimitMilliseconds(long clickLimitMilliseconds) {
+        this.clickLimitMilliseconds = clickLimitMilliseconds;
     }
 
     public long getLastClickTime() {
@@ -119,7 +122,7 @@ public class PacketSession {
     }
 
     public void clearClickLimiter() {
-        this.clickLimited = false;
+        this.clickLimitMilliseconds = 0L;
         this.lastClickTime = 0L;
     }
 }

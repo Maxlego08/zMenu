@@ -3,9 +3,11 @@ package fr.maxlego08.menu.requirement.checker;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.common.utils.yaml.YamlParser;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
@@ -42,8 +44,20 @@ public class InventoryRequirementChecker extends ConfigurationChecker {
         this.checkPatterns(configuration, inventoryLoadRequirement);
         this.checkOpenRequirement(configuration, inventoryLoadRequirement);
         this.checkButtons(configuration, inventoryLoadRequirement);
+        this.checkSettings(configuration, inventoryLoadRequirement);
 
         return inventoryLoadRequirement.canLoad() ? Optional.empty() : Optional.of(inventoryLoadRequirement);
+    }
+
+    /**
+     * Waits for the plugins whose section is in the {@code settings} of the menu and that registered no settings yet.
+     */
+    private void checkSettings(YamlConfiguration configuration, InventoryLoadRequirement inventoryLoadRequirement) {
+        ConfigurationSection section = configuration.getConfigurationSection(MenuSettings.SECTION);
+        if (section == null) return;
+        for (String name : MenuSettingsSupport.missingPlugins(section, this.plugin.getSettingsService())) {
+            inventoryLoadRequirement.addRequirement(InventoryRequirementType.SETTINGS, name);
+        }
     }
 
     /**

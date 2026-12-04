@@ -1035,9 +1035,29 @@ returns `false`.
 `SettingBuilder#menuOverridable()` in its `settings` section; code that reads such a setting for an open menu reads
 `view.setting(ZMenuSettings.X)` instead of the `Configuration` field, so the menu's value applies. Today:
 `close-on-move`, `max-move-distance`, `close-on-damage`, `enable-cooldown-click`, `cooldown-click-milliseconds`,
-`disable-double-click-event`. `Configuration.values()` gives the current values of `config.yml` as a `SettingsView`; writing one of the six
-`Configuration` fields directly no longer changes what the views do: apply a snapshot (`Configuration.apply(snapshot.with(…))`)
-or change the settings through `Settings#edit()`.
+`disable-double-click-event`, `enforce-click-types`, `skip-close-actions-on-inventory-switch`, `enable-toast`,
+`enable-packet-event-click-limiter` and `packet-event-click-limiter-milliseconds`. `Configuration.values()` gives the
+current values of `config.yml` as a `SettingsView`; writing one of these `Configuration` fields directly no longer
+changes what the views do: apply a snapshot (`Configuration.apply(snapshot.with(…))`) or change the settings through
+`Settings#edit()`.
+
+An addon's own settings work the same way: declare them `menuOverridable()` in the schema it registers with
+`SettingsService#register`, read them with `view.setting(MY_SETTING)`, and menu files set them under the name of the
+addon's plugin in lower case. A menu using that section waits for the addon to register its settings before it loads.
+
+```yaml
+settings:
+  close-on-move: false
+  myaddon:
+    max-claims: 3
+```
+
+**Packet click limiter.** `ContainerMenu#isClickLimiterEnabled()`, `ContainerMenu.Builder#clickLimiter(boolean)` and
+`MenuView#isClickLimiterEnabled()` are removed: read `view.setting(ZMenuSettings.PACKET_CLICK_LIMITER)` and
+`PACKET_CLICK_LIMITER_MILLISECONDS`. In menu files, `click-limiter-enabled: false` is replaced by
+`settings.enable-packet-event-click-limiter: false`; the old key still works, with a warning in the console. A menu
+can now also turn the limiter on when `config.yml` has it off, and set its own `packet-event-click-limiter-milliseconds`.
+The limiter of an open menu is read when the menu opens: a change of `config.yml` applies from the next opening.
 
 In core (for addons that depend on it, like zMenu's NMS module): `VInventory` is `view.BaseMenuView`,
 `InventoryDefault` is `view.ContainerMenuView`, `VInventoryManager` is split into `view.MenuOpener` (opens) and

@@ -44,7 +44,7 @@ public class PacketInventoryBridge extends HiddenInventoryBridge {
     public void onOpened(@NotNull MenuView baseInventory) {
         super.onOpened(baseInventory);
         Player player = baseInventory.getPlayer();
-        this.clickLimiterFeature.onMenuOpened(this.sessions.getOrCreate(player.getUniqueId()), baseInventory.isClickLimiterEnabled());
+        this.clickLimiterFeature.onMenuOpened(this.sessions.getOrCreate(player.getUniqueId()), baseInventory);
     }
 
     @Override

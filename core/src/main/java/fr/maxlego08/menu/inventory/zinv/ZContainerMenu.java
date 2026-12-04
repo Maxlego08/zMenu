@@ -8,7 +8,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.PaginateButton;
-import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.menu.MenuAttribute;
 import fr.maxlego08.menu.api.menu.MenuOption;
 import fr.maxlego08.menu.api.menu.MenuService;
@@ -32,6 +32,7 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.ZUtils;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.key.Key;
@@ -78,7 +79,6 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     private final boolean clearInventory;
     private final ClearInventoryMode clearInventoryMode;
     private final boolean cancelItemPickup;
-    private final boolean clickLimiter;
     private final MenuSettings settings;
     private final TextTemplate targetPlayerName;
     private final Requirement openRequirement;
@@ -109,7 +109,6 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         this.clearInventory = builder.clearInventory();
         this.clearInventoryMode = builder.clearInventoryMode();
         this.cancelItemPickup = builder.cancelItemPickup();
-        this.clickLimiter = builder.clickLimiter();
         this.settings = builder.settings();
         this.targetPlayerName = TextService.text(builder.targetPlayerNamePlaceholder());
         this.openRequirement = builder.openRequirement();
@@ -138,7 +137,6 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
                 .clearInventory(this.clearInventory)
                 .clearInventoryMode(this.clearInventoryMode)
                 .cancelItemPickup(this.cancelItemPickup)
-                .clickLimiter(this.clickLimiter)
                 .settings(this.settings)
                 .targetPlayerNamePlaceholder(this.getTargetPlayerNamePlaceholder())
                 .openRequirement(this.openRequirement)
@@ -320,11 +318,6 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
-    public boolean isClickLimiterEnabled() {
-        return this.clickLimiter;
-    }
-
-    @Override
     public @NotNull MenuSettings getSettings() {
         return this.settings;
     }
@@ -424,7 +417,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
             view.getPlugin().getClearedInventoryService().leave(player, LeaveReason.CLOSED);
         }
         boolean switched = reason == CloseReason.SWITCH;
-        this.runActions(this.closeActions, MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.CLOSE), action -> !switched || !Configuration.skipCloseActionsOnInventorySwitch.contains(action.getType()));
+        this.runActions(this.closeActions, MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.CLOSE), action -> !switched || !view.setting(ZMenuSettings.SKIP_CLOSE_ACTIONS).contains(action.getType()));
     }
 
     private void runActions(List<Action> actions, MenuContext context, Predicate<Action> filter) {
@@ -476,8 +469,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         if (!"%player_name%".equals(this.getTargetPlayerNamePlaceholder())) {
             section.set("target-player-name-placeholder", this.getTargetPlayerNamePlaceholder());
         }
-        if (!this.clickLimiter) section.set("click-limiter-enabled", false);
-        if (!this.settings.isEmpty()) this.settings.write(section.createSection(MenuSettings.SECTION));
+        if (!this.settings.isEmpty()) MenuSettingsSupport.write(this.settings, section.createSection(MenuSettings.SECTION), MenuSettingsSupport.service());
 
         if (!this.patterns.isEmpty()) {
             section.set("patterns", this.patterns.stream().map(Pattern::name).toList());

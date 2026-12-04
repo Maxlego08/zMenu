@@ -103,7 +103,7 @@ public final class ZMenuSettings {
             .label("Open message").description("<gray>Default of <white>/zm open</white>'s message argument.").build();
     public static final Setting<List<String>> SKIP_CLOSE_ACTIONS = Setting.textList("skip-close-actions-on-inventory-switch").category(MENUS)
             .defaultValue(List.of("inventory", "inv", "back")).label("Skip close actions on switch")
-            .description("<gray>Action types not run as close actions when the player switches to another menu.").build();
+            .description("<gray>Action types not run as close actions when the player switches to another menu.").menuOverridable().build();
     public static final Setting<Integer> MAX_ANIMATION_DURATION = Setting.integer("max-animation-duration").category(MENUS).defaultValue(10000)
             .min(0).label("Longest animation (ms)").description("<gray>A longer opening or closing animation is reported in the console.").build();
     public static final Setting<Integer> SHARED_IDLE_TIMER_THRESHOLD = Setting.integer("shared-idle-timer-threshold").category(MENUS).defaultValue(8)
@@ -114,10 +114,10 @@ public final class ZMenuSettings {
             .defaultValue(Duration.ofMillis(500)).min(Duration.ZERO).label("Hot reload delay")
             .visibleIf(values -> values.get(ZMenuSettings.HOT_RELOAD)).build();
     public static final Setting<Boolean> TOAST = Setting.bool("enable-toast").category(MENUS).defaultValue(true)
-            .label("Toast action").description("<gray>Run the <white>toast</white> actions of menus.").build();
+            .label("Toast action").description("<gray>Run the <white>toast</white> actions of menus.").menuOverridable().build();
 
     public static final Setting<Boolean> ENFORCE_CLICK_TYPES = Setting.bool("enforce-click-types").category(CLICKS).defaultValue(true)
-            .label("Enforce click types").description("<red>Keep this on:</red> <gray>off, exotic clicks run buttons without their requirements.").build();
+            .label("Enforce click types").description("<red>Keep this on:</red> <gray>off, exotic clicks run buttons without their requirements.").menuOverridable().build();
     public static final Setting<List<ClickType>> ALL_CLICKS_TYPE = Setting.enumList("all-clicks-type", ClickType.class).category(CLICKS)
             .defaultValue(List.of(ClickType.MIDDLE, ClickType.RIGHT, ClickType.LEFT, ClickType.SHIFT_RIGHT, ClickType.SHIFT_LEFT))
             .label("Click types").description("<gray>Click types that run buttons, and the default of requirements.").apply(ApplyMode.RELOAD).build();
@@ -129,10 +129,10 @@ public final class ZMenuSettings {
             .min(0L).label("Click cooldown (ms)").description("<gray>Below ~150, scripted clients can buy twice before the economy commits.")
             .visibleIf(values -> values.get(ZMenuSettings.COOLDOWN_CLICK)).menuOverridable().build();
     public static final Setting<Boolean> PACKET_CLICK_LIMITER = Setting.bool("enable-packet-event-click-limiter").category(CLICKS).defaultValue(false)
-            .label("Packet click limiter").description("<gray>Limit click packets before they reach the server tick (needs PacketEvents).").build();
+            .label("Packet click limiter").description("<gray>Limit click packets before they reach the server tick (needs PacketEvents).").menuOverridable().build();
     public static final Setting<Long> PACKET_CLICK_LIMITER_MILLISECONDS = Setting.longNumber("packet-event-click-limiter-milliseconds").category(CLICKS)
             .defaultValue(150L).min(0L).label("Packet click limiter (ms)")
-            .visibleIf(values -> values.get(ZMenuSettings.PACKET_CLICK_LIMITER)).build();
+            .visibleIf(values -> values.get(ZMenuSettings.PACKET_CLICK_LIMITER)).menuOverridable().build();
 
     public static final Setting<Boolean> ANTI_DUPE = Setting.bool("enable-anti-dupe").category(SECURITY).defaultValue(true)
             .label("Anti-dupe").description("<gray>Mark menu items so a copy taken out of a menu is removed. Applies to the menus opened after the change.").build();

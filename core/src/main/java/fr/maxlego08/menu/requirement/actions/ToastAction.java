@@ -11,6 +11,7 @@ import fr.maxlego08.menu.api.text.Placeholders;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.key.Key;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.toast.ToastType;
 import fr.robie.minimessageflow.Template;
@@ -83,7 +84,7 @@ public class ToastAction extends Action {
             }
         }
 
-        if (Configuration.enableToast) {
+        if (context.view().map(view -> view.setting(ZMenuSettings.TOAST)).orElse(Configuration.enableToast)) {
             this.plugin.getToastHelper().showToast(finalMaterial, TextService.legacy(this.messageTemplate, placeholders, player), this.toastType, finalModel, this.glowing, player);
         }
     }

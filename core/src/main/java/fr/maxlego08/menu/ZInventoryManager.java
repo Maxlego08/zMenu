@@ -16,6 +16,7 @@ import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.requirement.checker.InventoryLoadRequirement;
 import fr.maxlego08.menu.requirement.checker.InventoryRequirementType;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.maxlego08.menu.api.command.argument.CommandArgumentType;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
@@ -46,6 +47,7 @@ import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.registry.AddonRegistrations;
 import fr.maxlego08.menu.text.TextTagSync;
 import fr.maxlego08.menu.api.registry.RegistryListener;
+import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
 import fr.maxlego08.menu.common.utils.Message;
@@ -148,6 +150,12 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.registries.listen(Registries.PERMISSIBLE, this.waitingInventoriesLoader(InventoryRequirementType.PERMISSIBLE));
         this.registries.listen(Registries.ACTION, this.waitingInventoriesLoader(InventoryRequirementType.ACTION));
         this.registries.listen(Registries.BUTTON, this.waitingInventoriesLoader(InventoryRequirementType.BUTTON));
+        this.registries.listen(Registries.SETTINGS, new RegistryListener<>() {
+            @Override
+            public void onRegister(@NotNull Key key, @NotNull Settings value, @NotNull String owner) {
+                ZInventoryManager.this.loadElement(InventoryRequirementType.SETTINGS, MenuSettingsSupport.prefix(value));
+            }
+        });
     }
 
     private void registerAction(ActionLoader loader) {

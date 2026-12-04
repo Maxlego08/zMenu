@@ -17,16 +17,19 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * The settings a menu changes for itself, written in the {@code settings} section of its file with the paths of
- * {@code config.yml}. Only the settings declared {@link Setting#isMenuOverridable() menu overridable} can be there; a
+ * {@code config.yml}; the settings of an addon go in a section named after its plugin, in lower case. Only the settings declared {@link Setting#isMenuOverridable() menu overridable} can be there; a
  * setting the menu does not change keeps the server's value, read when it is used, so a reload of the configuration
  * still applies to the menu.
  * <pre>{@code
  * settings:
  *   close-on-move: false
  *   cooldown-click-milliseconds: 100
+ *   myaddon:
+ *     max-claims: 3
  * }</pre>
  * Immutable: {@link #with} and {@link #without} return a copy.
  */
@@ -52,18 +55,41 @@ public final class MenuSettings {
      * Reads the settings of a menu from its {@code settings} section.
      *
      * @param section  the {@code settings} section of the menu file
-     * @param settings the settings that may be there, such as {@code ZMenuSettings.SCHEMA.settings()}; those not menu
-     *                 overridable are ignored
+     * @param settings the settings that may be there, at their path, such as {@code ZMenuSettings.SCHEMA.settings()};
+     *                 those not menu overridable are ignored
      * @return the settings of the menu
      * @throws IllegalArgumentException when a value cannot be read or is refused, or a key is not a menu overridable
      *                                  setting
      */
     @NotNull
     public static MenuSettings read(@NotNull ConfigurationSection section, @NotNull Collection<? extends Setting<?>> settings) {
+        return read(section, Map.of("", settings));
+    }
+
+    /**
+     * Reads the settings of a menu from its {@code settings} section, where the settings of each group are under a
+     * prefix: zMenu's at the root ({@code ""}), an addon's under the name of its plugin.
+     *
+     * @param section  the {@code settings} section of the menu file
+     * @param prefixed the settings that may be there, by the section holding them ({@code ""} for the root); those
+     *                 not menu overridable are ignored
+     * @return the settings of the menu
+     * @throws IllegalArgumentException when a value cannot be read or is refused, a key is not a menu overridable
+     *                                  setting, or two settings have the same path
+     */
+    @NotNull
+    public static MenuSettings read(@NotNull ConfigurationSection section, @NotNull Map<String, ? extends Collection<? extends Setting<?>>> prefixed) {
         Map<String, Setting<?>> byPath = new LinkedHashMap<>();
-        for (Setting<?> setting : settings) {
-            if (setting.isMenuOverridable()) byPath.put(setting.path(), setting);
-        }
+        prefixed.forEach((prefix, settings) -> {
+            for (Setting<?> setting : settings) {
+                if (!setting.isMenuOverridable()) continue;
+                String path = prefix.isEmpty() ? setting.path() : prefix + "." + setting.path();
+                Setting<?> previous = byPath.putIfAbsent(path, setting);
+                if (previous != null && previous != setting) {
+                    throw new IllegalArgumentException(previous + " and " + setting + " both use the path '" + path + "' of " + SECTION);
+                }
+            }
+        });
 
         List<String> problems = new ArrayList<>();
         Map<Setting<?>, Object> values = new LinkedHashMap<>();
@@ -74,7 +100,9 @@ public final class MenuSettings {
                 problems.add("'" + path + "' is not a setting a menu can change");
                 continue;
             }
-            SettingResult<?> result = setting.read(section);
+            String prefix = path.length() == setting.path().length() ? "" : path.substring(0, path.length() - setting.path().length() - 1);
+            ConfigurationSection holder = prefix.isEmpty() ? section : section.getConfigurationSection(prefix);
+            SettingResult<?> result = setting.read(holder == null ? section : holder);
             if (result.isSuccess()) {
                 values.put(setting, result.value());
             } else {
@@ -92,9 +120,25 @@ public final class MenuSettings {
      *
      * @param section the {@code settings} section of the menu file
      */
-    @SuppressWarnings("unchecked")
     public void write(@NotNull ConfigurationSection section) {
-        this.values.forEach((setting, value) -> ((Setting<Object>) setting).write(section, value));
+        this.write(section, setting -> "");
+    }
+
+    /**
+     * Writes the values the menu changes into its {@code settings} section, each under the prefix of its group.
+     *
+     * @param section the {@code settings} section of the menu file
+     * @param prefix  the section of each setting, {@code ""} for the root, as {@link #read(ConfigurationSection, Map)}
+     *                reads it
+     */
+    @SuppressWarnings("unchecked")
+    public void write(@NotNull ConfigurationSection section, @NotNull Function<Setting<?>, String> prefix) {
+        this.values.forEach((setting, value) -> {
+            String name = prefix.apply(setting);
+            ConfigurationSection holder = name.isEmpty() ? section
+                    : section.isConfigurationSection(name) ? section.getConfigurationSection(name) : section.createSection(name);
+            ((Setting<Object>) setting).write(holder, value);
+        });
     }
 
     /**
@@ -150,7 +194,8 @@ public final class MenuSettings {
     }
 
     /**
-     * @param setting a setting of zMenu ({@code ZMenuSettings})
+     * @param setting a setting of zMenu ({@code ZMenuSettings}); for an addon's, use {@link #resolve(Setting, SettingsView)}
+     *                with the addon's {@code Settings}
      * @return the value that applies to the menu: its own, else the current value of {@code config.yml}
      */
     @NotNull

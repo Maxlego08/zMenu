@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.exception.InventoryOpenException;
 import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import fr.maxlego08.menu.api.event.MenuCloseEvent;
@@ -19,6 +20,7 @@ import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.ViewState;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.common.utils.ZUtils;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -449,13 +451,9 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
     }
 
     @Override
-    public boolean isClickLimiterEnabled() {
-        return true;
-    }
-
-    @Override
     public <T> @NotNull T setting(@NotNull Setting<T> setting) {
-        return this.menuSettings().resolve(setting);
+        if (ZMenuSettings.SCHEMA.contains(setting)) return this.menuSettings().resolve(setting);
+        return this.menuSettings().resolve(setting, MenuSettingsSupport.serverValues(this.plugin == null ? null : this.plugin.getSettingsService(), setting));
     }
 
     /**

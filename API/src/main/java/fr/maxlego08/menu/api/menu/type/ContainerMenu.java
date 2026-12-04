@@ -128,9 +128,6 @@ public interface ContainerMenu extends Menu {
     @Contract(pure = true)
     boolean shouldCancelItemPickup();
 
-    @Contract(pure = true)
-    boolean isClickLimiterEnabled();
-
     /**
      * @return the settings this menu changes for itself, {@link MenuSettings#EMPTY} to keep the server's
      */
@@ -216,8 +213,6 @@ public interface ContainerMenu extends Menu {
         @NotNull Builder clearInventoryMode(@NotNull ClearInventoryMode clearInventoryMode);
 
         @NotNull Builder cancelItemPickup(boolean cancelItemPickup);
-
-        @NotNull Builder clickLimiter(boolean enabled);
 
         @NotNull Builder settings(@NotNull MenuSettings settings);
 

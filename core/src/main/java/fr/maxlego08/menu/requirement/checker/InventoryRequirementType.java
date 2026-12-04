@@ -6,5 +6,6 @@ public enum InventoryRequirementType {
     BUTTON,
     PERMISSIBLE,
     PATTERN,
+    SETTINGS,
 
 }

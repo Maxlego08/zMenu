@@ -384,7 +384,7 @@ final class ButtonRenderer extends ZUtils {
     }
 
     private boolean isClickTypeAllowed(Button button, ClickType clickType) {
-        if (!Configuration.enforceClickTypes) return true;
+        if (!this.view.setting(ZMenuSettings.ENFORCE_CLICK_TYPES)) return true;
 
         if (Configuration.allClicksType.contains(clickType)) return true;
 
