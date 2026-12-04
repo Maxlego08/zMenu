@@ -285,6 +285,12 @@ settings-command-file-problem: '<gold>⚠ Dans le fichier : %problem%'
 settings-command-reloaded: <green>%file% relu.
 settings-command-reloaded-problems: '<green>%file% relu, <gold>%count% problème(s) :'
 settings-command-reload-problem: <gold> - %problem%
+settings-command-menu-header: <gold>Paramètres de %menu%</gold> <gray>(%file%)
+settings-command-menu-value: ' <white>%path%</white> <gray>=</gray> %value% %source%'
+settings-command-menu-from-menu: <aqua>[menu]
+settings-command-menu-from-server: <dark_gray>[%file%]
+settings-command-menu-unknown: <red>Aucun menu nommé %name%.
+settings-command-menu-none: '<gray>%menu% n''a pas de paramètres : seuls les menus de type coffre en ont.'
 settings-command-exported: <green>%count% textes écrits dans %file%.
 settings-command-export-failed: '<red>Impossible d''écrire %file% : %reason%'
 settings-command-player-only: '<red>Seul un joueur peut ouvrir l''éditeur de paramètres. Depuis la console : /zm settings get|set|add|remove|reset|reload.'

@@ -430,14 +430,16 @@ disable-double-click-event: true
 # Prevent players from spamming clicks too quickly. Useful to reduce abuse or bugs.
 enable-cooldown-click: true
 
-# Cooldown duration in milliseconds between two clicks.
+# Cooldown duration in milliseconds between two clicks in the same menu. Each menu has its own
+# cooldown: a click in one menu does not delay the clicks in another.
 # Also acts as a rate limit against automated click macros. Values below ~150 make it realistic
 # for a scripted client to fire several purchases before an asynchronous economy has committed
 # the first one.
 cooldown-click-milliseconds: 250
 
 # A menu can change enable-cooldown-click, cooldown-click-milliseconds and disable-double-click-event
-# for itself, in the "settings" section of its file.
+# for itself, in the "settings" section of its file. /zm settings menu <menu> shows the values that
+# apply to a menu and where they come from.
 
 
 # --- Packet click limiter (requires PacketEvents) -------------------------------------------------

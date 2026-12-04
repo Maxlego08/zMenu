@@ -4,6 +4,7 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import fr.maxlego08.menu.ZCommandManager;
 import fr.maxlego08.menu.ZMenuPlugin;
+import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
@@ -13,6 +14,7 @@ import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.listener.ListenerAdapter;
 import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -29,13 +31,13 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public class MenuViewListener extends ListenerAdapter {
 
     private final ZMenuPlugin plugin;
-    private final Map<UUID, Long> cooldownClick = new ConcurrentHashMap<>();
+    private static final Key UNKNOWN_MENU = ZMenuKeys.key("unknown");
+    private final ClickCooldowns clickCooldowns = new ClickCooldowns();
     private static final int OUTSIDE_RAW_SLOT = -999;
     private final Cache<String, Long> clickErrorLastLog = CacheBuilder.newBuilder().maximumSize(500).build();
 
@@ -104,13 +106,16 @@ public class MenuViewListener extends ListenerAdapter {
             return;
         }
 
-        if (inventory.setting(ZMenuSettings.COOLDOWN_CLICK) && this.cooldownClick.getOrDefault(player.getUniqueId(), 0L) > System.currentTimeMillis()) {
-            event.setCancelled(true);
-            message(player, Message.CLICK_COOLDOWN);
-            return;
+        if (inventory.setting(ZMenuSettings.COOLDOWN_CLICK)) {
+            Key menu = inventory.getMenuInventory() == null ? UNKNOWN_MENU : inventory.getMenuInventory().key();
+            long now = System.currentTimeMillis();
+            if (this.clickCooldowns.isRunning(player.getUniqueId(), menu, now)) {
+                event.setCancelled(true);
+                message(player, Message.CLICK_COOLDOWN);
+                return;
+            }
+            this.clickCooldowns.start(player.getUniqueId(), menu, now, inventory.setting(ZMenuSettings.COOLDOWN_CLICK_MILLISECONDS));
         }
-
-        this.cooldownClick.put(player.getUniqueId(), System.currentTimeMillis() + inventory.setting(ZMenuSettings.COOLDOWN_CLICK_MILLISECONDS));
 
         PlacedItem button = (inPlayerInventory ? inventory.getPlayerInventoryItems() : inventory.getItems()).getOrDefault(event.getSlot(), null);
         if (button != null) {
@@ -322,7 +327,7 @@ public class MenuViewListener extends ListenerAdapter {
         if (topInventory != null && topInventory.getHolder() instanceof BaseMenuView view) {
             this.closeView(player, view, CloseReason.QUIT);
         }
-        this.cooldownClick.remove(player.getUniqueId());
+        this.clickCooldowns.forget(player.getUniqueId());
         this.plugin.getInventoryManager().removeSession(player.getUniqueId());
         this.plugin.getInventoryManager().getPaginationManager().removePlayerStates(player.getUniqueId());
         this.plugin.getInventoryManager().getAnimationManager().getHistory().unload(player.getUniqueId());

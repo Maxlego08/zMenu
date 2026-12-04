@@ -31,6 +31,7 @@ public class CommandMenuSettings extends SubCommand<ZMenuPlugin> {
         super(plugin, "settings", "config");
         this.setPermission(Permission.ZMENU_SETTINGS.getPermission());
         this.addSubCommand(new CommandMenuSettingsGet(plugin));
+        this.addSubCommand(new CommandMenuSettingsMenu(plugin));
         this.addSubCommand(new CommandMenuSettingsSet(plugin));
         this.addSubCommand(new CommandMenuSettingsListEntry(plugin, true));
         this.addSubCommand(new CommandMenuSettingsListEntry(plugin, false));

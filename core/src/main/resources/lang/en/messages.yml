@@ -280,6 +280,12 @@ settings-command-file-problem: '<gold>⚠ In the file: %problem%'
 settings-command-reloaded: <green>%file% read again.
 settings-command-reloaded-problems: '<green>%file% read again, <gold>%count% problem(s):'
 settings-command-reload-problem: <gold> - %problem%
+settings-command-menu-header: <gold>Settings of %menu%</gold> <gray>(%file%)
+settings-command-menu-value: ' <white>%path%</white> <gray>=</gray> %value% %source%'
+settings-command-menu-from-menu: <aqua>[menu]
+settings-command-menu-from-server: <dark_gray>[%file%]
+settings-command-menu-unknown: <red>No menu named %name%.
+settings-command-menu-none: '<gray>%menu% has no settings: only chest-like menus have them.'
 settings-command-exported: <green>%count% texts written to %file%.
 settings-command-export-failed: '<red>Cannot write %file%: %reason%'
 settings-command-player-only: '<red>Only a player can open the settings editor. From the console: /zm settings get|set|add|remove|reset|reload.'
