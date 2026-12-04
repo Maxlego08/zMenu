@@ -243,6 +243,7 @@ settings-editor-tooltip-error: <red>✘ %problem%
 settings-editor-tooltip-file-problem: '<gold>⚠ Dans le fichier : %problem%'
 settings-editor-tooltip-reload: <gold>S'applique après /zm reload.
 settings-editor-tooltip-restart: <red>S'applique après un redémarrage.
+settings-editor-tooltip-menus: '<aqua>Les menus peuvent le changer dans leur section settings : %count% le font.'
 settings-editor-tooltip-path: <dark_gray>%path%, par défaut %default%
 settings-editor-review-title: '%title% <dark_gray>›</dark_gray> Vérification'
 settings-editor-no-change: <gray>Aucune modification en attente.
@@ -290,7 +291,9 @@ settings-command-menu-value: ' <white>%path%</white> <gray>=</gray> %value% %sou
 settings-command-menu-from-menu: <aqua>[menu]
 settings-command-menu-from-server: <dark_gray>[%file%]
 settings-command-menu-unknown: <red>Aucun menu nommé %name%.
-settings-command-menu-none: '<gray>%menu% n''a pas de paramètres : seuls les menus de type coffre en ont.'
+settings-command-menu-from-pattern: <light_purple>[pattern %pattern%]
+settings-command-menu-no-open: <red>Donnez le nom d'un menu, ou ouvrez-en un.
+settings-command-menus: '<aqua>Les menus peuvent le changer dans leur section settings : %count% le font.'
 settings-command-exported: <green>%count% textes écrits dans %file%.
 settings-command-export-failed: '<red>Impossible d''écrire %file% : %reason%'
 settings-command-player-only: '<red>Seul un joueur peut ouvrir l''éditeur de paramètres. Depuis la console : /zm settings get|set|add|remove|reset|reload.'

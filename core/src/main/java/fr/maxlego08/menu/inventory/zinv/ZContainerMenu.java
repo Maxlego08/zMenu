@@ -80,6 +80,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     private final ClearInventoryMode clearInventoryMode;
     private final boolean cancelItemPickup;
     private final MenuSettings settings;
+    private final MenuSettings effectiveSettings;
     private final TextTemplate targetPlayerName;
     private final Requirement openRequirement;
     private final OpenWithItem openWithItem;
@@ -110,6 +111,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         this.clearInventoryMode = builder.clearInventoryMode();
         this.cancelItemPickup = builder.cancelItemPickup();
         this.settings = builder.settings();
+        this.effectiveSettings = ContainerMenu.super.getEffectiveSettings();
         this.targetPlayerName = TextService.text(builder.targetPlayerNamePlaceholder());
         this.openRequirement = builder.openRequirement();
         this.openWithItem = builder.openWithItem();
@@ -320,6 +322,11 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     @Override
     public @NotNull MenuSettings getSettings() {
         return this.settings;
+    }
+
+    @Override
+    public @NotNull MenuSettings getEffectiveSettings() {
+        return this.effectiveSettings;
     }
 
     @Override

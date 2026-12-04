@@ -9,6 +9,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,6 +68,19 @@ class MenuSettingsTest {
         assertEquals(2, yaml.getKeys(false).size());
         assertEquals(settings, read(yaml));
         assertSame(MenuSettings.EMPTY, settings.without(ZMenuSettings.CLOSE_ON_DAMAGE).without(ZMenuSettings.MAX_MOVE_DISTANCE));
+    }
+
+    @Test
+    void withAllKeepsBothAndTheOtherWins() {
+        MenuSettings pattern = MenuSettings.EMPTY.with(ZMenuSettings.CLOSE_ON_MOVE, false).with(ZMenuSettings.CLOSE_ON_DAMAGE, false);
+        MenuSettings menu = MenuSettings.EMPTY.with(ZMenuSettings.CLOSE_ON_DAMAGE, true);
+
+        MenuSettings merged = pattern.withAll(menu);
+
+        assertEquals(Optional.of(false), merged.get(ZMenuSettings.CLOSE_ON_MOVE));
+        assertEquals(Optional.of(true), merged.get(ZMenuSettings.CLOSE_ON_DAMAGE));
+        assertSame(pattern, pattern.withAll(MenuSettings.EMPTY));
+        assertSame(menu, MenuSettings.EMPTY.withAll(menu));
     }
 
     @Test

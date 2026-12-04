@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.TextService;
@@ -144,6 +145,22 @@ public interface Menu extends Keyed, SectionSerializable {
 
     @Nullable
     InventoryReplacement getInventoryReplacement();
+
+    /**
+     * @return the settings written in the {@code settings} section of this menu, {@link MenuSettings#EMPTY} to keep
+     * the server's
+     */
+    default @NotNull MenuSettings getSettings() {
+        return MenuSettings.EMPTY;
+    }
+
+    /**
+     * @return the settings that apply to this menu: those of what it is built from (its patterns), then its own, which
+     * win
+     */
+    default @NotNull MenuSettings getEffectiveSettings() {
+        return this.getSettings();
+    }
 
     /**
      * Reads a value an addon kept on this menu.

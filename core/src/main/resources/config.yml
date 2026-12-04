@@ -413,6 +413,7 @@ enforce-click-types: true
 # explicitly. Requires enforce-click-types to be true.
 #
 # This is also the default list of click types used by a requirement that does not specify one.
+# A menu can change it for itself, in the "settings" section of its file.
 all-clicks-type:
   - MIDDLE
   - RIGHT

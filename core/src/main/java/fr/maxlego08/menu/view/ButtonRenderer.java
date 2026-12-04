@@ -6,7 +6,6 @@ import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.api.animation.slot.*;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
@@ -386,7 +385,7 @@ final class ButtonRenderer extends ZUtils {
     private boolean isClickTypeAllowed(Button button, ClickType clickType) {
         if (!this.view.setting(ZMenuSettings.ENFORCE_CLICK_TYPES)) return true;
 
-        if (Configuration.allClicksType.contains(clickType)) return true;
+        if (this.view.setting(ZMenuSettings.ALL_CLICKS_TYPE).contains(clickType)) return true;
 
         List<Requirement> requirements = button.getClickRequirements();
         if (requirements != null) {

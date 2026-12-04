@@ -238,6 +238,7 @@ settings-editor-tooltip-error: <red>✘ %problem%
 settings-editor-tooltip-file-problem: '<gold>⚠ In the file: %problem%'
 settings-editor-tooltip-reload: <gold>Takes effect after /zm reload.
 settings-editor-tooltip-restart: <red>Takes effect after a restart.
+settings-editor-tooltip-menus: '<aqua>Menus can change it in their settings section: %count% do.'
 settings-editor-tooltip-path: <dark_gray>%path%, default %default%
 settings-editor-review-title: '%title% <dark_gray>›</dark_gray> Review'
 settings-editor-no-change: <gray>No pending change.
@@ -285,7 +286,9 @@ settings-command-menu-value: ' <white>%path%</white> <gray>=</gray> %value% %sou
 settings-command-menu-from-menu: <aqua>[menu]
 settings-command-menu-from-server: <dark_gray>[%file%]
 settings-command-menu-unknown: <red>No menu named %name%.
-settings-command-menu-none: '<gray>%menu% has no settings: only chest-like menus have them.'
+settings-command-menu-from-pattern: <light_purple>[pattern %pattern%]
+settings-command-menu-no-open: <red>Give the name of a menu, or open one.
+settings-command-menus: '<aqua>Menus can change it in their settings section: %count% do.'
 settings-command-exported: <green>%count% texts written to %file%.
 settings-command-export-failed: '<red>Cannot write %file%: %reason%'
 settings-command-player-only: '<red>Only a player can open the settings editor. From the console: /zm settings get|set|add|remove|reset|reload.'

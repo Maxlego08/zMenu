@@ -10,6 +10,7 @@ import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsTexts;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.Message;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import net.kyori.adventure.text.Component;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
@@ -78,6 +79,10 @@ public class CommandMenuSettingsGet extends SubCommand<ZMenuPlugin> {
         }
         Component badges = SettingsCommands.applyBadge(setting, sender).append(setting.isSensitive() ? MessageUtils.component(Message.SETTINGS_COMMAND_SENSITIVE, new Placeholders(), sender) : Component.empty());
         MessageUtils.message(sender, Message.SETTINGS_COMMAND_DETAILS_VALUE, new Placeholders().withRaw("value", format(setting, settings.get(setting))).withRaw("default", format(setting, setting.defaultValue())).withRaw("type", setting.type().id()).withComponent("badges", badges));
+        if (setting.isMenuOverridable()) {
+            int count = MenuSettingsSupport.countOverrides(this.plugin.getInventoryManager().getInventories(), setting);
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_MENUS, new Placeholders().withRaw("count", String.valueOf(count)));
+        }
         for (SettingProblem problem : settings.problems()) {
             if (problem.setting() == setting) {
                 MessageUtils.message(sender, Message.SETTINGS_COMMAND_FILE_PROBLEM, new Placeholders().withComponent("problem", SettingsCommands.text(this.plugin, sender, problem.message())));

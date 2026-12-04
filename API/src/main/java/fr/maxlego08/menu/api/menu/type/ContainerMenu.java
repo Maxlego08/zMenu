@@ -129,10 +129,25 @@ public interface ContainerMenu extends Menu {
     boolean shouldCancelItemPickup();
 
     /**
-     * @return the settings this menu changes for itself, {@link MenuSettings#EMPTY} to keep the server's
+     * @return the settings written in the {@code settings} section of this menu, {@link MenuSettings#EMPTY} to keep
+     * the server's
      */
+    @Override
     @Contract(pure = true)
     @NotNull MenuSettings getSettings();
+
+    /**
+     * @return the settings of the patterns of this menu, in their order (a later pattern wins), then the menu's own
+     */
+    @Override
+    @Contract(pure = true)
+    default @NotNull MenuSettings getEffectiveSettings() {
+        MenuSettings settings = MenuSettings.EMPTY;
+        for (Pattern pattern : this.getPatterns()) {
+            settings = settings.withAll(pattern.settings());
+        }
+        return settings.withAll(this.getSettings());
+    }
 
     @Contract(pure = true)
     @Nullable TitleAnimation getTitleAnimation();

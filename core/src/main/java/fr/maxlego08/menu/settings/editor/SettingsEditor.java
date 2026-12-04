@@ -32,6 +32,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 
 
 /**
@@ -55,6 +56,7 @@ public final class SettingsEditor {
     private final String reloadPermission;
     private final Consumer<Player> reload;
     private final Map<UUID, SettingsSession> sessions = new ConcurrentHashMap<>();
+    private volatile ToIntFunction<Setting<?>> menuOverrides = setting -> 0;
 
     /**
      * @param service          checks the permissions and gives the texts
@@ -70,6 +72,14 @@ public final class SettingsEditor {
         this.playerThread = playerThread;
         this.reloadPermission = reloadPermission;
         this.reload = reload;
+    }
+
+    /**
+     * @param menuOverrides how many menus change a setting in their {@code settings} section, shown with the settings
+     *                      menus may change
+     */
+    public void setMenuOverrides(@NotNull ToIntFunction<Setting<?>> menuOverrides) {
+        this.menuOverrides = menuOverrides;
     }
 
     /**
@@ -309,6 +319,9 @@ public final class SettingsEditor {
         }
         if (setting.applyMode() == ApplyMode.RELOAD) lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_RELOAD, new Placeholders(), player));
         if (setting.applyMode() == ApplyMode.RESTART) lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_RESTART, new Placeholders(), player));
+        if (setting.isMenuOverridable()) {
+            lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_MENUS, new Placeholders().withRaw("count", String.valueOf(this.menuOverrides.applyAsInt(setting))), player));
+        }
         lines.add(MessageUtils.component(Message.SETTINGS_EDITOR_TOOLTIP_PATH, new Placeholders().withRaw("path", setting.path()).withRaw("default", shown(setting, setting.defaultValue())), player));
         return Component.join(JoinConfiguration.newlines(), lines);
     }

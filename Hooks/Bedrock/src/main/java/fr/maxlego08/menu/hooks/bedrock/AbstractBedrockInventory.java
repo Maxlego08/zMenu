@@ -15,6 +15,7 @@ import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import org.bukkit.entity.Player;
@@ -69,6 +70,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
         this.key = key;
     }
 
+    private MenuSettings settings = MenuSettings.EMPTY;
     private List<Action> openActions = new ArrayList<>();
     private List<Action> closeActions = new ArrayList<>();
 
@@ -193,6 +195,15 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     @Override
     public List<Action> getCloseActions() {
         return this.closeActions;
+    }
+
+    @Override
+    public @NotNull MenuSettings getSettings() {
+        return this.settings;
+    }
+
+    public void setSettings(@NotNull MenuSettings settings) {
+        this.settings = settings;
     }
 
     public void setCloseActions(List<Action> closeActions) {

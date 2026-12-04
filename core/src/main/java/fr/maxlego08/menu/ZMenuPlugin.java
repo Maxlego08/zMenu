@@ -73,6 +73,7 @@ import fr.maxlego08.menu.players.inventory.ZClearedInventoryService;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.settings.ZMenuSettingsEffects;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.maxlego08.menu.settings.ZSettingsService;
 import fr.maxlego08.menu.settings.editor.PaperSettingsView;
 import fr.maxlego08.menu.settings.editor.SettingsEditor;
@@ -353,6 +354,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
                     this.settingsEditor = new SettingsEditor(this.settingsService, new PaperSettingsView(zDialogManager.getClicks()),
                             (player, task) -> this.scheduler.runAtEntity(player, scheduled -> task.run()),
                             Permission.ZMENU_RELOAD.getPermission(), player -> player.performCommand("zmenu reload"));
+                    this.settingsEditor.setMenuOverrides(setting -> MenuSettingsSupport.countOverrides(this.inventoryManager.getInventories(), setting));
                     this.addListener(new SettingsEditorListener(this.settingsEditor));
                 });
                 if (!loaded) {

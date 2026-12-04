@@ -2,13 +2,16 @@ package fr.maxlego08.menu.settings;
 
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.configuration.ZMenuSettings;
+import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.settings.Setting;
+import fr.maxlego08.menu.api.settings.SettingResult;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsService;
 import fr.maxlego08.menu.api.settings.SettingsView;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.event.inventory.ClickType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -99,6 +102,46 @@ public final class MenuSettingsSupport {
      */
     public static @NotNull MenuSettings read(@NotNull ConfigurationSection section, @Nullable SettingsService service) {
         return MenuSettings.read(section, prefixed(service));
+    }
+
+    /**
+     * Reads the {@code settings} section of a dialog or a Bedrock form, which only holds zMenu's settings: they load
+     * with zMenu, before the addons.
+     *
+     * @param configuration the file
+     * @return the settings, {@link MenuSettings#EMPTY} without a section
+     * @throws IllegalArgumentException when the section is wrong
+     */
+    public static @NotNull MenuSettings readZMenuOnly(@NotNull ConfigurationSection configuration) {
+        ConfigurationSection section = configuration.getConfigurationSection(MenuSettings.SECTION);
+        return section == null ? MenuSettings.EMPTY : MenuSettings.read(section, ZMenuSettings.SCHEMA.settings());
+    }
+
+    /**
+     * The click types {@code ALL} means in a file: the {@code all-clicks-type} of its {@code settings} section, else
+     * the server's. Read while the buttons of a menu or a pattern load, before the menu itself exists.
+     *
+     * @param configuration a menu or pattern file
+     * @return the click types
+     */
+    public static @NotNull List<ClickType> allClickTypes(@NotNull ConfigurationSection configuration) {
+        ConfigurationSection section = configuration.getConfigurationSection(MenuSettings.SECTION);
+        if (section == null || !section.isSet(ZMenuSettings.ALL_CLICKS_TYPE.path())) return Configuration.allClicksType;
+        SettingResult<List<ClickType>> result = ZMenuSettings.ALL_CLICKS_TYPE.read(section);
+        return result.isSuccess() ? result.value() : Configuration.allClicksType;
+    }
+
+    /**
+     * @param menus   menus
+     * @param setting a setting
+     * @return how many of the menus change the setting, by their own section or a pattern
+     */
+    public static int countOverrides(@NotNull Collection<? extends Menu> menus, @NotNull Setting<?> setting) {
+        int count = 0;
+        for (Menu menu : menus) {
+            if (menu.getEffectiveSettings().get(setting).isPresent()) count++;
+        }
+        return count;
     }
 
     /**

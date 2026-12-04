@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.loader;
 
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import org.jetbrains.annotations.NotNull;
 import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.loader.context.ZLoadContext;
@@ -91,6 +92,11 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
         }
         dialogInventory.setOpenActions(this.menuPlugin.getButtonManager().loadActions(configuration, "open-actions", file));
         dialogInventory.setCloseActions(this.menuPlugin.getButtonManager().loadActions(configuration, "close-actions", file));
+        try {
+            dialogInventory.setSettings(MenuSettingsSupport.readZMenuOnly(configuration));
+        } catch (IllegalArgumentException exception) {
+            throw new InventoryException(exception.getMessage() + " in " + file.getAbsolutePath(), exception);
+        }
         if (configuration.isConfigurationSection("inventory-replacement")) {
             ConfigurationSection inventorySection = configuration.getConfigurationSection("inventory-replacement");
             if (inventorySection != null) {

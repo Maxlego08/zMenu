@@ -6,20 +6,25 @@ import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.registry.RegistryType;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
+import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.loader.ActionPatternLoader;
 import fr.maxlego08.menu.loader.PatternLoader;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.requirement.checker.InventoryRequirementType;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -32,6 +37,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -53,6 +59,7 @@ public class ZPatternManager implements PatternManager {
     private final Map<Key, Pattern> codePatterns = new ConcurrentHashMap<>();
     private final Map<Key, ActionPattern> codeActionPatterns = new ConcurrentHashMap<>();
     private final ZRegistryManager registries;
+    private final Map<File, Set<String>> waitingPatterns = new ConcurrentHashMap<>();
 
     /**
      * @param plugin the plugin, whose inventory manager (and so the registries) is already built
@@ -66,6 +73,28 @@ public class ZPatternManager implements PatternManager {
         this.registries.provider(Registries.ACTION_PATTERN, ZMenuKeys.NAMESPACE,
                 context -> this.provide(context, "actions_patterns", this::parseActionPattern, this.codeActionPatterns, pattern -> {
                 }));
+        this.registries.listen(Registries.SETTINGS, new RegistryListener<>() {
+            @Override
+            public void onRegister(@NotNull Key key, @NotNull Settings value, @NotNull String owner) {
+                ZPatternManager.this.settingsRegistered(MenuSettingsSupport.prefix(value));
+            }
+        });
+    }
+
+    /**
+     * Loads the patterns that waited for the settings of a plugin, now registered.
+     */
+    private void settingsRegistered(String prefix) {
+        for (Map.Entry<File, Set<String>> entry : List.copyOf(this.waitingPatterns.entrySet())) {
+            entry.getValue().remove(prefix);
+            if (!entry.getValue().isEmpty()) continue;
+            this.waitingPatterns.remove(entry.getKey());
+            try {
+                this.loadPattern(entry.getKey());
+            } catch (InventoryException exception) {
+                Logger.info(entry.getKey().getPath() + " cannot be loaded: " + exception.getMessage(), Logger.LogType.ERROR);
+            }
+        }
     }
 
     private ZRegistryManager registries() {
@@ -125,10 +154,24 @@ public class ZPatternManager implements PatternManager {
         this.plugin.getInventoryManager().loadElement(InventoryRequirementType.PATTERN, pattern.name());
     }
 
+    /**
+     * Reads a pattern file, or keeps it aside until the plugins whose section is in its {@code settings} registered
+     * their settings.
+     */
     @Nullable
     private Pattern parsePattern(@NotNull File file) throws InventoryException {
+        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection settings = configuration.getConfigurationSection(MenuSettings.SECTION);
+        List<String> missing = settings == null ? List.of() : MenuSettingsSupport.missingPlugins(settings, this.plugin.getSettingsService());
+        if (!missing.isEmpty()) {
+            this.waitingPatterns.put(file, ConcurrentHashMap.newKeySet());
+            this.waitingPatterns.get(file).addAll(missing);
+            Logger.info(file.getPath() + " waits for the settings of " + String.join(", ", missing), Logger.LogType.WARNING);
+            return null;
+        }
+        this.waitingPatterns.remove(file);
         Loader<Pattern> loader = new PatternLoader(this.plugin);
-        return loader.load(ZLoadContext.of(this.plugin, this.plugin, file, YamlConfiguration.loadConfiguration(file)));
+        return loader.load(ZLoadContext.of(this.plugin, this.plugin, file, configuration));
     }
 
     @Nullable

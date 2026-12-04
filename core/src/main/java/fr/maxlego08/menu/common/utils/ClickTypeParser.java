@@ -22,11 +22,23 @@ public final class ClickTypeParser {
      * @return the click types
      */
     public static List<ClickType> parse(List<String> names) {
+        return parse(names, Configuration.allClicksType);
+    }
+
+    /**
+     * Transforms a list of names into click types. {@code ALL} or {@code ANY} adds {@code all}, as does an empty
+     * list.
+     *
+     * @param names the click types as written in a file
+     * @param all   the click types {@code ALL} means: the {@code all-clicks-type} of the menu
+     * @return the click types
+     */
+    public static List<ClickType> parse(List<String> names, List<ClickType> all) {
         List<ClickType> clickTypes = new ArrayList<>();
         names.forEach(clickType -> {
             if (clickType == null) return;
             if (clickType.equalsIgnoreCase("all") || clickType.equalsIgnoreCase("any")) {
-                clickTypes.addAll(Configuration.allClicksType);
+                clickTypes.addAll(all);
             } else {
                 try {
                     clickTypes.add(ClickType.valueOf(clickType.toUpperCase(Locale.ROOT)));
@@ -37,7 +49,7 @@ public final class ClickTypeParser {
         });
 
         if (clickTypes.isEmpty()) {
-            clickTypes.addAll(Configuration.allClicksType);
+            clickTypes.addAll(all);
         }
 
         return clickTypes;

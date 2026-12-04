@@ -277,7 +277,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
     @Override
     protected @NotNull MenuSettings menuSettings() {
-        return this.inventory == null ? MenuSettings.EMPTY : this.inventory.getSettings();
+        return this.inventory == null ? MenuSettings.EMPTY : this.inventory.getEffectiveSettings();
     }
 
     public void stopScheduledTasks() {

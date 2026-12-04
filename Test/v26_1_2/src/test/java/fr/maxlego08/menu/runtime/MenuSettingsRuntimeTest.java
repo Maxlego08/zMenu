@@ -3,11 +3,13 @@ package fr.maxlego08.menu.runtime;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsSchema;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -15,6 +17,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -166,5 +169,101 @@ public class MenuSettingsRuntimeTest extends MenuRuntimeTestBase {
 
         assertTrue(lines.stream().anyMatch(line -> line.contains("close-on-move") && line.contains("false") && line.contains("[menu]")), lines.toString());
         assertTrue(lines.stream().anyMatch(line -> line.contains("close-on-damage") && line.contains("config.yml")), lines.toString());
+    }
+
+    @Test
+    public void aMenuTakesTheSettingsOfItsPatternsAndItsOwnWin() throws Exception {
+        File patternFile = new File(plugin.getDataFolder(), "patterns/runtime_settings_pattern.yml");
+        patternFile.getParentFile().mkdirs();
+        Files.writeString(patternFile.toPath(), """
+                name: "runtime_settings_pattern"
+                size: 9
+                settings:
+                  close-on-move: false
+                  close-on-damage: false
+                items: {}
+                """);
+        Pattern pattern = plugin.getPatternManager().loadPattern(patternFile);
+        try {
+            assertEquals(Optional.of(false), pattern.settings().get(ZMenuSettings.CLOSE_ON_MOVE));
+            Menu menu = this.load("settings_with_pattern", """
+                    name: "Pattern"
+                    size: 9
+                    patterns: [ "runtime_settings_pattern" ]
+                    settings:
+                      close-on-damage: true
+                    items: {}
+                    """);
+            PlayerMock player = this.player();
+            player.setOp(true);
+            this.open(player, menu);
+
+            assertFalse(view(player).setting(ZMenuSettings.CLOSE_ON_MOVE), "from the pattern");
+            assertTrue(view(player).setting(ZMenuSettings.CLOSE_ON_DAMAGE), "the menu's own value wins");
+
+            messages(player);
+            server.dispatchCommand(player, "zmenu settings menu");
+            List<String> lines = messages(player);
+            assertTrue(lines.stream().anyMatch(line -> line.contains("close-on-move") && line.contains("[pattern runtime_settings_pattern]")), lines.toString());
+            assertTrue(lines.stream().anyMatch(line -> line.contains("close-on-damage") && line.contains("[menu]")), lines.toString());
+        } finally {
+            plugin.getPatternManager().unregisterPattern(pattern);
+            patternFile.delete();
+        }
+    }
+
+    @Test
+    public void aPatternWaitsForTheSettingsOfItsAddon() throws Exception {
+        File patternFile = new File(plugin.getDataFolder(), "patterns/runtime_waiting_pattern.yml");
+        patternFile.getParentFile().mkdirs();
+        Files.writeString(patternFile.toPath(), """
+                name: "runtime_waiting_pattern"
+                size: 9
+                settings:
+                  patternaddon:
+                    max-claims: 2
+                items: {}
+                """);
+        Plugin addon = MockBukkit.createMockPlugin("PatternAddon");
+        try {
+            assertNull(plugin.getPatternManager().loadPattern(patternFile));
+            assertTrue(plugin.getPatternManager().getPattern("runtime_waiting_pattern").isEmpty());
+
+            plugin.getSettingsService().register(addon, ADDON_SCHEMA);
+
+            Pattern pattern = plugin.getPatternManager().getPattern("runtime_waiting_pattern").orElseThrow();
+            assertEquals(Optional.of(2), pattern.settings().get(MAX_CLAIMS));
+            plugin.getPatternManager().unregisterPattern(pattern);
+        } finally {
+            server.getPluginManager().disablePlugin(addon);
+            patternFile.delete();
+        }
+    }
+
+    @Test
+    public void theMenuCommandWithoutAMenuNeedsAnOpenOne() {
+        PlayerMock player = this.player();
+        player.setOp(true);
+        messages(player);
+
+        server.dispatchCommand(player, "zmenu settings menu");
+
+        assertTrue(messages(player).stream().anyMatch(line -> line.contains("open one")));
+    }
+
+    @Test
+    public void allClicksTypeOfAMenuDecidesWhichClicksRunItsButtons() throws IOException {
+        Menu menu = this.load("settings_clicks", "name: \"Clicks\"\nsize: 9\n"
+                + "settings:\n  all-clicks-type: [ LEFT ]\n"
+                + "items:\n  button:\n    slot: 0\n" + item("STONE")
+                + "    actions:\n      - type: message\n        messages: [\"clicked clicks\"]\n");
+        PlayerMock player = this.player();
+        this.open(player, menu);
+
+        this.click(player, 0, ClickType.RIGHT);
+        assertFalse(messages(player).stream().anyMatch(message -> message.contains("clicked clicks")), "RIGHT is not in the menu's click types");
+
+        this.click(player, 0, ClickType.LEFT);
+        assertTrue(messages(player).stream().anyMatch(message -> message.contains("clicked clicks")));
     }
 }

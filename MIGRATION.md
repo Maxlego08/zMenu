@@ -1036,7 +1036,7 @@ returns `false`.
 `view.setting(ZMenuSettings.X)` instead of the `Configuration` field, so the menu's value applies. Today:
 `close-on-move`, `max-move-distance`, `close-on-damage`, `enable-cooldown-click`, `cooldown-click-milliseconds`,
 `disable-double-click-event`, `enforce-click-types`, `skip-close-actions-on-inventory-switch`, `enable-toast`,
-`enable-packet-event-click-limiter` and `packet-event-click-limiter-milliseconds`. `Configuration.values()` gives the
+`enable-packet-event-click-limiter`, `packet-event-click-limiter-milliseconds` and `all-clicks-type`. `Configuration.values()` gives the
 current values of `config.yml` as a `SettingsView`; writing one of these `Configuration` fields directly no longer
 changes what the views do: apply a snapshot (`Configuration.apply(snapshot.with(…))`) or change the settings through
 `Settings#edit()`.
@@ -1051,6 +1051,14 @@ settings:
   myaddon:
     max-claims: 3
 ```
+
+`Menu#getSettings()` and `Menu#getEffectiveSettings()` are new default methods (`MenuSettings.EMPTY`); dialogs and
+Bedrock forms return the zMenu settings of their own `settings` section, as addon sections are not read there. A
+`Pattern` has `settings()` (default `MenuSettings.EMPTY`); `ContainerMenu#getEffectiveSettings()` merges the settings
+of its patterns, in order, then its own (`MenuSettings#withAll`), and is what `view.setting` reads. Code that read
+`ContainerMenu#getSettings()` to know the value for a menu reads `getEffectiveSettings()` instead. In core,
+`ClickTypeParser.parse(names, all)` takes the click types `ALL` means, and `RequirementLoader` passes the menu's
+`all-clicks-type`.
 
 **Packet click limiter.** `ContainerMenu#isClickLimiterEnabled()`, `ContainerMenu.Builder#clickLimiter(boolean)` and
 `MenuView#isClickLimiterEnabled()` are removed: read `view.setting(ZMenuSettings.PACKET_CLICK_LIMITER)` and

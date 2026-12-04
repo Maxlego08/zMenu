@@ -3,6 +3,7 @@ package fr.maxlego08.menu.api.menu.pattern;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.config.SectionSerializable;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.bukkit.configuration.ConfigurationSection;
@@ -68,6 +69,15 @@ public interface Pattern extends SectionSerializable, Keyed {
      * @return Whether the pattern supports multi-page inventories.
      */
     boolean enableMultiPage();
+
+    /**
+     * @return the settings written in the {@code settings} section of the pattern, given to the menus using it; a
+     * menu's own settings win
+     */
+    @NotNull
+    default MenuSettings settings() {
+        return MenuSettings.EMPTY;
+    }
 
     /**
      * Writes this pattern in the format the pattern loader reads.

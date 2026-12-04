@@ -84,7 +84,8 @@ public class ToastAction extends Action {
             }
         }
 
-        if (context.view().map(view -> view.setting(ZMenuSettings.TOAST)).orElse(Configuration.enableToast)) {
+        if (context.view().map(view -> view.setting(ZMenuSettings.TOAST))
+                .orElseGet(() -> context.menu() == null ? Configuration.enableToast : context.menu().getEffectiveSettings().resolve(ZMenuSettings.TOAST))) {
             this.plugin.getToastHelper().showToast(finalMaterial, TextService.legacy(this.messageTemplate, placeholders, player), this.toastType, finalModel, this.glowing, player);
         }
     }

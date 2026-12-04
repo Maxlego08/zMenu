@@ -14,6 +14,7 @@ import fr.maxlego08.menu.api.menu.MenuAttribute;
 import fr.maxlego08.menu.api.menu.MenuOptionTarget;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.resolvable.Resolvable;
@@ -59,6 +60,7 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
     private final Map<MenuAttribute<?>, Object> attributes = new ConcurrentHashMap<>();
     private @Nullable TextTemplate targetPlayerName;
     private Requirement openRequirement;
+    private MenuSettings settings = MenuSettings.EMPTY;
     private List<Action> openActions = List.of();
     private List<Action> closeActions = List.of();
     private @Nullable Key key;
@@ -228,6 +230,15 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
     @Override
     public List<Action> getCloseActions() {
         return this.closeActions;
+    }
+
+    @Override
+    public @NotNull MenuSettings getSettings() {
+        return this.settings;
+    }
+
+    public void setSettings(@NotNull MenuSettings settings) {
+        this.settings = settings;
     }
 
     public void setCloseActions(@NotNull List<Action> closeActions) {

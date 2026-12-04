@@ -161,6 +161,20 @@ public final class MenuSettings {
     }
 
     /**
+     * @param other settings whose values win over these
+     * @return a copy of these settings with the values of {@code other} added
+     */
+    @NotNull
+    @Contract(pure = true)
+    public MenuSettings withAll(@NotNull MenuSettings other) {
+        if (other.isEmpty()) return this;
+        if (this.isEmpty()) return other;
+        Map<Setting<?>, Object> copy = new LinkedHashMap<>(this.values);
+        copy.putAll(other.values);
+        return new MenuSettings(copy);
+    }
+
+    /**
      * @param setting a setting
      * @return a copy of these settings keeping the server's value of the setting
      */

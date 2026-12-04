@@ -120,7 +120,7 @@ public final class ZMenuSettings {
             .label("Enforce click types").description("<red>Keep this on:</red> <gray>off, exotic clicks run buttons without their requirements.").menuOverridable().build();
     public static final Setting<List<ClickType>> ALL_CLICKS_TYPE = Setting.enumList("all-clicks-type", ClickType.class).category(CLICKS)
             .defaultValue(List.of(ClickType.MIDDLE, ClickType.RIGHT, ClickType.LEFT, ClickType.SHIFT_RIGHT, ClickType.SHIFT_LEFT))
-            .label("Click types").description("<gray>Click types that run buttons, and the default of requirements.").apply(ApplyMode.RELOAD).build();
+            .label("Click types").description("<gray>Click types that run buttons, and the default of requirements.").apply(ApplyMode.RELOAD).menuOverridable().build();
     public static final Setting<Boolean> DISABLE_DOUBLE_CLICK = Setting.bool("disable-double-click-event").category(CLICKS).defaultValue(true)
             .label("Ignore double clicks").menuOverridable().build();
     public static final Setting<Boolean> COOLDOWN_CLICK = Setting.bool("enable-cooldown-click").category(CLICKS).defaultValue(true)

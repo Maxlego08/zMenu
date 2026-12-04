@@ -8,8 +8,10 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.exception.InventoryButtonException;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.exception.InventorySizeException;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.pattern.ZPattern;
+import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
@@ -75,6 +77,16 @@ public class PatternLoader extends ZUtils implements Loader<Pattern> {
             }
         }
 
-        return new ZPattern(name, buttons, size, enableMultiPage);
+        return new ZPattern(name, buttons, size, enableMultiPage, this.readSettings(configuration, file));
+    }
+
+    private MenuSettings readSettings(YamlConfiguration configuration, File file) throws InventoryException {
+        ConfigurationSection section = configuration.getConfigurationSection(MenuSettings.SECTION);
+        if (section == null) return MenuSettings.EMPTY;
+        try {
+            return MenuSettingsSupport.read(section, this.plugin.getSettingsService());
+        } catch (IllegalArgumentException exception) {
+            throw new InventoryException(exception.getMessage() + " in " + file.getAbsolutePath(), exception);
+        }
     }
 }
