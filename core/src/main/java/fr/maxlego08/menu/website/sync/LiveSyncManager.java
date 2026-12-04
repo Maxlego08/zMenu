@@ -810,7 +810,7 @@ public class LiveSyncManager extends ZUtils {
         }
 
         if (rawFileName == null || !rawFileName.matches("[A-Za-z0-9_\\-/]{1,180}") || pluginName == null
-                || !pluginName.matches("[A-Za-z0-9_.-]{1,64}")) {
+                || !pluginName.matches("[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}")) {
             this.warning("Ignored a pattern sync notification: invalid pattern or plugin path.");
             completion.accept(false);
             return;
@@ -880,6 +880,12 @@ public class LiveSyncManager extends ZUtils {
             File patternDirectory = new File(pluginDirectory, "patterns");
             if (!subPath.isEmpty()) {
                 patternDirectory = new File(patternDirectory, subPath);
+            }
+            if (!isInside(patternDirectory, pluginsDirectory)) {
+                this.severe("Rejected button pattern '" + rawFileName + "': its folder is outside the plugins folder.");
+                this.deleteQuietly(tempFile);
+                completion.accept(false);
+                return;
             }
             if (!patternDirectory.exists()) {
                 patternDirectory.mkdirs();
@@ -1181,6 +1187,17 @@ public class LiveSyncManager extends ZUtils {
                 }
             }
         });
+    }
+
+    /**
+     * @return true when {@code file}, resolved, is {@code folder} or inside it
+     */
+    private static boolean isInside(File file, File folder) {
+        try {
+            return file.getCanonicalFile().toPath().startsWith(folder.getCanonicalFile().toPath());
+        } catch (java.io.IOException exception) {
+            return false;
+        }
     }
 
     /**

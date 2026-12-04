@@ -282,7 +282,10 @@ public class ZStorageManager implements StorageManager {
 
     private void startBatchTask(int seconds) {
 
-        if (seconds <= 0) return;
+        if (seconds <= 0) {
+            this.plugin.getLogger().warning("batch-task is " + seconds + " in config.yml: buffered data is written every second instead. Use a positive number of seconds.");
+            seconds = 1;
+        }
 
         this.plugin.getScheduler().runTimerAsync(() -> this.storeBuffered(false), seconds, seconds, TimeUnit.SECONDS);
     }

@@ -12,10 +12,11 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ZPlayerNamePermissible extends PlayerNamePermissible {
+
+    private static final Pattern MINECRAFT_USERNAME = Pattern.compile("^[a-zA-Z0-9_]{3,16}$");
 
     private final TextTemplate playerName;
 
@@ -49,9 +50,6 @@ public class ZPlayerNamePermissible extends PlayerNamePermissible {
     }
 
     protected boolean isMinecraftName(String username) {
-        String MINECRAFT_USERNAME_REGEX = "^[a-zA-Z0-9_]{3,16}$";
-        Pattern pattern = Pattern.compile(MINECRAFT_USERNAME_REGEX);
-        Matcher matcher = pattern.matcher(username);
-        return matcher.matches();
+        return MINECRAFT_USERNAME.matcher(username).matches();
     }
 }

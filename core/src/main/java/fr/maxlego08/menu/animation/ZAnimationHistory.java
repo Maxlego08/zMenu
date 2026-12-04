@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 public class ZAnimationHistory implements AnimationHistory {
 
@@ -30,6 +31,9 @@ public class ZAnimationHistory implements AnimationHistory {
      */
     private final Map<UUID, Object> loads = new ConcurrentHashMap<>();
 
+    private static final int READ_ATTEMPTS = 3;
+    private static final long READ_RETRY_SECONDS = 5;
+
     public ZAnimationHistory(@NotNull MenuPlugin plugin) {
         this.plugin = plugin;
     }
@@ -46,21 +50,34 @@ public class ZAnimationHistory implements AnimationHistory {
 
         Object load = new Object();
         this.loads.put(uniqueId, load);
-        this.plugin.getScheduler().runAsync(task -> {
-            Map<String, Long> played;
-            try {
-                played = new ConcurrentHashMap<>(storageManager.loadPlayedAnimations(uniqueId));
-            } catch (StorageReadException exception) {
-                return;
+        this.plugin.getScheduler().runAsync(task -> this.read(storageManager, uniqueId, load, 1));
+    }
+
+    /**
+     * Reads the history of a player. A failed read is tried again {@link #READ_RETRY_SECONDS} seconds later, up to
+     * {@link #READ_ATTEMPTS} times, so one database error does not leave the history unread for the whole session.
+     */
+    private void read(@NotNull StorageManager storageManager, @NotNull UUID uniqueId, @NotNull Object load, int attempt) {
+        if (this.loads.get(uniqueId) != load) return;
+        Map<String, Long> played;
+        try {
+            played = new ConcurrentHashMap<>(storageManager.loadPlayedAnimations(uniqueId));
+        } catch (StorageReadException exception) {
+            if (attempt < READ_ATTEMPTS) {
+                this.plugin.getScheduler().runLaterAsync(() -> this.read(storageManager, uniqueId, load, attempt + 1), READ_RETRY_SECONDS, TimeUnit.SECONDS);
+            } else {
+                this.plugin.getLogger().warning("Unable to read the animations played by " + uniqueId + " after " + READ_ATTEMPTS
+                        + " attempts: animations shown once per player are not shown to them until they join again.");
             }
-            this.loads.computeIfPresent(uniqueId, (id, current) -> {
-                if (current != load) return current;
-                this.playedAt.merge(uniqueId, played, (known, loaded) -> {
-                    loaded.forEach((key, playedAt) -> known.merge(key, playedAt, Math::max));
-                    return known;
-                });
-                return null;
+            return;
+        }
+        this.loads.computeIfPresent(uniqueId, (id, current) -> {
+            if (current != load) return current;
+            this.playedAt.merge(uniqueId, played, (known, loaded) -> {
+                loaded.forEach((key, playedAt) -> known.merge(key, playedAt, Math::max));
+                return known;
             });
+            return null;
         });
     }
 

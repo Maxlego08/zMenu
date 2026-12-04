@@ -211,7 +211,7 @@ redis:
 
 # --- Saving -----------------------------------------------------------------------------------------
 
-# Time in seconds between two batch saves.
+# Time in seconds between two batch saves, at least 1.
 # Instead of running an SQL query for each update, a single query is executed every 10 seconds.
 batch-task: 10
 

@@ -86,6 +86,10 @@ public class MessageLoader {
                 type = MessageType.valueOf(configuration.getString(path + ".type", "TCHAT").toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException exception) {
                 type = MessageType.TCHAT;
+                if (Logger.getLogger() != null) {
+                    Logger.info(path + ": unknown message type '" + configuration.getString(path + ".type") + "', the message is sent in the chat. Types: "
+                            + Arrays.toString(MessageType.values()), Logger.LogType.WARNING);
+                }
             }
             List<String> lines = configuration.isList(path + ".messages") ? configuration.getStringList(path + ".messages") : List.of();
             if (lines.isEmpty() && configuration.isString(path + ".message")) {
