@@ -34,7 +34,7 @@ final class ZMenuPlaceholderResolver implements Resolver {
         if (!key.startsWith(TextService.ZMENU_PREFIX)) return null;
         PlaceholderValue value = value(key, viewer);
         if (value instanceof PlaceholderValue.ComponentValue component) return component.component();
-        if (value instanceof PlaceholderValue.Plain plain) return Component.text(restorePercent(plain.value()));
+        if (value instanceof PlaceholderValue.Plain plain) return Component.text(plain.value());
         PENDING.set(new Pending(key, viewer, value));
         return null;
     }
@@ -46,8 +46,8 @@ final class ZMenuPlaceholderResolver implements Resolver {
         PENDING.remove();
         PlaceholderValue value = pending != null && pending.matches(key, viewer) ? pending.value() : value(key, viewer);
         return switch (value) {
-            case PlaceholderValue.Text text -> restorePercent(text.value());
-            case PlaceholderValue.Plain plain -> MiniMessage.miniMessage().serialize(Component.text(restorePercent(plain.value())));
+            case PlaceholderValue.Text text -> text.value();
+            case PlaceholderValue.Plain plain -> MiniMessage.miniMessage().serialize(Component.text(plain.value()));
             case PlaceholderValue.ComponentValue component -> MiniMessage.miniMessage().serialize(component.component());
             case PlaceholderValue.None none -> null;
         };
@@ -58,10 +58,6 @@ final class ZMenuPlaceholderResolver implements Resolver {
         String name = key.substring(TextService.ZMENU_PREFIX.length());
         PlaceholderService service = PlaceholderService.installed();
         return service == null ? PlaceholderValue.none() : service.resolve(name, player);
-    }
-
-    private static String restorePercent(String value) {
-        return value.replace('', '%');
     }
 
     /**

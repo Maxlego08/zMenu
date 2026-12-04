@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Replaces the placeholders of text built as a string (commands, requirements, loaders): with PlaceholderAPI, one
  * PlaceholderAPI pass, in which zMenu's expansion answers {@code %zmenu_…%}, so a value is never parsed again; without
- * it, zMenu's own placeholders through {@link PlaceholderService#parse}. The {@code } that stands for a {@code %}
+ * it, zMenu's own placeholders through {@link PlaceholderService#parse}. The U+F000 that stands for a {@code %}
  * of a dialog input is turned back into {@code %} after.
  */
 public final class PlaceholderParser {
@@ -57,7 +57,7 @@ public final class PlaceholderParser {
     }
 
     private static String restorePercent(String text) {
-        return text == null ? null : text.replace('', '%');
+        return text == null ? null : text.replace('\uF000', '%');
     }
 
     /**

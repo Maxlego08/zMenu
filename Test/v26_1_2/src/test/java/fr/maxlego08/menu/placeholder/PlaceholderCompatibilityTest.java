@@ -371,6 +371,20 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
     }
 
     @Test
+    public void aPercentTypedByAPlayerIsShownAsTyped() {
+        PlayerMock player = this.player();
+        Placeholders placeholders = new Placeholders();
+        placeholders.registerRaw("typed", "%zmenu_test% and 100%");
+
+        Component engine = TextService.compileItemLine("said %typed%").render(placeholders.values(), player);
+
+        assertAll(
+                () -> assertEquals("say %zmenu_test% and 100%", plugin.parse(player, placeholders.parse("say %typed%")), "string path: the value is hidden from the placeholders"),
+                () -> assertEquals("said %zmenu_test% and 100%", PlainTextComponentSerializer.plainText().serialize(engine), "engine: a raw value is never read"),
+                () -> assertEquals("&ctest", plugin.parse(player, "%zmenu_test%"), "a placeholder written in the configuration still works"));
+    }
+
+    @Test
     public void canvasStates() {
         CanvasManager canvasManager = plugin.getCanvasManager();
         assertNotNull(canvasManager, "dialogs and canvases are supported on this server");
