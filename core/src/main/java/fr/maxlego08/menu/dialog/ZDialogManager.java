@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
@@ -50,14 +51,17 @@ import fr.maxlego08.menu.dialog.inventory.AbstractDialogInventory;
 import fr.maxlego08.menu.dialog.loader.DialogLoader;
 import fr.maxlego08.menu.dialog.loader.dialogaction.ZCustomClickDialogActionLoader;
 import fr.maxlego08.menu.dialog.loader.dialogaction.ZStaticDialogActionLoader;
+import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.meta.ComponentMeta;
 import fr.maxlego08.menu.zcore.logger.Logger;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
 import fr.robie.minimessageflow.Placeholder;
 import io.papermc.paper.connection.PlayerGameConnection;
 import io.papermc.paper.dialog.DialogResponseView;
 import io.papermc.paper.event.player.PlayerCustomClickEvent;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.event.ClickCallback;
@@ -66,7 +70,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -83,7 +89,7 @@ public class ZDialogManager implements DialogService, Listener {
     private final MenuPlugin menuPlugin;
 
     private final FolderMenus<DialogInventory> dialogs;
-    private final Map<UUID, DialogInventory> activeDialogs = new ConcurrentHashMap<>();
+    private final Map<UUID, Shown> activeDialogs = new ConcurrentHashMap<>();
     private final DialogClicks clicks = new DialogClicks(System::currentTimeMillis);
 
     private final ComponentMeta paperComponent;
@@ -305,7 +311,11 @@ public class ZDialogManager implements DialogService, Listener {
             ((ZInventoryManager) this.menuPlugin.getInventoryManager()).session(player).opened(dialogInventory, null, 1, 1, history);
             this.clicks.open(player.getUniqueId(), () -> player.showDialog(dialogInventory.buildDialog(builtFor, this.paperComponent, fakeInventory, placeholders)));
 
-            this.activeDialogs.put(player.getUniqueId(), dialogInventory);
+            Shown shown = new Shown(dialogInventory, closesOnClick(dialogInventory, builtFor, placeholders));
+            Shown previous = this.activeDialogs.put(player.getUniqueId(), shown);
+            if (previous != null && previous.dialog == dialogInventory && previous.onScreen) return;
+            if (previous != null) this.runCloseActions(player, previous);
+            Action.runAll(dialogInventory.getOpenActions(), this.menuPlugin.getInventoryManager().context(player, dialogInventory, placeholders, MenuTrigger.OPEN));
         } catch (Exception e) {
             if (Configuration.enableInformationMessage){
                 Logger.info("Failed to open dialog for player: " + player.getName()+" error :"+ e.getMessage(), Logger.LogType.ERROR);
@@ -348,7 +358,7 @@ public class ZDialogManager implements DialogService, Listener {
      * Gets the active dialog for a player
      */
     public Optional<DialogInventory> getActiveDialog(Player player) {
-        return Optional.ofNullable(this.activeDialogs.get(player.getUniqueId()));
+        return Optional.ofNullable(this.activeDialogs.get(player.getUniqueId())).map(shown -> shown.dialog);
     }
 
     /**
@@ -365,8 +375,66 @@ public class ZDialogManager implements DialogService, Listener {
      */
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        this.activeDialogs.remove(event.getPlayer().getUniqueId());
+        Shown shown = this.activeDialogs.remove(event.getPlayer().getUniqueId());
         this.clicks.clear(event.getPlayer().getUniqueId());
+        if (shown != null) this.runCloseActions(event.getPlayer(), shown);
+    }
+
+    /**
+     * An inventory opened over a dialog closes it on the client: the dialog runs its close actions.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInventoryOpen(InventoryOpenEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        Shown shown = this.activeDialogs.remove(player.getUniqueId());
+        if (shown != null) this.runCloseActions(player, shown);
+    }
+
+    /**
+     * What a button of the dialog the player sees does when clicked: the action, then, when the dialog closes after
+     * a click ({@code after-action: CLOSE}) and the action opened no other dialog, the close actions of the dialog.
+     * Every button made by {@link #clickAction} runs through it.
+     *
+     * @param action What the button does.
+     * @return The click of the button.
+     */
+    public @NotNull BiConsumer<Player, DialogResponseView> button(@NotNull BiConsumer<Player, DialogResponseView> action) {
+        return (player, view) -> this.click(player, view, action);
+    }
+
+    private void click(@NotNull Player player, @Nullable DialogResponseView view, @NotNull BiConsumer<Player, DialogResponseView> action) {
+        Shown shown = this.activeDialogs.get(player.getUniqueId());
+        boolean closes = shown != null && shown.closesOnClick;
+        if (closes) shown.onScreen = false;
+        try {
+            action.accept(player, view);
+        } finally {
+            if (closes && this.activeDialogs.remove(player.getUniqueId(), shown)) this.runCloseActions(player, shown);
+        }
+    }
+
+    private void runCloseActions(@NotNull Player player, @NotNull Shown shown) {
+        Action.runAll(shown.dialog.getCloseActions(), this.menuPlugin.getInventoryManager().context(player, shown.dialog, new Placeholders(), MenuTrigger.CLOSE));
+    }
+
+    private static boolean closesOnClick(@NotNull DialogInventory dialog, @NotNull Player builtFor, @NotNull Placeholders placeholders) {
+        ZBuildContext context = new ZBuildContext.Builder().player(builtFor).placeholders(placeholders).useCache(false).build();
+        return Resolvable.resolveOrDefault(context, dialog.getAfterActionResolvable(), DialogBase.DialogAfterAction.CLOSE) == DialogBase.DialogAfterAction.CLOSE;
+    }
+
+    /**
+     * A dialog shown to a player. Each opening is its own instance, so a later opening of the same dialog is
+     * never taken for this one.
+     */
+    private static final class Shown {
+        private final DialogInventory dialog;
+        private final boolean closesOnClick;
+        private volatile boolean onScreen = true;
+
+        private Shown(DialogInventory dialog, boolean closesOnClick) {
+            this.dialog = dialog;
+            this.closesOnClick = closesOnClick;
+        }
     }
 
     @EventHandler
@@ -385,7 +453,7 @@ public class ZDialogManager implements DialogService, Listener {
     @Override
     public @NotNull DialogAction clickAction(@NotNull Player viewer, @NotNull BiConsumer<Player, DialogResponseView> action, int uses, @Nullable TemporalAmount lifetime) {
         TemporalAmount duration = lifetime == null ? ClickCallback.DEFAULT_LIFETIME : lifetime;
-        return this.clicks.dialogAction(viewer.getUniqueId(), action, uses, Instant.EPOCH.plus(duration).toEpochMilli());
+        return this.clicks.dialogAction(viewer.getUniqueId(), this.button(action), uses, Instant.EPOCH.plus(duration).toEpochMilli());
     }
 
     /**

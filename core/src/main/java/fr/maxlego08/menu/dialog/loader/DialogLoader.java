@@ -89,6 +89,8 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
                 Logger.info("Failed to load open requirement: " + e.getMessage(), Logger.LogType.WARNING);
             }
         }
+        dialogInventory.setOpenActions(this.menuPlugin.getButtonManager().loadActions(configuration, "open-actions", file));
+        dialogInventory.setCloseActions(this.menuPlugin.getButtonManager().loadActions(configuration, "close-actions", file));
         if (configuration.isConfigurationSection("inventory-replacement")) {
             ConfigurationSection inventorySection = configuration.getConfigurationSection("inventory-replacement");
             if (inventorySection != null) {

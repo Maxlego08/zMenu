@@ -59,6 +59,8 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
     private final Map<MenuAttribute<?>, Object> attributes = new ConcurrentHashMap<>();
     private @Nullable TextTemplate targetPlayerName;
     private Requirement openRequirement;
+    private List<Action> openActions = List.of();
+    private List<Action> closeActions = List.of();
     private @Nullable Key key;
 
     /**
@@ -214,16 +216,22 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
         return TextService.source(this.targetPlayerName);
     }
 
-    //TODO
     @Override
     public List<Action> getOpenActions() {
-        return List.of();
+        return this.openActions;
     }
 
-    //TODO
+    public void setOpenActions(@NotNull List<Action> openActions) {
+        this.openActions = List.copyOf(openActions);
+    }
+
     @Override
     public List<Action> getCloseActions() {
-        return List.of();
+        return this.closeActions;
+    }
+
+    public void setCloseActions(@NotNull List<Action> closeActions) {
+        this.closeActions = List.copyOf(closeActions);
     }
 
     @Override

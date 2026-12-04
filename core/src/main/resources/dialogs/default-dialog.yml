@@ -20,6 +20,19 @@ after-action: CLOSE         # What to do after dialog: CLOSE, NONE, or WAIT_FOR_
 #   plugin: zMenu   # optional, defaults to zMenu
 #   page: 1         # optional, defaults to 1
 
+# Actions run when the dialog is shown, and when it leaves the screen: a button that runs actions closes it
+# (after-action: CLOSE, Escape included when it presses such a button), another dialog or a menu opens over it,
+# or the player leaves. The server is never told when a button with only a static action (open-url, run-command...)
+# closes the dialog, nor when Escape closes a dialog with no exit button: close-actions do not run then.
+# Showing the dialog again while it is on the screen (a canvas refresh, a button with after-action: NONE) runs neither.
+# open-actions:
+#   - type: sound
+#     sound: UI_BUTTON_CLICK
+# close-actions:
+#   - type: message
+#     messages:
+#       - "&7See you soon!"
+
 # Dialog body content - can contain multiple sections
 body:
   plain_message:
