@@ -3,7 +3,7 @@ package fr.maxlego08.menu.common.utils;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.common.placeholder.Placeholder;
+import fr.maxlego08.menu.placeholder.PlaceholderParser;
 import org.bukkit.OfflinePlayer;
 
 import java.util.ArrayList;
@@ -14,16 +14,8 @@ public class PapiUtils extends TranslationHelper {
 
     private static final long MAXIMUM_CACHE_SIZE = 10_000;
 
-    private static volatile Placeholder placeholder;
     private static volatile Cache<String, String> cache;
     private static volatile long cacheDuration = -1;
-
-    private Placeholder use() {
-        if (placeholder == null) {
-            placeholder = Placeholder.Placeholders.getPlaceholder();
-        }
-        return placeholder;
-    }
 
     private static Cache<String, String> getCache() {
         long duration = Configuration.cachePlaceholderAPI;
@@ -71,7 +63,7 @@ public class PapiUtils extends TranslationHelper {
     }
 
     private String parse(String placeHolder, OfflinePlayer player) {
-        String result = this.use().setPlaceholders(player, placeHolder);
+        String result = PlaceholderParser.parse(player, placeHolder);
         String playerName = player.getName();
         return playerName == null ? result : result.replace("%player%", playerName);
     }

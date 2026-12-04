@@ -3,7 +3,7 @@ package fr.maxlego08.menu.common.utils;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.common.placeholder.Placeholder;
+import fr.maxlego08.menu.placeholder.PlaceholderParser;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;
@@ -76,11 +76,11 @@ public abstract class ActionHelper extends Action {
 
     protected String papi(String string, Player player) {
         if (string == null || !string.contains("%")) return string;
-        return Placeholder.Placeholders.getPlaceholder().setPlaceholders(player, string);
+        return PlaceholderParser.parse(player, string);
     }
 
     protected List<String> papi(List<String> strings, Player player) {
-        return Placeholder.Placeholders.getPlaceholder().setPlaceholders(player, strings);
+        return PlaceholderParser.parse(player, strings);
     }
 
 }

@@ -340,7 +340,7 @@ changes types and imports only: method names stay as they are (for example `getI
 | `api.context.BedrockRenderContext` | `api.bedrock.BedrockRenderContext` |
 | `api.attribute.AttributApplier`, `AttributeEntry`, `AttributeMergeStrategy`, `AttributeWrapper`, `ModifierKey` | `api.item.attribute.*` |
 | `api.requirement.Action`, `ActionResult` | `api.action.*` |
-| `api.placeholder.LocalPlaceholder`, `AutoPlaceholder` | `api.text.placeholder.*` |
+| `api.placeholder.LocalPlaceholder`, `AutoPlaceholder` | removed: `api.text.placeholder.ZMenuPlaceholder` and `PlaceholderService` (see [Text and placeholders](#text-and-placeholders)) |
 | `api.utils.ClearInvType`, `EnumInventory`, `InventoryReplacement`, `OpenWithItem`, `OpenLink`, `SwitchCaseButton`, `TextChange`, `TextChangeType`, `OpGrantMethod` | `api.menu.option.*` |
 | `api.utils.Placeholders`, `MetaUpdater`, `MessageSender`, `LoreType` | `api.text.*` |
 | `api.utils.DialogFallback` | `api.dialog.option.DialogFallback` |
@@ -398,7 +398,7 @@ logging) or your own copy.
 | Changed | Before → after |
 |---|---|
 | `CommandArgumentValidator#getErrorMessage()` | returned zMenu's `Message` → returns the message as text (`String`, MiniMessage or `&` codes; `%argument%` is replaced by the argument name) |
-| `MenuPlugin#registerPlaceholder`, `LocalPlaceholder#register`, `AutoPlaceholder` | `ReturnBiConsumer<OfflinePlayer, String, String>` → `java.util.function.BiFunction<OfflinePlayer, String, String>` (`ReturnBiConsumer` is removed) |
+| `MenuPlugin#registerPlaceholder` | `ReturnBiConsumer<OfflinePlayer, String, String>` → `java.util.function.BiFunction<OfflinePlayer, String, String>` (`ReturnBiConsumer` is removed) |
 | `ClearInvType#getRemoveItem()` / `setRemoveItem(…)` | `TriConsumer<Player, Integer, PlayerInventory>` → `ClearInvType.ItemRemover` (same `accept(Player, Integer, PlayerInventory)`; `TriConsumer` is removed) |
 | `api.utils.Comparison` | → `RequiresPlugin.Comparison` (same constants) |
 | `api.utils.ColorUtils` | removed; `ResolvableColor.parseColor(Object)` reads a colour the same way |
@@ -456,7 +456,7 @@ removed.
 | `DialogService`'s map of zMenu's dialogs | `Registries.DIALOG`, reloadable: `zmenu:<file>`, or `zmenu:<path>` for a file of a sub folder. A file that cannot be read keeps its previous version. Dialogs other plugins load are not in it. `DialogService`'s methods are unchanged |
 | `BedrockService`'s map of zMenu's forms | `Registries.BEDROCK_INVENTORY`, the same way as dialogs |
 | `TextService.get().flow().tags(...)` for an addon's MiniMessage tags | (still works) `Registries.TEXT_TAG`: `TextTag.of(name, tag)` or `TextTag.of(id, resolver)`; the tags are added to the text engine while the entry is registered, and removed with their owner |
-| `LocalPlaceholder`'s list of `%zmenu_...%` placeholders | `Registries.PLACEHOLDER`: `AutoPlaceholder` is `Keyed` (its prefix). `MenuPlugin#registerPlaceholder` and `LocalPlaceholder#register` still work (owned by zMenu); an addon registering in the registry gets its placeholders removed when it disables |
+| `LocalPlaceholder`'s list of `%zmenu_...%` placeholders | `Registries.PLACEHOLDER` of `ZMenuPlaceholder` (keyed by its name). `MenuPlugin#registerPlaceholder` still works (owned by zMenu); an addon registering in the registry gets its placeholders removed when it disables |
 | `InventoryTypeRegistry`, `DialogInventoryTypeRegistry` (core, static) | `CoreRegistries.CONTAINER_TYPE` and `CoreRegistries.DIALOG_TYPE` in core, entries `TypeLoader(Key, loader)` keyed `zmenu:<type>` (`zmenu:anvil`, `zmenu:notice`) |
 | `BedrockInventoryTypeRegistry` (Bedrock hook, static) | `BedrockRegistries.BEDROCK_TYPE` in the Bedrock hook |
 
@@ -581,21 +581,23 @@ implementation must provide them.
 | `Placeholders#placeholders()` | `flatten()` |
 | `Placeholders#parse(String, String, String)` | `register(key, value)`, then `parse(String)` |
 
-`LocalPlaceholder`, `DistantPlaceholder` and `AutoPlaceholder` keep their methods.
-
 ### `%zmenu_…%` placeholders: `ZMenuPlaceholder` and `PlaceholderService`
 
-`Registries.PLACEHOLDER` now holds `ZMenuPlaceholder` instead of `AutoPlaceholder`. `AutoPlaceholder` implements
-`ZMenuPlaceholder` (a prefix whose function also gets a null player), so registering one still works; code that reads
-the registry gets `ZMenuPlaceholder` entries.
+`LocalPlaceholder` and `AutoPlaceholder` are removed. `Registries.PLACEHOLDER` holds `ZMenuPlaceholder`, built with
+`ZMenuPlaceholder.exact(name)` or `prefix(name)`, and `PlaceholderService` resolves them.
+`MenuPlugin#registerPlaceholder(String, BiFunction)` keeps its signature and registers a prefix whose function gets
+the player (null when there is none) and the rest of the key, as before. The zMenu PlaceholderAPI expansion
+(`DistantPlaceholder`) is internal and unchanged for PlaceholderAPI users: `%zmenu_…%` still works.
 
 | Before | After |
 |---|---|
 | `KeyedRegistry<AutoPlaceholder>` from `registry(Registries.PLACEHOLDER)` | `KeyedRegistry<ZMenuPlaceholder>` |
-| `new AutoPlaceholder("name_", (player, argument) -> …)` | `ZMenuPlaceholder.prefix("name_").text(context -> …)`, or `exact("name")` for a name without argument |
+| `new AutoPlaceholder("name_", (player, argument) -> …)` | `ZMenuPlaceholder.prefix("name_").text(context -> …)` (`context.player()`, `context.argument()`), or `exact("name")` for a name without argument |
+| `LocalPlaceholder.getInstance().register(name, function)` | `MenuPlugin#registerPlaceholder(name, function)`, or the registry through `MenuPlugin#registerAddon` so the placeholder goes when your plugin disables |
 | reading `player == null` in the function | `.withoutPlayer("0")`: the function only runs with a player |
-| `LocalPlaceholder.getInstance().onRequest(player, key)` | `MenuService#getPlaceholderService().resolve(key, player)` (a `PlaceholderValue`) |
+| `LocalPlaceholder.getInstance().onRequest(player, key)` | `MenuService#getPlaceholderService().resolve(key, player)` (a `PlaceholderValue`; `asText()` for text or null) |
 | `LocalPlaceholder.getInstance().setPlaceholders(player, text)` | `PlaceholderService#parse(text, player)` |
+| `LocalPlaceholder.getInstance().getPlugin()` | your own reference to zMenu, or `PlaceholderService.installed()` for the service |
 
 ```java
 // Before

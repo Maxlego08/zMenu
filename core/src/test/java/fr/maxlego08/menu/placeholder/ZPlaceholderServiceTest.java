@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.placeholder;
 
-import fr.maxlego08.menu.api.text.placeholder.AutoPlaceholder;
 import fr.maxlego08.menu.api.text.placeholder.PlaceholderValue;
 import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 import net.kyori.adventure.text.Component;
@@ -112,8 +111,8 @@ class ZPlaceholderServiceTest {
     }
 
     @Test
-    void aPlaceholderOfTheFirstShapeIsAPrefixAskedWithANullPlayer() {
-        this.register(new AutoPlaceholder("input", (player, argument) -> player == null ? "nobody" + argument : "someone"));
+    void aPlaceholderNotNeedingAPlayerIsAskedWithANullPlayer() {
+        this.register(ZMenuPlaceholder.prefix("input").text(context -> context.player() == null ? "nobody" + context.argument() : "someone"));
 
         assertEquals("nobody", this.text("input"));
         assertEquals("nobody_x", this.text("input_x"));
@@ -121,7 +120,7 @@ class ZPlaceholderServiceTest {
 
     @Test
     void aFailingPlaceholderHasNoValueAndIsLoggedOnce() {
-        this.register(new AutoPlaceholder("broken_", (player, argument) -> player.getName()));
+        this.register(ZMenuPlaceholder.prefix("broken_").text(context -> context.player().getName()));
         this.register(ZMenuPlaceholder.exact("b").text(context -> "B"));
 
         assertSame(PlaceholderValue.none(), this.service.resolve("broken_a", null));

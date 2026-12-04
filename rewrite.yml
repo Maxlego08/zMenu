@@ -181,14 +181,6 @@ recipeList:
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.action.ActionResult
       ignoreDefinition: false
   - org.openrewrite.java.ChangeType:
-      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.placeholder.LocalPlaceholder
-      newFullyQualifiedTypeName: fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder
-      ignoreDefinition: false
-  - org.openrewrite.java.ChangeType:
-      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.placeholder.AutoPlaceholder
-      newFullyQualifiedTypeName: fr.maxlego08.menu.api.text.placeholder.AutoPlaceholder
-      ignoreDefinition: false
-  - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: fr.maxlego08.menu.api.utils.ClearInvType
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.option.ClearInventoryMode
       ignoreDefinition: false

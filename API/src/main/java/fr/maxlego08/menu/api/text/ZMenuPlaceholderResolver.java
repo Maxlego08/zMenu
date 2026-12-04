@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.api.text;
 
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.text.placeholder.PlaceholderService;
 import fr.maxlego08.menu.api.text.placeholder.PlaceholderValue;
 import fr.robie.minimessageflow.Resolver;
@@ -58,8 +57,7 @@ final class ZMenuPlaceholderResolver implements Resolver {
         OfflinePlayer player = viewer instanceof OfflinePlayer offlinePlayer ? offlinePlayer : null;
         String name = key.substring(TextService.ZMENU_PREFIX.length());
         PlaceholderService service = PlaceholderService.installed();
-        if (service != null) return service.resolve(name, player);
-        return PlaceholderValue.text(LocalPlaceholder.getInstance().onRequest(player, name));
+        return service == null ? PlaceholderValue.none() : service.resolve(name, player);
     }
 
     private static String restorePercent(String value) {

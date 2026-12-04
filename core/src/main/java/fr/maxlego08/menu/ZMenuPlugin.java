@@ -38,7 +38,6 @@ import fr.maxlego08.menu.api.storage.StorageManager;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.font.FontImage;
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
 import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 import fr.maxlego08.menu.api.text.toast.ToastHelper;
 import fr.maxlego08.menu.api.version.ClientVersionManager;
@@ -49,7 +48,7 @@ import fr.maxlego08.menu.command.commands.CommandMenu;
 import fr.maxlego08.menu.common.hook.HookContext;
 import fr.maxlego08.menu.common.hook.HookPhase;
 import fr.maxlego08.menu.common.hook.PluginHook;
-import fr.maxlego08.menu.common.placeholder.Placeholder;
+import fr.maxlego08.menu.placeholder.PlaceholderParser;
 import fr.maxlego08.menu.common.scheduler.PaperMenuScheduler;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
 import fr.maxlego08.menu.common.utils.version.VersionFilter;
@@ -800,7 +799,11 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
     @Override
     public void registerPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer) {
-        LocalPlaceholder.getInstance().register(startWith, biConsumer);
+        ZMenuPlaceholder placeholder = ZMenuPlaceholder.prefix(startWith).text(context -> biConsumer.apply(context.player(), context.argument()));
+        WritableRegistry<ZMenuPlaceholder> registry = this.inventoryManager.getRegistries().writable(Registries.PLACEHOLDER);
+        synchronized (registry) {
+            if (!registry.contains(placeholder.key())) registry.register(this, placeholder);
+        }
     }
 
     /**
@@ -959,22 +962,22 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
     @Override
     public String parse(Player player, String string) {
-        return Placeholder.Placeholders.getPlaceholder().setPlaceholders(player, string);
+        return PlaceholderParser.parse(player, string);
     }
 
     @Override
     public String parse(OfflinePlayer offlinePlayer, String string) {
-        return Placeholder.Placeholders.getPlaceholder().setPlaceholders(offlinePlayer, string);
+        return PlaceholderParser.parse(offlinePlayer, string);
     }
 
     @Override
     public List<String> parse(Player player, List<String> strings) {
-        return Placeholder.Placeholders.getPlaceholder().setPlaceholders(player, strings);
+        return PlaceholderParser.parse(player, strings);
     }
 
     @Override
     public List<String> parse(OfflinePlayer offlinePlayer, List<String> strings) {
-        return Placeholder.Placeholders.getPlaceholder().setPlaceholders(offlinePlayer, strings);
+        return PlaceholderParser.parse(offlinePlayer, strings);
     }
 
     /**

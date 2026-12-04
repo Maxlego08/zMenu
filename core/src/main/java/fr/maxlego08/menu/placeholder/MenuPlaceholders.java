@@ -24,7 +24,7 @@ import java.util.UUID;
 
 /**
  * zMenu's menu, pagination, math, statistic, global, time and player inventory placeholders. Every name is a prefix,
- * as when they were registered through {@code LocalPlaceholder}: {@code player_page} also answers
+ * as before the placeholder rewrite: {@code player_page} also answers
  * {@code player_pageXYZ}.
  */
 public class MenuPlaceholders extends ZUtils {

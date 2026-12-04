@@ -1,7 +1,9 @@
 package fr.maxlego08.menu.api.text;
 
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.PlaceholderService;
+import fr.maxlego08.menu.api.text.placeholder.PlaceholderValue;
+import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 import fr.robie.minimessageflow.MiniMessageFlow;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;
@@ -13,6 +15,7 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.OfflinePlayer;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -91,16 +94,39 @@ class TextServiceTest {
     }
 
     @Test
-    @DisplayName("zMenu's own %zmenu_...% placeholders are asked directly, for an OfflinePlayer viewer only")
+    @DisplayName("zMenu's own %zmenu_...% placeholders are asked through the installed PlaceholderService, with or without a viewer")
     void zmenuPlaceholders() {
-        LocalPlaceholder.getInstance().register("textservicetest_", (player, value) -> "ok-" + value + "-" + player.getName());
         Pointered viewer = (Pointered) Proxy.newProxyInstance(TextServiceTest.class.getClassLoader(),
                 new Class<?>[]{Pointered.class, OfflinePlayer.class},
                 (proxy, method, arguments) -> method.getName().equals("getName") ? "Steve"
                         : method.isDefault() ? InvocationHandler.invokeDefault(proxy, method, arguments) : null);
-        MiniMessageFlow flow = TextService.get().flow();
-        assertEquals("ok-a-Steve", PLAIN.serialize(flow.format("%zmenu_textservicetest_a%", Placeholder.empty(), viewer)));
-        assertEquals("%zmenu_textservicetest_a%", PLAIN.serialize(flow.format("%zmenu_textservicetest_a%", Placeholder.empty(), null)));
-        assertEquals("%zmenu_nothing%", PLAIN.serialize(flow.format("%zmenu_nothing%", Placeholder.empty(), viewer)));
+        PlaceholderService previous = PlaceholderService.installed();
+        PlaceholderService.install(new PlaceholderService() {
+            @Override
+            public ZMenuPlaceholder find(@NotNull String key) {
+                return null;
+            }
+
+            @Override
+            public @NotNull PlaceholderValue resolve(@NotNull String key, OfflinePlayer player) {
+                if (key.startsWith("textservicetest_")) return PlaceholderValue.text("ok-" + key.substring(16) + "-" + (player == null ? "nobody" : player.getName()));
+                if (key.equals("typed")) return PlaceholderValue.plain("<red>raw");
+                return PlaceholderValue.none();
+            }
+
+            @Override
+            public String parse(String text, OfflinePlayer player) {
+                return text;
+            }
+        });
+        try {
+            MiniMessageFlow flow = TextService.get().flow();
+            assertEquals("ok-a-Steve", PLAIN.serialize(flow.format("%zmenu_textservicetest_a%", Placeholder.empty(), viewer)));
+            assertEquals("ok-a-nobody", PLAIN.serialize(flow.format("%zmenu_textservicetest_a%", Placeholder.empty(), null)));
+            assertEquals("<red>raw", PLAIN.serialize(flow.format("%zmenu_typed%", Placeholder.empty(), viewer)));
+            assertEquals("%zmenu_nothing%", PLAIN.serialize(flow.format("%zmenu_nothing%", Placeholder.empty(), viewer)));
+        } finally {
+            PlaceholderService.install(previous);
+        }
     }
 }

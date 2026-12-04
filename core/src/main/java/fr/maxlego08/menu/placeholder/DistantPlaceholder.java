@@ -43,7 +43,8 @@ public class DistantPlaceholder extends PlaceholderExpansion {
 
     @Override
     public String onRequest(OfflinePlayer offlinePlayer, @NotNull String params) {
-        return this.plugin.getInventoryManager().getPlaceholderService().resolve(params, offlinePlayer).asText();
+        PlaceholderService service = PlaceholderService.installed();
+        return service == null ? null : service.resolve(params, offlinePlayer).asText();
     }
 
     @Override

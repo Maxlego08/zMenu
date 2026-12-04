@@ -10,8 +10,8 @@ import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.rule.MaterialTag;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.TextTag;
-import fr.maxlego08.menu.api.text.placeholder.AutoPlaceholder;
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
+import fr.maxlego08.menu.api.text.placeholder.PlaceholderService;
+import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.inventory.zinv.ZMenuType;
 import fr.maxlego08.menu.registry.CoreRegistries;
@@ -38,6 +38,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -201,17 +202,19 @@ public class FolderRegistriesTest {
 
     @Test
     public void placeholdersAreARegistry() {
-        LocalPlaceholder.getInstance().register("registrytest_", (player, value) -> "zmenu-" + value);
+        PlaceholderService service = plugin.getInventoryManager().getPlaceholderService();
+        plugin.registerPlaceholder("registrytest_", (player, value) -> "zmenu-" + value);
+        plugin.registerPlaceholder("registrytest_", (player, value) -> "second");
         assertTrue(registries.registry(Registries.PLACEHOLDER).contains(ZMenuKeys.parse("registrytest_")));
-        assertEquals("zmenu-a", LocalPlaceholder.getInstance().onRequest(null, "registrytest_a"));
+        assertEquals("zmenu-a", service.resolve("registrytest_a", null).asText(), "the first registration stays");
 
         plugin.registerAddon(addon, context -> context.registry(Registries.PLACEHOLDER)
-                .register(new AutoPlaceholder("addontest_", (player, value) -> "addon-" + value)));
-        assertEquals("addon-b", LocalPlaceholder.getInstance().onRequest(null, "addontest_b"));
+                .register(ZMenuPlaceholder.prefix("addontest_").text(placeholder -> "addon-" + placeholder.argument())));
+        assertEquals("addon-b", service.resolve("addontest_b", null).asText());
 
         registries.unregisterOpen(addon.getName());
-        assertEquals(null, LocalPlaceholder.getInstance().onRequest(null, "addontest_b"));
-        assertEquals("zmenu-a", LocalPlaceholder.getInstance().onRequest(null, "registrytest_a"), "zMenu's stay");
+        assertNull(service.resolve("addontest_b", null).asText());
+        assertEquals("zmenu-a", service.resolve("registrytest_a", null).asText(), "zMenu's stay");
     }
 
     @Test

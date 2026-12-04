@@ -4,8 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.exception.ListenerNullException;
-import fr.maxlego08.menu.api.text.placeholder.LocalPlaceholder;
-import fr.maxlego08.menu.common.placeholder.Placeholder;
+import fr.maxlego08.menu.placeholder.PlaceholderParser;
 import fr.maxlego08.menu.players.Data;
 import fr.maxlego08.menu.view.MenuOpener;
 import fr.maxlego08.menu.view.MenuViewListener;
@@ -44,8 +43,6 @@ public abstract class ZPlugin extends JavaPlugin {
 
     protected void preEnable() {
 
-        LocalPlaceholder.getInstance().setPlugin((ZMenuPlugin) this);
-
         this.enableTime = System.currentTimeMillis();
 
         Logger.info("=== ENABLE START ===");
@@ -56,7 +53,7 @@ public abstract class ZPlugin extends JavaPlugin {
         this.gson = this.getGsonBuilder().create();
         this.persist = new Persist(this);
 
-        Placeholder.Placeholders.setup((ZMenuPlugin) this);
+        PlaceholderParser.setup((ZMenuPlugin) this);
     }
 
     protected void postEnable() {
