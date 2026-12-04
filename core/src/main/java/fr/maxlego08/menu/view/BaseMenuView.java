@@ -12,6 +12,8 @@ import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
+import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.ViewState;
@@ -449,6 +451,18 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
     @Override
     public boolean isClickLimiterEnabled() {
         return true;
+    }
+
+    @Override
+    public <T> @NotNull T setting(@NotNull Setting<T> setting) {
+        return this.menuSettings().resolve(setting);
+    }
+
+    /**
+     * @return the settings the menu of this view changes for itself
+     */
+    protected @NotNull MenuSettings menuSettings() {
+        return MenuSettings.EMPTY;
     }
 
     public void onInventoryClick(InventoryClickEvent event, MenuPlugin plugin, Player player) {

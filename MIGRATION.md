@@ -1029,6 +1029,16 @@ A view closes once, through `MenuView#close(CloseReason)` (`CLOSED`, `SWITCH`, `
 gives the player inventory back when they leave the menus, and runs the close actions. A second call does nothing and
 returns `false`.
 
+**Settings per menu.** `ContainerMenu#getSettings()`, `ContainerMenu.Builder#settings(MenuSettings)` and
+`MenuView#setting(Setting)` are new abstract methods: a class implementing these interfaces must add them
+(`MenuSettings.EMPTY` keeps the server's values). A menu file changes the settings declared
+`SettingBuilder#menuOverridable()` in its `settings` section; code that reads such a setting for an open menu reads
+`view.setting(ZMenuSettings.X)` instead of the `Configuration` field, so the menu's value applies. Today:
+`close-on-move`, `max-move-distance`, `close-on-damage`, `enable-cooldown-click`, `cooldown-click-milliseconds`,
+`disable-double-click-event`. `Configuration.values()` gives the current values of `config.yml` as a `SettingsView`; writing one of the six
+`Configuration` fields directly no longer changes what the views do: apply a snapshot (`Configuration.apply(snapshot.with(…))`)
+or change the settings through `Settings#edit()`.
+
 In core (for addons that depend on it, like zMenu's NMS module): `VInventory` is `view.BaseMenuView`,
 `InventoryDefault` is `view.ContainerMenuView`, `VInventoryManager` is split into `view.MenuOpener` (opens) and
 `view.MenuViewListener` (events; `ZPlugin#getMenuViewListener()`). The views of a menu type are created by a

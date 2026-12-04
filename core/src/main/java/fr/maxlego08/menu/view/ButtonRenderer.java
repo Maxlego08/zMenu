@@ -7,6 +7,7 @@ import fr.maxlego08.menu.api.animation.slot.*;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.view.SlotRef;
@@ -201,7 +202,7 @@ final class ButtonRenderer extends ZUtils {
             if (button.isClickable()) {
                 itemButton.setClick(event -> {
                     event.setCancelled(true);
-                    if (Configuration.disableDoubleClickEvent && event.getClick() == ClickType.DOUBLE_CLICK) return;
+                    if (this.view.setting(ZMenuSettings.DISABLE_DOUBLE_CLICK) && event.getClick() == ClickType.DOUBLE_CLICK) return;
                     if (!this.isClickTypeAllowed(button, event.getClick())) return;
 
                     button.onClick(this.view.player, event, this.view, slot, placeholders.child());

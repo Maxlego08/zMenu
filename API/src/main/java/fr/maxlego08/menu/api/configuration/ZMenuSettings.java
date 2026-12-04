@@ -122,12 +122,12 @@ public final class ZMenuSettings {
             .defaultValue(List.of(ClickType.MIDDLE, ClickType.RIGHT, ClickType.LEFT, ClickType.SHIFT_RIGHT, ClickType.SHIFT_LEFT))
             .label("Click types").description("<gray>Click types that run buttons, and the default of requirements.").apply(ApplyMode.RELOAD).build();
     public static final Setting<Boolean> DISABLE_DOUBLE_CLICK = Setting.bool("disable-double-click-event").category(CLICKS).defaultValue(true)
-            .label("Ignore double clicks").build();
+            .label("Ignore double clicks").menuOverridable().build();
     public static final Setting<Boolean> COOLDOWN_CLICK = Setting.bool("enable-cooldown-click").category(CLICKS).defaultValue(true)
-            .label("Click cooldown").build();
+            .label("Click cooldown").menuOverridable().build();
     public static final Setting<Long> COOLDOWN_CLICK_MILLISECONDS = Setting.longNumber("cooldown-click-milliseconds").category(CLICKS).defaultValue(250L)
             .min(0L).label("Click cooldown (ms)").description("<gray>Below ~150, scripted clients can buy twice before the economy commits.")
-            .visibleIf(values -> values.get(ZMenuSettings.COOLDOWN_CLICK)).build();
+            .visibleIf(values -> values.get(ZMenuSettings.COOLDOWN_CLICK)).menuOverridable().build();
     public static final Setting<Boolean> PACKET_CLICK_LIMITER = Setting.bool("enable-packet-event-click-limiter").category(CLICKS).defaultValue(false)
             .label("Packet click limiter").description("<gray>Limit click packets before they reach the server tick (needs PacketEvents).").build();
     public static final Setting<Long> PACKET_CLICK_LIMITER_MILLISECONDS = Setting.longNumber("packet-event-click-limiter-milliseconds").category(CLICKS)
@@ -139,11 +139,11 @@ public final class ZMenuSettings {
     public static final Setting<Integer> ANTI_DUPE_ACTIONS_COOLDOWN = Setting.integer("anti-dupe-actions-cooldown").category(SECURITY).defaultValue(10)
             .min(0).label("Anti-dupe actions cooldown (s)").build();
     public static final Setting<Boolean> CLOSE_ON_MOVE = Setting.bool("close-on-move").category(SECURITY).defaultValue(true)
-            .label("Close on move").description("<gray>Close the menu when the player walks away (ghost GUI protection).").build();
+            .label("Close on move").description("<gray>Close the menu when the player walks away (ghost GUI protection).").menuOverridable().build();
     public static final Setting<Double> MAX_MOVE_DISTANCE = Setting.decimal("max-move-distance").category(SECURITY).defaultValue(2.0)
-            .min(0.0).label("Max move distance").visibleIf(values -> values.get(ZMenuSettings.CLOSE_ON_MOVE)).build();
+            .min(0.0).label("Max move distance").visibleIf(values -> values.get(ZMenuSettings.CLOSE_ON_MOVE)).menuOverridable().build();
     public static final Setting<Boolean> CLOSE_ON_DAMAGE = Setting.bool("close-on-damage").category(SECURITY).defaultValue(true)
-            .label("Close on damage").build();
+            .label("Close on damage").menuOverridable().build();
     public static final Setting<Boolean> PLAYER_COMMAND_IN_CHAT = Setting.bool("enable-player-command-in-chat").category(SECURITY).defaultValue(false)
             .label("Player commands through the chat").description("<gray>For fake commands not registered on the server.").build();
     public static final Setting<Boolean> PLAYER_COMMANDS_AS_OP = Setting.bool("enable-player-commands-as-op-action").category(SECURITY).defaultValue(false)

@@ -17,6 +17,7 @@ import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
@@ -78,6 +79,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     private final ClearInventoryMode clearInventoryMode;
     private final boolean cancelItemPickup;
     private final boolean clickLimiter;
+    private final MenuSettings settings;
     private final TextTemplate targetPlayerName;
     private final Requirement openRequirement;
     private final OpenWithItem openWithItem;
@@ -108,6 +110,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         this.clearInventoryMode = builder.clearInventoryMode();
         this.cancelItemPickup = builder.cancelItemPickup();
         this.clickLimiter = builder.clickLimiter();
+        this.settings = builder.settings();
         this.targetPlayerName = TextService.text(builder.targetPlayerNamePlaceholder());
         this.openRequirement = builder.openRequirement();
         this.openWithItem = builder.openWithItem();
@@ -136,6 +139,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
                 .clearInventoryMode(this.clearInventoryMode)
                 .cancelItemPickup(this.cancelItemPickup)
                 .clickLimiter(this.clickLimiter)
+                .settings(this.settings)
                 .targetPlayerNamePlaceholder(this.getTargetPlayerNamePlaceholder())
                 .openRequirement(this.openRequirement)
                 .openWithItem(this.openWithItem)
@@ -321,6 +325,11 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
+    public @NotNull MenuSettings getSettings() {
+        return this.settings;
+    }
+
+    @Override
     public @Nullable TitleAnimation getTitleAnimation() {
         return this.titleAnimation;
     }
@@ -468,6 +477,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
             section.set("target-player-name-placeholder", this.getTargetPlayerNamePlaceholder());
         }
         if (!this.clickLimiter) section.set("click-limiter-enabled", false);
+        if (!this.settings.isEmpty()) this.settings.write(section.createSection(MenuSettings.SECTION));
 
         if (!this.patterns.isEmpty()) {
             section.set("patterns", this.patterns.stream().map(Pattern::name).toList());

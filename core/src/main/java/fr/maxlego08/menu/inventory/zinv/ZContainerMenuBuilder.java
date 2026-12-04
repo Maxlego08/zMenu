@@ -8,6 +8,7 @@ import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.MenuAttribute;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
@@ -50,6 +51,7 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
     private ClearInventoryMode clearInventoryMode = ClearInventoryMode.DEFAULT;
     private boolean cancelItemPickup;
     private boolean clickLimiter = true;
+    private MenuSettings settings = MenuSettings.EMPTY;
     private String targetPlayerNamePlaceholder = "%player_name%";
     private Requirement openRequirement;
     private OpenWithItem openWithItem;
@@ -222,6 +224,16 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
     @Override
     public @NotNull ZContainerMenuBuilder clickLimiter(boolean enabled) {
         this.clickLimiter = enabled;
+        return this;
+    }
+
+    public @NotNull MenuSettings settings() {
+        return this.settings;
+    }
+
+    @Override
+    public @NotNull ZContainerMenuBuilder settings(@NotNull MenuSettings settings) {
+        this.settings = Objects.requireNonNull(settings, "settings");
         return this;
     }
 

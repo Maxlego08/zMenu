@@ -34,6 +34,7 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     String description;
     ApplyMode applyMode = ApplyMode.LIVE;
     boolean sensitive;
+    boolean menuOverridable;
     String permission;
     Predicate<SettingsView> visibleIf = values -> true;
     private boolean built;
@@ -124,6 +125,17 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     @NotNull
     public B sensitive() {
         this.sensitive = true;
+        return this.self();
+    }
+
+    /**
+     * Lets a menu file change the setting for itself, in its {@code settings} section. The code reading the setting for
+     * an open menu reads it with {@code MenuView#setting(Setting)}.
+     */
+    @Contract("-> this")
+    @NotNull
+    public B menuOverridable() {
+        this.menuOverridable = true;
         return this.self();
     }
 

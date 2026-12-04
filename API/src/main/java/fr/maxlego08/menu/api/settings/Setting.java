@@ -46,6 +46,7 @@ public final class Setting<T> {
     private final String description;
     private final ApplyMode applyMode;
     private final boolean sensitive;
+    private final boolean menuOverridable;
     private final String permission;
     private final List<SettingValidator<? super T>> validators;
     private final Map<SettingAttribute<?>, Object> attributes;
@@ -61,6 +62,7 @@ public final class Setting<T> {
         this.description = builder.description;
         this.applyMode = builder.applyMode;
         this.sensitive = builder.sensitive;
+        this.menuOverridable = builder.menuOverridable;
         this.permission = builder.permission;
         this.validators = List.copyOf(builder.validators);
         this.attributes = Collections.unmodifiableMap(new LinkedHashMap<>(builder.attributes));
@@ -255,6 +257,13 @@ public final class Setting<T> {
      */
     public boolean isSensitive() {
         return this.sensitive;
+    }
+
+    /**
+     * @return whether a menu file may change the setting for itself, in its {@code settings} section
+     */
+    public boolean isMenuOverridable() {
+        return this.menuOverridable;
     }
 
     /**

@@ -5,6 +5,7 @@ import com.google.common.cache.CacheBuilder;
 import fr.maxlego08.menu.ZCommandManager;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.PlacedItem;
@@ -103,13 +104,13 @@ public class MenuViewListener extends ListenerAdapter {
             return;
         }
 
-        if (Configuration.enableCooldownClick && this.cooldownClick.getOrDefault(player.getUniqueId(), 0L) > System.currentTimeMillis()) {
+        if (inventory.setting(ZMenuSettings.COOLDOWN_CLICK) && this.cooldownClick.getOrDefault(player.getUniqueId(), 0L) > System.currentTimeMillis()) {
             event.setCancelled(true);
             message(player, Message.CLICK_COOLDOWN);
             return;
         }
 
-        this.cooldownClick.put(player.getUniqueId(), System.currentTimeMillis() +Configuration.cooldownClickMilliseconds);
+        this.cooldownClick.put(player.getUniqueId(), System.currentTimeMillis() + inventory.setting(ZMenuSettings.COOLDOWN_CLICK_MILLISECONDS));
 
         PlacedItem button = (inPlayerInventory ? inventory.getPlayerInventoryItems() : inventory.getItems()).getOrDefault(event.getSlot(), null);
         if (button != null) {
@@ -246,9 +247,7 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onDamage(EntityDamageEvent event, Player player) {
-        if (!Configuration.closeInventoryOnDamage) return;
-
-        if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseMenuView) {
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseMenuView inventory && inventory.setting(ZMenuSettings.CLOSE_ON_DAMAGE)) {
             this.closeGhostInventory(player);
         }
     }
@@ -257,18 +256,17 @@ public class MenuViewListener extends ListenerAdapter {
      * Closes the open menu when the player left the location where it was opened.
      */
     private void checkDistance(Player player) {
-        if (!Configuration.closeInventoryOnMove) return;
         if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseMenuView inventory && this.hasMovedTooFar(player, inventory)) {
             this.closeGhostInventory(player);
         }
     }
 
     /**
-     * @return true if the player is further than max-move-distance from where the inventory was opened.
+     * @return true if the player is further than the max-move-distance of the menu from where the inventory was opened.
      * Returns false when no opening location was captured, so a menu is never closed by mistake.
      */
     private boolean hasMovedTooFar(Player player, BaseMenuView inventory) {
-        if (!Configuration.closeInventoryOnMove) return false;
+        if (!inventory.setting(ZMenuSettings.CLOSE_ON_MOVE)) return false;
 
         Location openLocation = inventory.getOpenLocation();
         if (openLocation == null || openLocation.getWorld() == null) return false;
@@ -276,7 +274,7 @@ public class MenuViewListener extends ListenerAdapter {
         Location currentLocation = player.getLocation();
         if (!openLocation.getWorld().equals(currentLocation.getWorld())) return true;
 
-        double maxDistance = Configuration.maxMoveDistance;
+        double maxDistance = inventory.setting(ZMenuSettings.MAX_MOVE_DISTANCE);
         return openLocation.distanceSquared(currentLocation) > maxDistance * maxDistance;
     }
 

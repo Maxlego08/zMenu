@@ -3,6 +3,7 @@ package fr.maxlego08.menu.runtime;
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
@@ -46,7 +47,7 @@ public abstract class MenuRuntimeTestBase {
     public static void boot() {
         server = MockBukkit.mock();
         plugin = MockBukkit.load(ZMenuPlugin.class, true);
-        Configuration.enableCooldownClick = false;
+        Configuration.apply(plugin.getZMenuSettings().snapshot().with(ZMenuSettings.COOLDOWN_CLICK, false));
     }
 
     @AfterAll

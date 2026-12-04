@@ -10,6 +10,7 @@ import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
+import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.text.Placeholders;
 import net.kyori.adventure.text.Component;
@@ -212,6 +213,17 @@ public interface MenuView extends InventoryHolder {
 
     @Contract(pure = true)
     boolean isClickLimiterEnabled();
+
+    /**
+     * Reads a setting of zMenu for this view: the value its menu sets in its {@code settings} section, else the
+     * current value of {@code config.yml}.
+     *
+     * @param setting a setting of {@code ZMenuSettings}
+     * @return the value that applies to this view
+     */
+    @Contract(pure = true)
+    @NotNull
+    <T> T setting(@NotNull Setting<T> setting);
 
     /**
      * Closes this view: stops its tasks, gives the player inventory back when needed and runs the close actions, once

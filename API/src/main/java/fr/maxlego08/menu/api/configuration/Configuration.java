@@ -35,6 +35,8 @@ public class Configuration {
 
     public static boolean skipUpdateCheck = false;
 
+    private static volatile SettingsView values;
+
     public static boolean enableOpenMessage = true;
 
     public static boolean enableMiniMessageFormat = true;
@@ -162,6 +164,16 @@ public class Configuration {
     }
 
     /**
+     * @return the values of {@link ZMenuSettings#SCHEMA} last given to {@link #apply}, or its defaults before
+     * @since 1.2.0.0
+     */
+    @NotNull
+    public static SettingsView values() {
+        SettingsView current = values;
+        return current == null ? ZMenuSettings.SCHEMA.defaults() : current;
+    }
+
+    /**
      * Copies the values of {@link ZMenuSettings} into the static fields of this class. zMenu calls it when it reads
      * {@code config.yml} and after every change of the settings.
      *
@@ -169,6 +181,7 @@ public class Configuration {
      * @since 1.2.0.0
      */
     public static void apply(@NotNull SettingsView values) {
+        Configuration.values = values;
         enabledFeatures.clear();
         for (Feature feature : Feature.values()) {
             if (values.get(ZMenuSettings.feature(feature))) {

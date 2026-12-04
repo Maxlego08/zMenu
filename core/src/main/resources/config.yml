@@ -433,6 +433,9 @@ enable-cooldown-click: true
 # the first one.
 cooldown-click-milliseconds: 250
 
+# A menu can change enable-cooldown-click, cooldown-click-milliseconds and disable-double-click-event
+# for itself, in the "settings" section of its file.
+
 
 # --- Packet click limiter (requires PacketEvents) -------------------------------------------------
 
@@ -499,6 +502,12 @@ max-move-distance: 2.0
 # Close the menu as soon as the player takes or deals damage.
 # Prevents using menus (kits, shops, heals) during combat through a ghost GUI.
 close-on-damage: true
+
+# A menu can change close-on-move, max-move-distance and close-on-damage for itself, in the
+# "settings" section of its file. The settings it does not change keep the values above:
+#
+#   settings:
+#     close-on-move: false
 
 
 # --- Commands -------------------------------------------------------------------------------------

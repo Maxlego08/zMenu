@@ -17,6 +17,7 @@ import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.menu.type.ChestMenu;
@@ -277,6 +278,11 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     @Override
     public boolean isClickLimiterEnabled() {
         return this.inventory == null || this.inventory.isClickLimiterEnabled();
+    }
+
+    @Override
+    protected @NotNull MenuSettings menuSettings() {
+        return this.inventory == null ? MenuSettings.EMPTY : this.inventory.getSettings();
     }
 
     public void stopScheduledTasks() {

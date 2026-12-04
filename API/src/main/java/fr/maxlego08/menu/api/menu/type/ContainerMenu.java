@@ -13,6 +13,7 @@ import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
@@ -130,6 +131,12 @@ public interface ContainerMenu extends Menu {
     @Contract(pure = true)
     boolean isClickLimiterEnabled();
 
+    /**
+     * @return the settings this menu changes for itself, {@link MenuSettings#EMPTY} to keep the server's
+     */
+    @Contract(pure = true)
+    @NotNull MenuSettings getSettings();
+
     @Contract(pure = true)
     @Nullable TitleAnimation getTitleAnimation();
 
@@ -211,6 +218,8 @@ public interface ContainerMenu extends Menu {
         @NotNull Builder cancelItemPickup(boolean cancelItemPickup);
 
         @NotNull Builder clickLimiter(boolean enabled);
+
+        @NotNull Builder settings(@NotNull MenuSettings settings);
 
         @NotNull Builder targetPlayerNamePlaceholder(@NotNull String placeholder);
 

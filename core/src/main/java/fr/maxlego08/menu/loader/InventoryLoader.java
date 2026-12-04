@@ -9,6 +9,7 @@ import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.exception.InventorySizeException;
 import fr.maxlego08.menu.api.exception.InventoryTypeException;
@@ -19,6 +20,7 @@ import fr.maxlego08.menu.api.menu.MenuOption;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
@@ -103,6 +105,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
                 .cancelItemPickup(configuration.getBoolean(path + "cancel-item-pickup", configuration.getBoolean(path + "cancelItemPickup", false)))
                 .targetPlayerNamePlaceholder(configuration.getString(path + "target-player-name-placeholder", configuration.getString(path + "target_player_name_placeholder", "%player_name%")))
                 .clickLimiter(configuration.getBoolean(path + "click-limiter-enabled", true))
+                .settings(this.readSettings(configuration, file))
                 .replacement(this.readReplacement(configuration))
                 .titleAnimation(this.loadTitleAnimation(configuration, file))
                 .fillItem(this.loadFillItem(configuration, file))
@@ -200,6 +203,16 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
         } catch (IllegalArgumentException exception) {
             Logger.info("Clear inventory type " + value + " is not a valid key in " + file.getAbsolutePath(), Logger.LogType.ERROR);
             return ClearInventoryMode.DEFAULT;
+        }
+    }
+
+    private @NotNull MenuSettings readSettings(YamlConfiguration configuration, File file) throws InventoryException {
+        ConfigurationSection section = configuration.getConfigurationSection(MenuSettings.SECTION);
+        if (section == null) return MenuSettings.EMPTY;
+        try {
+            return MenuSettings.read(section, ZMenuSettings.SCHEMA.settings());
+        } catch (IllegalArgumentException exception) {
+            throw new InventoryException(exception.getMessage() + " in " + file.getAbsolutePath(), exception);
         }
     }
 
