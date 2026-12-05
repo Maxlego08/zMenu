@@ -253,6 +253,7 @@ public class ZDialogManager implements DialogService, Listener {
     @Override
     public void reloadDialogs() {
         this.activeDialogs.clear();
+        this.clicks.clearAll();
 
         this.loadDialogs();
 
@@ -381,13 +382,16 @@ public class ZDialogManager implements DialogService, Listener {
     }
 
     /**
-     * An inventory opened over a dialog closes it on the client: the dialog runs its close actions.
+     * An inventory opened over a dialog closes it on the client: the dialog runs its close actions, and its buttons
+     * stop working.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInventoryOpen(InventoryOpenEvent event) {
         if (!(event.getPlayer() instanceof Player player)) return;
         Shown shown = this.activeDialogs.remove(player.getUniqueId());
-        if (shown != null) this.runCloseActions(player, shown);
+        if (shown == null) return;
+        this.clicks.clear(player.getUniqueId());
+        this.runCloseActions(player, shown);
     }
 
     /**
@@ -409,7 +413,10 @@ public class ZDialogManager implements DialogService, Listener {
         try {
             action.accept(player, view);
         } finally {
-            if (closes && this.activeDialogs.remove(player.getUniqueId(), shown)) this.runCloseActions(player, shown);
+            if (closes && this.activeDialogs.remove(player.getUniqueId(), shown)) {
+                this.clicks.clear(player.getUniqueId());
+                this.runCloseActions(player, shown);
+            }
         }
     }
 

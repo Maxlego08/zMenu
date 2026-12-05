@@ -33,14 +33,24 @@ public record Variable(@NotNull VariableRef ref, @NotNull String text, @Nullable
     }
 
     /**
-     * @return the number a text holds, or null. Commas are read as decimal points.
+     * The most digits a number holds, before and after its decimal point: a text holding more is text.
+     */
+    public static final int MAX_NUMBER_DIGITS = 64;
+
+    /**
+     * @return the number a text holds, or null. Commas are read as decimal points. A number written with more than
+     * {@value #MAX_NUMBER_DIGITS} digits before or after its decimal point ({@code 1e999999999}) is text, so that a
+     * value a player typed can never make a number too large to write.
      */
     public static @Nullable BigDecimal parseNumber(@Nullable String text) {
         if (text == null) return null;
         String trimmed = text.trim().replace(",", ".");
         if (trimmed.isEmpty()) return null;
         try {
-            return new BigDecimal(trimmed);
+            BigDecimal number = new BigDecimal(trimmed);
+            long integerDigits = (long) number.precision() - number.scale();
+            if (integerDigits > MAX_NUMBER_DIGITS || number.scale() > MAX_NUMBER_DIGITS) return null;
+            return number;
         } catch (NumberFormatException exception) {
             return null;
         }

@@ -1,23 +1,26 @@
 package fr.maxlego08.menu.requirement.actions;
 
-import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.itemstack.ZBuildContext;
+import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.item.ItemVerification;
 import fr.maxlego08.menu.api.item.MenuItem;
-import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.resolvable.Resolvable;
 import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.itemstack.ZBuildContext;
+import fr.maxlego08.menu.requirement.ItemMatcher;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
+/**
+ * Takes items from the player. Nothing is taken unless the player holds the full amount, and the actions after this
+ * one are skipped when the items could not be taken.
+ */
 public class TakeItemAction extends Action {
 
     private final ItemVerification itemVerification;
@@ -50,137 +53,41 @@ public class TakeItemAction extends Action {
 
     @Override
     protected void execute(@NotNull MenuContext context) {
+        this.take(context);
+    }
+
+    @Override
+    protected ActionResult executeChain(@NotNull MenuContext context) {
+        return this.take(context) ? ActionResult.CONTINUE : ActionResult.STOP;
+    }
+
+    private boolean take(@NotNull MenuContext context) {
         Player player = context.player();
         Placeholders placeholders = context.placeholders();
         if (this.menuItemStack == null) {
             this.debugLog("Menu item stack is null | player=%s", player.getName());
-            return;
+            return false;
         }
 
-        ItemStack targetItem = this.menuItemStack.build(
-                player,
-                this.useCache,
-                placeholders
-        );
-
+        ItemStack targetItem = this.menuItemStack.build(player, this.useCache, placeholders);
         if (targetItem == null) {
             this.debugLog("Build failed - target item is null | player=%s", player.getName());
-            return;
+            return false;
         }
 
-        ZBuildContext buildContext = new ZBuildContext.Builder()
-                .player(player)
-                .placeholders(placeholders)
-                .build();
-
-        int requestedAmount = Resolvable.resolveOrDefault(
-                buildContext,
-                this.amount,
-                1
-        );
-
+        ZBuildContext buildContext = new ZBuildContext.Builder().player(player).placeholders(placeholders).build();
+        int requestedAmount = Resolvable.resolveOrDefault(buildContext, this.amount, 1);
         if (requestedAmount <= 0) {
-            this.debugLog(
-                    "Invalid amount=%d | player=%s",
-                    requestedAmount,
-                    player.getName()
-            );
-            return;
+            this.debugLog("Invalid amount=%d | player=%s", requestedAmount, player.getName());
+            return false;
         }
 
-        this.debugLog(
-                "Built target item | player=%s item=%s amount=%d",
-                player.getName(),
-                targetItem,
-                requestedAmount
-        );
-
-        PlayerInventory inventory = player.getInventory();
-
-        int remaining = requestedAmount;
-
-        for (int slot = 0; slot < 36 && remaining > 0; slot++) {
-            ItemStack current = inventory.getItem(slot);
-
-            if (current == null || current.getAmount() <= 0) {
-                continue;
-            }
-
-            boolean matches = this.matches(current, targetItem);
-
-            this.debugLog(
-                    "Slot %02d | item=%s match=%s",
-                    slot,
-                    current,
-                    matches
-            );
-
-            if (!matches) {
-                continue;
-            }
-
-            int toRemove = Math.min(remaining, current.getAmount());
-
-            current.setAmount(current.getAmount() - toRemove);
-            remaining -= toRemove;
-
-            if (current.getAmount() <= 0) {
-                inventory.setItem(slot, null);
-
-                this.debugLog(
-                        "Slot %02d cleared | player=%s",
-                        slot,
-                        player.getName()
-                );
-            }
-        }
-
-        this.logResult(player, requestedAmount, remaining);
-    }
-
-    private void logResult(
-            @NotNull Player player,
-            int requestedAmount,
-            int remaining
-    ) {
-        if (!this.debug) {
-            return;
-        }
-
-        int taken = requestedAmount - remaining;
-
-        if (remaining > 0) {
-            Logger.info(String.format(
-                    "[TakeItem] Partial removal | player=%s taken=%d missing=%d",
-                    player.getName(),
-                    taken,
-                    remaining
-            ));
-        } else {
-            Logger.info(String.format(
-                    "[TakeItem] Success | player=%s taken=%d",
-                    player.getName(),
-                    taken
-            ));
-        }
+        boolean taken = ItemMatcher.take(player.getInventory(), targetItem, this.itemVerification, this.menuItemStack.getModelID(), requestedAmount);
+        this.debugLog("%s | player=%s item=%s amount=%d", taken ? "Taken" : "Not enough items, nothing taken", player.getName(), targetItem, requestedAmount);
+        return taken;
     }
 
     private void debugLog(String format, Object... args) {
         if (this.debug) Logger.info("[TakeItem] " + String.format(format, args));
-    }
-
-    private boolean matches(@NotNull ItemStack item, @NotNull ItemStack target) {
-        return switch (this.itemVerification) {
-            case SIMILAR -> item.isSimilar(target);
-
-            case MATERIAL -> item.getType() == target.getType();
-
-            case MODELID -> {
-                if (!item.hasItemMeta()) yield false;
-                ItemMeta meta = item.getItemMeta();
-                if (meta == null || !meta.hasCustomModelData()) yield false;
-                yield String.valueOf(meta.getCustomModelData()).equals(this.menuItemStack.getModelID());
-            }
-        };
     }
 }

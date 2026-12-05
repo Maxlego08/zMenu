@@ -9,6 +9,8 @@ import fr.maxlego08.menu.api.item.ItemVerification;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.PermissibleLoader;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
+import fr.maxlego08.menu.requirement.ItemMatcher;
 import fr.maxlego08.menu.requirement.permissible.ZItemPermissible;
 import org.jspecify.annotations.NonNull;
 
@@ -37,8 +39,8 @@ public class ItemPermissibleLoader extends PermissibleLoader {
             menuItemStack = this.plugin.getItemStackService().load(file, accessor.map());
         }
 
-        int amount = accessor.getInt("amount");
-        ItemVerification itemVerification = ItemVerification.valueOf(accessor.getString("verification", ItemVerification.SIMILAR.name()));
+        ResolvableInt amount = ResolvableInt.auto(accessor.getString("amount", "1"));
+        ItemVerification itemVerification = ItemMatcher.parseVerification(accessor.getString("verification", null));
 
         List<Action> denyActions = this.loadAction(buttonManager, accessor, "deny", path, file);
         List<Action> successActions = this.loadAction(buttonManager, accessor, "success", path, file);

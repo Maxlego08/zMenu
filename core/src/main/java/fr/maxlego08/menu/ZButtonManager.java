@@ -23,6 +23,7 @@ import fr.maxlego08.menu.loader.RequirementLoader;
 import fr.maxlego08.menu.loader.ZButtonLoader;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import net.kyori.adventure.key.Key;
+import fr.maxlego08.menu.requirement.permissible.InvalidPermissible;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -82,18 +83,24 @@ public class ZButtonManager extends ZUtils implements ButtonService {
         List<Permissible> permissibles = new ArrayList<>();
         for (Map<String, Object> map : elements) {
             Permissible permissible = null;
-            String type = (String) map.getOrDefault("type", null);
-            if (type != null) {
-                Optional<PermissibleLoader> optional = this.getPermission(type);
+            Object type = map.get("type");
+            String error = type == null ? "it has no type" : "the type " + type + " is unknown";
+            if (type instanceof String typeName) {
+                Optional<PermissibleLoader> optional = this.getPermission(typeName);
                 if (optional.isPresent()) {
-                    PermissibleLoader permissibleLoader = optional.get();
-                    permissible = permissibleLoader.load(path, new TypedMapAccessor(map), file);
+                    try {
+                        permissible = optional.get().load(path, new TypedMapAccessor(map), file);
+                        error = "its values are invalid";
+                    } catch (RuntimeException exception) {
+                        error = exception.getMessage();
+                    }
                 }
             }
             if (permissible != null && permissible.isValid()) {
                 permissibles.add(permissible);
             } else {
-                Logger.info("Error, an element is invalid in " + path + " for permissible", Logger.LogType.ERROR);
+                Logger.info("Error, a requirement is invalid in " + path + " of " + file.getPath() + " (" + error + "): it always denies", Logger.LogType.ERROR);
+                permissibles.add(new InvalidPermissible(map));
             }
         }
         return permissibles;

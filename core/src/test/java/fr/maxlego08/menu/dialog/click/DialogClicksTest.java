@@ -120,6 +120,16 @@ public class DialogClicksTest {
     }
 
     @Test
+    public void clearingAllForgetsTheClicksOfEveryPlayer() {
+        String payload = this.add(action());
+        String other = payload(this.clicks.add(OTHER, action(), DialogClicks.UNLIMITED_USES, LIFETIME));
+        this.clicks.clearAll();
+        assertNull(this.clicks.use(PLAYER, payload));
+        assertNull(this.clicks.use(OTHER, other));
+        assertEquals(0, this.clicks.size());
+    }
+
+    @Test
     public void eachClickKeepsItsOwnLifetime() {
         String shortLived = payload(this.clicks.add(PLAYER, action(), DialogClicks.UNLIMITED_USES, 1_000));
         String longLived = this.add(action());

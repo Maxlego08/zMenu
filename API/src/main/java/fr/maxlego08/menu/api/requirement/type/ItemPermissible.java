@@ -3,6 +3,7 @@ package fr.maxlego08.menu.api.requirement.type;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Permissible;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,9 +27,10 @@ public abstract class ItemPermissible extends Permissible {
     public abstract MenuItem getMenuItemStack();
 
     /**
-     * Gets the number of items that the player must have at least. Put 0 to not check the amount.
+     * Gets the number of items that the player must have at least: a number, or a placeholder expression resolved for
+     * each player. An amount below 1 requires one item.
      *
      * @return The required amount.
      */
-    public abstract int getAmount();
+    public abstract @NotNull ResolvableInt getAmount();
 }

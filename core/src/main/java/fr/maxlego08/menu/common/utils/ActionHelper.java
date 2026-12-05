@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public abstract class ActionHelper extends Action {
 
@@ -59,12 +60,14 @@ public abstract class ActionHelper extends Action {
 
     /**
      * The lines rendered for a player with the menu's values and PlaceholderAPI, a line holding a line break giving
-     * several. A value a player typed is placed as written: its placeholders are never read.
+     * several. A value a player typed is placed as written: its placeholders are never read, and its line breaks
+     * become spaces, so that it cannot add a line (a command) of its own.
      */
     protected static @NotNull List<String> render(@NotNull List<TextTemplate> templates, @NotNull Placeholders placeholders, @Nullable Player player) {
+        Values values = singleLineRawValues(placeholders).values();
         List<String> lines = new ArrayList<>(templates.size());
         for (TextTemplate template : templates) {
-            String line = template.render(placeholders.values(), player);
+            String line = template.render(values, player);
             if (line.indexOf('\n') < 0) {
                 lines.add(line);
             } else {
@@ -72,6 +75,17 @@ public abstract class ActionHelper extends Action {
             }
         }
         return lines;
+    }
+
+    private static @NotNull Placeholders singleLineRawValues(@NotNull Placeholders placeholders) {
+        Placeholders singleLine = null;
+        for (Map.Entry<String, String> entry : placeholders.flatten().entrySet()) {
+            String value = entry.getValue();
+            if (value == null || (value.indexOf('\n') < 0 && value.indexOf('\r') < 0) || !placeholders.isRaw(entry.getKey())) continue;
+            if (singleLine == null) singleLine = placeholders.child();
+            singleLine.registerRaw(entry.getKey(), value.replace("\r\n", " ").replace('\r', ' ').replace('\n', ' '));
+        }
+        return singleLine == null ? placeholders : singleLine;
     }
 
     protected String papi(String string, Player player) {

@@ -90,7 +90,7 @@ public class AdapterListener extends ZUtils implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerDeath(PlayerDeathEvent event){
         Player player = event.getEntity();
         for (ListenerAdapter adapter : this.plugin.getListenerAdapters()) {

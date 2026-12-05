@@ -14,6 +14,7 @@ import fr.maxlego08.menu.rules.ZRuleContext;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -103,14 +104,19 @@ public class ZItemDragButton extends ItemDragButton {
         return true;
     }
 
+    private boolean isShown(@NotNull MenuView inventoryEngine) {
+        return inventoryEngine.getPage() == this.getPage() || this.isPermanent();
+    }
+
+    private int inventorySlot(@NotNull MenuView inventoryEngine, int slot) {
+        return this.isPermanent() ? slot : slot - ((this.getPage() - 1) * inventoryEngine.getInventory().getSize());
+    }
+
     @Override
     public void onRender(Player player, MenuView inventoryEngine) {
-        if (inventoryEngine.getPage() == this.getPage() || this.isPermanent()) {
-
-            int inventorySize = inventoryEngine.getInventory().getSize();
-
+        if (this.isShown(inventoryEngine)) {
             int[] slots = this.getSlots().stream()
-                    .map(slot -> this.isPermanent() ? slot : slot - ((this.getPage() - 1) * inventorySize))
+                    .map(slot -> this.inventorySlot(inventoryEngine, slot))
                     .filter(slot -> {
                         ItemStack item = inventoryEngine.getInventory().getItem(slot);
                         return item == null || item.getType() == Material.AIR || this.dupeManager.isDupeItem(item);
@@ -125,8 +131,12 @@ public class ZItemDragButton extends ItemDragButton {
     @Override
     public void onInventoryClose(@NonNull Player player, @NonNull MenuView inventory) {
         this.activeTasks.remove(player.getUniqueId());
-        this.slots.forEach(slot -> {
-            ItemStack itemStack = inventory.getInventory().getItem(slot);
+        if (!this.isShown(inventory)) return;
+        Inventory menuInventory = inventory.getInventory();
+        this.slots.forEach(buttonSlot -> {
+            int slot = this.inventorySlot(inventory, buttonSlot);
+            if (slot < 0 || slot >= menuInventory.getSize()) return;
+            ItemStack itemStack = menuInventory.getItem(slot);
 
             if (itemStack == null || itemStack.getType() == Material.AIR) {
                 return;
@@ -136,6 +146,7 @@ public class ZItemDragButton extends ItemDragButton {
                 return;
             }
 
+            menuInventory.setItem(slot, null);
             Map<Integer, ItemStack> leftovers = player.getInventory().addItem(itemStack);
             if (!leftovers.isEmpty()) {
                 leftovers.values().forEach(leftover -> {
@@ -151,13 +162,14 @@ public class ZItemDragButton extends ItemDragButton {
         ItemStack clickedItem = event.getCurrentItem();
         ItemStack cursorItem = event.getCursor();
 
-        if (clickedItem == null || clickedItem.getType() == Material.AIR) {
+        if (clickedItem == null || clickedItem.getType() == Material.AIR || inventoryEngine.isClosed()) {
             return;
         }
 
         if (!this.dupeManager.isDupeItem(clickedItem)){
 
             if (this.isAirItem(cursorItem)) {
+                if (!isTakeOut(event.getAction())) return;
                 event.setCancelled(false);
                 this.refreshInventory(inventoryEngine, player, placeholders);
                 return;
@@ -198,6 +210,17 @@ public class ZItemDragButton extends ItemDragButton {
         if (!isSuccess & this.enableErrorItem) {
             this.errorItems(inventoryEngine, player, slot, placeholders);
         }
+    }
+
+    /**
+     * Whether a click with an empty cursor only takes the player's item out of the slot. A hotbar or offhand swap
+     * would also put an item in, which must go through the check of the cursor.
+     */
+    private static boolean isTakeOut(@NotNull InventoryAction action) {
+        return switch (action) {
+            case PICKUP_ALL, PICKUP_HALF, PICKUP_ONE, PICKUP_SOME, MOVE_TO_OTHER_INVENTORY -> true;
+            default -> false;
+        };
     }
 
     private boolean isSuccess(@NotNull Player player, @NotNull ItemStack itemStack){

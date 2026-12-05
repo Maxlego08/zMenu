@@ -8,6 +8,7 @@ import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.item.ItemVerification;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
+import fr.maxlego08.menu.requirement.ItemMatcher;
 import fr.maxlego08.menu.requirement.actions.TakeItemAction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,7 +36,7 @@ public class TakeItemLoader extends ActionLoader {
 
         boolean useCache = accessor.getBoolean("use-cache", false);
         ResolvableInt amount = ResolvableInt.autoOrNull(accessor.getString("amount", "1"));
-        ItemVerification itemVerification = ItemVerification.valueOf(accessor.getString("verification", ItemVerification.SIMILAR.name()));
+        ItemVerification itemVerification = ItemMatcher.parseVerification(accessor.getString("verification", null));
         return new TakeItemAction(menuItemStack, useCache, amount, itemVerification);
     }
 }

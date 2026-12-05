@@ -44,8 +44,29 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
      */
     private volatile boolean firstPacketReceived = false;
 
+    /**
+     * The longest name the vanilla anvil accepts: the server ignores a longer one.
+     */
+    static final int MAX_NAME_LENGTH = 50;
+
+    /**
+     * The text of a rename packet as the vanilla anvil reads it, or null when the anvil would ignore it: the packet
+     * skips the server's own handler, so a modified client could send any text.
+     */
+    static String filterName(String name) {
+        if (name == null) return "";
+        StringBuilder builder = new StringBuilder(Math.min(name.length(), MAX_NAME_LENGTH + 1));
+        for (int index = 0; index < name.length(); index++) {
+            char character = name.charAt(index);
+            if (character != '§' && character >= ' ' && character != 127) {
+                builder.append(character);
+                if (builder.length() > MAX_NAME_LENGTH) return null;
+            }
+        }
+        return builder.toString();
+    }
+
     private TextChange updateText(String newText) {
-        if (newText == null) newText = "";
         TextChange change = TextChange.compute(this.currentText, newText);
         this.currentText = newText;
         return change;
@@ -71,7 +92,9 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
                 .on(ServerboundRenameItemPacket.class, packet -> {
                     if (!(this.getMenuInventory() instanceof AnvilMenu anvilInventory)) return;
 
-                    TextChange textChange = this.updateText(packet.getName());
+                    String name = filterName(packet.getName());
+                    if (name == null) return;
+                    TextChange textChange = this.updateText(name);
 
                     if (!this.firstPacketReceived && textChange.type() == TextChangeType.EQUAL) {
                         this.firstPacketReceived = true;

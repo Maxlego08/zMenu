@@ -118,6 +118,13 @@ public final class DialogClicks {
     }
 
     /**
+     * Forgets the tables of every player: no click made before works.
+     */
+    public void clearAll() {
+        this.tables.clear();
+    }
+
+    /**
      * Adds a click to the table of a player, for a text or canvas area.
      *
      * @param player         The player the dialog is shown to.

@@ -1115,6 +1115,15 @@ Build a context yourself with `MenuContext.of(view, player, button, placeholders
 actions work without a view (from a dialog, `back` returns to the chest menu); `refresh`, `refresh-slot`, `set-item`
 do nothing without one, and `check-inventory` fails.
 
+### `ItemPermissible#getAmount()` returns a `ResolvableInt`
+
+- **Change**: `ItemPermissible#getAmount()` returns `@NotNull ResolvableInt` instead of `int`: the `item` requirement
+  reads `amount` as a number or a placeholder expression, like `take-item`. An amount below 1 requires one item.
+- **Before / After**: `int amount = permissible.getAmount();` →
+  `int amount = Resolvable.resolveOrDefault(buildContext, permissible.getAmount(), 1);` (or `getResolvedValue()` when
+  `isDynamic()` is false).
+- **Why**: a placeholder amount was read as 0, and an amount of 0 let every player through.
+
 ## Clearing the player inventory: `ClearInventoryMode`
 
 The `ClearInvType` enum is replaced by `ClearInventoryMode` (`api.menu.option`), a registry of modes,

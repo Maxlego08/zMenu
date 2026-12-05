@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import com.gamingmesh.jobs.Jobs;
 import com.gamingmesh.jobs.container.Job;
+import com.gamingmesh.jobs.container.JobsPlayer;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.requirement.type.JobPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -32,10 +33,11 @@ public class ZJobPermissible extends JobPermissible {
         Placeholders placeholders = context.placeholders();
         Job job = Jobs.getJob(TextService.render(this.jobName, placeholders, player));
         if (job == null) {
-            Logger.info("Job " + TextService.source(this.jobName) + " was not found !", Logger.LogType.ERROR);
-            return true;
+            Logger.info("Job " + TextService.source(this.jobName) + " was not found, the requirement denies", Logger.LogType.ERROR);
+            return false;
         }
-        return Jobs.getPlayerManager().getJobsPlayer(player.getUniqueId()).isInJob(job);
+        JobsPlayer jobsPlayer = Jobs.getPlayerManager().getJobsPlayer(player.getUniqueId());
+        return jobsPlayer != null && jobsPlayer.isInJob(job);
     }
 
     @Override
