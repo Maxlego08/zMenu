@@ -147,6 +147,10 @@ public class ZItemDragButton extends ItemDragButton {
             }
 
             menuInventory.setItem(slot, null);
+            if (player.isDead()) {
+                player.getWorld().dropItemNaturally(player.getLocation(), itemStack);
+                return;
+            }
             Map<Integer, ItemStack> leftovers = player.getInventory().addItem(itemStack);
             if (!leftovers.isEmpty()) {
                 leftovers.values().forEach(leftover -> {
@@ -228,7 +232,8 @@ public class ZItemDragButton extends ItemDragButton {
     }
 
     protected void refreshInventory(@NotNull MenuView inventoryEngine,@NotNull Player player,@NotNull Placeholders placeholders){
-        this.scheduler.runAtLocationLater(player.getLocation(), () -> {
+        this.scheduler.runAtEntityLater(player, () -> {
+            if (inventoryEngine.isClosed()) return;
             for (Button button : inventoryEngine.getButtons()) {
                 if (button.isRefreshOnDrag())
                     inventoryEngine.buildButton(button, placeholders);
@@ -252,7 +257,7 @@ public class ZItemDragButton extends ItemDragButton {
         // Marquer la tâche comme active
         playerTasks.put(slot, true);
 
-        inventoryEngine.addItem(slot, this.errorItems.build(player, this.useErrorItemCache, placeholders));
+        inventoryEngine.addItem(slot, this.dupeManager.protectItem(this.errorItems.build(player, this.useErrorItemCache, placeholders).clone()));
 
         this.scheduler.runAtEntityLater(player, w -> {
 

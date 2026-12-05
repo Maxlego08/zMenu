@@ -4,7 +4,6 @@ import fr.maxlego08.menu.api.text.Placeholders;
 
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.command.NameSuggestions;
-import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.MenuService;
@@ -13,16 +12,13 @@ import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
-import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
 import fr.robie.paperdispatch.command.SubCommand;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
-import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -45,21 +41,11 @@ public class CommandMenuGiveOpenItem extends SubCommand<ZMenuPlugin> {
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         String inventoryName = commandDispatch.getArgument("inventory-name", String.class);
-        Player player;
-        Optional<PlayerSelectorArgumentResolver> optionalPlayerSelector = commandDispatch.getOptionalArgument("player", PlayerSelectorArgumentResolver.class);
-        if (optionalPlayerSelector.isPresent()) {
-            PlayerSelectorArgumentResolver playerSelector = optionalPlayerSelector.get();
-            try {
-                player = playerSelector.resolve(commandDispatch.getSource()).getFirst();
-            } catch (Exception e) {
-                if (Configuration.enableDebug) {
-                    Logger.info("Error while resolving player selector: " + e.getMessage());
-                }
-                return CommandResultType.SUCCESS;
-            }
-        } else {
-            player = commandDispatch.getPlayer();
+        if (commandDispatch.hasArgument("player") && commandDispatch.resolvePlayer("player").isEmpty()) {
+            MessageUtils.message(commandDispatch.getSender(), Message.COMMAND_PLAYER_NOT_ONLINE);
+            return CommandResultType.SUCCESS;
         }
+        Player player = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getPlayer());
         if (player == null) {
             MessageUtils.message(commandDispatch.getSender(), commandDispatch.getSender() instanceof ConsoleCommandSender ? Message.INVENTORY_OPEN_ERROR_CONSOLE : Message.INVENTORY_OPEN_ERROR_PLAYER);
             return CommandResultType.SUCCESS;
@@ -77,8 +63,8 @@ public class CommandMenuGiveOpenItem extends SubCommand<ZMenuPlugin> {
             MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_ERROR, Placeholders.raw("name", inventoryName));
             return CommandResultType.SUCCESS;
         } else {
-            ItemStack itemStack = inventory.getOpenWithItem().getItemStack().build(player);
-            ZUtils.give(player, itemStack);
+            Player target = player;
+            this.plugin.getScheduler().runAtEntity(target, task -> ZUtils.give(target, inventory.getOpenWithItem().getItemStack().build(target)));
             MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_SUCCESS, Placeholders.raw("name", player.getName()));
         }
 

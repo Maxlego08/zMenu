@@ -11,6 +11,7 @@ import fr.maxlego08.sarah.database.Schema;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.sql.SQLTransactionRollbackException;
 import java.util.*;
@@ -34,10 +35,24 @@ final class SqlVariableStore implements VariableStore {
         table.where("name", ref.name());
     }
 
-    private static BigDecimal toNumber(Object value) {
+    /**
+     * The decimals {@code number_value} keeps, as declared in the migration.
+     */
+    private static final int NUMBER_SCALE = 10;
+
+    /**
+     * A number read from {@code number_value}, rounded to the decimals of the column: SQLite stores the column as a
+     * floating point number, so {@code 0.1 + 0.2} reads {@code 0.30000000000000004} without it.
+     */
+    static BigDecimal toNumber(Object value) {
         if (value == null) return null;
-        if (value instanceof BigDecimal decimal) return decimal;
-        return new BigDecimal(value.toString());
+        BigDecimal decimal = switch (value) {
+            case BigDecimal exact -> exact;
+            case Double floating -> BigDecimal.valueOf(floating);
+            case Float floating -> new BigDecimal(floating.toString());
+            default -> new BigDecimal(value.toString());
+        };
+        return decimal.scale() > NUMBER_SCALE ? decimal.setScale(NUMBER_SCALE, RoundingMode.HALF_EVEN) : decimal;
     }
 
     static Variable toVariable(VariableScope scope, Map<String, Object> row) {
@@ -100,7 +115,7 @@ final class SqlVariableStore implements VariableStore {
 
     private static BigDecimal readNumber(RequestHelper helper, VariableRef ref) {
         List<BigDecimal> values = helper.query("SELECT `number_value` FROM " + Tables.VARIABLES + " WHERE `scope` = ? AND `owner` = ? AND `name` = ?",
-                resultSet -> resultSet.getBigDecimal(1), ref.scope().id(), ref.owner(), ref.name());
+                resultSet -> toNumber(resultSet.getObject(1)), ref.scope().id(), ref.owner(), ref.name());
         BigDecimal value = values.isEmpty() ? null : values.get(0);
         return value == null ? BigDecimal.ZERO : value;
     }

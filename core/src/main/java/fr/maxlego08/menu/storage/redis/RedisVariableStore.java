@@ -58,6 +58,22 @@ final class RedisVariableStore implements VariableStore {
             """;
 
     /**
+     * Deletes a value only while its expiry time is still before {@code ARGV[2]}: a value set again since, with a later
+     * expiry time or none, is kept.
+     *
+     * @return 1 when a value was removed
+     */
+    private static final String DELETE_EXPIRED = """
+            local meta = redis.call('HGET', KEYS[2], ARGV[1])
+            if not meta then return 0 end
+            local expiry = tonumber(string.sub(meta, 3))
+            if not expiry or expiry <= 0 or expiry >= tonumber(ARGV[2]) then return 0 end
+            redis.call('HDEL', KEYS[1], ARGV[1])
+            redis.call('HDEL', KEYS[2], ARGV[1])
+            return 1
+            """;
+
+    /**
      * Adds to a number with HINCRBYFLOAT, so concurrent additions all count. A missing value or a
      * text starts from the amount; an existing value keeps its expiry time. An expired value not
      * purged yet counts as missing.
@@ -287,7 +303,10 @@ final class RedisVariableStore implements VariableStore {
             for (String member : this.connection.jedis().zrangeByScore(this.expiryKey(), 1, now)) {
                 String[] parts = member.split("\n", 3);
                 VariableScope scope = parts.length == 3 ? VariableScope.parse(parts[0]) : null;
-                if (scope != null) this.delete(new VariableRef(scope, parts[1], parts[2]));
+                if (scope == null) continue;
+                VariableRef ref = new VariableRef(scope, parts[1], parts[2]);
+                Object removed = this.connection.jedis().eval(DELETE_EXPIRED, this.keys(scope, ref.owner()), List.of(ref.name(), String.valueOf(now)));
+                if (isOne(removed)) this.nameRemoved(scope, ref.name(), 1);
             }
             this.connection.jedis().zremrangeByScore(this.expiryKey(), 1, now);
         });

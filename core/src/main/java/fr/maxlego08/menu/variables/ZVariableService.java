@@ -456,17 +456,44 @@ public class ZVariableService implements VariableService, Listener {
     }
 
     private CompletableFuture<Void> applyAndPublish(List<VariableMutation> mutations) {
+        return this.applyAndPublish(mutations, true);
+    }
+
+    /**
+     * Writes changes and tells the other servers. When a batch of several changes fails as a whole, each change is
+     * written again on its own, so a change the database refuses (a name too long, a number out of range) holds back
+     * and drops only itself.
+     *
+     * @param isolate whether a failed batch is split into single writes; a single write that fails is put back
+     */
+    private CompletableFuture<Void> applyAndPublish(List<VariableMutation> mutations, boolean isolate) {
         if (mutations.isEmpty()) return CompletableFuture.completedFuture(null);
         List<VariableRef> refs = new ArrayList<>(mutations.size());
         mutations.forEach(mutation -> refs.add(mutation.ref()));
         this.beginWrites(refs);
-        return this.logFailure(this.store.apply(mutations), "write the variables")
+        CompletableFuture<Void> applied = this.store.apply(mutations);
+        return (isolate ? this.logFailure(applied, "write the variables") : applied)
                 .whenComplete((ignored, throwable) -> {
-                    if (throwable == null) refs.forEach(this.failedWrites::remove);
-                    else this.requeue(mutations, throwable);
+                    if (throwable == null) {
+                        refs.forEach(this.failedWrites::remove);
+                        this.endWrites(refs);
+                        return;
+                    }
+                    if (isolate && mutations.size() > 1 && !(unwrap(throwable) instanceof UnappliedMutationsException)) {
+                        synchronized (this.writeLock) {
+                            for (VariableMutation mutation : mutations) this.applyAndPublish(List.of(mutation), false);
+                        }
+                        this.endWrites(refs);
+                        return;
+                    }
+                    this.requeue(mutations, throwable);
                     this.endWrites(refs);
                 })
                 .thenRun(() -> this.publishChanged(refs));
+    }
+
+    private static Throwable unwrap(Throwable throwable) {
+        return throwable instanceof CompletionException && throwable.getCause() != null ? throwable.getCause() : throwable;
     }
 
     /**
@@ -542,7 +569,7 @@ public class ZVariableService implements VariableService, Listener {
         Variable variable = cache.values.get(ref.name());
         if (variable == null) return Optional.empty();
         if (variable.isExpired()) {
-            this.delete(ref);
+            cache.values.remove(ref.name(), variable);
             return Optional.empty();
         }
         return Optional.of(variable);

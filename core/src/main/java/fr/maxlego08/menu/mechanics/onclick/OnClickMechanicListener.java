@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
@@ -37,6 +38,7 @@ public class OnClickMechanicListener extends MechanicListener {
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (event.getAction() == org.bukkit.event.block.Action.PHYSICAL) return;
+        if (event.getHand() != EquipmentSlot.HAND) return;
 
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItemInMainHand();
@@ -58,11 +60,14 @@ public class OnClickMechanicListener extends MechanicListener {
 
         MenuContext context = this.plugin.getInventoryManager().context(player, null, new Placeholders(), MenuTrigger.ITEM);
 
+        boolean success = true;
         for (Requirement requirement : mechanic.getClickRequirements()) {
-            requirement.execute(context);
+            if (requirement.getClickTypes().contains(clickType)) {
+                success &= requirement.execute(context);
+            }
         }
 
-        Action.runAll(mechanic.getActions(), context);
+        if (success) Action.runAll(mechanic.getActions(), context);
 
         if (mechanic.shouldCancelEvent()) {
             event.setCancelled(true);

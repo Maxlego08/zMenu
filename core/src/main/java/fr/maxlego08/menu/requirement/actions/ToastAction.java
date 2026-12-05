@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.requirement.actions;
 
 import org.jetbrains.annotations.NotNull;
+import fr.maxlego08.menu.ZMenuItemStack;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
@@ -75,10 +76,12 @@ public class ToastAction extends Action {
                 Optional<MaterialLoader> optional = loaderKey == null ? Optional.empty() : this.plugin.getInventoryManager().getRegistries().registry(Registries.MATERIAL_LOADER).get(loaderKey);
                 if (optional.isPresent()) {
                     MaterialLoader loader = optional.get();
-                    var itemStack = loader.load(player, null, "", value);
-                    finalMaterial = itemStack.getType().toString();
-                    if (itemStack.hasItemMeta() && itemStack.getItemMeta().hasCustomModelData()) {
-                        finalModel = itemStack.getItemMeta().getCustomModelData();
+                    var itemStack = ZMenuItemStack.loadCustomItem(loader, player, "", value);
+                    if (itemStack != null) {
+                        finalMaterial = itemStack.getType().toString();
+                        if (itemStack.hasItemMeta() && itemStack.getItemMeta().hasCustomModelData()) {
+                            finalModel = itemStack.getItemMeta().getCustomModelData();
+                        }
                     }
                 }
             }

@@ -374,12 +374,25 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
                 Optional<MaterialLoader> optional = this.findMaterialLoader(key);
                 if (optional.isPresent()) {
-                    MaterialLoader loader = optional.get();
-                    return loader.load(player, null, this.path, value);
+                    return loadCustomItem(optional.get(), player, this.path, value);
                 }
             }
         }
         return null;
+    }
+
+    /**
+     * The item of a material loader (another plugin's item), as a copy: a loader may return the item the other plugin
+     * keeps, which the build then changes. Null when the loader has no such item or fails.
+     */
+    public static @Nullable ItemStack loadCustomItem(@NotNull MaterialLoader loader, @NotNull Player player, @Nullable String path, @NotNull String value) {
+        try {
+            ItemStack itemStack = loader.load(player, null, path, value);
+            return itemStack == null ? null : itemStack.clone();
+        } catch (RuntimeException exception) {
+            Logger.info("Unable to load the item " + value + " of " + loader.getKey() + (path == null || path.isEmpty() ? "" : " at " + path) + ": " + exception, Logger.LogType.ERROR);
+            return null;
+        }
     }
 
     private ItemStack createDefaultItemStack(Player player, Material material, int amount, Placeholders placeholders) {

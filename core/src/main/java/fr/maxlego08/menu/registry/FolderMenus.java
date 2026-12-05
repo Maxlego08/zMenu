@@ -142,14 +142,16 @@ public final class FolderMenus<T extends Menu> {
     }
 
     /**
-     * Adds a menu: one of zMenu replaces the entry with the same key in the registry, one of another plugin is kept for
-     * that plugin.
+     * Adds a menu: one of zMenu replaces the entry with the same key in the registry, one of another plugin replaces
+     * the menu of that plugin with the same key or file, so loading it again does not keep the old one.
      *
      * @return whether it was added
      */
     public boolean add(@NotNull Plugin plugin, @NotNull T menu, @Nullable File file) {
         if (!plugin.getName().equals(this.owner.getName())) {
-            this.others.computeIfAbsent(plugin.getName(), name -> new CopyOnWriteArrayList<>()).add(menu);
+            List<T> menus = this.others.computeIfAbsent(plugin.getName(), name -> new CopyOnWriteArrayList<>());
+            menus.removeIf(other -> other.key().equals(menu.key()) || (file != null && file.equals(other.getFile())));
+            menus.add(menu);
             return true;
         }
         if (file != null) this.applyPathKey(menu, file);

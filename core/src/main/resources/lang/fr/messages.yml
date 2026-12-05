@@ -4,7 +4,7 @@
 #
 
 # Version of this file, zMenu uses it to add its new messages. Do not change it.
-config-version: 1
+config-version: 3
 #
 # Documentation: https://docs.groupez.dev/zmenu/getting-started
 # Online editor: https://minecraft-inventory-builder.com/
@@ -38,6 +38,7 @@ command-no-console: '&cSeul un joueur peut exécuter cette commande.'
 command-no-arg: '&cImpossible de trouver la commande avec ces arguments.'
 command-syntax-help: '&f%syntax% &7» &7%description%'
 command-player-not-found: '&cImpossible de trouver le joueur &f%player%&c.'
+command-player-not-online: '&cLe joueur indiqué n''est pas en ligne.'
 documentation-information: '&7Documentation&8 : &fhttps://docs.zmenu.dev/'
 documentation-information-link: '&7Documentation&8 : &f%link%'
 addons-information: '&7Addons officiels :'

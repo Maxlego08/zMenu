@@ -190,7 +190,7 @@ final class ButtonRenderer extends ZUtils {
             }
 
             this.view.perfDebug.start("addItem." + button.getName() + "[" + slot + "]");
-            PlacedItem itemButton = this.view.addItem(button.isPlayerInventory(), slot, itemStack);
+            PlacedItem itemButton = this.view.addItem(button.isPlayerInventory(), slot, button.isDraggable() ? this.view.markItem(itemStack.clone()) : itemStack);
             this.view.perfDebug.end();
             if (itemButton == null) continue;
 

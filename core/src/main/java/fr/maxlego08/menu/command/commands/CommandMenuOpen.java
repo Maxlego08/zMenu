@@ -50,6 +50,10 @@ public class CommandMenuOpen extends SubCommand<ZMenuPlugin> {
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         String inventoryName = commandDispatch.getArgument("inventory-name", String.class);
 
+        if (commandDispatch.hasArgument("player") && commandDispatch.resolvePlayer("player").isEmpty()) {
+            MessageUtils.message(commandDispatch.getSender(), Message.COMMAND_PLAYER_NOT_ONLINE);
+            return CommandResultType.SUCCESS;
+        }
         Player player = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
 
         if (player == null) {

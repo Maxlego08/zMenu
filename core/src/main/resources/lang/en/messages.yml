@@ -4,7 +4,7 @@
 #
 
 # Version of this file, zMenu uses it to add its new messages. Do not change it.
-config-version: 1
+config-version: 2
 prefix: '&8(&6zMenu&8) '
 and: and
 vinventory-error: '&cUnable to open inventory, internal error occurred. &8(&7Inventory ID: %id%&8)'
@@ -33,6 +33,7 @@ command-no-console: '&cOnly one player can execute this command.'
 command-no-arg: '&cImpossible to find the command with its arguments.'
 command-syntax-help: '&f%syntax% &7» &7%description%'
 command-player-not-found: '&cUnable to find the player &f%player%&c.'
+command-player-not-online: '&cThe player you named is not online.'
 documentation-information: '&7Documentation&8: &fhttps://docs.zmenu.dev/'
 documentation-information-link: '&7Documentation&8: &f%link%'
 addons-information: '&7Official addons :'

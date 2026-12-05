@@ -42,6 +42,10 @@ public class CommandBedrockOpen extends SubCommand<ZMenuPlugin> {
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         String dialogName = commandDispatch.getArgument("bedrock-name", String.class);
+        if (commandDispatch.hasArgument("player") && commandDispatch.resolvePlayer("player").isEmpty()) {
+            MessageUtils.message(commandDispatch.getSender(), Message.COMMAND_PLAYER_NOT_ONLINE);
+            return CommandResultType.SUCCESS;
+        }
         Player targetPlayer = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
 
         boolean displayMessage = commandDispatch.getArgument("display-message", Boolean.class, true);
@@ -67,7 +71,8 @@ public class CommandBedrockOpen extends SubCommand<ZMenuPlugin> {
         }
 
         BedrockInventory<?, ?, ?> bedrockInventory = optional.get();
-        this.bedrockManager.openBedrockInventory(targetPlayer, bedrockInventory);
+        Player target = targetPlayer;
+        this.plugin.getScheduler().runAtEntity(target, task -> this.bedrockManager.openBedrockInventory(target, bedrockInventory));
 
         return CommandResultType.SUCCESS;
     }

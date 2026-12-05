@@ -27,6 +27,8 @@ public class RegistryOwnerListener implements Listener {
         plugin.getInventoryManager().getRegistries().unregisterOwner(addon.getName(), loader);
         plugin.getInventoryManager().unregisterInventoryListeners(loader);
         plugin.getInventoryManager().deleteInventories(addon);
+        if (plugin.getDialogManager() != null) plugin.getDialogManager().deleteDialog(addon);
+        if (plugin.getBedrockManager() != null) plugin.getBedrockManager().deleteBedrockInventory(addon);
         if (plugin.getItemManager() instanceof ZItemManager itemManager) itemManager.unregisterListeners(addon);
         if (plugin.getCommandManager() != null) plugin.getCommandManager().unregisterCommands(addon);
     }

@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
 import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import fr.maxlego08.menu.api.item.MaterialLoader;
 import io.th0rgal.oraxen.api.OraxenItems;
+import io.th0rgal.oraxen.items.ItemBuilder;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -19,6 +20,7 @@ public class OraxenLoader extends MaterialLoader {
 
     @Override
     public ItemStack load(@NonNull Player player, @NonNull YamlConfiguration configuration, @NonNull String path, @NonNull String materialString) {
-        return OraxenItems.getItemById(materialString).build();
+        ItemBuilder builder = OraxenItems.getItemById(materialString);
+        return builder == null ? null : builder.build();
     }
 }

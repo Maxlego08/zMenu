@@ -42,6 +42,10 @@ public class CommandDialogOpen extends SubCommand<ZMenuPlugin> {
     @Override
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         String dialogName = commandDispatch.getArgument("dialog-name", String.class);
+        if (commandDispatch.hasArgument("player") && commandDispatch.resolvePlayer("player").isEmpty()) {
+            MessageUtils.message(commandDispatch.getSender(), Message.COMMAND_PLAYER_NOT_ONLINE);
+            return CommandResultType.SUCCESS;
+        }
         Player targetPlayer = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
 
         boolean displayMessage = commandDispatch.getArgument("display-message", Boolean.class, true);
@@ -67,7 +71,8 @@ public class CommandDialogOpen extends SubCommand<ZMenuPlugin> {
         }
 
         DialogInventory dialogInventory = optional.get();
-        this.dialogManager.openDialog(targetPlayer, dialogInventory);
+        Player target = targetPlayer;
+        this.plugin.getScheduler().runAtEntity(target, task -> this.dialogManager.openDialog(target, dialogInventory));
 
         return CommandResultType.SUCCESS;
     }

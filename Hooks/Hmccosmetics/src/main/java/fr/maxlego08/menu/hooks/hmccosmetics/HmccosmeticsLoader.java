@@ -1,7 +1,9 @@
 package fr.maxlego08.menu.hooks.hmccosmetics;
 
 import com.hibiscusmc.hmccosmetics.api.HMCCosmeticsAPI;
+import com.hibiscusmc.hmccosmetics.cosmetic.Cosmetic;
 import com.hibiscusmc.hmccosmetics.cosmetic.CosmeticSlot;
+import com.hibiscusmc.hmccosmetics.user.CosmeticUser;
 import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
 import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import fr.maxlego08.menu.api.item.MaterialLoader;
@@ -42,7 +44,11 @@ public class HmccosmeticsLoader extends MaterialLoader {
                 throw new IllegalArgumentException("Invalid cosmetic slot: " + materialString);
             }
         }
-        return HMCCosmeticsAPI.getUser(target.getUniqueId()).getCosmetic(cosmeticSlot).getItem();
+        if (target == null) return null;
+        CosmeticUser user = HMCCosmeticsAPI.getUser(target.getUniqueId());
+        if (user == null) return null;
+        Cosmetic cosmetic = user.getCosmetic(cosmeticSlot);
+        return cosmetic == null ? null : cosmetic.getItem();
     }
 
 }

@@ -27,12 +27,20 @@ public class ZModalBedrockInventory extends AbstractBedrockComponentInventory<Mo
 
         return ModalForm.builder()
                 .content(TextService.legacy(this.contentTemplate, placeholders, player))
-                .button1(TextService.legacy(buttons.get(0).getTextTemplate(), placeholders, player))
-                .button2(TextService.legacy(buttons.get(1).getTextTemplate(), placeholders, player))
+                .button1(text(buttons, 0, placeholders, player))
+                .button2(text(buttons, 1, placeholders, player))
                 .validResultHandler((form, responseData) -> {
                     placeholders.register("content", form.content());
                     int id = responseData.clickedButtonId();
-                    buttons.get(id).onClick(player, inventoryEngine, id, placeholders);
+                    if (id >= 0 && id < buttons.size()) buttons.get(id).onClick(player, inventoryEngine, id, placeholders);
                 });
+    }
+
+    /**
+     * The text of a button of the form, empty when a view requirement hides it: a modal form always shows two buttons,
+     * and one with no button behind it does nothing.
+     */
+    private static String text(List<BasicBedrockComponentButton> buttons, int index, Placeholders placeholders, Player player) {
+        return index < buttons.size() ? TextService.legacy(buttons.get(index).getTextTemplate(), placeholders, player) : "";
     }
 }

@@ -41,6 +41,10 @@ public class CommandDialogOpenConfig extends SubCommand<ZMenuPlugin> {
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         MessageUtils.message(commandDispatch.getSender(), Message.SETTINGS_COMMAND_DIALOG_CONFIG_REPLACED);
         String name = commandDispatch.getArgument("plugin-name", String.class);
+        if (commandDispatch.hasArgument("player") && commandDispatch.resolvePlayer("player").isEmpty()) {
+            MessageUtils.message(commandDispatch.getSender(), Message.COMMAND_PLAYER_NOT_ONLINE);
+            return CommandResultType.FAILURE;
+        }
         Player targetPlayer = commandDispatch.resolvePlayer("player").orElse(commandDispatch.getSenderAsPlayer());
         if (targetPlayer == null) {
             MessageUtils.message(commandDispatch.getSender(), Message.SETTINGS_COMMAND_PLAYER_ONLY);

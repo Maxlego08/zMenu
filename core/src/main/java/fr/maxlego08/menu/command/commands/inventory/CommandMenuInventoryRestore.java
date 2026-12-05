@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /**
  * {@code /zm inventory restore <player> <aside|quarantine|pending>}: gives back to an online player what zMenu kept for
@@ -50,11 +51,14 @@ public class CommandMenuInventoryRestore extends SubCommand<ZMenuPlugin> {
     protected @NotNull CommandResultType perform(@NotNull CommandDispatch<ZMenuPlugin> commandDispatch) {
         CommandSender sender = commandDispatch.getSender();
         Player target = commandDispatch.resolvePlayer("player").orElse(null);
-        if (target == null) return CommandResultType.FAILURE;
+        if (target == null) {
+            MessageUtils.message(sender, Message.COMMAND_PLAYER_NOT_ONLINE);
+            return CommandResultType.FAILURE;
+        }
         String what = commandDispatch.getArgument("what", String.class).toLowerCase(Locale.ROOT);
 
         ZClearedInventoryService service = (ZClearedInventoryService) this.plugin.getClearedInventoryService();
-        ZClearedInventoryService.Restored restored;
+        Function<Player, ZClearedInventoryService.Restored> restore;
         switch (what) {
             case "aside" -> {
                 String confirmationKey = sender.getName() + ":" + target.getUniqueId();
@@ -64,16 +68,19 @@ public class CommandMenuInventoryRestore extends SubCommand<ZMenuPlugin> {
                     MessageUtils.message(sender, Message.INVENTORY_RESTORE_CONFIRM, Placeholders.raw("player", target.getName()));
                     return CommandResultType.SUCCESS;
                 }
-                restored = service.restoreSetAside(target);
+                restore = service::restoreSetAside;
             }
-            case "quarantine" -> restored = service.restoreQuarantine(target);
-            case "pending" -> restored = service.claim(target);
+            case "quarantine" -> restore = service::restoreQuarantine;
+            case "pending" -> restore = service::claim;
             default -> {
                 MessageUtils.message(sender, Message.INVENTORY_RESTORE_UNKNOWN, Placeholders.raw("what", what));
                 return CommandResultType.SUCCESS;
             }
         }
-        MessageUtils.message(sender, Message.INVENTORY_RESTORE_DONE, new Placeholders().withNumber("given", restored.given()).withRaw("player", target.getName()).withNumber("pending", restored.pending()).withNumber("unreadable", restored.unreadable()));
+        this.plugin.getScheduler().runAtEntity(target, task -> {
+            ZClearedInventoryService.Restored restored = restore.apply(target);
+            MessageUtils.message(sender, Message.INVENTORY_RESTORE_DONE, new Placeholders().withNumber("given", restored.given()).withRaw("player", target.getName()).withNumber("pending", restored.pending()).withNumber("unreadable", restored.unreadable()));
+        });
         return CommandResultType.SUCCESS;
     }
 }

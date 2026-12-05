@@ -53,13 +53,46 @@ class FailedWritesTest {
         this.service.set(this.rank, "gold", null);
         this.service.increment(this.coins, BigDecimal.TEN, null).join();
 
-        this.store.failures = 1;
+        this.store.failures = 3;
         assertThrows(Exception.class, () -> this.service.flush(false).join());
         assertTrue(this.service.hasPending(VariableScope.PLAYER, this.player.toString()));
 
         this.service.flush(false).join();
         assertEquals("gold", this.stored(this.rank));
         assertEquals("10", this.stored(this.coins));
+        assertFalse(this.service.hasPending(VariableScope.PLAYER, this.player.toString()));
+    }
+
+    @Test
+    void aFailedBatchIsWrittenAgainChangeByChange() {
+        this.service.set(this.rank, "gold", null);
+        this.service.increment(this.coins, BigDecimal.TEN, null).join();
+
+        this.store.failures = 1;
+        assertThrows(Exception.class, () -> this.service.flush(false).join());
+        assertEquals("gold", this.stored(this.rank));
+        assertEquals("10", this.stored(this.coins));
+        assertFalse(this.service.hasPending(VariableScope.PLAYER, this.player.toString()));
+    }
+
+    @Test
+    void aChangeTheDatabaseRefusesHoldsBackOnlyItself() {
+        this.service.set(this.rank, "gold", null);
+        this.service.increment(this.coins, BigDecimal.TEN, null).join();
+        this.store.refused = this.rank;
+
+        assertThrows(Exception.class, () -> this.service.flush(false).join());
+        assertEquals("10", this.stored(this.coins));
+        assertEquals(null, this.stored(this.rank));
+
+        this.service.increment(this.coins, BigDecimal.ONE, null).join();
+        for (int attempt = 0; attempt < 30; attempt++) {
+            try {
+                this.service.flush(false).join();
+            } catch (Exception ignored) {
+            }
+        }
+        assertEquals("11", this.stored(this.coins));
         assertFalse(this.service.hasPending(VariableScope.PLAYER, this.player.toString()));
     }
 
@@ -122,7 +155,8 @@ class FailedWritesTest {
 
     /**
      * Fails the next {@link #failures} batches as a whole, or writes the first change of the next
-     * batch and fails on the rest when {@link #partial} is set; fails the next {@link #incrementFailures} increments.
+     * batch and fails on the rest when {@link #partial} is set; fails the next {@link #incrementFailures} increments;
+     * fails every batch holding a change of {@link #refused}.
      */
     private static final class FailingStore implements VariableStore {
 
@@ -130,6 +164,7 @@ class FailedWritesTest {
         private int failures;
         private boolean partial;
         private int incrementFailures;
+        private VariableRef refused;
 
         private FailingStore(VariableStore delegate) {
             this.delegate = delegate;
@@ -145,6 +180,9 @@ class FailedWritesTest {
             if (this.failures > 0) {
                 this.failures--;
                 return CompletableFuture.failedFuture(new IllegalStateException("down"));
+            }
+            if (this.refused != null && mutations.stream().anyMatch(mutation -> mutation.ref().equals(this.refused))) {
+                return CompletableFuture.failedFuture(new IllegalStateException("refused"));
             }
             return this.delegate.apply(mutations);
         }

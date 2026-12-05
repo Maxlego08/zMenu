@@ -31,6 +31,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public class MenuViewListener extends ListenerAdapter {
@@ -38,6 +39,12 @@ public class MenuViewListener extends ListenerAdapter {
     private final ZMenuPlugin plugin;
     private static final Key UNKNOWN_MENU = ZMenuKeys.key("unknown");
     private final ClickCooldowns clickCooldowns = new ClickCooldowns();
+
+    /**
+     * The views closed by their player and closed for good one tick later, by player: a player who leaves within that
+     * tick still gets them closed.
+     */
+    private final Map<UUID, BaseMenuView> closing = new ConcurrentHashMap<>();
     private static final int OUTSIDE_RAW_SLOT = -999;
     private final Cache<String, Long> clickErrorLastLog = CacheBuilder.newBuilder().maximumSize(500).build();
 
@@ -190,7 +197,10 @@ public class MenuViewListener extends ListenerAdapter {
             this.closeView(player, oldView, CloseReason.CLOSED);
             return;
         }
+        this.closing.put(player.getUniqueId(), oldView);
         this.plugin.getScheduler().runAtEntityLater(player, () -> {
+            this.closing.remove(player.getUniqueId(), oldView);
+            if (oldView.isClosed()) return;
             Inventory newTop = player.getOpenInventory().getTopInventory();
             InventoryHolder newHolder = newTop == null ? null : newTop.getHolder();
             if (newHolder instanceof MenuView newView) {
@@ -307,6 +317,10 @@ public class MenuViewListener extends ListenerAdapter {
                 if (player.isOnline()) {
                     player.closeInventory();
                 }
+                if (!this.plugin.isEnabled() && !vInventory.isClosed()) {
+                    vInventory.removePlayerInventoryItems();
+                    this.closeView(player, vInventory, CloseReason.CLOSED);
+                }
             }
         }
     }
@@ -323,6 +337,8 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onQuit(PlayerQuitEvent event, Player player) {
+        BaseMenuView closingView = this.closing.remove(player.getUniqueId());
+        if (closingView != null) this.closeView(player, closingView, CloseReason.QUIT);
         Inventory topInventory = player.getOpenInventory().getTopInventory();
         if (topInventory != null && topInventory.getHolder() instanceof BaseMenuView view) {
             this.closeView(player, view, CloseReason.QUIT);

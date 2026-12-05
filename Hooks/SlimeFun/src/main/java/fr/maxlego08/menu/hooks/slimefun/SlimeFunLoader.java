@@ -18,6 +18,7 @@ public class SlimeFunLoader extends MaterialLoader {
 
     @Override
     public ItemStack load(@NonNull Player player, @NonNull YamlConfiguration configuration, @NonNull String path, @NonNull String materialString) {
-        return SlimefunItem.getById(materialString).getItem();
+        SlimefunItem item = SlimefunItem.getById(materialString);
+        return item == null ? null : item.getItem().clone();
     }
 }

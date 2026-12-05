@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
@@ -211,7 +212,12 @@ public class ItemJoinMechanicListener extends MechanicListener {
         ItemJoinMechanic mechanic = this.itemJoinMechanicFactory.getMechanic(itemId);
         if (mechanic != null && mechanic.preventsInventoryChanges() && mechanic.getFixedSlot().isPresent()) {
             int slot = mechanic.getFixedSlot().getAsInt();
-            player.getInventory().setItem(slot, item);
+            PlayerInventory inventory = player.getInventory();
+            ItemStack current = inventory.getItem(slot);
+            inventory.setItem(slot, item);
+            if (current != null && !current.isEmpty()) {
+                inventory.addItem(current).values().forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
+            }
             return true;
         }
         return false;
