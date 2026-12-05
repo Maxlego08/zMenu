@@ -37,7 +37,7 @@ class MenuPacketHandlerTest {
 
     private final List<OutgoingRewriter> rewriters = new CopyOnWriteArrayList<>();
     private final List<IncomingListener> incomingListeners = new CopyOnWriteArrayList<>();
-    private final List<RuntimeException> failures = new ArrayList<>();
+    private final List<Throwable> failures = new ArrayList<>();
     private final MenuPacketHandler handler = new MenuPacketHandler(new EmbeddedChannel(), PLAYER_ENTITY, this.rewriters, this.incomingListeners,
             (hook, exception) -> this.failures.add(exception));
     private final EmbeddedChannel channel = new EmbeddedChannel(this.handler);
@@ -202,6 +202,17 @@ class MenuPacketHandlerTest {
         this.channel.writeInbound(packet);
         assertEquals(List.of(PLAYER_ENTITY, packet), seen);
         assertSame(packet, this.channel.readInbound());
+    }
+
+    @Test
+    void aRewriterBuiltForAnotherPacketShapeIsReportedAndSkipped() {
+        NoSuchMethodError failure = new NoSuchMethodError("ClientboundContainerSetContentPacket.items()");
+        this.rewriters.add((uuid, packet) -> {
+            throw failure;
+        });
+        this.write(new FakePacket("a"));
+        assertEquals(new FakePacket("a"), this.channel.readOutbound());
+        assertEquals(List.of(failure), this.failures);
     }
 
     @Test

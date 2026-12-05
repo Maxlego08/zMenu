@@ -102,6 +102,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
@@ -839,22 +840,32 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         });
     }
 
+    /**
+     * Writes a new empty menu file in the {@code inventories} folder, or one of its sub-folders, and
+     * loads it. A name leading outside that folder ({@code ../}, an absolute path) is refused.
+     */
     public void createNewInventory(CommandSender sender, String fileName, int inventorySize, String inventoryName) {
 
-        fileName = fileName.replace(".yml", "");
-        File file = new File(this.plugin.getDataFolder(), "inventories/" + fileName + ".yml");
+        fileName = fileName.endsWith(".yml") ? fileName.substring(0, fileName.length() - 4) : fileName;
+        Path folder = new File(this.plugin.getDataFolder(), "inventories").toPath().toAbsolutePath().normalize();
+        Path target;
+        try {
+            target = folder.resolve(fileName + ".yml").normalize();
+        } catch (InvalidPathException exception) {
+            message(sender, Message.INVENTORY_CREATE_ERROR_PATH, Placeholders.raw("name", fileName));
+            return;
+        }
+        if (!target.startsWith(folder) || target.equals(folder)) {
+            message(sender, Message.INVENTORY_CREATE_ERROR_PATH, Placeholders.raw("name", fileName));
+            return;
+        }
+        File file = target.toFile();
         if (file.exists()) {
             message(sender, Message.INVENTORY_CREATE_ERROR_ALREADY, Placeholders.raw("name", fileName));
             return;
         }
-        try {
-            file.createNewFile();
-        } catch (IOException exception) {
-            message(sender, Message.INVENTORY_CREATE_ERROR_EXCEPTION, Placeholders.raw("error", exception.getMessage()));
-        }
 
-        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
-
+        YamlConfiguration configuration = new YamlConfiguration();
         configuration.set("name", inventoryName);
         configuration.set("size", inventorySize);
         configuration.set("items", new ArrayList<>());
@@ -863,6 +874,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             configuration.save(file);
         } catch (IOException exception) {
             message(sender, Message.INVENTORY_CREATE_ERROR_EXCEPTION, Placeholders.raw("error", exception.getMessage()));
+            return;
         }
 
         message(sender, Message.INVENTORY_CREATE_SUCCESS, Placeholders.raw("name", fileName));

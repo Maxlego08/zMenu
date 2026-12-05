@@ -2,8 +2,10 @@ package fr.maxlego08.menu.hooks.mythicmobs;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.data.ActionPlayerDataType;
+import fr.maxlego08.menu.api.variable.Variable;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableService;
+import fr.maxlego08.menu.variables.ZVariableService;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.config.MythicLineConfig;
@@ -54,16 +56,20 @@ public class DataMechanic implements ITargetedEntitySkill {
             switch (this.actionPlayerDataType){
                 case REMOVE -> variables.delete(ref);
                 case ADD, SUBTRACT -> {
-                    String result = this.value.get(abstractEntity);
-                    int amount = this.enableMathExpression ? (int) new ExpressionBuilder(result).build().evaluate() : Integer.parseInt(result);
-                    variables.increment(ref, BigDecimal.valueOf(this.actionPlayerDataType == ActionPlayerDataType.ADD ? amount : -amount),
-                            this.seconds == 0 ? null : Duration.ofSeconds(this.seconds));
+                    BigDecimal amount = this.number(this.value.get(abstractEntity));
+                    if (amount == null) return SkillResult.ERROR;
+                    variables.increment(ref, this.actionPlayerDataType == ActionPlayerDataType.ADD ? amount : amount.negate(),
+                            this.seconds <= 0 ? null : Duration.ofSeconds(this.seconds));
                 }
                 case SET -> {
-                    long expiredAt = this.seconds == 0 ? 0 : System.currentTimeMillis() + (1000 * this.seconds);
                     String result = this.value.get(abstractEntity);
-                    String dataValue = this.enableMathExpression ? String.valueOf((int) new ExpressionBuilder(result).build().evaluate()) : result;
-                    variables.set(ref, dataValue, expiredAt);
+                    String dataValue = result;
+                    if (this.enableMathExpression) {
+                        BigDecimal evaluated = this.number(result);
+                        if (evaluated == null) return SkillResult.ERROR;
+                        dataValue = Variable.format(evaluated);
+                    }
+                    variables.set(ref, dataValue, ZVariableService.expiresAfterSeconds(this.seconds));
                 }
             }
 
@@ -71,5 +77,25 @@ public class DataMechanic implements ITargetedEntitySkill {
             return SkillResult.SUCCESS;
         }
         return SkillResult.ERROR;
+    }
+
+    /**
+     * @return the value as a number, through the math engine when {@code math} is on, or null with
+     * an error logged when it is not one
+     */
+    private BigDecimal number(String value) {
+        try {
+            if (!this.enableMathExpression) {
+                BigDecimal number = Variable.parseNumber(value);
+                if (number == null) throw new NumberFormatException("not a number");
+                return number;
+            }
+            double evaluated = new ExpressionBuilder(value).build().evaluate();
+            if (Double.isNaN(evaluated) || Double.isInfinite(evaluated)) throw new ArithmeticException("not a finite number");
+            return evaluated == Math.rint(evaluated) ? BigDecimal.valueOf((long) evaluated) : BigDecimal.valueOf(evaluated);
+        } catch (RuntimeException exception) {
+            Logger.error("Unable to use " + value + " as a number for the MythicMobs zmenu data mechanic: " + exception.getMessage());
+            return null;
+        }
     }
 }

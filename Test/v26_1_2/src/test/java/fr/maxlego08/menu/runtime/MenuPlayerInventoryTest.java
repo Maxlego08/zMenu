@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
+import fr.maxlego08.menu.view.BaseMenuView;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -104,6 +105,30 @@ public class MenuPlayerInventoryTest extends MenuRuntimeTestBase {
         this.leave(player);
         assertEquals(0, count(player.getInventory(), Material.GOLD_INGOT));
         assertEquals(12, count(player.getInventory(), Material.DIRT));
+    }
+
+    @Test
+    public void theMenuLeftNoLongerWritesOverTheButtonsOfTheNextOne() throws IOException {
+        Menu first = this.load("player_button_old", "size: 9\nname: \"Old\"\nclear-inventory: true\n"
+                + "items:\n  hand:\n    slot: 0\n" + item("GOLD_INGOT"));
+        Menu second = this.load("player_button_new", "size: 9\nname: \"New\"\nclear-inventory: true\n"
+                + "items:\n  hand:\n    slot: 0\n" + item("DIAMOND"));
+        ((ContainerMenu) first).getButtons().iterator().next().setPlayerInventory(true);
+        ((ContainerMenu) second).getButtons().iterator().next().setPlayerInventory(true);
+        PlayerMock player = this.playerWithDirt();
+
+        this.open(player, first);
+        BaseMenuView old = (BaseMenuView) view(player);
+        this.manager.open(player, second, 1);
+        this.ticks(1L);
+        assertSame(second, view(player).getMenuInventory());
+        assertTrue(!old.isClosed(), "the old view closes a tick after the player left it");
+        old.updateItem(true, 0, new ItemStack(Material.GOLD_INGOT), true);
+        this.ticks(3L);
+
+        assertSame(second, view(player).getMenuInventory());
+        assertEquals(Material.DIAMOND, player.getInventory().getItem(0).getType());
+        assertEquals(0, count(player.getInventory(), Material.GOLD_INGOT));
     }
 
     @Test

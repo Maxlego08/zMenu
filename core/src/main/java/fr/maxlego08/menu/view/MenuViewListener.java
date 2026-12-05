@@ -184,6 +184,7 @@ public class MenuViewListener extends ListenerAdapter {
     @Override
     protected void onInventoryClose(InventoryCloseEvent event, Player player) {
         if (!(event.getView().getTopInventory().getHolder() instanceof BaseMenuView oldView)) return;
+        oldView.markLeaving();
         oldView.removePlayerInventoryItems();
         if (player.isDead()) {
             this.closeView(player, oldView, CloseReason.DEATH);

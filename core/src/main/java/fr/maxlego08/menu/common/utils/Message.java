@@ -226,6 +226,7 @@ public enum Message {
     INVENTORY_CREATE_ERROR_SIZE("&cThe inventory size should be included in 9 and 54."),
     INVENTORY_CREATE_ERROR_ALREADY("&cThe file &f%name%&c already exist."),
     INVENTORY_CREATE_ERROR_EXCEPTION("&cAn error has occurred&8: &f%error%"),
+    INVENTORY_CREATE_ERROR_PATH("&cThe file &f%name%&c must be inside the &finventories&c folder."),
     INVENTORY_CREATE_SUCCESS("&aYou have just created the inventory &f%name%&a."),
 
     SAVE_ERROR_EMPTY("&cYou must have an item in hand to save this item."),

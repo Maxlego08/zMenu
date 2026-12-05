@@ -4,7 +4,7 @@
 #
 
 # Version of this file, zMenu uses it to add its new messages. Do not change it.
-config-version: 3
+config-version: 4
 #
 # Documentation: https://docs.groupez.dev/zmenu/getting-started
 # Online editor: https://minecraft-inventory-builder.com/
@@ -198,6 +198,7 @@ list-info: '&fInventaires de &a%plugin% &8(&7%amount%&8) : &7%inventories%'
 inventory-create-error-size: '&cLa taille de l''inventaire doit être comprise entre 9 et 54.'
 inventory-create-error-already: '&cLe fichier &f%name%&c existe déjà.'
 inventory-create-error-exception: '&cUne erreur est survenue&8 : &f%error%'
+inventory-create-error-path: '&cLe fichier &f%name%&c doit être dans le dossier &finventories&c.'
 inventory-create-success: '&aVous venez de créer l''inventaire &f%name%&a.'
 save-error-empty: '&cVous devez avoir un objet en main pour le sauvegarder.'
 save-error-name: '&cCe nom existe déjà pour cet objet, choisissez-en un autre.'

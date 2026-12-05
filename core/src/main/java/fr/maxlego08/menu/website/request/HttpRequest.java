@@ -12,6 +12,10 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +36,8 @@ public class HttpRequest {
     private static final int MAX_DOWNLOAD_ATTEMPTS = 3;
     private static final long BACKOFF_BASE_MS = 1_000L;
     private static final long BACKOFF_MAX_MS = 15_000L;
+    private static final long MAX_DOWNLOAD_BYTES = 8L * 1024 * 1024;
+    private static final int TOO_LARGE = -2;
 
     private final String url;
     private final JsonObject data;
@@ -199,14 +205,25 @@ public class HttpRequest {
             // through the untrusted relay.
             Map<String, String> headers = collectHeaders(connection);
 
-            try (InputStream inputStream = connection.getInputStream(); FileOutputStream fileOutputStream = new FileOutputStream(fileOut)) {
-                byte[] buffer = new byte[4096];
-                int bytesRead;
-                while ((bytesRead = inputStream.read(buffer)) != -1) {
-                    fileOutputStream.write(buffer, 0, bytesRead);
+            File part = new File(fileOut.getPath() + ".part");
+            try {
+                try (InputStream inputStream = connection.getInputStream(); FileOutputStream fileOutputStream = new FileOutputStream(part)) {
+                    byte[] buffer = new byte[4096];
+                    long total = 0;
+                    int bytesRead;
+                    while ((bytesRead = inputStream.read(buffer)) != -1) {
+                        total += bytesRead;
+                        if (total > MAX_DOWNLOAD_BYTES) {
+                            Logger.error("The file downloaded from " + this.url + " is larger than " + (MAX_DOWNLOAD_BYTES / 1024 / 1024) + " MiB, it is not saved.");
+                            return new Attempt(false, TOO_LARGE, 0L, Collections.emptyMap());
+                        }
+                        fileOutputStream.write(buffer, 0, bytesRead);
+                    }
                 }
+                moveInPlace(part.toPath(), fileOut.toPath());
+            } finally {
+                Files.deleteIfExists(part.toPath());
             }
-            // FileOutputStream is now closed (try-with-resources) - safe for the caller's atomic move.
             return new Attempt(true, code, 0L, headers);
 
         } catch (Exception exception) {
@@ -224,6 +241,18 @@ public class HttpRequest {
 
     private static boolean isRetryable(int code) {
         return code == -1 || code == 429 || (code >= 500 && code <= 599);
+    }
+
+    /**
+     * Replaces the target with the complete download in one step where the file system allows it,
+     * so a menu file is never seen half written.
+     */
+    private static void moveInPlace(Path from, Path to) throws IOException {
+        try {
+            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException exception) {
+            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     private static long backoffMillis(int attempt, long retryAfterMs) {

@@ -29,8 +29,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -70,6 +72,8 @@ public class ZVariableService implements VariableService, Listener {
     private static final int RELEASE_ATTEMPTS = 3;
     private static final long RELEASE_RETRY_MILLIS = 500;
     private static final long MIN_HANDOFF_MODE_MILLIS = TimeUnit.SECONDS.toMillis(10);
+    private static final Duration MAX_TTL = Duration.ofDays(365L * 100);
+    private static final long CLEAR_MEMORY_MILLIS = TimeUnit.MINUTES.toMillis(10);
 
     private final MenuPlugin plugin;
     private final VariableStore store;
@@ -116,6 +120,13 @@ public class ZVariableService implements VariableService, Listener {
      * How many writes in a row failed, per variable whose change waits to be tried again.
      */
     private final Map<VariableRef, Integer> failedWrites = new ConcurrentHashMap<>();
+
+    /**
+     * How many deletes ran, and the recent ones, guarded by {@link #writeLock}: a write that
+     * started before a delete and fails is not tried again over it.
+     */
+    private long clearCount;
+    private final Deque<Clear> clears = new ArrayDeque<>();
 
     /**
      * @param broker               carries changes between servers, or null on a single server
@@ -565,7 +576,11 @@ public class ZVariableService implements VariableService, Listener {
         if (mutations.isEmpty()) return CompletableFuture.completedFuture(null);
         List<VariableRef> refs = new ArrayList<>(mutations.size());
         mutations.forEach(mutation -> refs.add(mutation.ref()));
-        this.beginWrites(refs);
+        long clearsBefore;
+        synchronized (this.writeLock) {
+            clearsBefore = this.clearCount;
+            this.beginWrites(refs);
+        }
         CompletableFuture<Void> applied = this.store.apply(mutations);
         return (isolate ? this.logFailure(applied, "write the variables") : applied)
                 .handle((ignored, throwable) -> throwable)
@@ -579,17 +594,42 @@ public class ZVariableService implements VariableService, Listener {
                     if (isolate && mutations.size() > 1 && !(unwrap(throwable) instanceof UnappliedMutationsException)) {
                         List<CompletableFuture<Void>> singles = new ArrayList<>(mutations.size());
                         synchronized (this.writeLock) {
-                            for (VariableMutation mutation : mutations) singles.add(this.applyAndPublish(List.of(mutation), false));
+                            for (VariableMutation mutation : mutations) {
+                                if (!this.clearedSince(clearsBefore, mutation.ref())) singles.add(this.applyAndPublish(List.of(mutation), false));
+                            }
                         }
                         this.endWrites(refs);
                         return CompletableFuture.allOf(singles.toArray(new CompletableFuture[0])).<Void>handle((done, failure) -> {
                             throw failure(throwable);
                         });
                     }
-                    this.requeue(mutations, throwable);
+                    this.requeue(mutations, throwable, clearsBefore);
                     this.endWrites(refs);
                     return CompletableFuture.<Void>failedFuture(unwrap(throwable));
                 });
+    }
+
+    /**
+     * Remembers a delete, so a write that started before it and fails is not tried again over it.
+     * Called with {@link #writeLock} held.
+     */
+    private void recordClear(Predicate<VariableRef> cleared) {
+        long now = System.currentTimeMillis();
+        this.clearCount++;
+        this.clears.addLast(new Clear(this.clearCount, cleared, now));
+        while (!this.clears.isEmpty() && this.clears.peekFirst().at() < now - CLEAR_MEMORY_MILLIS) this.clears.removeFirst();
+    }
+
+    /**
+     * @return whether a delete covering the variable ran after the given {@link #clearCount}.
+     * Called with {@link #writeLock} held.
+     */
+    private boolean clearedSince(long clearsBefore, VariableRef ref) {
+        if (this.clearCount == clearsBefore) return false;
+        for (Clear clear : this.clears) {
+            if (clear.number() > clearsBefore && clear.cleared().test(ref)) return true;
+        }
+        return false;
     }
 
     private static CompletionException failure(Throwable throwable) {
@@ -603,14 +643,23 @@ public class ZVariableService implements VariableService, Listener {
     /**
      * Puts the changes a failed write did not store back in front of the ones made since, so the
      * next batch writes them. A change failing {@link #MAX_WRITE_ATTEMPTS} times is dropped, so one
-     * the database always refuses cannot hold back every other one.
+     * the database always refuses cannot hold back every other one. A change to a variable deleted
+     * since the write started is dropped, so the delete is not undone. A player forgotten meanwhile
+     * is read again, since a batch only takes the changes of players whose variables are read.
+     *
+     * @param clearsBefore {@link #clearCount} when the write started
      */
-    private void requeue(List<VariableMutation> mutations, Throwable throwable) {
+    private void requeue(List<VariableMutation> mutations, Throwable throwable, long clearsBefore) {
         Throwable cause = throwable instanceof CompletionException && throwable.getCause() != null ? throwable.getCause() : throwable;
         List<VariableMutation> unapplied = cause instanceof UnappliedMutationsException partial ? partial.getUnapplied() : mutations;
+        Set<String> unloaded = new HashSet<>();
         synchronized (this.writeLock) {
             for (VariableMutation failed : unapplied) {
                 VariableRef ref = failed.ref();
+                if (this.clearedSince(clearsBefore, ref)) {
+                    this.failedWrites.remove(ref);
+                    continue;
+                }
                 int attempts = this.failedWrites.merge(ref, 1, Integer::sum);
                 if (attempts >= MAX_WRITE_ATTEMPTS) {
                     this.failedWrites.remove(ref);
@@ -618,8 +667,10 @@ public class ZVariableService implements VariableService, Listener {
                     continue;
                 }
                 this.pending.compute(ref, (key, newer) -> newer == null ? failed : merge(failed, newer));
+                if (ref.scope() == VariableScope.PLAYER && !this.isLoaded(ref.scope(), ref.owner())) unloaded.add(ref.owner());
             }
         }
+        unloaded.forEach(owner -> this.loadInBackground(VariableScope.PLAYER, owner));
     }
 
     /**
@@ -756,8 +807,22 @@ public class ZVariableService implements VariableService, Listener {
         return variable == null || variable.number() == null ? BigDecimal.ZERO : variable.number();
     }
 
-    private static long expiresAt(@Nullable Duration ttl) {
-        return ttl == null || ttl.isZero() || ttl.isNegative() ? 0 : System.currentTimeMillis() + ttl.toMillis();
+    /**
+     * @param ttl how long a value lasts; null, zero or negative for ever, and at most
+     *            {@link #MAX_TTL}, so a huge number of seconds never overflows
+     * @return when it expires, in milliseconds since the epoch, or 0 for never
+     */
+    public static long expiresAt(@Nullable Duration ttl) {
+        if (ttl == null || ttl.isZero() || ttl.isNegative()) return 0;
+        return System.currentTimeMillis() + (ttl.compareTo(MAX_TTL) > 0 ? MAX_TTL : ttl).toMillis();
+    }
+
+    /**
+     * @param seconds how many seconds a value lasts; 0 or less for ever
+     * @return when it expires, as {@link #expiresAt(Duration)}
+     */
+    public static long expiresAfterSeconds(long seconds) {
+        return expiresAt(seconds <= 0 ? null : Duration.ofSeconds(seconds));
     }
 
     @Override
@@ -791,7 +856,7 @@ public class ZVariableService implements VariableService, Listener {
             synchronized (this.writeLock) {
                 this.pending.merge(ref, increment, ZVariableService::merge);
             }
-            if (cache.loaded) {
+            if (this.isLoaded(ref.scope(), ref.owner())) {
                 this.writeIfHandingOff(ref);
                 return CompletableFuture.completedFuture(updated.number());
             }
@@ -801,14 +866,16 @@ public class ZVariableService implements VariableService, Listener {
 
         CompletableFuture<BigDecimal> result;
         List<VariableRef> refs = List.of(ref);
+        long clearsBefore;
         synchronized (this.writeLock) {
+            clearsBefore = this.clearCount;
             this.beginWrites(refs);
             result = this.store.incrementAndGet(ref, delta, expiresAtIfCreated);
         }
         return result.whenComplete((value, throwable) -> {
             if (throwable != null) {
                 Logger.error("Unable to add to the variable " + ref.name() + ", it will be written with the next batch", throwable);
-                this.requeue(List.of(increment), throwable);
+                this.requeue(List.of(increment), throwable, clearsBefore);
                 this.endWrites(refs);
                 return;
             }
@@ -910,6 +977,7 @@ public class ZVariableService implements VariableService, Listener {
         this.names.get(scope).remove(name);
         synchronized (this.writeLock) {
             this.drain(ref -> ref.scope() == scope && ref.name().equals(name));
+            this.recordClear(ref -> ref.scope() == scope && ref.name().equals(name));
             return this.logFailure(this.store.deleteName(scope, name), "delete the variable " + name)
                     .thenRun(() -> this.publishCleared(scope, new StorageEvent.NameCleared(this.serverId, scope, name)));
         }
@@ -921,6 +989,7 @@ public class ZVariableService implements VariableService, Listener {
         if (cache != null) cache.values.clear();
         synchronized (this.writeLock) {
             this.drain(ref -> ref.scope() == scope && ref.owner().equals(owner));
+            this.recordClear(ref -> ref.scope() == scope && ref.owner().equals(owner));
             return this.logFailure(this.store.deleteOwner(scope, owner), "delete the variables of " + owner)
                     .thenRun(() -> this.publishCleared(scope, new StorageEvent.OwnerCleared(this.serverId, scope, owner)));
         }
@@ -934,6 +1003,7 @@ public class ZVariableService implements VariableService, Listener {
         this.names.get(scope).clear();
         synchronized (this.writeLock) {
             this.drain(ref -> ref.scope() == scope);
+            this.recordClear(ref -> ref.scope() == scope);
             return this.logFailure(this.store.deleteScope(scope), "delete the " + scope.id() + " variables")
                     .thenRun(() -> this.publishCleared(scope, new StorageEvent.ScopeCleared(this.serverId, scope)));
         }
@@ -1024,15 +1094,19 @@ public class ZVariableService implements VariableService, Listener {
 
     /**
      * Forgets offline players nobody looked up recently, once nothing of theirs waits to be
-     * written.
+     * written. It holds {@link #writeLock}, which every change takes to wait for the next batch,
+     * so a change is either seen here or made after the player is forgotten, and then reads them
+     * again.
      */
     void evictOfflinePlayers() {
         long limit = System.currentTimeMillis() - OFFLINE_TTL_MILLIS;
-        this.owners.entrySet().removeIf(entry -> {
-            OwnerKey key = entry.getKey();
-            OwnerCache cache = entry.getValue();
-            return key.scope() == VariableScope.PLAYER && !cache.online && cache.lastAccess < limit && !this.hasPending(key.scope(), key.owner());
-        });
+        synchronized (this.writeLock) {
+            this.owners.entrySet().removeIf(entry -> {
+                OwnerKey key = entry.getKey();
+                OwnerCache cache = entry.getValue();
+                return key.scope() == VariableScope.PLAYER && !cache.online && cache.lastAccess < limit && !this.hasPending(key.scope(), key.owner());
+            });
+        }
         this.forgetLocalWrites();
         this.forgetHandoffs();
     }
@@ -1065,6 +1139,9 @@ public class ZVariableService implements VariableService, Listener {
     }
 
     private record FlushRequest(UUID requestId, CompletableFuture<Void> answered) {
+    }
+
+    private record Clear(long number, Predicate<VariableRef> cleared, long at) {
     }
 
     private static final class LocalWrites {

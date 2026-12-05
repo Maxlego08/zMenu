@@ -40,7 +40,7 @@ final class MenuPacketHandler extends ChannelDuplexHandler {
     private final UUID playerUniqueId;
     private final List<OutgoingRewriter> rewriters;
     private final List<IncomingListener> incomingListeners;
-    private final BiConsumer<Object, RuntimeException> failure;
+    private final BiConsumer<Object, Throwable> failure;
 
     /**
      * @param rewriters         the rewriters of every player, read on each packet (a concurrent list)
@@ -49,7 +49,7 @@ final class MenuPacketHandler extends ChannelDuplexHandler {
      *                          rewriter received it, or reaches the server anyway
      */
     MenuPacketHandler(@NotNull Channel channel, @NotNull Player player, @NotNull List<OutgoingRewriter> rewriters,
-                      @NotNull List<IncomingListener> incomingListeners, @NotNull BiConsumer<Object, RuntimeException> failure) {
+                      @NotNull List<IncomingListener> incomingListeners, @NotNull BiConsumer<Object, Throwable> failure) {
         this.channel = channel;
         this.player = player;
         this.playerUniqueId = player.getUniqueId();
@@ -102,7 +102,7 @@ final class MenuPacketHandler extends ChannelDuplexHandler {
                 Packet<?> rewritten = rewriter.rewrite(this.playerUniqueId, current);
                 if (rewritten == null) return null;
                 current = rewritten;
-            } catch (RuntimeException exception) {
+            } catch (RuntimeException | LinkageError exception) {
                 this.failure.accept(rewriter, exception);
             }
         }
@@ -119,7 +119,7 @@ final class MenuPacketHandler extends ChannelDuplexHandler {
         for (IncomingListener incomingListener : this.incomingListeners) {
             try {
                 incomingListener.onIncoming(this.player, packet);
-            } catch (RuntimeException exception) {
+            } catch (RuntimeException | LinkageError exception) {
                 this.failure.accept(incomingListener, exception);
             }
         }

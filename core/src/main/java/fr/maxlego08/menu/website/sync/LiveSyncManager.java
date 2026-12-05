@@ -23,10 +23,12 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
+import org.jetbrains.annotations.Nullable;
 
 import javax.net.ssl.SSLSocketFactory;
 import java.io.File;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
@@ -339,6 +341,11 @@ public class LiveSyncManager extends ZUtils {
             message(sender, Message.WEBSITE_SYNC_PAIR_ERROR);
             return;
         }
+        if (!isSecureRelay(wsUrl)) {
+            this.severe("Pairing was approved but the relay " + wsUrl + " does not use wss://, the server is not linked.");
+            message(sender, Message.WEBSITE_SYNC_PAIR_ERROR);
+            return;
+        }
 
         LiveSyncConfig cfg = this.config != null ? this.config : new LiveSyncConfig();
         cfg.token = token;
@@ -460,8 +467,12 @@ public class LiveSyncManager extends ZUtils {
         String connectionId = (String) response.get("connection_id");
         boolean changed = false;
         if (wsUrl != null && !wsUrl.isEmpty() && !wsUrl.equals(this.config.wsUrl)) {
-            this.config.wsUrl = wsUrl;
-            changed = true;
+            if (isSecureRelay(wsUrl)) {
+                this.config.wsUrl = wsUrl;
+                changed = true;
+            } else {
+                this.warning("The website gave the relay " + wsUrl + ", which does not use wss://; the current relay is kept.");
+            }
         }
         if (connectionId != null && !connectionId.equals(this.config.connectionId)) {
             this.config.connectionId = connectionId;
@@ -502,12 +513,35 @@ public class LiveSyncManager extends ZUtils {
     }
 
     /**
+     * @return whether the token may be sent to a relay: over {@code wss://}, or over {@code ws://} to
+     * this machine only, for a website run locally
+     */
+    static boolean isSecureRelay(@Nullable String wsUrl) {
+        if (wsUrl == null) return false;
+        try {
+            URI uri = new URI(wsUrl);
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+            if (scheme.equals("wss")) return uri.getHost() != null;
+            if (!scheme.equals("ws") || uri.getHost() == null) return false;
+            String host = uri.getHost().toLowerCase(Locale.ROOT);
+            return host.equals("localhost") || host.equals("127.0.0.1") || host.equals("[::1]") || host.equals("::1");
+        } catch (URISyntaxException exception) {
+            return false;
+        }
+    }
+
+    /**
      * Open a WebSocket connection to the website.
      *
      * @param sender The player who requested the connection.
      */
     private void openSocket(CommandSender sender) {
         try {
+            if (!isSecureRelay(this.config.wsUrl)) {
+                this.severe("The relay " + this.config.wsUrl + " does not use wss://, the token is not sent to it. Run /zmenu login again.");
+                message(sender, Message.WEBSITE_SYNC_PAIR_ERROR);
+                return;
+            }
             URI uri = new URI(this.config.wsUrl);
 
             WebSocketClient socket = new WebSocketClient(uri) {

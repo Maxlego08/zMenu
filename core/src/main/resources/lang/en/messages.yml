@@ -4,7 +4,7 @@
 #
 
 # Version of this file, zMenu uses it to add its new messages. Do not change it.
-config-version: 2
+config-version: 3
 prefix: '&8(&6zMenu&8) '
 and: and
 vinventory-error: '&cUnable to open inventory, internal error occurred. &8(&7Inventory ID: %id%&8)'
@@ -193,6 +193,7 @@ list-info: '&fInventories of &a%plugin% &8(&7%amount%&8): &7%inventories%'
 inventory-create-error-size: '&cThe inventory size should be included in 9 and 54.'
 inventory-create-error-already: '&cThe file &f%name%&c already exist.'
 inventory-create-error-exception: '&cAn error has occurred&8: &f%error%'
+inventory-create-error-path: '&cThe file &f%name%&c must be inside the &finventories&c folder.'
 inventory-create-success: '&aYou have just created the inventory &f%name%&a.'
 save-error-empty: '&cYou must have an item in hand to save this item.'
 save-error-name: '&cThe name already exists for this item, please select another one.'

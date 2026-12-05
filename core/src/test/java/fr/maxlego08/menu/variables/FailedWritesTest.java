@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -132,6 +133,51 @@ class FailedWritesTest {
     }
 
     @Test
+    void aWriteThatFailsAfterADeleteIsNotTriedAgain() {
+        this.service.increment(this.coins, BigDecimal.TEN, null).join();
+        CompletableFuture<Void> held = new CompletableFuture<>();
+        this.store.held = held;
+        this.store.failures = 1;
+        CompletableFuture<Void> flushing = this.service.flush(false);
+
+        this.service.deleteOwner(VariableScope.PLAYER, this.player.toString()).join();
+        held.complete(null);
+        assertThrows(Exception.class, flushing::join);
+
+        this.service.flush(false).join();
+        assertEquals(null, this.stored(this.coins));
+        assertFalse(this.service.hasPending(VariableScope.PLAYER, this.player.toString()));
+    }
+
+    @Test
+    void aBatchSplitAfterADeleteSkipsTheDeletedChanges() {
+        VariableRef other = VariableRef.player(UUID.randomUUID(), "coins");
+        this.service.load(VariableScope.PLAYER, other.owner()).join();
+        this.service.increment(this.coins, BigDecimal.TEN, null).join();
+        this.service.increment(other, BigDecimal.ONE, null).join();
+        CompletableFuture<Void> held = new CompletableFuture<>();
+        this.store.held = held;
+        this.store.failures = 1;
+        CompletableFuture<Void> flushing = this.service.flush(false);
+
+        this.service.deleteOwner(VariableScope.PLAYER, this.player.toString()).join();
+        held.complete(null);
+        assertThrows(Exception.class, flushing::join);
+
+        assertEquals(null, this.stored(this.coins));
+        assertEquals("1", this.stored(other));
+    }
+
+    @Test
+    void anExpiryNeverOverflowsAndANegativeOneNeverExpires() {
+        assertEquals(0, ZVariableService.expiresAfterSeconds(-5));
+        assertEquals(0, ZVariableService.expiresAfterSeconds(0));
+        long far = ZVariableService.expiresAfterSeconds(Long.MAX_VALUE);
+        assertTrue(far > System.currentTimeMillis() + Duration.ofDays(365L * 99).toMillis(), "expires at " + far);
+        assertTrue(ZVariableService.expiresAt(Duration.ofSeconds(Long.MAX_VALUE)) > 0);
+    }
+
+    @Test
     void aChangeAlwaysRefusedIsDroppedInTheEnd() {
         this.service.set(this.rank, "gold", null);
         this.store.failures = Integer.MAX_VALUE;
@@ -156,7 +202,8 @@ class FailedWritesTest {
     /**
      * Fails the next {@link #failures} batches as a whole, or writes the first change of the next
      * batch and fails on the rest when {@link #partial} is set; fails the next {@link #incrementFailures} increments;
-     * fails every batch holding a change of {@link #refused}.
+     * fails every batch holding a change of {@link #refused}; holds the next batch until {@link #held}
+     * completes.
      */
     private static final class FailingStore implements VariableStore {
 
@@ -165,6 +212,7 @@ class FailedWritesTest {
         private boolean partial;
         private int incrementFailures;
         private VariableRef refused;
+        private volatile CompletableFuture<Void> held;
 
         private FailingStore(VariableStore delegate) {
             this.delegate = delegate;
@@ -172,6 +220,11 @@ class FailedWritesTest {
 
         @Override
         public @NotNull CompletableFuture<Void> apply(@NotNull List<VariableMutation> mutations) {
+            CompletableFuture<Void> waiting = this.held;
+            if (waiting != null) {
+                this.held = null;
+                return waiting.thenCompose(ignored -> this.apply(mutations));
+            }
             if (this.partial && mutations.size() > 1) {
                 this.partial = false;
                 this.delegate.apply(mutations.subList(0, 1)).join();

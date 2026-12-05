@@ -204,7 +204,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
         performanceDebug.start("build.shouldUseCache");
         ItemStack cached = this.cacheItemStack;
-        if (cached != null && this.shouldUseCache(useCache)) {
+        if (cached != null && context.getItemStack() == null && this.shouldUseCache(useCache)) {
             performanceDebug.end();
             performanceDebug.printSummary();
             return cached.clone();
@@ -269,7 +269,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         performanceDebug.end();
 
 
-        if (Configuration.enableCacheItemStack && !loaderFailed && this.isStatic()) {
+        if (Configuration.enableCacheItemStack && !loaderFailed && !editContextItem && this.isStatic()) {
             this.cacheItemStack = itemStack.clone();
             this.cacheRevision = revision;
         }

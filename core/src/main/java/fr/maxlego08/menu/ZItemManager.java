@@ -27,6 +27,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -256,18 +257,18 @@ public class ZItemManager implements CustomItemService {
             ItemMeta meta = itemStack.getItemMeta();
             if (meta == null || !meta.getPersistentDataContainer().has(this.itemIdKey)) continue;
 
-            String itemId = meta.getPersistentDataContainer().get(this.itemIdKey, PersistentDataType.STRING);
+            String itemId = text(meta, this.itemIdKey);
             if (itemId == null) continue;
 
             CustomItemData itemData = this.customItems.get(itemId);
             if (itemData == null || itemData.skipItemUpdate()) continue;
 
             MenuItem menuItemStack = itemData.menuItemStack();
-            String ownerUuid = meta.getPersistentDataContainer().get(this.ownerKey, PersistentDataType.STRING);
             Player owner;
             if (itemData.saveOwnerInPDC()){
-                if (ownerUuid == null) continue;
-                owner = this.menuPlugin.getServer().getPlayer(UUID.fromString(ownerUuid));
+                UUID ownerId = uuid(text(meta, this.ownerKey));
+                if (ownerId == null) continue;
+                owner = this.menuPlugin.getServer().getPlayer(ownerId);
             } else {
                 owner = player;
             }
@@ -287,6 +288,27 @@ public class ZItemManager implements CustomItemService {
             if (!built.isSimilar(itemStack)) {
                 player.getInventory().setItem(i, built);
             }
+        }
+    }
+
+    /**
+     * @return a text stored on an item, or null when it is missing or stored as another type, so one
+     * item tagged by hand or by another plugin never stops the check of the others
+     */
+    private static @Nullable String text(ItemMeta meta, NamespacedKey key) {
+        try {
+            return meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+    }
+
+    private static @Nullable UUID uuid(@Nullable String value) {
+        if (value == null) return null;
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException exception) {
+            return null;
         }
     }
 

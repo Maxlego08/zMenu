@@ -12,6 +12,7 @@ import fr.maxlego08.menu.api.variable.VariableScope;
 import fr.maxlego08.menu.api.variable.VariableService;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.players.ZData;
+import fr.maxlego08.menu.variables.ZVariableService;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.pointer.Pointered;
@@ -105,8 +106,7 @@ public class ZActionPlayerData extends ZUtils implements ActionPlayerData {
     }
 
     private @NonNull Data toData(OfflinePlayer player, @NonNull Placeholders placeholders) {
-        long seconds = this.seconds(player, placeholders);
-        long expiredAt = seconds == 0 ? 0 : System.currentTimeMillis() + (1000 * seconds);
+        long expiredAt = ZVariableService.expiresAfterSeconds(this.seconds(player, placeholders));
         String result = this.text(this.valueText, placeholders, player);
         String dataValue = result;
         if (this.enableMathExpression) {
@@ -166,7 +166,7 @@ public class ZActionPlayerData extends ZUtils implements ActionPlayerData {
                 BigDecimal amount = this.evaluate(this.text(this.valueText, placeholders, player));
                 if (amount == null) return;
                 long seconds = this.seconds(player, placeholders);
-                variables.increment(ref, this.type == ActionPlayerDataType.ADD ? amount : amount.negate(), seconds == 0 ? null : Duration.ofSeconds(seconds));
+                variables.increment(ref, this.type == ActionPlayerDataType.ADD ? amount : amount.negate(), seconds <= 0 ? null : Duration.ofSeconds(seconds));
             }
         }
     }

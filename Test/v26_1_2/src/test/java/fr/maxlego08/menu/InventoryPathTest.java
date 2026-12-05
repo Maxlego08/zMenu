@@ -235,6 +235,24 @@ public class InventoryPathTest {
     }
 
     @Test
+    public void aCreatedMenuStaysInsideTheInventoriesFolder() {
+        this.reload(false);
+        File inventories = new File(plugin.getDataFolder(), "inventories");
+        File outside = new File(plugin.getDataFolder().getParentFile(), "paths_escape.yml");
+        File nested = new File(inventories, "paths_created/paths_new.yml");
+        this.created.add(0, nested.getParentFile());
+        this.created.add(nested);
+        this.created.add(outside);
+
+        this.inventoryManager.createNewInventory(server.getConsoleSender(), "../../paths_escape", 9, "Escape");
+        this.inventoryManager.createNewInventory(server.getConsoleSender(), "paths_created/paths_new", 9, "Nested");
+
+        assertFalse(outside.exists(), "no file outside the inventories folder");
+        assertTrue(nested.exists());
+        assertEquals("Nested", this.title("paths_new"));
+    }
+
+    @Test
     public void loadingAnAddonFileAgainReplacesItsMenu() throws IOException, InventoryException {
         this.reload(false);
         this.loadAddon("paths_addon_only", "First");

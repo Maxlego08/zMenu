@@ -199,7 +199,7 @@ public class NMSMenuPacketListener implements Listener {
         }
     }
 
-    private void onHookFailure(Object hook, RuntimeException exception) {
+    private void onHookFailure(Object hook, Throwable exception) {
         if (!this.failedHooks.add(hook.getClass())) return;
         String what = hook instanceof OutgoingRewriter
                 ? "A packet rewriter failed, the packet was sent as it was before it"

@@ -63,6 +63,7 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
 
     private final AtomicReference<ViewState> state = new AtomicReference<>(ViewState.OPENING);
     private volatile boolean frozen = false;
+    private volatile boolean leaving;
 
     @Override
     public @NotNull ViewState state() {
@@ -143,12 +144,22 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
      * @param itemStack the item to show, already marked by this view
      */
     protected void writePlayerSlot(int slot, @NotNull ItemStack itemStack) {
+        if (this.leaving) return;
         PlayerInventory playerInventory = this.player.getInventory();
         ItemStack current = playerInventory.getItem(slot);
         if (this.isRealItem(current)) {
             this.plugin.getClearedInventoryService().stash(this.player, slot, current);
         }
         playerInventory.setItem(slot, itemStack);
+    }
+
+    /**
+     * Stops this view from writing in the player inventory, as soon as the player leaves it. The view
+     * only closes a tick later, once it is known whether the player switched to another menu, and
+     * meanwhile its animations and refreshes would otherwise write over the buttons of that menu.
+     */
+    public void markLeaving() {
+        this.leaving = true;
     }
 
     /**
