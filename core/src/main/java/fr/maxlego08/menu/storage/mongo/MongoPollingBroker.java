@@ -7,6 +7,7 @@ import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.Updates;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.StorageEvent;
+import fr.maxlego08.menu.storage.SoonPolls;
 import fr.maxlego08.menu.storage.StorageEvents;
 import org.bson.Document;
 import org.jetbrains.annotations.NotNull;
@@ -56,6 +57,7 @@ public final class MongoPollingBroker implements MessageBroker {
     private long startId;
     private long lastSeen;
     private long lastPrune;
+    private volatile boolean started;
 
     MongoPollingBroker(MongoConnection connection, String serverId, Logger logger) {
         this.connection = connection;
@@ -72,6 +74,12 @@ public final class MongoPollingBroker implements MessageBroker {
         this.startId = this.lastSeen;
         this.lastPrune = System.currentTimeMillis();
         this.poller.scheduleWithFixedDelay(this::poll, intervalMillis, intervalMillis, TimeUnit.MILLISECONDS);
+        this.started = true;
+    }
+
+    @Override
+    public void pollSoon(long durationMillis) {
+        if (this.started) SoonPolls.schedule(this.poller, this::poll, durationMillis);
     }
 
     /**

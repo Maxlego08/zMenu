@@ -13,8 +13,8 @@ import java.util.UUID;
 /**
  * Turns {@link StorageEvent}s into flat fields and back, the form every broker sends them in: a
  * table row, a document, a JSON message. The fields are {@code origin}, {@code type}
- * ({@code variable}, {@code name}, {@code owner}, {@code scope}, {@code session}), and, depending on
- * the type, {@code scope}, {@code owner} and {@code name}. Absent fields are null.
+ * ({@code variable}, {@code name}, {@code owner}, {@code scope}, {@code session}, {@code session-flush},
+ * {@code session-flushed}), and, depending on the type, {@code scope}, {@code owner} and {@code name}. Absent fields are null.
  */
 public final class StorageEvents {
 
@@ -53,6 +53,16 @@ public final class StorageEvents {
                 type = "session";
                 owner = released.playerId().toString();
             }
+            case StorageEvent.SessionFlushRequested requested -> {
+                type = "session-flush";
+                owner = requested.playerId().toString();
+                name = requested.requestId().toString();
+            }
+            case StorageEvent.SessionFlushed flushed -> {
+                type = "session-flushed";
+                owner = flushed.playerId().toString();
+                name = flushed.requestId().toString();
+            }
         }
         fields.put("type", type);
         fields.put("scope", scope);
@@ -76,8 +86,30 @@ public final class StorageEvents {
             case "name" -> scope == null || name == null ? null : new StorageEvent.NameCleared(origin, scope, name);
             case "owner" -> scope == null || owner == null ? null : new StorageEvent.OwnerCleared(origin, scope, owner);
             case "scope" -> scope == null ? null : new StorageEvent.ScopeCleared(origin, scope);
-            case "session" -> owner == null ? null : new StorageEvent.SessionReleased(origin, UUID.fromString(owner));
+            case "session" -> {
+                UUID playerId = uuid(owner);
+                yield playerId == null ? null : new StorageEvent.SessionReleased(origin, playerId);
+            }
+            case "session-flush" -> {
+                UUID playerId = uuid(owner);
+                UUID requestId = uuid(name);
+                yield playerId == null || requestId == null ? null : new StorageEvent.SessionFlushRequested(origin, playerId, requestId);
+            }
+            case "session-flushed" -> {
+                UUID playerId = uuid(owner);
+                UUID requestId = uuid(name);
+                yield playerId == null || requestId == null ? null : new StorageEvent.SessionFlushed(origin, playerId, requestId);
+            }
             default -> null;
         };
+    }
+
+    private static @Nullable UUID uuid(@Nullable String value) {
+        if (value == null) return null;
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
     }
 }

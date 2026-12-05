@@ -33,6 +33,15 @@ public abstract class Logger {
         getLogger().log(message, type, args);
     }
 
+    /**
+     * Logs a warning, or prints it when no plugin logger exists yet, as in tests.
+     */
+    public static void warning(String message) {
+        Logger current = getLogger();
+        if (current == null) System.err.println(message);
+        else current.log(message, LogType.WARNING);
+    }
+
     public static void error(String message) {
         getLogger().log(message, LogType.ERROR);
     }

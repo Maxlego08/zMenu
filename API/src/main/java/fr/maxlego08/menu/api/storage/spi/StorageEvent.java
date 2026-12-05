@@ -41,4 +41,24 @@ public sealed interface StorageEvent {
      */
     record SessionReleased(@NotNull String origin, @NotNull UUID playerId) implements StorageEvent {
     }
+
+    /**
+     * A server is letting a player in while another server still holds them, as a proxy does on a
+     * server switch: the server the player is online on stores what they changed and answers with
+     * {@link SessionFlushed}.
+     *
+     * @param requestId identifies this request, repeated by its answer
+     */
+    record SessionFlushRequested(@NotNull String origin, @NotNull UUID playerId, @NotNull UUID requestId) implements StorageEvent {
+    }
+
+    /**
+     * The answer to a {@link SessionFlushRequested}: everything the player changed on the server
+     * that sends it is stored, and the changes they still make there are stored and announced at
+     * once.
+     *
+     * @param requestId the {@link SessionFlushRequested#requestId()} answered
+     */
+    record SessionFlushed(@NotNull String origin, @NotNull UUID playerId, @NotNull UUID requestId) implements StorageEvent {
+    }
 }

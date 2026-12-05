@@ -28,4 +28,15 @@ public interface MessageBroker {
      * not delivered.
      */
     void subscribe(@NotNull Consumer<StorageEvent> listener);
+
+    /**
+     * Asks for the events of the other servers to be received as soon as possible for a while,
+     * because this server waits for an answer, such as a {@link StorageEvent.SessionFlushed}. A
+     * broker that reads events every few seconds reads them more often; one that receives them as
+     * they are sent does nothing, which is the default.
+     *
+     * @param durationMillis how long this server waits
+     */
+    default void pollSoon(long durationMillis) {
+    }
 }

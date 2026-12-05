@@ -20,6 +20,7 @@ import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableScope;
 import fr.maxlego08.menu.storage.memory.MemoryStorageProvider;
 import fr.maxlego08.menu.storage.mongo.MongoStorageProvider;
+import fr.maxlego08.menu.storage.redis.RedisMessageBroker;
 import fr.maxlego08.menu.storage.redis.RedisMessaging;
 import fr.maxlego08.menu.storage.redis.RedisStorageProvider;
 import fr.maxlego08.menu.storage.sql.SqlStorageProvider;
@@ -57,6 +58,7 @@ import java.util.function.Supplier;
 public class ZStorageManager implements StorageManager {
 
     private static final long FLUSH_TIMEOUT_SECONDS = 30;
+    private static final long POLLED_HANDOFF_MARGIN_MILLIS = 1500;
 
     private final MenuPlugin plugin;
     private final TypeSafeCache cache = new TypeSafeCache();
@@ -135,7 +137,7 @@ public class ZStorageManager implements StorageManager {
         }
 
         this.variableService = new ZVariableService(this.plugin, candidate.variables(), serverId, broker,
-                candidate.sessions().orElse(null), configuration.handoffTimeoutMillis());
+                candidate.sessions().orElse(null), handoffTimeout(configuration, broker));
         if (candidate.capabilities().contains(StorageCapability.SHARED) && broker == null) {
             Logger.info("This database can be shared by several servers, but messaging-type is NONE: a server only sees the changes of the others when it reads them again.");
         }
@@ -143,6 +145,17 @@ public class ZStorageManager implements StorageManager {
         this.plugin.getServer().getPluginManager().registerEvents(this.variableService, this.plugin);
 
         this.startBatchTask(configuration.batchSeconds());
+    }
+
+    /**
+     * {@code session-handoff-timeout}, raised for a broker that reads its events every few seconds
+     * so a server switch has the time of one read on the old server and one on the new one. 0 keeps
+     * a joining player from waiting at all.
+     */
+    static long handoffTimeout(StorageConfiguration configuration, @Nullable MessageBroker broker) {
+        long timeout = configuration.handoffTimeoutMillis();
+        if (timeout <= 0 || broker == null || broker instanceof RedisMessageBroker) return timeout;
+        return Math.max(timeout, configuration.pollIntervalMillis() + POLLED_HANDOFF_MARGIN_MILLIS);
     }
 
     /**

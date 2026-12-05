@@ -3,6 +3,7 @@ package fr.maxlego08.menu.storage.sql;
 import fr.maxlego08.menu.storage.Tables;
 import fr.maxlego08.menu.api.storage.spi.MessageBroker;
 import fr.maxlego08.menu.api.storage.spi.StorageEvent;
+import fr.maxlego08.menu.storage.SoonPolls;
 import fr.maxlego08.menu.storage.StorageEvents;
 import fr.maxlego08.sarah.SchemaBuilder;
 import fr.maxlego08.sarah.database.Schema;
@@ -51,6 +52,7 @@ final class SqlPollingBroker implements MessageBroker {
     private long startId;
     private long lastSeen;
     private long lastPrune;
+    private volatile boolean started;
 
     SqlPollingBroker(SqlDatabase database, String serverId, Logger logger) {
         this.database = database;
@@ -67,6 +69,12 @@ final class SqlPollingBroker implements MessageBroker {
         this.startId = this.lastSeen;
         this.lastPrune = System.currentTimeMillis();
         this.poller.scheduleWithFixedDelay(this::poll, intervalMillis, intervalMillis, TimeUnit.MILLISECONDS);
+        this.started = true;
+    }
+
+    @Override
+    public void pollSoon(long durationMillis) {
+        if (this.started) SoonPolls.schedule(this.poller, this::poll, durationMillis);
     }
 
     /**

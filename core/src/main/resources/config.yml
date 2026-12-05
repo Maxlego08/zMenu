@@ -286,7 +286,8 @@ server-id: ""
 #   SQL   - Always through the table of the SQL database, read every messaging-poll-interval
 #           seconds, even on SQLite (several servers on one SQLite file).
 #   REDIS - Through Redis pub/sub (see the redis section), even with MySQL or MariaDB as storage:
-#           changes reach the other servers at once.
+#           changes reach the other servers at once, and a player switching servers gets in at
+#           once. Recommended for a network.
 #   NONE  - Nothing is sent: a server only sees the changes of the others when it reads them again
 #           (a player joining it, a restart).
 messaging-type: NONE
@@ -296,9 +297,11 @@ messaging-type: NONE
 messaging-poll-interval: 2
 
 
-# When a player moves from one server to another, the new server waits up to this many
-# milliseconds for the old one to save the data of the player before reading it.
-# Only used with a shared database.
+# When a player moves from one server to another, the new server asks the old one to save the
+# data of the player and reads it once it answers. This is the longest it waits, in milliseconds,
+# for an old server that does not answer (crashed, no database, older zMenu, messaging-type NONE).
+# With messaging through the database, it is raised to messaging-poll-interval + 1.5 seconds.
+# 0 reads at once. Only used with a shared database.
 session-handoff-timeout: 3000
 
 

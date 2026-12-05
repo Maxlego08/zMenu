@@ -1,11 +1,17 @@
 package fr.maxlego08.menu.storage;
 
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.storage.spi.MessageBroker;
+import fr.maxlego08.menu.api.storage.spi.StorageEvent;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -63,5 +69,30 @@ class StorageConfigurationTest {
         assertEquals(ZMenuKeys.key("sql"), ZStorageManager.providerKey("mariadb"));
         assertEquals(ZMenuKeys.key("memory"), ZStorageManager.providerKey("NONE"));
         assertEquals(ZMenuKeys.parse("myaddon:redis"), ZStorageManager.providerKey("MyAddon:Redis"));
+    }
+
+    @Test
+    void aPolledBrokerGetsTheTimeOfOneReadOnEachServer() {
+        MessageBroker polled = new MessageBroker() {
+            @Override
+            public @NotNull CompletableFuture<Void> publish(@NotNull List<StorageEvent> events) {
+                return CompletableFuture.completedFuture(null);
+            }
+
+            @Override
+            public void subscribe(@NotNull Consumer<StorageEvent> listener) {
+            }
+        };
+        YamlConfiguration plugin = new YamlConfiguration();
+        plugin.set("messaging-poll-interval", 5);
+
+        assertEquals(6500, ZStorageManager.handoffTimeout(StorageConfiguration.read(plugin, null), polled));
+        assertEquals(3000, ZStorageManager.handoffTimeout(StorageConfiguration.read(plugin, null), null));
+        assertEquals(3500, ZStorageManager.handoffTimeout(StorageConfiguration.read(new YamlConfiguration(), null), polled));
+        plugin.set("session-handoff-timeout", 8000);
+        assertEquals(8000, ZStorageManager.handoffTimeout(StorageConfiguration.read(plugin, null), polled));
+
+        plugin.set("session-handoff-timeout", 0);
+        assertEquals(0, ZStorageManager.handoffTimeout(StorageConfiguration.read(plugin, null), polled));
     }
 }

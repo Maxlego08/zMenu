@@ -70,6 +70,7 @@ public class InventoryPathTest {
 
     private ZInventoryManager inventoryManager;
     private final List<File> created = new ArrayList<>();
+    private int addonWrites;
 
     @BeforeAll
     public static void init() {
@@ -144,8 +145,14 @@ public class InventoryPathTest {
         this.inventoryManager.loadInventories();
     }
 
+    /**
+     * Writes and loads an addon menu. Each write gets a later modification time, since the YAML
+     * cache keeps a file whose modification time did not change and two writes can share one.
+     */
     private void loadAddon(String name, String title) throws IOException, InventoryException {
-        this.inventoryManager.loadInventory(addon, this.write(addon, name, menu(title)));
+        File file = this.write(addon, name, menu(title));
+        assertTrue(file.setLastModified(System.currentTimeMillis() + 1000L * ++this.addonWrites));
+        this.inventoryManager.loadInventory(addon, file);
     }
 
     private Optional<Menu> find(String reference) {

@@ -1,7 +1,9 @@
 package fr.maxlego08.menu.variables;
 
 import fr.maxlego08.menu.api.storage.spi.StorageContext;
+import fr.maxlego08.menu.api.storage.spi.StorageEvent;
 import fr.maxlego08.menu.api.storage.spi.StorageProvider;
+import fr.maxlego08.menu.api.storage.spi.VariableStore;
 import fr.maxlego08.menu.api.variable.Variable;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableScope;
@@ -12,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -181,6 +185,132 @@ abstract class TwoServerContractTest {
 
         assertTrue(waited >= 500 && waited < 4000, "waited " + waited + " ms");
         assertEquals(Optional.of("b"), this.providerA.sessions().orElseThrow().load(playerId).join().map(session -> session.serverId()));
+    }
+
+    /**
+     * Puts a player online on a server, as a join does.
+     */
+    static void online(ZVariableService service, UUID playerId) {
+        service.prepareLogin(playerId);
+        service.load(VariableScope.PLAYER, playerId.toString()).join();
+        service.joined(playerId);
+    }
+
+    /**
+     * @return how long the login of a player took on a server
+     */
+    static long login(ZVariableService service, UUID playerId) {
+        long start = System.currentTimeMillis();
+        service.prepareLogin(playerId);
+        service.load(VariableScope.PLAYER, playerId.toString()).join();
+        return System.currentTimeMillis() - start;
+    }
+
+    @Test
+    void aSwitchingPlayerIsReadWithTheChangesOfTheOldServer() {
+        UUID playerId = UUID.randomUUID();
+        VariableRef coins = VariableRef.player(playerId, "coins");
+        online(this.serverA, playerId);
+        this.serverA.increment(coins, BigDecimal.valueOf(5), null);
+        assertTrue(this.serverA.hasPending(VariableScope.PLAYER, playerId.toString()));
+
+        ZVariableService patient = service(this.providerB, "b", 10000);
+        long waited = login(patient, playerId);
+
+        assertTrue(waited < 5000, "waited " + waited + " ms");
+        assertEquals("5", cached(patient, coins));
+        assertFalse(this.serverA.hasPending(VariableScope.PLAYER, playerId.toString()));
+    }
+
+    @Test
+    void aChangeMadeOnTheOldServerAfterTheHandoffReachesTheNewOne() throws InterruptedException {
+        UUID playerId = UUID.randomUUID();
+        VariableRef rank = VariableRef.player(playerId, "rank");
+        VariableRef coins = VariableRef.player(playerId, "coins");
+        online(this.serverA, playerId);
+        ZVariableService patient = service(this.providerB, "b", 10000);
+        login(patient, playerId);
+
+        this.serverA.set(rank, "gold", 0);
+        this.serverA.increment(coins, BigDecimal.TEN, null);
+
+        eventually(() -> !this.serverA.hasPending(VariableScope.PLAYER, playerId.toString()));
+        eventually(() -> "gold".equals(cached(patient, rank)) && "10".equals(cached(patient, coins)));
+    }
+
+    @Test
+    void aChangeMadeAfterThePlayerLeftTheOldServerReachesTheNewOne() throws InterruptedException {
+        UUID playerId = UUID.randomUUID();
+        VariableRef reward = VariableRef.player(playerId, "reward");
+        online(this.serverA, playerId);
+        ZVariableService patient = service(this.providerB, "b", 10000);
+        login(patient, playerId);
+        patient.joined(playerId);
+        this.serverA.left(playerId).join();
+
+        this.serverA.set(reward, "claimed", 0);
+
+        eventually(() -> !this.serverA.hasPending(VariableScope.PLAYER, playerId.toString()));
+        eventually(() -> "claimed".equals(cached(patient, reward)));
+    }
+
+    @Test
+    void changesAreBatchedAgainWhenThePlayerStaysOnTheOldServer() throws InterruptedException {
+        UUID playerId = UUID.randomUUID();
+        VariableRef rank = VariableRef.player(playerId, "rank");
+        this.serverA.setHandoffModeMillis(300);
+        online(this.serverA, playerId);
+        login(service(this.providerB, "b", 10000), playerId);
+        assertTrue(this.serverA.isHandingOff(playerId.toString()));
+
+        Thread.sleep(400);
+        this.serverA.set(rank, "gold", 0);
+
+        assertFalse(this.serverA.isHandingOff(playerId.toString()));
+        assertTrue(this.serverA.hasPending(VariableScope.PLAYER, playerId.toString()));
+    }
+
+    @Test
+    void anOldServerThatCannotWriteIsWaitedForUntilTheTimeout() {
+        UUID playerId = UUID.randomUUID();
+        VariableStore stored = this.providerA.variables();
+        VariableStore failing = (VariableStore) Proxy.newProxyInstance(VariableStore.class.getClassLoader(), new Class<?>[]{VariableStore.class}, (proxy, method, arguments) -> {
+            if (method.getName().equals("apply")) return CompletableFuture.failedFuture(new IllegalStateException("down"));
+            try {
+                return method.invoke(stored, arguments);
+            } catch (InvocationTargetException exception) {
+                throw exception.getCause();
+            }
+        });
+        ZVariableService broken = new ZVariableService(null, failing, "a", this.providerA.broker().orElseThrow(), this.providerA.sessions().orElseThrow(), 2000);
+        online(broken, playerId);
+        broken.set(VariableRef.player(playerId, "rank"), "gold", 0);
+
+        long waited = login(service(this.providerB, "b", 1500), playerId);
+
+        assertTrue(waited >= 1400, "waited " + waited + " ms");
+    }
+
+    @Test
+    void anAnswerToAnotherRequestIsIgnored() {
+        UUID playerId = UUID.randomUUID();
+        this.serverA.prepareLogin(playerId);
+        ZVariableService impatient = service(this.providerB, "b", 1500);
+        CompletableFuture.runAsync(() -> {
+            for (int attempt = 0; attempt < 5; attempt++) {
+                this.providerA.broker().orElseThrow().publish(List.of(new StorageEvent.SessionFlushed("a", playerId, UUID.randomUUID()))).join();
+                try {
+                    Thread.sleep(200);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+        });
+
+        long waited = login(impatient, playerId);
+
+        assertTrue(waited >= 1400, "waited " + waited + " ms");
     }
 
     @Test

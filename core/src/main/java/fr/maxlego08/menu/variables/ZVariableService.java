@@ -69,6 +69,7 @@ public class ZVariableService implements VariableService, Listener {
     private static final int MAX_WRITE_ATTEMPTS = 30;
     private static final int RELEASE_ATTEMPTS = 3;
     private static final long RELEASE_RETRY_MILLIS = 500;
+    private static final long MIN_HANDOFF_MODE_MILLIS = TimeUnit.SECONDS.toMillis(10);
 
     private final MenuPlugin plugin;
     private final VariableStore store;
@@ -77,7 +78,19 @@ public class ZVariableService implements VariableService, Listener {
     private final @Nullable MessageBroker broker;
     private final @Nullable SessionStore sessions;
     private final long handoffTimeoutMillis;
+    private long handoffModeMillis;
     private final Map<UUID, CompletableFuture<Void>> releases = new ConcurrentHashMap<>();
+
+    /**
+     * The flush this server asked for, per player it is letting in while another server holds them.
+     */
+    private final Map<UUID, FlushRequest> flushRequests = new ConcurrentHashMap<>();
+
+    /**
+     * The players handed to another server, by owner, until when their changes are written and
+     * announced at once instead of waiting for the next batch.
+     */
+    private final Map<String, Long> handingOff = new ConcurrentHashMap<>();
     private final Map<OwnerKey, OwnerCache> owners = new ConcurrentHashMap<>();
     private final Map<OwnerKey, CompletableFuture<Collection<Variable>>> loading = new ConcurrentHashMap<>();
     private final Map<VariableScope, Set<String>> names = new EnumMap<>(VariableScope.class);
@@ -117,6 +130,7 @@ public class ZVariableService implements VariableService, Listener {
         this.broker = broker;
         this.sessions = sessions;
         this.handoffTimeoutMillis = handoffTimeoutMillis;
+        this.handoffModeMillis = Math.max(MIN_HANDOFF_MODE_MILLIS, 3 * handoffTimeoutMillis);
         for (VariableScope scope : VariableScope.values()) {
             this.names.put(scope, ConcurrentHashMap.newKeySet());
         }
@@ -231,7 +245,65 @@ public class ZVariableService implements VariableService, Listener {
                 CompletableFuture<Void> waiting = this.releases.get(released.playerId());
                 if (waiting != null) waiting.complete(null);
             }
+            case StorageEvent.SessionFlushRequested requested -> this.onFlushRequested(requested);
+            case StorageEvent.SessionFlushed flushed -> {
+                FlushRequest request = this.flushRequests.get(flushed.playerId());
+                if (request != null && request.requestId().equals(flushed.requestId())) request.answered().complete(null);
+            }
         }
+    }
+
+    /**
+     * Answers a server letting in a player who is online here, as a proxy does on a server switch
+     * before it disconnects them from this one: their changes are stored, the other server is told,
+     * and from now on, until {@link #handoffModeMillis} has passed, their changes are written and
+     * announced at once, even after they leave. Nothing is answered when the changes cannot be
+     * stored, so the other server waits as long as it would without an answer.
+     */
+    private void onFlushRequested(StorageEvent.SessionFlushRequested request) {
+        UUID playerId = request.playerId();
+        if (!this.isOnlineHere(playerId)) return;
+        String owner = playerId.toString();
+        this.handingOff.put(owner, System.currentTimeMillis() + this.handoffModeMillis);
+        this.storeLeaving(owner, RELEASE_ATTEMPTS).whenComplete((ignored, throwable) -> {
+            if (throwable != null) {
+                Logger.warning("Unable to store the variables of " + playerId + " for the server " + request.origin() + ", it reads them once its handoff timeout ends.");
+                return;
+            }
+            this.publish(List.of(new StorageEvent.SessionFlushed(this.serverId, playerId, request.requestId())));
+        });
+    }
+
+    /**
+     * @return whether the changes of a player owner are written at once, because the player was
+     * handed to another server a moment ago
+     */
+    boolean isHandingOff(@NotNull String owner) {
+        Long until = this.handingOff.get(owner);
+        if (until == null) return false;
+        if (until > System.currentTimeMillis()) return true;
+        this.handingOff.remove(owner, until);
+        return false;
+    }
+
+    /**
+     * Sets how long a player handed to another server has their changes written at once.
+     */
+    void setHandoffModeMillis(long handoffModeMillis) {
+        this.handoffModeMillis = handoffModeMillis;
+    }
+
+    private void forgetHandoffs() {
+        long now = System.currentTimeMillis();
+        this.handingOff.values().removeIf(until -> until <= now);
+    }
+
+    /**
+     * Writes the changes of a player handed to another server at once, so that server sees them.
+     */
+    private void writeIfHandingOff(VariableRef ref) {
+        if (ref.scope() != VariableScope.PLAYER || !this.isHandingOff(ref.owner()) || !this.isLoaded(ref.scope(), ref.owner())) return;
+        this.flushOwner(VariableScope.PLAYER, ref.owner());
     }
 
     /**
@@ -240,9 +312,18 @@ public class ZVariableService implements VariableService, Listener {
      * <p>While a write of this server to the same variable is not stored yet, the read waits for
      * it: a value read before that write is stored would lack it, and this server is not told
      * about its own changes. A read during which such a write ran is made again.</p>
+     *
+     * <p>A change announced while the owner is being read is read again once that read ends, as the
+     * read may have run before the change was stored.</p>
      */
     void refresh(@NotNull VariableRef ref) {
-        if (!this.isLoaded(ref.scope(), ref.owner())) return;
+        if (!this.isLoaded(ref.scope(), ref.owner())) {
+            CompletableFuture<Collection<Variable>> reading = this.loading.get(new OwnerKey(ref.scope(), ref.owner()));
+            if (reading != null) reading.whenComplete((loaded, throwable) -> {
+                if (throwable == null) this.refresh(ref);
+            });
+            return;
+        }
         long changes;
         synchronized (this.writeLock) {
             LocalWrites writes = this.localWrites.get(ref);
@@ -362,6 +443,11 @@ public class ZVariableService implements VariableService, Listener {
      * Waits for the server a player comes from to store their data, then records that they are on
      * this server.
      *
+     * <p>A proxy lets the player in here before it disconnects them from the other server, so that
+     * server is asked to store their changes at once ({@link StorageEvent.SessionFlushRequested});
+     * its answer, its release of the player, or the player found no longer held there ends the
+     * wait, and {@code session-handoff-timeout} bounds it.</p>
+     *
      * <p>When the player was last on another server, the variables this server kept from an
      * earlier visit are forgotten, so they are read again.</p>
      */
@@ -370,9 +456,9 @@ public class ZVariableService implements VariableService, Listener {
 
         Optional<SessionStore.PlayerSession> session = this.sessions.load(playerId).join();
         if (session.isPresent() && !session.get().serverId().equals(this.serverId)) {
-            if (this.isHeldElsewhere(session.get()) && !this.waitForRelease(playerId)) {
-                Logger.error("The server " + session.get().serverId() + " did not release " + playerId + " within " + this.handoffTimeoutMillis
-                        + " ms, their variables are read anyway.", null);
+            if (this.handoffTimeoutMillis > 0 && this.isHeldElsewhere(session.get()) && !this.waitForHandoff(playerId)) {
+                Logger.warning("The server " + session.get().serverId() + " did not hand over " + playerId + " within " + this.handoffTimeoutMillis
+                        + " ms, their variables are read anyway. Check that it runs the same zMenu version and that messaging-type is not NONE.");
             }
             String owner = playerId.toString();
             if (!this.hasPending(VariableScope.PLAYER, owner)) this.owners.remove(new OwnerKey(VariableScope.PLAYER, owner));
@@ -386,15 +472,22 @@ public class ZVariableService implements VariableService, Listener {
     }
 
     /**
-     * @return whether the player was released before the timeout
+     * @return whether the player was handed over or released before the timeout
      */
-    private boolean waitForRelease(UUID playerId) {
+    private boolean waitForHandoff(UUID playerId) {
         CompletableFuture<Void> released = this.releases.computeIfAbsent(playerId, id -> new CompletableFuture<>());
+        FlushRequest request = new FlushRequest(UUID.randomUUID(), new CompletableFuture<>());
+        if (this.broker != null) {
+            this.flushRequests.put(playerId, request);
+            this.publish(List.of(new StorageEvent.SessionFlushRequested(this.serverId, playerId, request.requestId())));
+            this.broker.pollSoon(this.handoffTimeoutMillis);
+        }
+        CompletableFuture<Object> done = CompletableFuture.anyOf(released, request.answered());
         long deadline = System.currentTimeMillis() + this.handoffTimeoutMillis;
         try {
             while (System.currentTimeMillis() < deadline) {
                 try {
-                    released.get(Math.min(HANDOFF_POLL_MILLIS, Math.max(1, deadline - System.currentTimeMillis())), TimeUnit.MILLISECONDS);
+                    done.get(Math.min(HANDOFF_POLL_MILLIS, Math.max(1, deadline - System.currentTimeMillis())), TimeUnit.MILLISECONDS);
                     return true;
                 } catch (java.util.concurrent.TimeoutException ignored) {
                 }
@@ -410,6 +503,7 @@ public class ZVariableService implements VariableService, Listener {
             return false;
         } finally {
             this.releases.remove(playerId, released);
+            this.flushRequests.remove(playerId, request);
         }
     }
 
@@ -465,6 +559,7 @@ public class ZVariableService implements VariableService, Listener {
      * and drops only itself.
      *
      * @param isolate whether a failed batch is split into single writes; a single write that fails is put back
+     * @return completes once the changes are stored, or fails once every write of a failed batch has ended
      */
     private CompletableFuture<Void> applyAndPublish(List<VariableMutation> mutations, boolean isolate) {
         if (mutations.isEmpty()) return CompletableFuture.completedFuture(null);
@@ -473,23 +568,32 @@ public class ZVariableService implements VariableService, Listener {
         this.beginWrites(refs);
         CompletableFuture<Void> applied = this.store.apply(mutations);
         return (isolate ? this.logFailure(applied, "write the variables") : applied)
-                .whenComplete((ignored, throwable) -> {
+                .handle((ignored, throwable) -> throwable)
+                .thenCompose(throwable -> {
                     if (throwable == null) {
                         refs.forEach(this.failedWrites::remove);
                         this.endWrites(refs);
-                        return;
+                        this.publishChanged(refs);
+                        return CompletableFuture.<Void>completedFuture(null);
                     }
                     if (isolate && mutations.size() > 1 && !(unwrap(throwable) instanceof UnappliedMutationsException)) {
+                        List<CompletableFuture<Void>> singles = new ArrayList<>(mutations.size());
                         synchronized (this.writeLock) {
-                            for (VariableMutation mutation : mutations) this.applyAndPublish(List.of(mutation), false);
+                            for (VariableMutation mutation : mutations) singles.add(this.applyAndPublish(List.of(mutation), false));
                         }
                         this.endWrites(refs);
-                        return;
+                        return CompletableFuture.allOf(singles.toArray(new CompletableFuture[0])).<Void>handle((done, failure) -> {
+                            throw failure(throwable);
+                        });
                     }
                     this.requeue(mutations, throwable);
                     this.endWrites(refs);
-                })
-                .thenRun(() -> this.publishChanged(refs));
+                    return CompletableFuture.<Void>failedFuture(unwrap(throwable));
+                });
+    }
+
+    private static CompletionException failure(Throwable throwable) {
+        return throwable instanceof CompletionException completion ? completion : new CompletionException(throwable);
     }
 
     private static Throwable unwrap(Throwable throwable) {
@@ -687,7 +791,10 @@ public class ZVariableService implements VariableService, Listener {
             synchronized (this.writeLock) {
                 this.pending.merge(ref, increment, ZVariableService::merge);
             }
-            if (cache.loaded) return CompletableFuture.completedFuture(updated.number());
+            if (cache.loaded) {
+                this.writeIfHandingOff(ref);
+                return CompletableFuture.completedFuture(updated.number());
+            }
             return this.loadInBackground(ref.scope(), ref.owner())
                     .thenApply(loaded -> this.getCached(ref).map(Variable::number).orElse(updated.number()));
         }
@@ -755,6 +862,7 @@ public class ZVariableService implements VariableService, Listener {
             this.pending.merge(ref, mutation, ZVariableService::merge);
         }
         if (!this.isLoaded(ref.scope(), ref.owner())) this.loadInBackground(ref.scope(), ref.owner());
+        else this.writeIfHandingOff(ref);
     }
 
     /**
@@ -888,7 +996,10 @@ public class ZVariableService implements VariableService, Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
-        UUID playerId = event.getPlayer().getUniqueId();
+        this.joined(event.getPlayer().getUniqueId());
+    }
+
+    void joined(@NotNull UUID playerId) {
         String owner = playerId.toString();
         this.cache(VariableScope.PLAYER, owner).setOnline(true);
         this.load(VariableScope.PLAYER, owner);
@@ -901,10 +1012,14 @@ public class ZVariableService implements VariableService, Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
-        UUID playerId = event.getPlayer().getUniqueId();
+        this.left(event.getPlayer().getUniqueId());
+    }
+
+    @NotNull
+    CompletableFuture<Void> left(@NotNull UUID playerId) {
         OwnerCache cache = this.owners.get(new OwnerKey(VariableScope.PLAYER, playerId.toString()));
         if (cache != null) cache.setOnline(false);
-        this.releasePlayer(playerId);
+        return this.releasePlayer(playerId);
     }
 
     /**
@@ -919,6 +1034,7 @@ public class ZVariableService implements VariableService, Listener {
             return key.scope() == VariableScope.PLAYER && !cache.online && cache.lastAccess < limit && !this.hasPending(key.scope(), key.owner());
         });
         this.forgetLocalWrites();
+        this.forgetHandoffs();
     }
 
     private void purgeExpired() {
@@ -946,6 +1062,9 @@ public class ZVariableService implements VariableService, Listener {
     }
 
     private record OwnerKey(VariableScope scope, String owner) {
+    }
+
+    private record FlushRequest(UUID requestId, CompletableFuture<Void> answered) {
     }
 
     private static final class LocalWrites {
