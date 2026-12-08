@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
+import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
@@ -16,8 +17,11 @@ import fr.maxlego08.menu.dialog.canvas.ZCanvasBuilder;
 import fr.maxlego08.menu.dialog.canvas.element.ConditionalElement;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,7 +54,21 @@ public class DialogCanvasBodyLoader extends ButtonLoader {
     }
 
     @Override
+    public Button load(@NotNull LoadContext context) {
+        return this.load(context.configuration(), context.path(), context.file());
+    }
+
+    @Override
     public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, @NonNull DefaultButtonValue defaultButtonValue) {
+        return this.load(configuration, path, defaultButtonValue.getFile());
+    }
+
+    /**
+     * @param file The file of the dialog, given to the elements as their source: in their error messages and to
+     *             load their actions. Null to give the path instead.
+     */
+    private Button load(@NonNull YamlConfiguration configuration, @NonNull String path, @Nullable File file) {
+        String source = file == null ? path : file.getPath();
         CanvasManager canvasManager = this.menuPlugin.getCanvasManager();
         if (canvasManager == null) throw new DialogException("The dialog body " + path + " is a canvas, which needs dialog support");
 
@@ -72,7 +90,7 @@ public class DialogCanvasBodyLoader extends ButtonLoader {
                 if (type == null) throw new DialogException("The canvas element " + name + " of " + path + " needs a type");
                 CanvasElementLoader loader = canvasManager.getElementLoader(type)
                         .orElseThrow(() -> new DialogException("The canvas element " + name + " of " + path + " has the unknown type " + type));
-                elements.add(ConditionalElement.load(this.menuPlugin, loader, name, section, path));
+                elements.add(ConditionalElement.load(this.menuPlugin, loader, name, section, source));
             }
         }
 
