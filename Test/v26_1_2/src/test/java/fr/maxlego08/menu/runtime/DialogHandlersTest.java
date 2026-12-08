@@ -1,7 +1,9 @@
 package fr.maxlego08.menu.runtime;
 
+import fr.maxlego08.menu.api.dialog.builder.DialogBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
+import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
 import fr.maxlego08.menu.api.dialog.handler.CanvasClick;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
@@ -9,12 +11,15 @@ import fr.maxlego08.menu.api.event.CanvasClickEvent;
 import fr.maxlego08.menu.api.event.CanvasStateChangeEvent;
 import fr.maxlego08.menu.api.event.DialogResponseEvent;
 import fr.maxlego08.menu.api.event.MenuOpenEvent;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.dialog.ZDialogManager;
+import fr.maxlego08.menu.dialog.canvas.state.CanvasStateAction;
+import fr.maxlego08.menu.dialog.canvas.state.CanvasStateActions;
 import io.papermc.paper.dialog.Dialog;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.event.EventHandler;
@@ -216,6 +221,30 @@ public class DialogHandlersTest extends MenuRuntimeTestBase {
         assertFalse(canvasManager.change(this.player, this.dialog, null, "sort", "world", "size"));
 
         assertEquals(List.of("change event sort", "handler null>world", "change event sort", "handler world>name", "change event sort"), this.calls);
+    }
+
+    @Test
+    public void aStateActionAnnouncesItsChangeForTheDialogItRunsIn() {
+        dialogs().register(this.homes, "handlers_test", () -> DialogBuilder.notice("<gold>Homes").toSection());
+        DialogInventory homesDialog = dialogs().getDialog(this.homes, "handlers_test").orElseThrow();
+        dialogs().handlers(this.homes).onChange("handlers_test", "sort", change -> {
+            this.calls.add("handler " + change.dialogName() + " " + change.value());
+            change.reject();
+        });
+        CanvasStateAction action = new CanvasStateAction(plugin, CanvasStateAction.Operation.SET, null, "sort", "name", List.of(), false, null, null, null,
+                CanvasStateService.Keep.OPEN);
+        action.setChance(100);
+        Placeholders placeholders = new Placeholders();
+        placeholders.register(CanvasStateActions.DIALOG_PLACEHOLDER, ZDialogManager.reference(homesDialog));
+
+        action.preExecute(this.manager.context(this.player, homesDialog, placeholders, MenuTrigger.DIALOG));
+        this.ticks(2L);
+
+        assertEquals(List.of("change event sort", "handler Homes:handlers_test name"), this.calls);
+        CanvasManager canvasManager = plugin.getCanvasManager();
+        assertNotNull(canvasManager);
+        assertEquals(null, canvasManager.getStateService().get(this.player.getUniqueId(), ZDialogManager.reference(homesDialog), "sort"));
+        server.getPluginManager().disablePlugin(this.homes);
     }
 
     @Test

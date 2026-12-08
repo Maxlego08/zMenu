@@ -7,8 +7,11 @@ import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.session.MenuSession;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
+import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import org.bukkit.entity.Player;
@@ -106,8 +109,10 @@ public final class CanvasStateAction extends Action {
             return;
         }
 
+        DialogService dialogs = this.plugin.getDialogManager();
+        DialogInventory dialog = this.findDialog(dialogs, context, dialogName);
         if (this.operation == Operation.REFRESH) {
-            canvasManager.reopen(player, dialogName);
+            canvasManager.reopen(player, dialog == null ? dialogName : dialogs.name(dialog));
             return;
         }
 
@@ -121,7 +126,7 @@ public final class CanvasStateAction extends Action {
             case REMOVE, REFRESH -> null;
         };
 
-        if (!this.allowed(canvasManager, player, dialogName, current, next)) return;
+        if (dialog != null && !canvasManager.change(player, dialog, null, this.key, current, next)) return;
         if (next == null) {
             state.remove(player.getUniqueId(), dialogName, this.key);
             placeholders.registerRaw(CanvasStateActions.PREFIX + this.key, "");
@@ -131,12 +136,23 @@ public final class CanvasStateAction extends Action {
         placeholders.registerRaw(CanvasStateActions.PREFIX + this.key, next);
     }
 
-    private boolean allowed(@NotNull CanvasManager canvasManager, @NotNull Player player, @NotNull String dialogName, @Nullable String current,
-                            @Nullable String next) {
-        DialogService dialogs = this.plugin.getDialogManager();
-        if (dialogs == null) return true;
-        Optional<DialogInventory> dialog = dialogs.getDialog(dialogName);
-        return dialog.isEmpty() || canvasManager.change(player, dialog.get(), null, this.key, current, next);
+    /**
+     * The dialog whose state the action changes: the one it runs in, else the one the player sees, when the name is
+     * its reference or its full name; else the dialog the name gives ({@code <plugin>:<name>}, or a name of zMenu).
+     * The canvas state only keeps the reference, so a name without its plugin is read from where the action runs.
+     *
+     * @return the dialog, or null when none is loaded under the name
+     */
+    private @Nullable DialogInventory findDialog(@Nullable DialogService dialogs, @NotNull MenuContext context, @NotNull String dialogName) {
+        if (dialogs == null) return null;
+        if (context.menu() instanceof DialogInventory dialog && isNamed(dialogs, dialog, dialogName)) return dialog;
+        Optional<Menu> shown = this.plugin.getInventoryManager().findSession(context.player().getUniqueId()).flatMap(MenuSession::currentMenu);
+        if (shown.orElse(null) instanceof DialogInventory dialog && isNamed(dialogs, dialog, dialogName)) return dialog;
+        return dialogs.getDialog(dialogName).orElse(null);
+    }
+
+    private static boolean isNamed(@NotNull DialogService dialogs, @NotNull DialogInventory dialog, @NotNull String dialogName) {
+        return ZDialogManager.reference(dialog).equals(dialogName) || dialogs.name(dialog).equalsIgnoreCase(dialogName);
     }
 
     private @NotNull String cycle(@Nullable String current) {

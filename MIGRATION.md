@@ -1236,7 +1236,11 @@ implementation):
 - `CanvasManager#hasClickHandlers(context, element)`
 - `CanvasManager#change(player, dialog, element, key, previous, value)`: called before a widget writes a value. A
   custom widget calls it and writes nothing when it returns `false`.
-- `DialogService#name(dialog)` and `DialogService#handlers(plugin)`
+- `DialogService#name(dialog)`, `#handlers(plugin)`, `#register(plugin, name, supplier)` and
+  `#registerDefault(plugin, name, supplier)`
+
+The dialogs a plugin loaded (`loadDialog`, `loadInventory`) are removed when the plugin disables. A plugin that loads
+them again in `onEnable` needs no change.
 
 A dialog's name is now `<plugin>:<name>` with the plugin that loaded it. `Menu#getPlugin()` of a dialog is always
 zMenu, so it no longer gives the name: use `DialogService#name(dialog)`.

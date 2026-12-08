@@ -75,6 +75,7 @@ import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.event.ClickCallback;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -88,11 +89,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.TemporalAmount;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 public class ZDialogManager implements DialogService, Listener {
     private final MenuPlugin menuPlugin;
@@ -101,6 +107,11 @@ public class ZDialogManager implements DialogService, Listener {
     private final Map<UUID, Shown> activeDialogs = new ConcurrentHashMap<>();
     private final DialogClicks clicks = new DialogClicks(System::currentTimeMillis);
     private final DialogHandlerRegistry handlers = new DialogHandlerRegistry();
+    private static final Pattern CODE_DIALOG_NAME = Pattern.compile("[A-Za-z0-9_-]+");
+    private final List<CodeDialog> codeDialogs = new CopyOnWriteArrayList<>();
+    private final Set<DialogInventory> fromCode = ConcurrentHashMap.newKeySet();
+    private final AtomicBoolean packPending = new AtomicBoolean();
+    private volatile boolean loaded;
 
     private final ComponentMeta paperComponent;
 
@@ -189,6 +200,7 @@ public class ZDialogManager implements DialogService, Listener {
     @Override
     public void loadDialogs() {
         this.dialogs.reload();
+        for (CodeDialog codeDialog : this.codeDialogs) this.loadCode(codeDialog);
 
         this.validateDialogLists();
 
@@ -196,6 +208,97 @@ public class ZDialogManager implements DialogService, Listener {
         if (canvasManager != null) {
             canvasManager.regenerate("the dialogs were loaded");
         }
+        this.loaded = true;
+    }
+
+    /**
+     * A dialog registered by a plugin: from code, or from a file written from code when it is missing.
+     */
+    private record CodeDialog(@NotNull Plugin plugin, @NotNull String name, @NotNull Supplier<? extends ConfigurationSection> supplier, boolean file) {
+
+        @NotNull File path() {
+            return new File(new File(this.plugin.getDataFolder(), "dialogs"), this.name + ".yml");
+        }
+    }
+
+    @Override
+    public void register(@NotNull Plugin plugin, @NotNull String name, @NotNull Supplier<? extends ConfigurationSection> supplier) {
+        this.register(new CodeDialog(plugin, name, supplier, false));
+    }
+
+    @Override
+    public void registerDefault(@NotNull Plugin plugin, @NotNull String name, @NotNull Supplier<? extends ConfigurationSection> supplier) {
+        this.register(new CodeDialog(plugin, name, supplier, true));
+    }
+
+    private void register(@NotNull CodeDialog codeDialog) {
+        if (!CODE_DIALOG_NAME.matcher(codeDialog.name()).matches()) {
+            throw new IllegalArgumentException("a dialog name holds letters, digits, _ and - only: " + codeDialog.name());
+        }
+        if (codeDialog.plugin().getName().equals(this.menuPlugin.getName())) {
+            throw new IllegalArgumentException("zMenu's own dialogs are files of its dialogs folder");
+        }
+        this.codeDialogs.removeIf(other -> other.plugin().equals(codeDialog.plugin()) && other.name().equalsIgnoreCase(codeDialog.name()));
+        this.codeDialogs.add(codeDialog);
+        if (!this.loaded) return;
+        this.loadCode(codeDialog);
+        this.schedulePack(codeDialog.plugin().getName() + ":" + codeDialog.name() + " was registered");
+    }
+
+    private void loadCode(@NotNull CodeDialog codeDialog) {
+        File file = codeDialog.path();
+        String name = codeDialog.plugin().getName() + ":" + codeDialog.name();
+        try {
+            AbstractDialogInventory dialog;
+            if (codeDialog.file()) {
+                if (!file.exists()) {
+                    if (!file.getParentFile().exists() && !file.getParentFile().mkdirs()) throw new IOException("cannot create " + file.getParentFile());
+                    copy(codeDialog.supplier().get()).save(file);
+                }
+                dialog = this.parse(codeDialog.plugin(), file, YamlConfiguration.loadConfiguration(file));
+            } else {
+                Optional<DialogInventory> fromFile = this.dialogs.of(codeDialog.plugin()).stream()
+                        .filter(other -> !this.fromCode.contains(other) && names(other, codeDialog.name()))
+                        .findFirst();
+                if (fromFile.isPresent()) {
+                    Logger.info("The dialog " + name + " registered in code is not loaded: " + codeDialog.plugin().getName() + " loaded a file of that name",
+                            Logger.LogType.WARNING);
+                    return;
+                }
+                dialog = this.parse(codeDialog.plugin(), file, copy(codeDialog.supplier().get()));
+            }
+            this.fromCode.removeIf(other -> other.key().equals(dialog.key()));
+            if (!this.dialogs.add(codeDialog.plugin(), dialog, file)) return;
+            if (!codeDialog.file()) this.fromCode.add(dialog);
+        } catch (Exception exception) {
+            Logger.info("The dialog " + name + " cannot be loaded: " + exception.getMessage(), Logger.LogType.ERROR);
+            if (Configuration.enableDebug) Logger.error(exception);
+        }
+    }
+
+    /**
+     * A copy of a section in a new YAML document, as a file would be read: the loaders need a YAML root.
+     */
+    private static @NotNull YamlConfiguration copy(@Nullable ConfigurationSection section) {
+        if (section == null) throw new IllegalArgumentException("the supplier gave no section");
+        YamlConfiguration configuration = new YamlConfiguration();
+        section.getValues(true).forEach((path, value) -> {
+            if (!(value instanceof ConfigurationSection)) configuration.set(path, value);
+        });
+        return configuration;
+    }
+
+    /**
+     * Generates the resource pack again on the next tick, once for every dialog loaded in the meantime, for the
+     * dialogs loaded after the pack.
+     */
+    private void schedulePack(@NotNull String reason) {
+        CanvasManager canvasManager = this.menuPlugin.getCanvasManager();
+        if (canvasManager == null || !this.packPending.compareAndSet(false, true)) return;
+        this.menuPlugin.getScheduler().runNextTick(task -> {
+            this.packPending.set(false);
+            canvasManager.regenerate(reason);
+        });
     }
 
     private void validateDialogLists() {
@@ -241,12 +344,13 @@ public class ZDialogManager implements DialogService, Listener {
     @Override
     public DialogInventory loadInventory(Plugin plugin, File file, Class<? extends DialogInventory> dialogClass)
             throws DialogException, InventoryException {
-        AbstractDialogInventory dialog = this.parse(plugin, file, dialogClass);
+        AbstractDialogInventory dialog = this.parse(plugin, file, YamlConfiguration.loadConfiguration(file));
         if (!this.dialogs.add(plugin, dialog, file)) return null;
 
         if (Configuration.enableInformationMessage) {
             Logger.info(file.getPath() + " loaded successfully!");
         }
+        if (this.loaded && !plugin.getName().equals(this.menuPlugin.getName())) this.schedulePack(file.getName() + " of " + plugin.getName() + " was loaded");
 
         return dialog;
     }
@@ -255,7 +359,13 @@ public class ZDialogManager implements DialogService, Listener {
      * Reads a dialog file, without registering it anywhere.
      */
     private AbstractDialogInventory parse(Plugin plugin, File file, Class<? extends DialogInventory> dialogClass) throws InventoryException {
-        YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
+        return this.parse(plugin, file, YamlConfiguration.loadConfiguration(file));
+    }
+
+    /**
+     * Reads a dialog from its YAML, as the file {@code file} would hold it, without registering it anywhere.
+     */
+    private AbstractDialogInventory parse(Plugin plugin, File file, YamlConfiguration configuration) throws InventoryException {
         Loader<AbstractDialogInventory> loader = new DialogLoader(this.menuPlugin, this);
         return loader.load(ZLoadContext.of(this.menuPlugin, plugin, file, configuration));
     }
@@ -573,9 +683,18 @@ public class ZDialogManager implements DialogService, Listener {
         return !response.isCancelled();
     }
 
+    /**
+     * A disabled plugin loses its handlers, its dialogs registered in code and every dialog it loaded.
+     */
     @EventHandler
     public void onPluginDisable(PluginDisableEvent event) {
-        this.handlers.remove(event.getPlugin());
+        Plugin plugin = event.getPlugin();
+        this.handlers.remove(plugin);
+        if (plugin.getName().equals(this.menuPlugin.getName())) return;
+        this.codeDialogs.removeIf(codeDialog -> codeDialog.plugin().equals(plugin));
+        this.dialogs.removeAll(plugin);
+        Collection<DialogInventory> remaining = this.dialogs.all();
+        this.fromCode.removeIf(dialog -> !remaining.contains(dialog));
     }
 
     /**
