@@ -15,6 +15,9 @@ import fr.maxlego08.menu.api.dialog.canvas.source.CanvasListSource;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasPage;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasPagedSource;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasSource;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
+import fr.maxlego08.menu.api.dialog.canvas.widget.PageNavigation;
 import fr.maxlego08.menu.api.text.Placeholders;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
@@ -30,6 +33,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CanvasSourceTest {
@@ -77,8 +81,8 @@ public class CanvasSourceTest {
         return (CanvasBuilder) this.stub(CanvasBuilder.class);
     }
 
-    private static WidgetSettings settings(String name, String defaultValue) {
-        return new WidgetSettings(name, name, defaultValue, CanvasStateService.Keep.OPEN, 0, 0, null, List.of(), true, List.of());
+    private static CanvasWidgetSettings settings(String name, String defaultValue) {
+        return new CanvasWidgetSettings(name, name, defaultValue, CanvasStateService.Keep.OPEN, 0, 0, null, List.of(), true, List.of());
     }
 
     private static PageNavigation navigation() {
@@ -193,7 +197,7 @@ public class CanvasSourceTest {
         this.sources.put(HOMES, this.listSource(query -> List.of(CanvasEntry.builder("fr").field("label", "<red>Français").build(), CanvasEntry.of("en"))));
         MenuPlugin plugin = this.plugin();
         DropdownWidget dropdown = new DropdownWidget(settings("language", ""), List.of(), HOMES, plugin, 100, 14, "widgets/dropdown", "widgets/dropdown",
-                null, 3, WidgetPart.NONE, 12, 4, "<", ">", "default", WidgetPart.NONE, WidgetPart.NONE, WidgetPart.NONE);
+                null, 3, CanvasWidgetPart.NONE, 12, 4, "<", ">", "default", CanvasWidgetPart.NONE, CanvasWidgetPart.NONE, CanvasWidgetPart.NONE);
         CanvasRenderContext context = this.context(plugin);
 
         List<DropdownWidget.Option> options = dropdown.options(context);
@@ -204,6 +208,10 @@ public class CanvasSourceTest {
         assertEquals("en", options.get(1).label());
         assertEquals(1, this.queries.size());
         assertTrue(dropdown.problems(500, 500).isEmpty());
+
+        assertEquals("", dropdown.current(options, "").label());
+        assertFalse(options.contains(dropdown.current(options, "")));
+        assertEquals(options.get(1), dropdown.current(options, "en"));
     }
 
     private final class Recorder implements CanvasElement, CanvasLayoutable {

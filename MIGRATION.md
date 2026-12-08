@@ -1238,6 +1238,22 @@ implementation):
   custom widget calls it and writes nothing when it returns `false`.
 - `DialogService#name(dialog)`, `#handlers(plugin)`, `#register(plugin, name, supplier)` and
   `#registerDefault(plugin, name, supplier)`
+- `CanvasManager#condition(raw)`: reads a condition written like `visible` (`CanvasCondition`).
+
+Widgets have a base in the API, `api.dialog.canvas.widget`: `CanvasWidget`, `AbstractCanvasWidget`,
+`AbstractPagedCanvasWidget`, `CanvasWidgetSettings`, `CanvasWidgetPart` and `PageNavigation`, with `CanvasSections`
+for the checks of a loader. They replace zMenu's own `WidgetElement`, `PagedWidget`, `WidgetSettings`, `WidgetPart` and
+`PageNavigation` of `fr.maxlego08.menu.dialog.canvas.widget`, which were never API; code that used them anyway:
+
+| Before (zMenu jar) | After (`fr.maxlego08.menu.api.dialog.canvas…`) |
+|---|---|
+| `widget.WidgetElement` | `widget.AbstractCanvasWidget`; `value(context)` is public |
+| `widget.PagedWidget` | `widget.AbstractPagedCanvasWidget` |
+| `widget.WidgetSettings` | `widget.CanvasWidgetSettings`; `enabled()` is a `CanvasCondition` |
+| `widget.WidgetPart` | `widget.CanvasWidgetPart` |
+| `widget.PageNavigation` | `widget.PageNavigation` |
+| `element.ElementSections` | `CanvasSections` |
+| `CanvasStateActions.isValidKey(key)` | `CanvasStateService.isValidKey(key)` |
 
 The dialogs a plugin loaded (`loadDialog`, `loadInventory`) are removed when the plugin disables. A plugin that loads
 them again in `onEnable` needs no change.

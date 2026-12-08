@@ -1,9 +1,9 @@
-package fr.maxlego08.menu.dialog.canvas.widget;
-import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.dialog.ZDialogManager;
+package fr.maxlego08.menu.api.dialog.canvas.widget;
+
+import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
-import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
@@ -11,6 +11,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.text.Placeholders;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -33,18 +34,58 @@ import java.util.Set;
  * <p>
  * Every image a widget can show is declared in {@link #collectVariants(CanvasVariants)}, since the pack is
  * generated before any player opens the dialog.
+ * <p>
+ * An addon reads the shared keys with {@link CanvasWidgetSettings#read}, its own keys with
+ * {@link fr.maxlego08.menu.api.dialog.canvas.CanvasSections}, and registers its loader in
+ * {@link fr.maxlego08.menu.api.registry.Registries#CANVAS_ELEMENT}:
+ *
+ * <pre>{@code
+ * public CanvasElement load(MenuPlugin plugin, String name, ConfigurationSection section, String source) {
+ *     CanvasSections.rejectUnknownKeys(section, CanvasWidgetSettings.keys("width"), name, source);
+ *     return new QuantityWidget(CanvasWidgetSettings.read(plugin, name, section, source, "1"), section.getInt("width", 40));
+ * }
+ *
+ * public void render(CanvasRenderContext context, CanvasBuilder builder) {
+ *     int amount = Integer.parseInt(this.value(context));
+ *     builder.text(this.text(context, "<white>%value%", String.valueOf(amount)), "default", this.settings.x(), this.settings.y());
+ *     builder.area(this.settings.x(), this.settings.y(), this.width, 12, this.change(context, String.valueOf(amount + 1)), this.hover(context, this.value(context)));
+ * }
+ * }</pre>
  */
-public abstract class WidgetElement implements CanvasElement {
+public abstract class AbstractCanvasWidget implements CanvasWidget {
 
-    protected final WidgetSettings settings;
+    protected final CanvasWidgetSettings settings;
 
-    protected WidgetElement(@NotNull WidgetSettings settings) {
+    protected AbstractCanvasWidget(@NotNull CanvasWidgetSettings settings) {
         this.settings = settings;
     }
 
     @Override
     public @NotNull String name() {
         return this.settings.name();
+    }
+
+    @Override
+    public @NotNull String key() {
+        return this.settings.key();
+    }
+
+    @Override
+    public @NotNull CanvasStateService.Keep keep() {
+        return this.settings.keep();
+    }
+
+    /**
+     * @param dialog A dialog.
+     * @return The reference its canvas state is kept under.
+     */
+    protected static @NotNull String reference(@NotNull DialogInventory dialog) {
+        return ZMenuKeys.inventoryReference(dialog, "dialogs");
+    }
+
+    private static @NotNull String dialogName(@NotNull CanvasRenderContext context, @NotNull DialogInventory dialog) {
+        DialogService dialogs = context.plugin().getDialogManager();
+        return dialogs == null ? dialog.getPlugin().getName() + ":" + reference(dialog) : dialogs.name(dialog);
     }
 
     @Override
@@ -64,24 +105,6 @@ public abstract class WidgetElement implements CanvasElement {
     public static final int CLICK_ROW = 9;
 
     /**
-     * The mistakes of this widget in a canvas, reported once when the dialogs load.
-     *
-     * @param canvasWidth  The width of the canvas.
-     * @param canvasHeight The height of the canvas.
-     * @return The problems, empty when there are none.
-     */
-    public @NotNull List<String> problems(int canvasWidth, int canvasHeight) {
-        return List.of();
-    }
-
-    /**
-     * @return The elements this widget holds (pages, window elements), checked like the elements of the canvas.
-     */
-    public @NotNull List<CanvasElement> children() {
-        return List.of();
-    }
-
-    /**
      * @param right       The right edge of the widget.
      * @param bottom      The bottom edge of the widget.
      * @param canvasWidth  The width of the canvas.
@@ -99,18 +122,15 @@ public abstract class WidgetElement implements CanvasElement {
     /**
      * @return The common settings.
      */
-    public @NotNull WidgetSettings settings() {
+    public @NotNull CanvasWidgetSettings settings() {
         return this.settings;
     }
 
-    /**
-     * @param context The player.
-     * @return The current value: the stored one, else the default with its placeholders resolved.
-     */
-    protected @NotNull String value(@NotNull CanvasRenderContext context) {
+    @Override
+    public @NotNull String value(@NotNull CanvasRenderContext context) {
         DialogInventory dialog = context.dialog();
         if (dialog != null) {
-            String stored = context.canvasManager().getStateService().get(context.player().getUniqueId(), ZDialogManager.reference(dialog), this.settings.key());
+            String stored = context.canvasManager().getStateService().get(context.player().getUniqueId(), reference(dialog), this.settings.key());
             if (stored != null) return stored;
         }
         return context.resolve(this.settings.defaultValue()).trim();
@@ -154,7 +174,7 @@ public abstract class WidgetElement implements CanvasElement {
      * @param part    A clickable part.
      * @return The tooltip of the part when it has one, else the widget's.
      */
-    protected @Nullable Component hover(@NotNull CanvasRenderContext context, @NotNull String value, @NotNull WidgetPart part) {
+    protected @Nullable Component hover(@NotNull CanvasRenderContext context, @NotNull String value, @NotNull CanvasWidgetPart part) {
         return this.hover(context, value, part.hover());
     }
 
@@ -187,7 +207,7 @@ public abstract class WidgetElement implements CanvasElement {
      * @param defaultAlign Its alignment in the box.
      * @param defaultFont  Its font.
      */
-    protected void drawText(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder, @NotNull WidgetPart part, @Nullable String fallbackText,
+    protected void drawText(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder, @NotNull CanvasWidgetPart part, @Nullable String fallbackText,
                             @NotNull String value, int originX, int originY, int defaultX, int defaultY, int defaultWidth, @NotNull HAlign defaultAlign,
                             @NotNull String defaultFont) {
         String text = part.text(fallbackText);
@@ -213,7 +233,7 @@ public abstract class WidgetElement implements CanvasElement {
      * @param defaultY     The y the widget puts it at, relative to the origin.
      * @param defaultFont  Its font.
      */
-    protected static void collectText(@NotNull CanvasVariants variants, @NotNull WidgetPart part, @Nullable String fallbackText, int originY, int defaultY,
+    protected static void collectText(@NotNull CanvasVariants variants, @NotNull CanvasWidgetPart part, @Nullable String fallbackText, int originY, int defaultY,
                                       @NotNull String defaultFont) {
         collectTexts(variants, List.of(part), fallbackText, originY, defaultY, defaultFont);
     }
@@ -228,10 +248,10 @@ public abstract class WidgetElement implements CanvasElement {
      * @param defaultY     The y the widget puts them at, relative to the origin.
      * @param defaultFont  Their font.
      */
-    protected static void collectTexts(@NotNull CanvasVariants variants, @NotNull List<WidgetPart> parts, @Nullable String fallbackText, int originY,
+    protected static void collectTexts(@NotNull CanvasVariants variants, @NotNull List<CanvasWidgetPart> parts, @Nullable String fallbackText, int originY,
                                        int defaultY, @NotNull String defaultFont) {
         Set<String> declared = new HashSet<>();
-        for (WidgetPart part : parts) {
+        for (CanvasWidgetPart part : parts) {
             if (part.text(fallbackText) == null) continue;
             String font = part.font(defaultFont);
             int y = originY + part.y(defaultY);
@@ -275,14 +295,14 @@ public abstract class WidgetElement implements CanvasElement {
      */
     protected @Nullable String stored(@NotNull CanvasRenderContext context, @NotNull String key) {
         DialogInventory dialog = context.dialog();
-        return dialog == null ? null : context.canvasManager().getStateService().get(context.player().getUniqueId(), ZDialogManager.reference(dialog), key);
+        return dialog == null ? null : context.canvasManager().getStateService().get(context.player().getUniqueId(), reference(dialog), key);
     }
 
     private void apply(@NotNull CanvasRenderContext context, @NotNull Player player, @NotNull Map<String, String> values, @NotNull String previous,
                        @Nullable String changed) {
         DialogInventory dialog = context.dialog();
         if (dialog == null) return;
-        String name = ZDialogManager.name(context.plugin(), dialog);
+        String name = dialogName(context, dialog);
         if (changed != null && !context.canvasManager().change(player, dialog, this.settings.name(), this.settings.key(), previous, changed)) {
             context.canvasManager().reopen(player, name);
             return;
@@ -290,9 +310,9 @@ public abstract class WidgetElement implements CanvasElement {
         CanvasStateService state = context.canvasManager().getStateService();
         values.forEach((key, value) -> {
             if (value == null) {
-                state.remove(player.getUniqueId(), ZDialogManager.reference(dialog), key);
+                state.remove(player.getUniqueId(), reference(dialog), key);
             } else {
-                state.set(player.getUniqueId(), ZDialogManager.reference(dialog), key, value, this.settings.keep());
+                state.set(player.getUniqueId(), reference(dialog), key, value, this.settings.keep());
             }
         });
 
@@ -309,7 +329,7 @@ public abstract class WidgetElement implements CanvasElement {
     /**
      * The tallest click area, a hitbox glyph cell.
      */
-    protected static final int MAX_AREA_HEIGHT = 256;
+    public static final int MAX_AREA_HEIGHT = 256;
 
     /**
      * Adds a click area over the whole canvas, in strips of {@link #MAX_AREA_HEIGHT} pixels. The client gives

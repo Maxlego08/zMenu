@@ -536,6 +536,11 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     }
 
     @Override
+    public @NotNull CanvasCondition condition(@NotNull String raw) {
+        return VisibleCondition.parse(raw);
+    }
+
+    @Override
     public @NotNull Path getResourcePackFolder() {
         return this.resourcePackFolder;
     }

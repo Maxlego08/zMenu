@@ -1,9 +1,9 @@
-package fr.maxlego08.menu.dialog.canvas.widget;
+package fr.maxlego08.menu.api.dialog.canvas.widget;
 
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
-import fr.maxlego08.menu.dialog.canvas.element.ElementSections;
+import fr.maxlego08.menu.api.dialog.canvas.CanvasSections;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -99,13 +99,13 @@ public record PageNavigation(@NotNull Button previous, @NotNull Button next, @Nu
     private static @NotNull Button button(@NotNull ConfigurationSection parent, @NotNull String key, @NotNull String defaultText, @NotNull String name,
                                           @NotNull String source) {
         ConfigurationSection section = parent.getConfigurationSection(key);
-        if (section == null) throw ElementSections.error(name, source, "needs " + key + " with x and y");
+        if (section == null) throw CanvasSections.error(name, source, "needs " + key + " with x and y");
         int width = section.getInt("width", 20);
         int height = section.getInt("height", 12);
-        if (width < 1 || height < 1) throw ElementSections.error(name, source, "needs a " + key + " width and height of at least 1");
+        if (width < 1 || height < 1) throw CanvasSections.error(name, source, "needs a " + key + " width and height of at least 1");
         String glyph = section.getString("glyph");
         String text = section.getString("text", glyph == null ? defaultText : null);
-        return new Button(ElementSections.requireInt(section, "x", name, source), ElementSections.requireInt(section, "y", name, source), width, height,
+        return new Button(CanvasSections.requireInt(section, "x", name, source), CanvasSections.requireInt(section, "y", name, source), width, height,
                 glyph, section.getString("glyph-disabled"), text, section.getString("font", "default"));
     }
 
@@ -115,9 +115,9 @@ public record PageNavigation(@NotNull Button previous, @NotNull Button next, @Nu
         try {
             align = HAlign.valueOf(section.getString("align", "left").toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException exception) {
-            throw ElementSections.error(name, source, "needs page-text align left, center or right");
+            throw CanvasSections.error(name, source, "needs page-text align left, center or right");
         }
-        return new PageText(ElementSections.requireInt(section, "x", name, source), ElementSections.requireInt(section, "y", name, source),
+        return new PageText(CanvasSections.requireInt(section, "x", name, source), CanvasSections.requireInt(section, "y", name, source),
                 Math.max(0, section.getInt("width", 0)), align, section.getString("text", "<white>%page%/%pages%"), section.getString("font", "default"));
     }
 

@@ -61,7 +61,7 @@ public final class CanvasStateActions {
      * @return True if the key can be used: not blank, not {@code dialog}, without placeholders or dots.
      */
     public static boolean isValidKey(@NotNull String key) {
-        return !key.isBlank() && !key.equals("dialog") && key.indexOf('%') < 0 && key.indexOf('.') < 0 && key.indexOf(' ') < 0;
+        return CanvasStateService.isValidKey(key);
     }
 
     /**

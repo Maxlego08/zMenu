@@ -1,6 +1,10 @@
 package fr.maxlego08.menu.dialog.canvas.widget;
 
 import fr.maxlego08.menu.api.dialog.canvas.*;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractPagedCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
+import fr.maxlego08.menu.api.dialog.canvas.widget.PageNavigation;
 import fr.maxlego08.menu.dialog.canvas.element.PackValue;
 import fr.maxlego08.menu.dialog.canvas.element.PositionValue;
 import fr.maxlego08.menu.dialog.canvas.element.TextElement;
@@ -18,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class WidgetTest {
 
-    private static WidgetSettings settings(String name, int x, int y) {
-        return new WidgetSettings(name, name, "", CanvasStateService.Keep.OPEN, x, y, null, List.of(), true, List.of());
+    private static CanvasWidgetSettings settings(String name, int x, int y) {
+        return new CanvasWidgetSettings(name, name, "", CanvasStateService.Keep.OPEN, x, y, null, List.of(), true, List.of());
     }
 
     private static List<String> variants(CanvasElement element) {
@@ -151,10 +155,10 @@ public class WidgetTest {
         assertEquals(8, list.slotX(2));
         assertEquals(List.of("text@14", "text@34", "text@54", "text@78", "area 60x12@76", "text@78", "area 60x12@76"), variants(list));
 
-        assertEquals(0, PagedWidget.page("0", 3));
-        assertEquals(1, PagedWidget.page("2", 3));
-        assertEquals(2, PagedWidget.page("9", 3));
-        assertEquals(0, PagedWidget.page("abc", 3));
+        assertEquals(0, AbstractPagedCanvasWidget.page("0", 3));
+        assertEquals(1, AbstractPagedCanvasWidget.page("2", 3));
+        assertEquals(2, AbstractPagedCanvasWidget.page("9", 3));
+        assertEquals(0, AbstractPagedCanvasWidget.page("abc", 3));
     }
 
     @Test
@@ -213,14 +217,14 @@ public class WidgetTest {
         assertFalse(new PagesWidget(settings("pages", 0, 0), navigation, Map.of("one", List.of(toggle))).hasOverlay());
     }
 
-    private static WidgetPart glyphAt(String glyph, Integer x, Integer y) {
-        return new WidgetPart(null, glyph, null, x, y, null, null, null, List.of());
+    private static CanvasWidgetPart glyphAt(String glyph, Integer x, Integer y) {
+        return new CanvasWidgetPart(null, glyph, null, x, y, null, null, null, List.of());
     }
 
     @Test
     public void theButtonsAndTheValueOfAStepperGoWhereTheyAreWritten() {
         StepperWidget stepper = new StepperWidget(settings("amount", 0, 20), 1, 9, 1, 60, glyphAt("minus", null, 12), glyphAt("plus", 0, -12), null, null,
-                WidgetPart.ofText("%value%"), WidgetPart.ofText("<red>%value%"), WidgetPart.NONE, "default");
+                CanvasWidgetPart.ofText("%value%"), CanvasWidgetPart.ofText("<red>%value%"), CanvasWidgetPart.NONE, "default");
         List<String> found = variants(stepper);
 
         assertTrue(found.contains("glyph minus@32"), found.toString());
@@ -258,8 +262,8 @@ public class WidgetTest {
     public void theOpenListOfADropdownCanOpenElsewhere() {
         List<DropdownWidget.Option> options = List.of(new DropdownWidget.Option("en", "English"), new DropdownWidget.Option("fr", "French", List.of("tip")));
         DropdownWidget dropdown = new DropdownWidget(settings("lang", 20, 30), options, 100, 14, "widgets/dropdown", "widgets/dropdown", null, 3,
-                WidgetPart.NONE, 12, 6, "<", ">", "default", WidgetPart.NONE, new WidgetPart(null, null, null, 104, 0, null, null, null, List.of()),
-                WidgetPart.NONE);
+                CanvasWidgetPart.NONE, 12, 6, "<", ">", "default", CanvasWidgetPart.NONE, new CanvasWidgetPart(null, null, null, 104, 0, null, null, null, List.of()),
+                CanvasWidgetPart.NONE);
         assertEquals(124, dropdown.listX());
         assertEquals(30, dropdown.listTop());
     }
@@ -273,21 +277,21 @@ public class WidgetTest {
         yaml.set("minus.align", "center");
         yaml.set("minus.hover", List.of("<gray>One less"));
 
-        WidgetPart label = WidgetPart.read(yaml, "label", false, "w", "test");
-        WidgetPart minus = WidgetPart.read(yaml, "minus", true, "w", "test");
+        CanvasWidgetPart label = CanvasWidgetPart.read(yaml, "label", false, "w", "test");
+        CanvasWidgetPart minus = CanvasWidgetPart.read(yaml, "minus", true, "w", "test");
         assertEquals("<white>Music", label.text());
         assertEquals("my/minus", minus.glyph());
         assertEquals(12, minus.y(0));
         assertEquals(7, minus.x(7));
         assertEquals(HAlign.CENTER, minus.align(HAlign.LEFT));
         assertEquals(List.of("<gray>One less"), minus.hover());
-        assertEquals("Off", WidgetPart.ofText("Off").orElse(minus).text());
-        assertEquals(12, WidgetPart.ofText("Off").orElse(minus).y(0));
+        assertEquals("Off", CanvasWidgetPart.ofText("Off").orElse(minus).text());
+        assertEquals(12, CanvasWidgetPart.ofText("Off").orElse(minus).y(0));
 
         YamlConfiguration written = new YamlConfiguration();
         label.serialize(written, "label", false);
         minus.serialize(written, "minus", true);
-        WidgetPart.NONE.serialize(written, "none", false);
+        CanvasWidgetPart.NONE.serialize(written, "none", false);
         assertEquals("<white>Music", written.getString("label"));
         assertEquals(12, written.getInt("minus.y"));
         assertEquals("center", written.getString("minus.align"));

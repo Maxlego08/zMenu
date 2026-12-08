@@ -4,6 +4,8 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -32,9 +34,9 @@ import java.util.Map;
  *     yes: { type: button, ..., actions: [ { type: canvas-set, key: confirm, value: "false" } ], refresh: true }
  * </pre>
  * Open it with {@code canvas-set} ({@code key: confirm}, {@code value: "true"}) and {@code refresh: true} on a
- * button. Nothing behind the window takes a click while it is open. Plus the keys of {@link WidgetSettings}.
+ * button. Nothing behind the window takes a click while it is open. Plus the keys of {@link CanvasWidgetSettings}.
  */
-public final class ModalWidget extends WidgetElement {
+public final class ModalWidget extends AbstractCanvasWidget {
 
     public static final String TYPE = "modal";
 
@@ -46,7 +48,7 @@ public final class ModalWidget extends WidgetElement {
     private final boolean closeOnOutside;
     private final List<CanvasElement> elements;
 
-    public ModalWidget(@NotNull WidgetSettings settings, int width, int height, @NotNull String panel, int border, @Nullable String dim, boolean closeOnOutside,
+    public ModalWidget(@NotNull CanvasWidgetSettings settings, int width, int height, @NotNull String panel, int border, @Nullable String dim, boolean closeOnOutside,
                        @NotNull List<CanvasElement> elements) {
         super(settings);
         this.width = width;

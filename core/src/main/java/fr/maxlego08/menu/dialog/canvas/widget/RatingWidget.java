@@ -4,6 +4,8 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,9 +39,9 @@ import java.util.function.Function;
  *     - { x: 12, y: 2 }
  *     - { x: 24, y: 0 }
  * </pre>
- * With {@code stars}, {@code max} is the number of stars listed. Plus the keys of {@link WidgetSettings}.
+ * With {@code stars}, {@code max} is the number of stars listed. Plus the keys of {@link CanvasWidgetSettings}.
  */
-public final class RatingWidget extends WidgetElement {
+public final class RatingWidget extends AbstractCanvasWidget {
 
     public static final String TYPE = "rating";
 
@@ -51,11 +53,11 @@ public final class RatingWidget extends WidgetElement {
     private final List<String> starHover;
     private final List<int[]> stars;
 
-    public RatingWidget(@NotNull WidgetSettings settings, int max, int gap, @NotNull String glyphOn, @NotNull String glyphOff, boolean clear) {
+    public RatingWidget(@NotNull CanvasWidgetSettings settings, int max, int gap, @NotNull String glyphOn, @NotNull String glyphOff, boolean clear) {
         this(settings, max, gap, glyphOn, glyphOff, clear, List.of(), List.of());
     }
 
-    public RatingWidget(@NotNull WidgetSettings settings, int max, int gap, @NotNull String glyphOn, @NotNull String glyphOff, boolean clear,
+    public RatingWidget(@NotNull CanvasWidgetSettings settings, int max, int gap, @NotNull String glyphOn, @NotNull String glyphOff, boolean clear,
                         @NotNull List<String> starHover, @NotNull List<int[]> stars) {
         super(settings);
         this.max = stars.isEmpty() ? max : stars.size();

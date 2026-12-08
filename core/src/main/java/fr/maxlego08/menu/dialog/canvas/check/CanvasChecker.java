@@ -4,13 +4,13 @@ import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidget;
 import fr.maxlego08.menu.dialog.canvas.element.ConditionalElement;
 import fr.maxlego08.menu.dialog.canvas.element.LayoutElement;
 import fr.maxlego08.menu.dialog.canvas.element.TextElement;
 import fr.maxlego08.menu.dialog.canvas.pack.CanvasLines;
 import fr.maxlego08.menu.dialog.canvas.text.CanvasTextFont;
 import fr.maxlego08.menu.dialog.canvas.text.TextMeasurer;
-import fr.maxlego08.menu.dialog.canvas.widget.WidgetElement;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -32,7 +32,7 @@ import java.util.function.Function;
 /**
  * Finds the mistakes of the loaded canvases while the pack is generated, so they are reported once per dialog
  * instead of when a player opens it: missing glyphs, unknown fonts, things drawn outside the canvas, fixed
- * text that does not fit its box, and the mistakes of widgets ({@link WidgetElement#problems(int, int)}), whose
+ * text that does not fit its box, and the mistakes of widgets ({@link CanvasWidget#problems(int, int)}), whose
  * pages and window elements are checked too.
  * <p>
  * It collects the variants of each element for the pack, and passes them on to the real request.
@@ -123,7 +123,7 @@ public final class CanvasChecker implements CanvasVariants {
     }
 
     private void checkWidget(@NotNull CanvasElement wrapped) {
-        if (!(ConditionalElement.unwrap(wrapped) instanceof WidgetElement widget)) return;
+        if (!(ConditionalElement.unwrap(wrapped) instanceof CanvasWidget widget)) return;
         String prefix = widget.name().equals(this.element) ? "" : widget.name() + ": ";
         for (String problem : widget.problems(this.drawnWidth, this.drawnHeight)) this.report(prefix + problem);
         for (CanvasElement child : widget.children()) {

@@ -4,6 +4,9 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractPagedCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
+import fr.maxlego08.menu.api.dialog.canvas.widget.PageNavigation;
 import fr.maxlego08.menu.dialog.canvas.element.VisibleCondition;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -30,9 +33,9 @@ import java.util.Map;
  *     one: "%canvas_name% != "    # same syntax as visible; until it holds, next shows glyph-disabled
  * </pre>
  * Each page is a section of elements, at canvas positions. The value of the widget is the page, from 1.
- * Plus the keys of {@link WidgetSettings} (its x and y are not used) and {@link PageNavigation}.
+ * Plus the keys of {@link CanvasWidgetSettings} (its x and y are not used) and {@link PageNavigation}.
  */
-public final class PagesWidget extends PagedWidget {
+public final class PagesWidget extends AbstractPagedCanvasWidget {
 
     public static final String TYPE = "pages";
 
@@ -40,11 +43,11 @@ public final class PagesWidget extends PagedWidget {
     private final List<List<CanvasElement>> pages;
     private final Map<String, VisibleCondition> nextRequirements;
 
-    public PagesWidget(@NotNull WidgetSettings settings, @NotNull PageNavigation navigation, @NotNull Map<String, List<CanvasElement>> pages) {
+    public PagesWidget(@NotNull CanvasWidgetSettings settings, @NotNull PageNavigation navigation, @NotNull Map<String, List<CanvasElement>> pages) {
         this(settings, navigation, pages, Map.of());
     }
 
-    public PagesWidget(@NotNull WidgetSettings settings, @NotNull PageNavigation navigation, @NotNull Map<String, List<CanvasElement>> pages,
+    public PagesWidget(@NotNull CanvasWidgetSettings settings, @NotNull PageNavigation navigation, @NotNull Map<String, List<CanvasElement>> pages,
                        @NotNull Map<String, VisibleCondition> nextRequirements) {
         super(settings, navigation);
         this.names = List.copyOf(pages.keySet());

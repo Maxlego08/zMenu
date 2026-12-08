@@ -221,6 +221,17 @@ public interface CanvasManager {
     void reopen(@NotNull Player player, @NotNull String dialog);
 
     /**
+     * Reads a condition written like the {@code visible} key of a canvas element: a value that gives
+     * {@code true}, {@code yes} or {@code 1}, or a comparison ({@code ==}, {@code !=}, {@code >=}, {@code <=},
+     * {@code >}, {@code <}, {@code has}, {@code !has}, {@code contains}, {@code !contains}).
+     *
+     * @param raw The condition as written.
+     * @return The condition.
+     */
+    @NotNull
+    CanvasCondition condition(@NotNull String raw);
+
+    /**
      * @return The {@code resource-pack} folder of zMenu, holding the source textures and fonts.
      */
     @NotNull

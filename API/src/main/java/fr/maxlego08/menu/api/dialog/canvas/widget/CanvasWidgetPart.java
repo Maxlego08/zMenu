@@ -1,7 +1,7 @@
-package fr.maxlego08.menu.dialog.canvas.widget;
+package fr.maxlego08.menu.api.dialog.canvas.widget;
 
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
-import fr.maxlego08.menu.dialog.canvas.element.ElementSections;
+import fr.maxlego08.menu.api.dialog.canvas.CanvasSections;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -43,17 +43,17 @@ import java.util.Set;
  * @param font          The font, or null for the widget's.
  * @param hover         The tooltip lines, empty for the widget's.
  */
-public record WidgetPart(@Nullable String text, @Nullable String glyph, @Nullable String glyphDisabled, @Nullable Integer x, @Nullable Integer y,
+public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @Nullable String glyphDisabled, @Nullable Integer x, @Nullable Integer y,
                          @Nullable Integer width, @Nullable HAlign align, @Nullable String font, @NotNull List<String> hover) {
 
     /**
      * A part that keeps every default.
      */
-    public static final WidgetPart NONE = new WidgetPart(null, null, null, null, null, null, null, null, List.of());
+    public static final CanvasWidgetPart NONE = new CanvasWidgetPart(null, null, null, null, null, null, null, null, List.of());
 
     private static final Set<String> KEYS = Set.of("text", "glyph", "glyph-disabled", "x", "y", "width", "align", "font", "hover");
 
-    public WidgetPart {
+    public CanvasWidgetPart {
         hover = List.copyOf(hover);
     }
 
@@ -61,16 +61,16 @@ public record WidgetPart(@Nullable String text, @Nullable String glyph, @Nullabl
      * @param text A text.
      * @return A part with only this text, or {@link #NONE} for null.
      */
-    public static @NotNull WidgetPart ofText(@Nullable String text) {
-        return text == null ? NONE : new WidgetPart(text, null, null, null, null, null, null, null, List.of());
+    public static @NotNull CanvasWidgetPart ofText(@Nullable String text) {
+        return text == null ? NONE : new CanvasWidgetPart(text, null, null, null, null, null, null, null, List.of());
     }
 
     /**
      * @param glyph A glyph reference.
      * @return A part with only this glyph, or {@link #NONE} for null.
      */
-    public static @NotNull WidgetPart ofGlyph(@Nullable String glyph) {
-        return glyph == null ? NONE : new WidgetPart(null, glyph, null, null, null, null, null, null, List.of());
+    public static @NotNull CanvasWidgetPart ofGlyph(@Nullable String glyph) {
+        return glyph == null ? NONE : new CanvasWidgetPart(null, glyph, null, null, null, null, null, null, List.of());
     }
 
     /**
@@ -83,7 +83,7 @@ public record WidgetPart(@Nullable String text, @Nullable String glyph, @Nullabl
      * @param source    Where it is read from, for error messages.
      * @return The part, {@link #NONE} when the key is missing.
      */
-    public static @NotNull WidgetPart read(@NotNull ConfigurationSection parent, @NotNull String key, boolean glyphPart, @NotNull String name,
+    public static @NotNull CanvasWidgetPart read(@NotNull ConfigurationSection parent, @NotNull String key, boolean glyphPart, @NotNull String name,
                                            @NotNull String source) {
         if (!parent.contains(key)) return NONE;
         ConfigurationSection section = parent.getConfigurationSection(key);
@@ -91,20 +91,20 @@ public record WidgetPart(@Nullable String text, @Nullable String glyph, @Nullabl
             String value = String.valueOf(parent.get(key));
             return glyphPart ? ofGlyph(value) : ofText(value);
         }
-        ElementSections.rejectUnknownKeys(section, KEYS, name + "." + key, source);
+        CanvasSections.rejectUnknownKeys(section, KEYS, name + "." + key, source);
         HAlign align = null;
         if (section.contains("align")) {
             try {
                 align = HAlign.valueOf(String.valueOf(section.get("align")).toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException exception) {
-                throw ElementSections.error(name, source, "needs " + key + ".align left, center or right");
+                throw CanvasSections.error(name, source, "needs " + key + ".align left, center or right");
             }
         }
-        Integer width = section.contains("width") ? ElementSections.requireInt(section, "width", name, source) : null;
-        if (width != null && width < 1) throw ElementSections.error(name, source, "needs a " + key + ".width of at least 1");
-        return new WidgetPart(section.getString("text"), section.getString("glyph"), section.getString("glyph-disabled"),
-                section.contains("x") ? ElementSections.requireInt(section, "x", name, source) : null,
-                section.contains("y") ? ElementSections.requireInt(section, "y", name, source) : null, width, align, section.getString("font"),
+        Integer width = section.contains("width") ? CanvasSections.requireInt(section, "width", name, source) : null;
+        if (width != null && width < 1) throw CanvasSections.error(name, source, "needs a " + key + ".width of at least 1");
+        return new CanvasWidgetPart(section.getString("text"), section.getString("glyph"), section.getString("glyph-disabled"),
+                section.contains("x") ? CanvasSections.requireInt(section, "x", name, source) : null,
+                section.contains("y") ? CanvasSections.requireInt(section, "y", name, source) : null, width, align, section.getString("font"),
                 section.isList("hover") ? section.getStringList("hover") : section.contains("hover") ? List.of(String.valueOf(section.get("hover"))) : List.of());
     }
 
@@ -156,8 +156,8 @@ public record WidgetPart(@Nullable String text, @Nullable String glyph, @Nullabl
      * @param text A text.
      * @return This part with that text, for the placement of a label whose text comes from its option.
      */
-    public @NotNull WidgetPart withText(@Nullable String text) {
-        return new WidgetPart(text, this.glyph, this.glyphDisabled, this.x, this.y, this.width, this.align, this.font, this.hover);
+    public @NotNull CanvasWidgetPart withText(@Nullable String text) {
+        return new CanvasWidgetPart(text, this.glyph, this.glyphDisabled, this.x, this.y, this.width, this.align, this.font, this.hover);
     }
 
     /**
@@ -172,8 +172,8 @@ public record WidgetPart(@Nullable String text, @Nullable String glyph, @Nullabl
      * @param other A part to take the missing keys from, such as {@code label} for {@code label-on}.
      * @return This part, its missing keys taken from the other.
      */
-    public @NotNull WidgetPart orElse(@NotNull WidgetPart other) {
-        return new WidgetPart(this.text == null ? other.text : this.text, this.glyph == null ? other.glyph : this.glyph,
+    public @NotNull CanvasWidgetPart orElse(@NotNull CanvasWidgetPart other) {
+        return new CanvasWidgetPart(this.text == null ? other.text : this.text, this.glyph == null ? other.glyph : this.glyph,
                 this.glyphDisabled == null ? other.glyphDisabled : this.glyphDisabled, this.x == null ? other.x : this.x, this.y == null ? other.y : this.y,
                 this.width == null ? other.width : this.width, this.align == null ? other.align : this.align, this.font == null ? other.font : this.font,
                 this.hover.isEmpty() ? other.hover : this.hover);

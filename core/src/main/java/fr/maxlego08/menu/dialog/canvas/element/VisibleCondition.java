@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
+import fr.maxlego08.menu.api.dialog.canvas.CanvasCondition;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -27,7 +28,7 @@ import java.util.function.UnaryOperator;
  * @param operator The operator, or null.
  * @param right    The right side, or null.
  */
-public record VisibleCondition(@NotNull String raw, @NotNull String left, @Nullable String operator, @Nullable String right) {
+public record VisibleCondition(@NotNull String raw, @NotNull String left, @Nullable String operator, @Nullable String right) implements CanvasCondition {
 
     private static final List<String> OPERATORS = List.of("==", "!=", ">=", "<=", ">", "<", " !has ", " has ", " !contains ", " contains ");
 

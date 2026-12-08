@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.state.CanvasStateAction;
 import org.bukkit.configuration.ConfigurationSection;
@@ -37,11 +40,11 @@ import java.util.function.Function;
  *   text-min: "&lt;gray&gt;Off"       # optional, the text at min
  *   text-max: "&lt;red&gt;Max"        # optional, the text at max
  * </pre>
- * {@code text}, {@code text-min} and {@code text-max} are parts (see {@link WidgetPart}), moved relative to the
+ * {@code text}, {@code text-min} and {@code text-max} are parts (see {@link CanvasWidgetPart}), moved relative to the
  * widget; {@code knob} is a glyph part whose {@code y} moves it up or down (its x follows the value). Plus the
- * keys of {@link WidgetSettings}.
+ * keys of {@link CanvasWidgetSettings}.
  */
-public final class SliderWidget extends WidgetElement {
+public final class SliderWidget extends AbstractCanvasWidget {
 
     public static final String TYPE = "slider";
     private static final int TEXT_HEIGHT = 8;
@@ -54,21 +57,21 @@ public final class SliderWidget extends WidgetElement {
     private final String track;
     private final int trackHeight;
     private final int border;
-    private final WidgetPart knob;
+    private final CanvasWidgetPart knob;
     private final int steps;
-    private final WidgetPart text;
-    private final WidgetPart textMin;
-    private final WidgetPart textMax;
+    private final CanvasWidgetPart text;
+    private final CanvasWidgetPart textMin;
+    private final CanvasWidgetPart textMax;
     private final String font;
 
-    public SliderWidget(@NotNull WidgetSettings settings, double min, double max, double step, int width, @NotNull String track, int trackHeight, int border,
+    public SliderWidget(@NotNull CanvasWidgetSettings settings, double min, double max, double step, int width, @NotNull String track, int trackHeight, int border,
                         @NotNull String knob, int steps, @Nullable String text, @NotNull String font) {
-        this(settings, min, max, step, width, track, trackHeight, border, WidgetPart.ofGlyph(knob), steps, WidgetPart.ofText(text), WidgetPart.NONE,
-                WidgetPart.NONE, font);
+        this(settings, min, max, step, width, track, trackHeight, border, CanvasWidgetPart.ofGlyph(knob), steps, CanvasWidgetPart.ofText(text), CanvasWidgetPart.NONE,
+                CanvasWidgetPart.NONE, font);
     }
 
-    public SliderWidget(@NotNull WidgetSettings settings, double min, double max, double step, int width, @NotNull String track, int trackHeight, int border,
-                        @NotNull WidgetPart knob, int steps, @NotNull WidgetPart text, @NotNull WidgetPart textMin, @NotNull WidgetPart textMax,
+    public SliderWidget(@NotNull CanvasWidgetSettings settings, double min, double max, double step, int width, @NotNull String track, int trackHeight, int border,
+                        @NotNull CanvasWidgetPart knob, int steps, @NotNull CanvasWidgetPart text, @NotNull CanvasWidgetPart textMin, @NotNull CanvasWidgetPart textMax,
                         @NotNull String font) {
         super(settings);
         this.min = min;
@@ -127,7 +130,7 @@ public final class SliderWidget extends WidgetElement {
         return PanelGlyphProvider.reference(this.track, this.width, this.trackHeight, this.border);
     }
 
-    private @NotNull WidgetPart textFor(double current) {
+    private @NotNull CanvasWidgetPart textFor(double current) {
         if (current <= this.min && this.textMin.isSet()) return this.textMin.orElse(this.text);
         if (current >= this.max && this.textMax.isSet()) return this.textMax.orElse(this.text);
         return this.text;

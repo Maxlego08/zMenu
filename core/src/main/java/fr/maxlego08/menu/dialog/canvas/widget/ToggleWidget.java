@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,11 +33,11 @@ import java.util.function.Function;
  *   label-off: "&lt;red&gt;Music off"  # optional, the label when off
  *   width: 80                   # optional, the clickable width (the glyph's by default)
  * </pre>
- * {@code label}, {@code label-on} and {@code label-off} are parts (see {@link WidgetPart}): each can be moved
+ * {@code label}, {@code label-on} and {@code label-off} are parts (see {@link CanvasWidgetPart}): each can be moved
  * relative to the widget, and its {@code hover} is the tooltip of the switch in that state. Plus the keys of
- * {@link WidgetSettings}.
+ * {@link CanvasWidgetSettings}.
  */
-public final class ToggleWidget extends WidgetElement {
+public final class ToggleWidget extends AbstractCanvasWidget {
 
     public static final String TYPE = "toggle";
     private static final int LABEL_GAP = 4;
@@ -42,19 +45,19 @@ public final class ToggleWidget extends WidgetElement {
 
     private final String glyphOn;
     private final String glyphOff;
-    private final WidgetPart label;
-    private final WidgetPart labelOn;
-    private final WidgetPart labelOff;
+    private final CanvasWidgetPart label;
+    private final CanvasWidgetPart labelOn;
+    private final CanvasWidgetPart labelOff;
     private final String font;
     private final Integer width;
 
-    public ToggleWidget(@NotNull WidgetSettings settings, @NotNull String glyphOn, @NotNull String glyphOff, @Nullable String label, @NotNull String font,
+    public ToggleWidget(@NotNull CanvasWidgetSettings settings, @NotNull String glyphOn, @NotNull String glyphOff, @Nullable String label, @NotNull String font,
                         @Nullable Integer width) {
-        this(settings, glyphOn, glyphOff, WidgetPart.ofText(label), WidgetPart.NONE, WidgetPart.NONE, font, width);
+        this(settings, glyphOn, glyphOff, CanvasWidgetPart.ofText(label), CanvasWidgetPart.NONE, CanvasWidgetPart.NONE, font, width);
     }
 
-    public ToggleWidget(@NotNull WidgetSettings settings, @NotNull String glyphOn, @NotNull String glyphOff, @NotNull WidgetPart label,
-                        @NotNull WidgetPart labelOn, @NotNull WidgetPart labelOff, @NotNull String font, @Nullable Integer width) {
+    public ToggleWidget(@NotNull CanvasWidgetSettings settings, @NotNull String glyphOn, @NotNull String glyphOff, @NotNull CanvasWidgetPart label,
+                        @NotNull CanvasWidgetPart labelOn, @NotNull CanvasWidgetPart labelOff, @NotNull String font, @Nullable Integer width) {
         super(settings);
         this.glyphOn = glyphOn;
         this.glyphOff = glyphOff;
@@ -88,7 +91,7 @@ public final class ToggleWidget extends WidgetElement {
         return new int[]{glyphWidth, Math.max(height, 1)};
     }
 
-    private @NotNull WidgetPart labelFor(boolean on) {
+    private @NotNull CanvasWidgetPart labelFor(boolean on) {
         return (on ? this.labelOn : this.labelOff).orElse(this.label);
     }
 
@@ -109,7 +112,7 @@ public final class ToggleWidget extends WidgetElement {
         int x = this.settings.x();
         int y = this.settings.y();
         int[] size = this.size(context.canvasManager()::resolveGlyph);
-        WidgetPart part = this.labelFor(on);
+        CanvasWidgetPart part = this.labelFor(on);
 
         this.glyph(context, builder, on ? this.glyphOn : this.glyphOff, x, y);
         this.drawText(context, builder, part, null, value, x, y, size[0] + LABEL_GAP, Math.max(0, (size[1] - TEXT_HEIGHT) / 2), 0, HAlign.LEFT, this.font);

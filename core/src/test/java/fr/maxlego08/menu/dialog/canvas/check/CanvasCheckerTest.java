@@ -3,6 +3,7 @@ package fr.maxlego08.menu.dialog.canvas.check;
 import com.google.gson.JsonArray;
 import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.*;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import fr.maxlego08.menu.dialog.canvas.element.ImageElement;
 import fr.maxlego08.menu.dialog.canvas.element.ItemElement;
 import fr.maxlego08.menu.dialog.canvas.element.PackValue;
@@ -13,7 +14,6 @@ import fr.maxlego08.menu.dialog.canvas.text.CanvasTextFont;
 import fr.maxlego08.menu.dialog.canvas.widget.ChoiceWidget;
 import fr.maxlego08.menu.dialog.canvas.widget.DropdownWidget;
 import fr.maxlego08.menu.dialog.canvas.widget.ModalWidget;
-import fr.maxlego08.menu.dialog.canvas.widget.WidgetSettings;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.ConfigurationSection;
@@ -169,13 +169,13 @@ public class CanvasCheckerTest {
 
     @Test
     void reportsWidgetsPastTheCanvasRowsTooCloseAndTextInsideWindows() {
-        WidgetSettings dropdownSettings = new WidgetSettings("lang", "lang", "", CanvasStateService.Keep.OPEN, 0, 0, null, List.of(), true, List.of());
+        CanvasWidgetSettings dropdownSettings = new CanvasWidgetSettings("lang", "lang", "", CanvasStateService.Keep.OPEN, 0, 0, null, List.of(), true, List.of());
         DropdownWidget dropdown = new DropdownWidget(dropdownSettings, List.of(new DropdownWidget.Option("a", "A"), new DropdownWidget.Option("b", "B")),
                 60, 14, "widgets/dropdown", "widgets/dropdown", null, 3, null, 12, 5, "«", "»", "fixed");
-        WidgetSettings radioSettings = new WidgetSettings("quality", "quality", "", CanvasStateService.Keep.OPEN, 70, 0, null, List.of(), true, List.of());
+        CanvasWidgetSettings radioSettings = new CanvasWidgetSettings("quality", "quality", "", CanvasStateService.Keep.OPEN, 70, 0, null, List.of(), true, List.of());
         ChoiceWidget radio = new ChoiceWidget(radioSettings, ChoiceWidget.Style.RADIO, List.of(new ChoiceWidget.Option("low", "Low", 20),
                 new ChoiceWidget.Option("high", "High", 20)), true, 0, 8, "zmenu:known", "zmenu:known", 0, "fixed", Map.of());
-        WidgetSettings modalSettings = new WidgetSettings("confirm", "confirm", "false", CanvasStateService.Keep.OPEN, 0, 0, null, List.of(), true, List.of());
+        CanvasWidgetSettings modalSettings = new CanvasWidgetSettings("confirm", "confirm", "false", CanvasStateService.Keep.OPEN, 0, 0, null, List.of(), true, List.of());
         ModalWidget modal = new ModalWidget(modalSettings, 90, 20, "widgets/modal", 2, null, true, List.of(text("question", "This question is too long", "fixed", 2, 30, null)));
 
         List<String> problems = this.check(dropdown, radio, modal).get("shop");

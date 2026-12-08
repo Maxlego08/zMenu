@@ -10,6 +10,9 @@ import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasListQuery;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasListSource;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasSource;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.source.CanvasSources;
 import fr.maxlego08.menu.dialog.canvas.state.CanvasStateAction;
@@ -51,7 +54,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   option-height: 12            # 9 or more: older clients find clicks by 9 pixel rows
  *   max-visible: 5               # more options add a page row: previous-text / next-text
  * </pre>
- * An option is {@code id: label} or {@code id: { label, hover }}. The parts (see {@link WidgetPart}) move the
+ * An option is {@code id: label} or {@code id: { label, hover }}. The parts (see {@link CanvasWidgetPart}) move the
  * pieces, relative to the widget unless said: {@code text} (the chosen label in the box), {@code arrow} (a
  * glyph part), {@code list} (its x and y: where the open list appears, under the box by default) and
  * {@code option-text} (the label in each row, relative to the row). A {@code text} or {@code option-text}
@@ -61,10 +64,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * empty until the player picks one, unless {@code default} is set. The pack holds the open list at every height up
  * to {@code max-visible} rows.
  * <p>
- * Plus the keys of {@link WidgetSettings}. The list is drawn in the overlay pass, over every element; a click
+ * Plus the keys of {@link CanvasWidgetSettings}. The list is drawn in the overlay pass, over every element; a click
  * outside it closes it. Its open state is the key {@code <key>_open}, its page {@code <key>_page}.
  */
-public final class DropdownWidget extends WidgetElement {
+public final class DropdownWidget extends AbstractCanvasWidget {
 
     public static final String TYPE = "dropdown";
     private static final int TEXT_HEIGHT = 8;
@@ -98,27 +101,27 @@ public final class DropdownWidget extends WidgetElement {
     private final String listPanel;
     private final String selectedPanel;
     private final int border;
-    private final WidgetPart arrow;
+    private final CanvasWidgetPart arrow;
     private final int optionHeight;
     private final int maxVisible;
     private final String previousText;
     private final String nextText;
     private final String font;
-    private final WidgetPart text;
-    private final WidgetPart list;
-    private final WidgetPart optionText;
+    private final CanvasWidgetPart text;
+    private final CanvasWidgetPart list;
+    private final CanvasWidgetPart optionText;
 
-    public DropdownWidget(@NotNull WidgetSettings settings, @NotNull List<Option> options, int width, int height, @NotNull String panel,
+    public DropdownWidget(@NotNull CanvasWidgetSettings settings, @NotNull List<Option> options, int width, int height, @NotNull String panel,
                           @NotNull String listPanel, @Nullable String selectedPanel, int border, @Nullable String arrow, int optionHeight, int maxVisible,
                           @NotNull String previousText, @NotNull String nextText, @NotNull String font) {
-        this(settings, options, width, height, panel, listPanel, selectedPanel, border, WidgetPart.ofGlyph(arrow), optionHeight, maxVisible, previousText,
-                nextText, font, WidgetPart.NONE, WidgetPart.NONE, WidgetPart.NONE);
+        this(settings, options, width, height, panel, listPanel, selectedPanel, border, CanvasWidgetPart.ofGlyph(arrow), optionHeight, maxVisible, previousText,
+                nextText, font, CanvasWidgetPart.NONE, CanvasWidgetPart.NONE, CanvasWidgetPart.NONE);
     }
 
-    public DropdownWidget(@NotNull WidgetSettings settings, @NotNull List<Option> options, int width, int height, @NotNull String panel,
-                          @NotNull String listPanel, @Nullable String selectedPanel, int border, @NotNull WidgetPart arrow, int optionHeight, int maxVisible,
-                          @NotNull String previousText, @NotNull String nextText, @NotNull String font, @NotNull WidgetPart text, @NotNull WidgetPart list,
-                          @NotNull WidgetPart optionText) {
+    public DropdownWidget(@NotNull CanvasWidgetSettings settings, @NotNull List<Option> options, int width, int height, @NotNull String panel,
+                          @NotNull String listPanel, @Nullable String selectedPanel, int border, @NotNull CanvasWidgetPart arrow, int optionHeight, int maxVisible,
+                          @NotNull String previousText, @NotNull String nextText, @NotNull String font, @NotNull CanvasWidgetPart text, @NotNull CanvasWidgetPart list,
+                          @NotNull CanvasWidgetPart optionText) {
         this(settings, options, null, null, width, height, panel, listPanel, selectedPanel, border, arrow, optionHeight, maxVisible, previousText, nextText,
                 font, text, list, optionText);
     }
@@ -128,10 +131,10 @@ public final class DropdownWidget extends WidgetElement {
      * @param sourceKey The key of the {@link CanvasListSource} giving the options, or null.
      * @param plugin    The plugin, to find the source; null only without a source.
      */
-    public DropdownWidget(@NotNull WidgetSettings settings, @NotNull List<Option> options, @Nullable Key sourceKey, @Nullable MenuPlugin plugin, int width,
-                          int height, @NotNull String panel, @NotNull String listPanel, @Nullable String selectedPanel, int border, @NotNull WidgetPart arrow,
+    public DropdownWidget(@NotNull CanvasWidgetSettings settings, @NotNull List<Option> options, @Nullable Key sourceKey, @Nullable MenuPlugin plugin, int width,
+                          int height, @NotNull String panel, @NotNull String listPanel, @Nullable String selectedPanel, int border, @NotNull CanvasWidgetPart arrow,
                           int optionHeight, int maxVisible, @NotNull String previousText, @NotNull String nextText, @NotNull String font,
-                          @NotNull WidgetPart text, @NotNull WidgetPart list, @NotNull WidgetPart optionText) {
+                          @NotNull CanvasWidgetPart text, @NotNull CanvasWidgetPart list, @NotNull CanvasWidgetPart optionText) {
         super(settings);
         if (sourceKey == null && options.isEmpty()) throw new IllegalArgumentException("a dropdown needs options or a source");
         this.sourceKey = sourceKey;
@@ -276,15 +279,18 @@ public final class DropdownWidget extends WidgetElement {
 
     /**
      * @param value A value.
-     * @return Its option, the first one for an unknown value.
+     * @return Its option: the first one for an unknown value, or with a source, none of the options (the value as
+     * written), so an empty value shows no choice.
      */
     public @NotNull Option current(@NotNull String value) {
-        return current(this.options, value);
+        return this.current(this.options, value);
     }
 
-    private static @NotNull Option current(@NotNull List<Option> options, @NotNull String value) {
-        if (options.isEmpty()) return new Option(value, MiniMessage.miniMessage().escapeTags(value));
-        return options.stream().filter(option -> option.id().equals(value)).findFirst().orElse(options.getFirst());
+    @NotNull Option current(@NotNull List<Option> options, @NotNull String value) {
+        Optional<Option> found = options.stream().filter(option -> option.id().equals(value)).findFirst();
+        if (found.isPresent()) return found.get();
+        if (options.isEmpty() || this.sourceKey != null) return new Option(value, MiniMessage.miniMessage().escapeTags(value));
+        return options.getFirst();
     }
 
     private static int textY(int top, int height) {

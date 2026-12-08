@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import fr.maxlego08.menu.dialog.canvas.state.CanvasStateAction;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -36,15 +39,15 @@ import java.util.function.Function;
  *   text-max: "&lt;green&gt;%value%"      # optional, the text at max
  * </pre>
  * {@code minus}, {@code plus}, {@code text}, {@code text-min} and {@code text-max} are parts (see
- * {@link WidgetPart}), so each can be moved anywhere, relative to the widget:
+ * {@link CanvasWidgetPart}), so each can be moved anywhere, relative to the widget:
  * <pre>
  *   minus: { glyph: my_pack/minus, glyph-disabled: my_pack/minus_off, x: 0, y: 12, hover: ["&lt;gray&gt;One less"] }
  *   plus: { glyph: my_pack/plus, x: 0, y: -12 }
  *   text: { text: "&lt;white&gt;%value%", x: 0, y: 2, width: 12, align: center }
  * </pre>
- * Plus the keys of {@link WidgetSettings}.
+ * Plus the keys of {@link CanvasWidgetSettings}.
  */
-public final class StepperWidget extends WidgetElement {
+public final class StepperWidget extends AbstractCanvasWidget {
 
     public static final String TYPE = "stepper";
     private static final int TEXT_HEIGHT = 8;
@@ -54,24 +57,24 @@ public final class StepperWidget extends WidgetElement {
     private final double max;
     private final double step;
     private final int width;
-    private final WidgetPart minus;
-    private final WidgetPart plus;
+    private final CanvasWidgetPart minus;
+    private final CanvasWidgetPart plus;
     private final String minusDisabled;
     private final String plusDisabled;
-    private final WidgetPart text;
-    private final WidgetPart textMin;
-    private final WidgetPart textMax;
+    private final CanvasWidgetPart text;
+    private final CanvasWidgetPart textMin;
+    private final CanvasWidgetPart textMax;
     private final String font;
 
-    public StepperWidget(@NotNull WidgetSettings settings, double min, double max, double step, int width, @NotNull String minus, @NotNull String plus,
+    public StepperWidget(@NotNull CanvasWidgetSettings settings, double min, double max, double step, int width, @NotNull String minus, @NotNull String plus,
                          @Nullable String minusDisabled, @Nullable String plusDisabled, @NotNull String text, @NotNull String font) {
-        this(settings, min, max, step, width, WidgetPart.ofGlyph(minus), WidgetPart.ofGlyph(plus), minusDisabled, plusDisabled, WidgetPart.ofText(text),
-                WidgetPart.NONE, WidgetPart.NONE, font);
+        this(settings, min, max, step, width, CanvasWidgetPart.ofGlyph(minus), CanvasWidgetPart.ofGlyph(plus), minusDisabled, plusDisabled, CanvasWidgetPart.ofText(text),
+                CanvasWidgetPart.NONE, CanvasWidgetPart.NONE, font);
     }
 
-    public StepperWidget(@NotNull WidgetSettings settings, double min, double max, double step, int width, @NotNull WidgetPart minus,
-                         @NotNull WidgetPart plus, @Nullable String minusDisabled, @Nullable String plusDisabled, @NotNull WidgetPart text,
-                         @NotNull WidgetPart textMin, @NotNull WidgetPart textMax, @NotNull String font) {
+    public StepperWidget(@NotNull CanvasWidgetSettings settings, double min, double max, double step, int width, @NotNull CanvasWidgetPart minus,
+                         @NotNull CanvasWidgetPart plus, @Nullable String minusDisabled, @Nullable String plusDisabled, @NotNull CanvasWidgetPart text,
+                         @NotNull CanvasWidgetPart textMin, @NotNull CanvasWidgetPart textMax, @NotNull String font) {
         super(settings);
         this.min = min;
         this.max = max;
@@ -125,7 +128,7 @@ public final class StepperWidget extends WidgetElement {
                 Math.max(0, (height - TEXT_HEIGHT) / 2), Math.max(1, defaultPlusX - minusSize[0]));
     }
 
-    private @NotNull WidgetPart textFor(double current) {
+    private @NotNull CanvasWidgetPart textFor(double current) {
         if (current <= this.min && this.textMin.isSet()) return this.textMin.orElse(this.text);
         if (current >= this.max && this.textMax.isSet()) return this.textMax.orElse(this.text);
         return this.text;

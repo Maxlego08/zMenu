@@ -6,6 +6,9 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -48,11 +51,11 @@ import java.util.Optional;
  *     shop: { label: "Shop", width: 40, x: 120, y: 15, label-selected: "&lt;gold&gt;Shop",
  *             panel-selected: my_pack/shop_on, panel-idle: my_pack/shop_off, hover: ["&lt;gray&gt;Buy things"] }
  * </pre>
- * {@code label} and {@code label-selected} at the widget level are parts (see {@link WidgetPart}) placing the
+ * {@code label} and {@code label-selected} at the widget level are parts (see {@link CanvasWidgetPart}) placing the
  * label inside each option (relative to the option), their text comes from the option. Plus the keys of
- * {@link WidgetSettings}.
+ * {@link CanvasWidgetSettings}.
  */
-public final class ChoiceWidget extends WidgetElement {
+public final class ChoiceWidget extends AbstractCanvasWidget {
 
     private static final int TEXT_HEIGHT = 8;
     private static final int LABEL_GAP = 4;
@@ -165,19 +168,19 @@ public final class ChoiceWidget extends WidgetElement {
     private final String idle;
     private final int border;
     private final String font;
-    private final WidgetPart label;
-    private final WidgetPart labelSelected;
+    private final CanvasWidgetPart label;
+    private final CanvasWidgetPart labelSelected;
     private final Map<String, List<CanvasElement>> pages;
     private final int[][] positions;
 
-    public ChoiceWidget(@NotNull WidgetSettings settings, @NotNull Style style, @NotNull List<Option> options, boolean column, int gap, int height,
+    public ChoiceWidget(@NotNull CanvasWidgetSettings settings, @NotNull Style style, @NotNull List<Option> options, boolean column, int gap, int height,
                         @NotNull String selected, @NotNull String idle, int border, @NotNull String font, @NotNull Map<String, List<CanvasElement>> pages) {
-        this(settings, style, options, column, gap, height, selected, idle, border, font, WidgetPart.NONE, WidgetPart.NONE, pages);
+        this(settings, style, options, column, gap, height, selected, idle, border, font, CanvasWidgetPart.NONE, CanvasWidgetPart.NONE, pages);
     }
 
-    public ChoiceWidget(@NotNull WidgetSettings settings, @NotNull Style style, @NotNull List<Option> options, boolean column, int gap, int height,
-                        @NotNull String selected, @NotNull String idle, int border, @NotNull String font, @NotNull WidgetPart label,
-                        @NotNull WidgetPart labelSelected, @NotNull Map<String, List<CanvasElement>> pages) {
+    public ChoiceWidget(@NotNull CanvasWidgetSettings settings, @NotNull Style style, @NotNull List<Option> options, boolean column, int gap, int height,
+                        @NotNull String selected, @NotNull String idle, int border, @NotNull String font, @NotNull CanvasWidgetPart label,
+                        @NotNull CanvasWidgetPart labelSelected, @NotNull Map<String, List<CanvasElement>> pages) {
         super(settings);
         this.style = style;
         this.options = List.copyOf(options);
@@ -221,7 +224,7 @@ public final class ChoiceWidget extends WidgetElement {
         return this.style == Style.TABS ? PanelGlyphProvider.reference(reference, option.width(), this.height, this.border) : reference;
     }
 
-    private @NotNull WidgetPart labelPart(boolean chosen) {
+    private @NotNull CanvasWidgetPart labelPart(boolean chosen) {
         return chosen ? this.labelSelected.orElse(this.label) : this.label;
     }
 
@@ -252,7 +255,7 @@ public final class ChoiceWidget extends WidgetElement {
             int y = this.optionY(index);
             String reference = this.look(option, chosen);
             this.glyph(context, builder, reference, x, y);
-            WidgetPart part = this.labelPart(chosen).withText(option.label(chosen));
+            CanvasWidgetPart part = this.labelPart(chosen).withText(option.label(chosen));
             if (this.style == Style.TABS) {
                 this.drawText(context, builder, part, null, option.id(), x, y, 0, textY, option.width(), HAlign.CENTER, this.font);
             } else {

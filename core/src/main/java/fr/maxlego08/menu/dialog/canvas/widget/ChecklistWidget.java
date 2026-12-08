@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
 import fr.maxlego08.menu.dialog.canvas.element.VisibleCondition;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -36,10 +39,10 @@ import java.util.Set;
  * </pre>
  * Like tabs and radio, an option with {@code x} or {@code y} (relative to the widget) is placed on its own, and
  * an option can set {@code label-checked}, {@code glyph-on}, {@code glyph-off} and {@code hover}. The
- * {@code label} and {@code label-checked} parts (see {@link WidgetPart}) place the label inside each option.
- * Read it with {@code visible: "%canvas_tags% has pvp"}. Plus the keys of {@link WidgetSettings}.
+ * {@code label} and {@code label-checked} parts (see {@link CanvasWidgetPart}) place the label inside each option.
+ * Read it with {@code visible: "%canvas_tags% has pvp"}. Plus the keys of {@link CanvasWidgetSettings}.
  */
-public final class ChecklistWidget extends WidgetElement {
+public final class ChecklistWidget extends AbstractCanvasWidget {
 
     public static final String TYPE = "checklist";
     private static final int TEXT_HEIGHT = 8;
@@ -53,18 +56,18 @@ public final class ChecklistWidget extends WidgetElement {
     private final String glyphOn;
     private final String glyphOff;
     private final String font;
-    private final WidgetPart label;
-    private final WidgetPart labelChecked;
+    private final CanvasWidgetPart label;
+    private final CanvasWidgetPart labelChecked;
     private final int[][] positions;
 
-    public ChecklistWidget(@NotNull WidgetSettings settings, @NotNull List<ChoiceWidget.Option> options, boolean column, int gap, int height, int max,
+    public ChecklistWidget(@NotNull CanvasWidgetSettings settings, @NotNull List<ChoiceWidget.Option> options, boolean column, int gap, int height, int max,
                            @NotNull String glyphOn, @NotNull String glyphOff, @NotNull String font) {
-        this(settings, options, column, gap, height, max, glyphOn, glyphOff, font, WidgetPart.NONE, WidgetPart.NONE);
+        this(settings, options, column, gap, height, max, glyphOn, glyphOff, font, CanvasWidgetPart.NONE, CanvasWidgetPart.NONE);
     }
 
-    public ChecklistWidget(@NotNull WidgetSettings settings, @NotNull List<ChoiceWidget.Option> options, boolean column, int gap, int height, int max,
-                           @NotNull String glyphOn, @NotNull String glyphOff, @NotNull String font, @NotNull WidgetPart label,
-                           @NotNull WidgetPart labelChecked) {
+    public ChecklistWidget(@NotNull CanvasWidgetSettings settings, @NotNull List<ChoiceWidget.Option> options, boolean column, int gap, int height, int max,
+                           @NotNull String glyphOn, @NotNull String glyphOff, @NotNull String font, @NotNull CanvasWidgetPart label,
+                           @NotNull CanvasWidgetPart labelChecked) {
         super(settings);
         this.options = List.copyOf(options);
         this.column = column;
@@ -120,7 +123,7 @@ public final class ChecklistWidget extends WidgetElement {
         return own == null ? (on ? this.glyphOn : this.glyphOff) : own;
     }
 
-    private @NotNull WidgetPart labelPart(boolean on) {
+    private @NotNull CanvasWidgetPart labelPart(boolean on) {
         return on ? this.labelChecked.orElse(this.label) : this.label;
     }
 

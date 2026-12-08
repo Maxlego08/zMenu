@@ -14,6 +14,9 @@ import fr.maxlego08.menu.api.dialog.canvas.source.CanvasListSource;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasPage;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasPagedSource;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasSource;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractPagedCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
+import fr.maxlego08.menu.api.dialog.canvas.widget.PageNavigation;
 import fr.maxlego08.menu.dialog.canvas.source.CanvasSources;
 import fr.maxlego08.menu.dialog.canvas.source.EntryIconVariants;
 import fr.maxlego08.menu.dialog.canvas.source.EntryIcons;
@@ -64,9 +67,9 @@ import java.util.regex.Pattern;
  * use {@code *-values} as anywhere, so an entry outside them draws the default. The entries of a source also give
  * {@code %entry_<field>%} and their item ({@code item: entry} on an item element), shown as written. A source is
  * asked once per drawing; a paged source filters itself, so its list cannot set {@code filter-on}. The value of the
- * widget is the page, from 1. Plus the keys of {@link WidgetSettings} and {@link PageNavigation}.
+ * widget is the page, from 1. Plus the keys of {@link CanvasWidgetSettings} and {@link PageNavigation}.
  */
-public final class ListWidget extends PagedWidget {
+public final class ListWidget extends AbstractPagedCanvasWidget {
 
     public static final String TYPE = "list";
 
@@ -87,13 +90,13 @@ public final class ListWidget extends PagedWidget {
     private final String filterOn;
     private final AtomicBoolean failureLogged = new AtomicBoolean();
 
-    public ListWidget(@NotNull WidgetSettings settings, @NotNull PageNavigation navigation, @NotNull List<String> entries, @Nullable String source,
+    public ListWidget(@NotNull CanvasWidgetSettings settings, @NotNull PageNavigation navigation, @NotNull List<String> entries, @Nullable String source,
                       @NotNull String separator, int perPage, int columns, int slotWidth, int slotHeight, int gap, @NotNull CanvasLayoutable template,
                       @Nullable String emptyText, @NotNull String font) {
         this(settings, navigation, entries, source, separator, perPage, columns, slotWidth, slotHeight, gap, template, emptyText, font, null, "%entry%");
     }
 
-    public ListWidget(@NotNull WidgetSettings settings, @NotNull PageNavigation navigation, @NotNull List<String> entries, @Nullable String source,
+    public ListWidget(@NotNull CanvasWidgetSettings settings, @NotNull PageNavigation navigation, @NotNull List<String> entries, @Nullable String source,
                       @NotNull String separator, int perPage, int columns, int slotWidth, int slotHeight, int gap, @NotNull CanvasLayoutable template,
                       @Nullable String emptyText, @NotNull String font, @Nullable String filter, @NotNull String filterOn) {
         this(settings, navigation, entries, source, null, null, separator, perPage, columns, slotWidth, slotHeight, gap, template, emptyText, font, filter,
@@ -104,7 +107,7 @@ public final class ListWidget extends PagedWidget {
      * @param sourceKey The key of the {@link CanvasSource} giving the entries, or null for the entries or the placeholder.
      * @param plugin    The plugin, to find the source; null only without a source.
      */
-    public ListWidget(@NotNull WidgetSettings settings, @NotNull PageNavigation navigation, @NotNull List<String> entries, @Nullable String source,
+    public ListWidget(@NotNull CanvasWidgetSettings settings, @NotNull PageNavigation navigation, @NotNull List<String> entries, @Nullable String source,
                       @Nullable Key sourceKey, @Nullable MenuPlugin plugin, @NotNull String separator, int perPage, int columns, int slotWidth,
                       int slotHeight, int gap, @NotNull CanvasLayoutable template, @Nullable String emptyText, @NotNull String font,
                       @Nullable String filter, @NotNull String filterOn) {

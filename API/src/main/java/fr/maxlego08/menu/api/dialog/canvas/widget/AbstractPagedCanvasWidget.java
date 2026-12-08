@@ -1,10 +1,9 @@
-package fr.maxlego08.menu.dialog.canvas.widget;
+package fr.maxlego08.menu.api.dialog.canvas.widget;
 
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
-import fr.maxlego08.menu.dialog.canvas.state.CanvasStateAction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -13,11 +12,11 @@ import java.util.Map;
  * A widget showing one page out of several, with previous and next buttons. Its value is the page number,
  * from 1, and {@code %page%} and {@code %pages%} are given to its texts and elements.
  */
-public abstract class PagedWidget extends WidgetElement {
+public abstract class AbstractPagedCanvasWidget extends AbstractCanvasWidget {
 
     protected final PageNavigation navigation;
 
-    protected PagedWidget(@NotNull WidgetSettings settings, @NotNull PageNavigation navigation) {
+    protected AbstractPagedCanvasWidget(@NotNull CanvasWidgetSettings settings, @NotNull PageNavigation navigation) {
         super(settings);
         this.navigation = navigation;
     }
@@ -28,7 +27,16 @@ public abstract class PagedWidget extends WidgetElement {
      * @return The page shown, from 0.
      */
     public static int page(@NotNull String value, int pages) {
-        return Math.clamp((int) CanvasStateAction.number(value, 1) - 1, 0, Math.max(0, pages - 1));
+        return Math.clamp((int) number(value) - 1, 0, Math.max(0, pages - 1));
+    }
+
+    private static double number(@NotNull String value) {
+        if (value.isBlank()) return 1;
+        try {
+            return Double.parseDouble(value.trim());
+        } catch (NumberFormatException exception) {
+            return 1;
+        }
     }
 
     /**

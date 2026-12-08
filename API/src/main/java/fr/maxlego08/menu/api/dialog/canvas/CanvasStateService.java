@@ -41,6 +41,14 @@ public interface CanvasStateService {
     }
 
     /**
+     * @param key A state key.
+     * @return True if the key can be used: not blank, not {@code dialog}, without placeholders, dots or spaces.
+     */
+    static boolean isValidKey(@NotNull String key) {
+        return !key.isBlank() && !key.equals("dialog") && key.indexOf('%') < 0 && key.indexOf('.') < 0 && key.indexOf(' ') < 0;
+    }
+
+    /**
      * @param player The player.
      * @param dialog The dialog file name.
      * @param key    The key.

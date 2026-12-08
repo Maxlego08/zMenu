@@ -1,57 +1,40 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 
+import fr.maxlego08.menu.api.dialog.canvas.CanvasSections;
 import fr.maxlego08.menu.api.exception.DialogException;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
- * Checks shared by the canvas element loaders.
+ * Checks shared by the canvas element loaders: the ones of {@link CanvasSections}.
  */
 public final class ElementSections {
-
-    private static final Pattern TEXTURE = Pattern.compile("[a-z0-9_./-]+");
 
     private ElementSections() {
     }
 
     public static void rejectUnknownKeys(@NotNull ConfigurationSection section, @NotNull Set<String> allowed, @NotNull String name, @NotNull String source) {
-        for (String key : section.getKeys(false)) {
-            if (!allowed.contains(key)) {
-                throw new DialogException("The canvas element " + name + " of " + source + " has the unknown key " + key + ", allowed: " + String.join(", ", allowed));
-            }
-        }
+        CanvasSections.rejectUnknownKeys(section, allowed, name, source);
     }
 
     public static int requireInt(@NotNull ConfigurationSection section, @NotNull String key, @NotNull String name, @NotNull String source) {
-        if (!section.isInt(key)) throw new DialogException("The canvas element " + name + " of " + source + " needs a whole number " + key);
-        return section.getInt(key);
+        return CanvasSections.requireInt(section, key, name, source);
     }
 
     public static @NotNull String requireString(@NotNull ConfigurationSection section, @NotNull String key, @NotNull String name, @NotNull String source) {
-        String value = section.getString(key);
-        if (value == null || value.isBlank()) throw new DialogException("The canvas element " + name + " of " + source + " needs " + key);
-        return value;
+        return CanvasSections.requireString(section, key, name, source);
     }
 
     /**
-     * Checks a texture of {@code resource-pack/textures}, written with or without {@code zmenu:}.
-     *
-     * @param value The texture.
-     * @return The texture without {@code zmenu:}.
-     * @throws IllegalArgumentException If it is not a texture path.
+     * @see CanvasSections#texture(String)
      */
     public static @NotNull String texture(@NotNull String value) {
-        String texture = value.startsWith("zmenu:") ? value.substring("zmenu:".length()) : value;
-        if (!TEXTURE.matcher(texture).matches() || texture.contains("..")) {
-            throw new IllegalArgumentException("must be a texture of resource-pack/textures, in lowercase letters, digits, _, -, . and /");
-        }
-        return texture;
+        return CanvasSections.texture(value);
     }
 
     public static @NotNull DialogException error(@NotNull String name, @NotNull String source, @NotNull String message) {
-        return new DialogException("The canvas element " + name + " of " + source + " " + message);
+        return CanvasSections.error(name, source, message);
     }
 }

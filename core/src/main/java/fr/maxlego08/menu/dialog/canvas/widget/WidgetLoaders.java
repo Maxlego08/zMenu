@@ -9,6 +9,10 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasPagedSource;
+import fr.maxlego08.menu.api.dialog.canvas.widget.AbstractCanvasWidget;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetPart;
+import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidgetSettings;
+import fr.maxlego08.menu.api.dialog.canvas.widget.PageNavigation;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.requirement.Requirement;
@@ -24,7 +28,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -48,9 +51,7 @@ public final class WidgetLoaders {
     }
 
     private static @NotNull Set<String> keys(@NotNull String... keys) {
-        Set<String> all = new HashSet<>(WidgetSettings.KEYS);
-        all.addAll(List.of(keys));
-        return all;
+        return CanvasWidgetSettings.keys(keys);
     }
 
     private static double number(@NotNull ConfigurationSection section, @NotNull String key, double fallback, @NotNull String name, @NotNull String source) {
@@ -65,8 +66,8 @@ public final class WidgetLoaders {
         return value;
     }
 
-    private static @NotNull WidgetPart glyphPart(@NotNull ConfigurationSection section, @NotNull String key, @NotNull String name, @NotNull String source) {
-        WidgetPart part = WidgetPart.read(section, key, true, name, source);
+    private static @NotNull CanvasWidgetPart glyphPart(@NotNull ConfigurationSection section, @NotNull String key, @NotNull String name, @NotNull String source) {
+        CanvasWidgetPart part = CanvasWidgetPart.read(section, key, true, name, source);
         if (part.glyph(null) == null) throw ElementSections.error(name, source, "needs " + key + ": a glyph, or a section with glyph");
         return part;
     }
@@ -95,10 +96,10 @@ public final class WidgetLoaders {
         @Override
         public @NotNull CanvasElement load(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull ConfigurationSection section, @NotNull String source) {
             ElementSections.rejectUnknownKeys(section, KEYS, name, source);
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, "false");
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, "false");
             return new ToggleWidget(settings, ElementSections.requireString(section, "glyph-on", name, source),
-                    ElementSections.requireString(section, "glyph-off", name, source), WidgetPart.read(section, "label", false, name, source),
-                    WidgetPart.read(section, "label-on", false, name, source), WidgetPart.read(section, "label-off", false, name, source),
+                    ElementSections.requireString(section, "glyph-off", name, source), CanvasWidgetPart.read(section, "label", false, name, source),
+                    CanvasWidgetPart.read(section, "label-on", false, name, source), CanvasWidgetPart.read(section, "label-off", false, name, source),
                     section.getString("font", "default"), section.contains("width") ? positive(section, "width", 1, name, source) : null);
         }
     }
@@ -123,11 +124,11 @@ public final class WidgetLoaders {
             double max = number(section, "max", 10, name, source);
             double step = number(section, "step", 1, name, source);
             if (max <= min || step <= 0) throw ElementSections.error(name, source, "needs max above min and a step above 0");
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, CanvasStateAction.format(min));
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, CanvasStateAction.format(min));
             return new StepperWidget(settings, min, max, step, positive(section, "width", 60, name, source), glyphPart(section, "minus", name, source),
                     glyphPart(section, "plus", name, source), section.getString("minus-disabled"), section.getString("plus-disabled"),
-                    WidgetPart.read(section, "text", false, name, source), WidgetPart.read(section, "text-min", false, name, source),
-                    WidgetPart.read(section, "text-max", false, name, source), section.getString("font", "default"));
+                    CanvasWidgetPart.read(section, "text", false, name, source), CanvasWidgetPart.read(section, "text-min", false, name, source),
+                    CanvasWidgetPart.read(section, "text-max", false, name, source), section.getString("font", "default"));
         }
     }
 
@@ -158,10 +159,10 @@ public final class WidgetLoaders {
             int possible = (int) Math.round((max - min) / step) + 1;
             int steps = positive(section, "clickable-steps", Math.min(possible, 21), name, source);
             if (steps < 2 || steps > width) throw ElementSections.error(name, source, "needs clickable-steps from 2 to its width");
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, CanvasStateAction.format(min));
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, CanvasStateAction.format(min));
             return new SliderWidget(settings, min, max, step, width, texture(section, "track", name, source), trackHeight, border,
-                    glyphPart(section, "knob", name, source), steps, WidgetPart.read(section, "text", false, name, source),
-                    WidgetPart.read(section, "text-min", false, name, source), WidgetPart.read(section, "text-max", false, name, source),
+                    glyphPart(section, "knob", name, source), steps, CanvasWidgetPart.read(section, "text", false, name, source),
+                    CanvasWidgetPart.read(section, "text-min", false, name, source), CanvasWidgetPart.read(section, "text-max", false, name, source),
                     section.getString("font", "default"));
         }
     }
@@ -216,10 +217,10 @@ public final class WidgetLoaders {
             }
 
             Map<String, List<CanvasElement>> pages = this.pages(plugin, name, section, source, options);
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, options.getFirst().id());
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, options.getFirst().id());
             return new ChoiceWidget(settings, this.style, options, direction.equals("column"), gap, height, selected, idle, border,
-                    section.getString("font", "default"), WidgetPart.read(section, "label", false, name, source),
-                    WidgetPart.read(section, "label-selected", false, name, source), pages);
+                    section.getString("font", "default"), CanvasWidgetPart.read(section, "label", false, name, source),
+                    CanvasWidgetPart.read(section, "label-selected", false, name, source), pages);
         }
 
         private @NotNull Map<String, List<CanvasElement>> pages(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull ConfigurationSection section,
@@ -286,12 +287,12 @@ public final class WidgetLoaders {
             String direction = section.getString("direction", "column").toLowerCase(Locale.ROOT);
             if (!direction.equals("row") && !direction.equals("column")) throw ElementSections.error(name, source, "needs direction: row or column");
             int max = section.contains("max") ? positive(section, "max", 1, name, source) : 0;
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, "");
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, "");
             return new ChecklistWidget(settings, options(section, name, source, "label-checked", "glyph-on", "glyph-off", false), direction.equals("column"),
                     section.contains("gap") ? ElementSections.requireInt(section, "gap", name, source) : 2, positive(section, "height", 10, name, source), max,
                     ElementSections.requireString(section, "glyph-on", name, source), ElementSections.requireString(section, "glyph-off", name, source),
-                    section.getString("font", "default"), WidgetPart.read(section, "label", false, name, source),
-                    WidgetPart.read(section, "label-checked", false, name, source));
+                    section.getString("font", "default"), CanvasWidgetPart.read(section, "label", false, name, source),
+                    CanvasWidgetPart.read(section, "label-checked", false, name, source));
         }
     }
 
@@ -314,7 +315,7 @@ public final class WidgetLoaders {
             int width = ElementSections.requireInt(section, "width", name, source);
             int height = ElementSections.requireInt(section, "height", name, source);
             if (width < 1) throw ElementSections.error(name, source, "needs a width of at least 1");
-            if (height < 1 || height > WidgetElement.MAX_AREA_HEIGHT) throw ElementSections.error(name, source, "needs a height from 1 to " + WidgetElement.MAX_AREA_HEIGHT);
+            if (height < 1 || height > AbstractCanvasWidget.MAX_AREA_HEIGHT) throw ElementSections.error(name, source, "needs a height from 1 to " + AbstractCanvasWidget.MAX_AREA_HEIGHT);
             if (!(section.getRoot() instanceof YamlConfiguration configuration) || section.getCurrentPath() == null) {
                 throw ElementSections.error(name, source, "must be read from a YAML file");
             }
@@ -329,9 +330,9 @@ public final class WidgetLoaders {
             } catch (InventoryException exception) {
                 throw ElementSections.error(name, source, "has invalid actions or requirements: " + exception.getMessage());
             }
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, "false");
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, "false");
             return new ConfirmWidget(settings, width, height, section.getString("glyph"), section.getString("glyph-armed"),
-                    WidgetPart.read(section, "text", false, name, source), WidgetPart.read(section, "text-armed", false, name, source),
+                    CanvasWidgetPart.read(section, "text", false, name, source), CanvasWidgetPart.read(section, "text-armed", false, name, source),
                     section.getString("font", "default"), actions, clickRequirements, section.getBoolean("refresh", true));
         }
     }
@@ -351,7 +352,7 @@ public final class WidgetLoaders {
         @Override
         public @NotNull CanvasElement load(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull ConfigurationSection section, @NotNull String source) {
             ElementSections.rejectUnknownKeys(section, KEYS, name, source);
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, "0");
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, "0");
             return new RatingWidget(settings, positive(section, "max", 5, name, source),
                     section.contains("gap") ? ElementSections.requireInt(section, "gap", name, source) : 1,
                     ElementSections.requireString(section, "glyph-on", name, source), ElementSections.requireString(section, "glyph-off", name, source),
@@ -448,12 +449,12 @@ public final class WidgetLoaders {
             String panel = texture(section, "panel", name, source);
             String listPanel = section.contains("list-panel") ? texture(section, "list-panel", name, source) : panel;
             String selectedPanel = section.contains("selected-panel") ? texture(section, "selected-panel", name, source) : null;
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, options.isEmpty() ? "" : options.getFirst().id());
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, options.isEmpty() ? "" : options.getFirst().id());
             return new DropdownWidget(settings, options, sourceKey, plugin, width, height, panel, listPanel, selectedPanel, border,
-                    WidgetPart.read(section, "arrow", true, name, source),
+                    CanvasWidgetPart.read(section, "arrow", true, name, source),
                     optionHeight, maxVisible, section.getString("previous-text", "<gray>« %value%"), section.getString("next-text", "<gray>%value% »"),
-                    section.getString("font", "default"), WidgetPart.read(section, "text", false, name, source),
-                    WidgetPart.read(section, "list", false, name, source), WidgetPart.read(section, "option-text", false, name, source));
+                    section.getString("font", "default"), CanvasWidgetPart.read(section, "text", false, name, source),
+                    CanvasWidgetPart.read(section, "list", false, name, source), CanvasWidgetPart.read(section, "option-text", false, name, source));
         }
     }
 
@@ -499,7 +500,7 @@ public final class WidgetLoaders {
             CanvasLayoutable template = sourceKey == null ? template(plugin, name, templateSection, source)
                     : ItemElementLoader.inSourceTemplate(() -> template(plugin, name, templateSection, source));
 
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, "1");
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, "1");
             return new ListWidget(settings, PageNavigation.read(section, name, source), entries, entriesSource, sourceKey, plugin,
                     section.getString("separator", ","),
                     perPage, columns, positive(section, "slot-width", 100, name, source),
@@ -560,7 +561,7 @@ public final class WidgetLoaders {
                     nextRequirements.put(page, VisibleCondition.parse(String.valueOf(requirements.get(page))));
                 }
             }
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, "1");
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, "1");
             return new PagesWidget(settings, PageNavigation.read(section, name, source), pages, nextRequirements);
         }
     }
@@ -585,7 +586,7 @@ public final class WidgetLoaders {
             int border = section.contains("border") ? ElementSections.requireInt(section, "border", name, source) : 4;
             if (border < 0 || border * 2 > Math.min(width, height)) throw ElementSections.error(name, source, "has a border larger than its window");
             ConfigurationSection elements = section.getConfigurationSection("elements");
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, "false");
+            CanvasWidgetSettings settings = CanvasWidgetSettings.read(plugin, name, section, source, "false");
             return new ModalWidget(settings, width, height, texture(section, "panel", name, source), border,
                     section.contains("dim") ? texture(section, "dim", name, source) : null, section.getBoolean("close-on-outside", true),
                     elements == null ? List.of() : elements(plugin, name, elements, source));
