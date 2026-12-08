@@ -49,7 +49,12 @@ import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.PluginUtils;
 import fr.maxlego08.menu.dialog.canvas.state.CanvasStateActions;
+import fr.maxlego08.menu.api.dialog.handler.DialogHandlers;
+import fr.maxlego08.menu.api.event.DialogResponseEvent;
+import fr.maxlego08.menu.api.menu.session.MenuSession;
 import fr.maxlego08.menu.dialog.click.DialogClicks;
+import fr.maxlego08.menu.dialog.handler.DialogHandlerRegistry;
+import fr.maxlego08.menu.dialog.handler.Interactions;
 import fr.maxlego08.menu.dialog.inventory.AbstractDialogInventory;
 import fr.maxlego08.menu.dialog.loader.DialogLoader;
 import fr.maxlego08.menu.dialog.loader.dialogaction.ZCustomClickDialogActionLoader;
@@ -77,6 +82,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -94,6 +100,7 @@ public class ZDialogManager implements DialogService, Listener {
     private final FolderMenus<DialogInventory> dialogs;
     private final Map<UUID, Shown> activeDialogs = new ConcurrentHashMap<>();
     private final DialogClicks clicks = new DialogClicks(System::currentTimeMillis);
+    private final DialogHandlerRegistry handlers = new DialogHandlerRegistry();
 
     private final ComponentMeta paperComponent;
 
@@ -496,6 +503,79 @@ public class ZDialogManager implements DialogService, Listener {
         Set<String> names = new HashSet<>();
         this.dialogs.byPlugin().forEach((pluginName, dialogList) -> dialogList.forEach(dialog -> names.add(pluginName + ":" + reference(dialog))));
         return Collections.unmodifiableSet(names);
+    }
+
+    @Override
+    public @NotNull String name(@NotNull DialogInventory dialog) {
+        for (Map.Entry<String, Collection<DialogInventory>> entry : this.dialogs.byPlugin().entrySet()) {
+            for (DialogInventory candidate : entry.getValue()) {
+                if (candidate == dialog) return entry.getKey() + ":" + reference(dialog);
+            }
+        }
+        return dialog.getPlugin().getName() + ":" + reference(dialog);
+    }
+
+    /**
+     * @param plugin zMenu
+     * @param dialog a loaded dialog
+     * @return its name, {@code <plugin>:<name>}, also without a dialog manager
+     */
+    public static @NotNull String name(@NotNull MenuPlugin plugin, @NotNull DialogInventory dialog) {
+        DialogService dialogs = plugin.getDialogManager();
+        return dialogs == null ? dialog.getPlugin().getName() + ":" + reference(dialog) : dialogs.name(dialog);
+    }
+
+    @Override
+    public @NotNull DialogHandlers handlers(@NotNull Plugin plugin) {
+        return this.handlers.of(plugin);
+    }
+
+    /**
+     * @return the handlers of every plugin
+     */
+    public @NotNull DialogHandlerRegistry getHandlerRegistry() {
+        return this.handlers;
+    }
+
+    /**
+     * What every click, change and answer of a player in a dialog knows: the dialog, its name, its open data and its
+     * canvas state.
+     *
+     * @param player the player
+     * @param dialog the dialog
+     * @return the origin
+     */
+    public @NotNull Interactions.Origin origin(@NotNull Player player, @NotNull DialogInventory dialog) {
+        OpenData data = this.menuPlugin.getInventoryManager().findSession(player.getUniqueId()).map(MenuSession::data).orElse(OpenData.empty());
+        CanvasManager canvasManager = this.menuPlugin.getCanvasManager();
+        String reference = reference(dialog);
+        return new Interactions.Origin(player, dialog, this.name(dialog), data,
+                key -> canvasManager == null ? null : canvasManager.getStateService().get(player.getUniqueId(), reference, key));
+    }
+
+    /**
+     * Announces an answer to the dialog the player sees: {@link DialogResponseEvent}, then the response handlers of the
+     * button.
+     *
+     * @param player the player
+     * @param button the name of the button
+     * @param inputs the values of the inputs
+     * @return true when the actions of the button may run
+     */
+    public boolean respond(@NotNull Player player, @NotNull String button, @NotNull Map<String, String> inputs) {
+        Shown shown = this.activeDialogs.get(player.getUniqueId());
+        if (shown == null) return true;
+        Interactions.Response response = new Interactions.Response(this.origin(player, shown.dialog), button, inputs);
+        DialogResponseEvent event = new DialogResponseEvent(response);
+        event.call();
+        if (event.isCancelled()) return false;
+        this.handlers.response(response);
+        return !response.isCancelled();
+    }
+
+    @EventHandler
+    public void onPluginDisable(PluginDisableEvent event) {
+        this.handlers.remove(event.getPlugin());
     }
 
     /**

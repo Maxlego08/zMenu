@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.dialog;
 
+import fr.maxlego08.menu.api.dialog.handler.DialogHandlers;
 import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
@@ -94,4 +95,26 @@ public interface DialogService {
      */
     @NotNull
     DialogAction clickAction(@NotNull Player viewer, @NotNull BiConsumer<Player, DialogResponseView> action, int uses, @Nullable TemporalAmount lifetime);
+
+    /**
+     * The name of a dialog as actions, commands, the canvas state and handlers use it: {@code <plugin>:<name>}, the
+     * plugin that loaded it and its file name (with {@code enable-inventory-paths}, its path in zMenu's folder).
+     *
+     * @param dialog a loaded dialog
+     * @return its name
+     * @since 1.2.0.0
+     */
+    @NotNull
+    String name(@NotNull DialogInventory dialog);
+
+    /**
+     * The handlers of a plugin: Java code run on the clicks, changes and answers of dialogs, removed when the plugin
+     * disables.
+     *
+     * @param plugin the plugin
+     * @return its handlers
+     * @since 1.2.0.0
+     */
+    @NotNull
+    DialogHandlers handlers(@NotNull Plugin plugin);
 }

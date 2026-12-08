@@ -3,7 +3,9 @@ package fr.maxlego08.menu.dialog.canvas.state;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
@@ -16,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -28,6 +31,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * placeholders, so the actions after it read the new {@code %canvas_<key>%}. A value that is a single
  * placeholder of the dialog ({@code value: "%name%"}, an input) is stored as given, without PlaceholderAPI, so a
  * player cannot make the server resolve a placeholder by typing it.
+ * <p>
+ * Before a value changes, the change is announced ({@link CanvasManager#change}) when the dialog is loaded: refused,
+ * the value stays and the action does nothing.
  */
 public final class CanvasStateAction extends Action {
 
@@ -115,6 +121,7 @@ public final class CanvasStateAction extends Action {
             case REMOVE, REFRESH -> null;
         };
 
+        if (!this.allowed(canvasManager, player, dialogName, current, next)) return;
         if (next == null) {
             state.remove(player.getUniqueId(), dialogName, this.key);
             placeholders.registerRaw(CanvasStateActions.PREFIX + this.key, "");
@@ -122,6 +129,14 @@ public final class CanvasStateAction extends Action {
         }
         state.set(player.getUniqueId(), dialogName, this.key, next, this.keep);
         placeholders.registerRaw(CanvasStateActions.PREFIX + this.key, next);
+    }
+
+    private boolean allowed(@NotNull CanvasManager canvasManager, @NotNull Player player, @NotNull String dialogName, @Nullable String current,
+                            @Nullable String next) {
+        DialogService dialogs = this.plugin.getDialogManager();
+        if (dialogs == null) return true;
+        Optional<DialogInventory> dialog = dialogs.getDialog(dialogName);
+        return dialog.isEmpty() || canvasManager.change(player, dialog.get(), null, this.key, current, next);
     }
 
     private @NotNull String cycle(@Nullable String current) {

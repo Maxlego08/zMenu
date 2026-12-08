@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
@@ -11,7 +10,6 @@ import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
-import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.dialog.canvas.source.EntryIcons;
@@ -220,7 +218,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         }
         ClickEvent click;
         if (this.click != null) click = this.click.clickEvent(context);
-        else click = this.isClickable() ? context.canvasManager().callback(context.player(), clicker -> this.click(context, clicker)) : null;
+        else click = this.isClickable() || context.hasClickHandlers(this.name) ? context.click(this.name, clicker -> this.click(context, clicker)) : null;
         builder.area(left, top, width, height, click, stack == null || stack.getType().isAir() ? null : stack);
     }
 
@@ -238,14 +236,13 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         return Optional.empty();
     }
 
-    private void click(@NotNull CanvasRenderContext context, @NotNull Player player) {
+    private boolean click(@NotNull CanvasRenderContext context, @NotNull Player player) {
         Placeholders placeholders = context.placeholders();
         for (Requirement requirement : this.clickRequirements) {
-            if (!requirement.execute(context.menuContext(player, placeholders))) return;
+            if (!requirement.execute(context.menuContext(player, placeholders))) return false;
         }
         for (Action action : this.actions) action.preExecute(context.menuContext(player, placeholders));
-        DialogInventory dialog = context.dialog();
-        if (this.refresh && dialog != null) context.canvasManager().reopen(player, dialog.getPlugin().getName() + ":" + ZDialogManager.reference(dialog));
+        return this.refresh;
     }
 
     @Override

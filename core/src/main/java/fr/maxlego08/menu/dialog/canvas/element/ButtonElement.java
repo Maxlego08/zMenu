@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 import fr.maxlego08.menu.api.text.Placeholders;
-import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
@@ -9,7 +8,6 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
-import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -45,6 +43,7 @@ import java.util.function.Function;
  *     - type: message
  *       messages: [ "Bought!" ]
  *   refresh: true               # optional, opens the dialog again after the actions
+ *                               # a plugin's click handler on the button makes it clickable without actions
  *   escape-placeholders: true   # optional: false reads the tags placeholders give in text and hover
  * </pre>
  * Instead of {@code actions}, {@code click-requirement} and {@code refresh}, a button can take a {@code click}
@@ -138,8 +137,6 @@ public final class ButtonElement implements CanvasElement, CanvasLayoutable {
 
     @Override
     public void render(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder) {
-        Player player = context.player();
-
         int left = this.x.resolve(context);
         int top = this.y.resolve(context);
         if (this.glyph != null) {
@@ -155,22 +152,20 @@ public final class ButtonElement implements CanvasElement, CanvasLayoutable {
             for (String line : this.hover) lines.add(context.format(line, this.escapePlaceholders));
             tooltip = Component.join(JoinConfiguration.newlines(), lines);
         }
-        boolean clickable = !this.actions.isEmpty() || !this.clickRequirements.isEmpty() || this.refresh;
+        boolean clickable = !this.actions.isEmpty() || !this.clickRequirements.isEmpty() || this.refresh || context.hasClickHandlers(this.name);
         ClickEvent click;
         if (this.click != null) click = this.click.clickEvent(context);
-        else click = clickable ? context.canvasManager().callback(player, clicker -> this.click(context, clicker)) : null;
+        else click = clickable ? context.click(this.name, clicker -> this.click(context, clicker)) : null;
         builder.area(left, top, this.width, this.height, click, tooltip);
     }
 
-    private void click(@NotNull CanvasRenderContext context, @NotNull Player player) {
+    private boolean click(@NotNull CanvasRenderContext context, @NotNull Player player) {
         Placeholders placeholders = context.placeholders();
         for (Requirement requirement : this.clickRequirements) {
-            if (!requirement.execute(context.menuContext(player, placeholders))) return;
+            if (!requirement.execute(context.menuContext(player, placeholders))) return false;
         }
         for (Action action : this.actions) action.preExecute(context.menuContext(player, placeholders));
-
-        DialogInventory dialog = context.dialog();
-        if (this.refresh && dialog != null) context.canvasManager().reopen(player, dialog.getPlugin().getName() + ":" + ZDialogManager.reference(dialog));
+        return this.refresh;
     }
 
     @Override

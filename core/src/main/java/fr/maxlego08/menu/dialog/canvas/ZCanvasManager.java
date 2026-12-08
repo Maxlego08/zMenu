@@ -36,7 +36,11 @@ import fr.maxlego08.menu.dialog.canvas.text.TextFonts;
 import fr.maxlego08.menu.dialog.canvas.text.VanillaTextFont;
 import fr.maxlego08.menu.dialog.canvas.vanilla.VanillaAssets;
 import fr.maxlego08.menu.dialog.canvas.widget.WidgetLoaders;
+import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
+import fr.maxlego08.menu.api.event.CanvasClickEvent;
+import fr.maxlego08.menu.api.event.CanvasStateChangeEvent;
 import fr.maxlego08.menu.dialog.click.DialogClicks;
+import fr.maxlego08.menu.dialog.handler.Interactions;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -58,6 +62,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Draws dialog canvases and generates the resource pack they need.
@@ -70,6 +75,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     private static final MinecraftVersion GEOMETRIC_CLICKS = MinecraftVersion.parse("1.21.11");
     private static final long STALE_PACK_STATUS_MILLIS = Duration.ofMinutes(5).toMillis();
     private static final UUID UNKNOWN_PACK = new UUID(0L, 0L);
+    private static final Object DIALOG_NAME = new Object();
 
     private final MenuPlugin plugin;
     private final Path resourcePackFolder;
@@ -218,6 +224,46 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     public @NotNull ClickEvent callback(@NotNull Player viewer, @NotNull Consumer<Player> action) {
         return this.clicks.add(viewer.getUniqueId(), (player, view) -> action.accept(player), DialogClicks.UNLIMITED_USES,
                 this.settings.clickLifetimeSeconds() * 1000L);
+    }
+
+    @Override
+    public @NotNull ClickEvent click(@NotNull CanvasRenderContext context, @NotNull String element, @NotNull Predicate<Player> actions) {
+        DialogInventory dialog = context.dialog();
+        String list = context.scope().list().orElse(null);
+        CanvasEntry entry = context.scope().entry().orElse(null);
+        return this.callback(context.player(), clicker -> {
+            if (dialog == null || !(this.plugin.getDialogManager() instanceof ZDialogManager dialogs)) {
+                actions.test(clicker);
+                return;
+            }
+            Interactions.Click click = new Interactions.Click(dialogs.origin(clicker, dialog), element, list, entry);
+            CanvasClickEvent event = new CanvasClickEvent(click);
+            event.call();
+            if (event.isCancelled()) return;
+            dialogs.getHandlerRegistry().click(click);
+            boolean refresh = !click.isCancelled() && actions.test(clicker);
+            if (refresh || click.isRefreshRequested()) this.reopen(clicker, click.dialogName());
+        });
+    }
+
+    @Override
+    public boolean hasClickHandlers(@NotNull CanvasRenderContext context, @NotNull String element) {
+        DialogInventory dialog = context.dialog();
+        if (dialog == null || !(this.plugin.getDialogManager() instanceof ZDialogManager dialogs)) return false;
+        String name = context.scope().cached(DIALOG_NAME, () -> dialogs.name(dialog));
+        return dialogs.getHandlerRegistry().hasClick(name, element);
+    }
+
+    @Override
+    public boolean change(@NotNull Player player, @NotNull DialogInventory dialog, @Nullable String element, @NotNull String key, @Nullable String previous,
+                          @Nullable String value) {
+        if (!(this.plugin.getDialogManager() instanceof ZDialogManager dialogs)) return true;
+        Interactions.Change change = new Interactions.Change(dialogs.origin(player, dialog), element, key, previous, value);
+        CanvasStateChangeEvent event = new CanvasStateChangeEvent(change);
+        event.call();
+        if (event.isCancelled()) return false;
+        dialogs.getHandlerRegistry().change(change);
+        return !change.isRejected();
     }
 
     @Override

@@ -7,6 +7,7 @@ import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.dialog.option.ZDialogAction;
+import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.input.*;
@@ -15,16 +16,28 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.temporal.TemporalAmount;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A dialog button running zMenu actions. Once the values of the inputs are read and checked, the answer is announced
+ * ({@link fr.maxlego08.menu.api.event.DialogResponseEvent}, then the response handlers of the button), then the actions
+ * run unless it was cancelled.
+ */
 public class ZCustomClickDialogAction implements ZDialogAction {
+    private final @NotNull String button;
     private final @NotNull List<@NotNull Requirement> requirements;
     private final int usageLimit;
     private final @Nullable TemporalAmount actionDurationLimit;
     private final Map<String, Boolean> enablePlaceholders;
 
-    public ZCustomClickDialogAction(@NotNull List<@NotNull Requirement> requirements, int usageLimit, @Nullable TemporalAmount actionDurationLimit, Map<String, Boolean> enablePlaceholders) {
+    /**
+     * @param button The name of the button, given to the response handlers: its key in the dialog file.
+     */
+    public ZCustomClickDialogAction(@NotNull String button, @NotNull List<@NotNull Requirement> requirements, int usageLimit, @Nullable TemporalAmount actionDurationLimit,
+                                    Map<String, Boolean> enablePlaceholders) {
+        this.button = button;
         this.requirements = requirements;
         this.usageLimit = usageLimit;
         this.actionDurationLimit = actionDurationLimit;
@@ -34,6 +47,7 @@ public class ZCustomClickDialogAction implements ZDialogAction {
     @Override
     public DialogAction build(@NotNull List<@NotNull DialogInput> inputs, @NotNull Player player, @NotNull MenuPlugin plugin, @NotNull MenuView inventoryEngine, @Nullable DialogButton<?> button, @NotNull Placeholders placeholders) {
         return plugin.getDialogManager().clickAction(player, (clicker, view) -> {
+            Map<String, String> values = new LinkedHashMap<>();
             for (DialogInput input : view == null ? List.<DialogInput>of() : inputs) {
                 String key = input.key();
                 String value;
@@ -80,6 +94,7 @@ public class ZCustomClickDialogAction implements ZDialogAction {
                     }
                 }
 
+                values.put(key, value);
                 if (this.enablePlaceholders.getOrDefault(typeKey, this.enablePlaceholders.getOrDefault("", false))) {
                     placeholders.register(key, value);
                 } else {
@@ -87,6 +102,7 @@ public class ZCustomClickDialogAction implements ZDialogAction {
                 }
             }
 
+            if (plugin.getDialogManager() instanceof ZDialogManager dialogs && !dialogs.respond(clicker, this.button, values)) return;
             for (Requirement requirement : this.requirements) {
                 requirement.execute(plugin.getInventoryManager().context(clicker, null, placeholders, MenuTrigger.DIALOG));
             }

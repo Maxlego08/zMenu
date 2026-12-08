@@ -13,6 +13,7 @@ import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.Values;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -23,6 +24,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -94,6 +96,27 @@ public record CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasMan
         names.addAll(Set.of("%entry%", "%index%", "%number%", "%" + ENTRY_PREFIX));
         return new CanvasRenderContext(this.plugin, this.canvasManager, this.player, this.engine, this.metaUpdater, child, this.dialog, this.resolved,
                 Set.copyOf(names), new HashMap<>(), this.scope.withEntry(list, entry));
+    }
+
+    /**
+     * The click event of an element, on the one click path: see
+     * {@link CanvasManager#click(CanvasRenderContext, String, Predicate)}.
+     *
+     * @param element the name of the element
+     * @param actions the element's own requirements and actions, given the player who clicked; true draws the dialog
+     *                again
+     * @return the click event
+     */
+    public @NotNull ClickEvent click(@NotNull String element, @NotNull Predicate<Player> actions) {
+        return this.canvasManager.click(this, element, actions);
+    }
+
+    /**
+     * @param element the name of an element
+     * @return true when a plugin handles the clicks of the element in this dialog, so it is clickable without actions
+     */
+    public boolean hasClickHandlers(@NotNull String element) {
+        return this.canvasManager.hasClickHandlers(this, element);
     }
 
     /**

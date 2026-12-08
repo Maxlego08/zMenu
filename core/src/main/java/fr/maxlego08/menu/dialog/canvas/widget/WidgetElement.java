@@ -4,6 +4,7 @@ import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
+import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
@@ -26,8 +27,9 @@ import java.util.Set;
 
 /**
  * A canvas element with a state: a set of values, click areas that change the value, and visuals chosen by
- * the value. A click stores the new value in the canvas state, runs {@code on-change}, then opens the dialog
- * again so the change shows.
+ * the value. A click announces the change ({@link CanvasManager#change}: the event, then the change handlers of
+ * the key), stores the new value in the canvas state, runs {@code on-change}, then opens the dialog again so the
+ * change shows. A refused change only opens the dialog again.
  * <p>
  * Every image a widget can show is declared in {@link #collectVariants(CanvasVariants)}, since the pack is
  * generated before any player opens the dialog.
@@ -280,6 +282,11 @@ public abstract class WidgetElement implements CanvasElement {
                        @Nullable String changed) {
         DialogInventory dialog = context.dialog();
         if (dialog == null) return;
+        String name = ZDialogManager.name(context.plugin(), dialog);
+        if (changed != null && !context.canvasManager().change(player, dialog, this.settings.name(), this.settings.key(), previous, changed)) {
+            context.canvasManager().reopen(player, name);
+            return;
+        }
         CanvasStateService state = context.canvasManager().getStateService();
         values.forEach((key, value) -> {
             if (value == null) {
@@ -296,7 +303,7 @@ public abstract class WidgetElement implements CanvasElement {
             for (Action action : this.settings.onChange()) action.preExecute(context.menuContext(player, placeholders));
         }
 
-        context.canvasManager().reopen(player, dialog.getPlugin().getName() + ":" + ZDialogManager.reference(dialog));
+        context.canvasManager().reopen(player, name);
     }
 
     /**

@@ -40,6 +40,9 @@ import java.util.List;
  * </pre>
  * {@code text} and {@code text-armed} are parts (see {@link WidgetPart}): moved relative to the button, each
  * with its own {@code hover}. Plus the keys of {@link WidgetSettings}: {@code on-change} runs when it is armed.
+ * <p>
+ * Arming is a change of its value (change handlers of its key); the second click is a click (click handlers of its
+ * name), run before its actions.
  */
 public final class ConfirmWidget extends WidgetElement {
 
@@ -112,18 +115,18 @@ public final class ConfirmWidget extends WidgetElement {
 
     private @Nullable ClickEvent confirm(@NotNull CanvasRenderContext context) {
         if (!this.isEnabled(context)) return null;
-        return context.canvasManager().callback(context.player(), player -> this.run(context, player));
+        return context.click(this.settings.name(), player -> this.run(context, player));
     }
 
-    private void run(@NotNull CanvasRenderContext context, @NotNull Player player) {
+    private boolean run(@NotNull CanvasRenderContext context, @NotNull Player player) {
         Placeholders placeholders = context.placeholders();
         for (Requirement requirement : this.clickRequirements) {
-            if (!requirement.execute(context.menuContext(player, placeholders))) return;
+            if (!requirement.execute(context.menuContext(player, placeholders))) return false;
         }
         DialogInventory dialog = context.dialog();
         if (dialog != null) context.canvasManager().getStateService().remove(player.getUniqueId(), ZDialogManager.reference(dialog), this.settings.key());
         for (Action action : this.actions) action.preExecute(context.menuContext(player, placeholders));
-        if (this.refresh && dialog != null) context.canvasManager().reopen(player, dialog.getPlugin().getName() + ":" + ZDialogManager.reference(dialog));
+        return this.refresh;
     }
 
     @Override

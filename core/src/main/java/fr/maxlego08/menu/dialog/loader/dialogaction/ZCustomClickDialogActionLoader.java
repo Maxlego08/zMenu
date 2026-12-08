@@ -74,6 +74,7 @@ public class ZCustomClickDialogActionLoader implements DialogActionLoader {
                 }
             }
         }
-        return new ZCustomClickDialogAction(actions, usageLimit, actionDurationLimit, enablePlaceholders);
+        String button = path.contains(".") ? path.substring(path.lastIndexOf('.') + 1) : path;
+        return new ZCustomClickDialogAction(button, actions, usageLimit, actionDurationLimit, enablePlaceholders);
     }
 }

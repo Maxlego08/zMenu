@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.dialog.canvas;
 
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Draws dialog canvases: images, text and click areas placed at pixel positions inside a dialog
@@ -64,6 +66,46 @@ public interface CanvasManager {
      */
     @NotNull
     ClickEvent callback(@NotNull Player viewer, @NotNull Consumer<Player> action);
+
+    /**
+     * Creates the click event of an element of a canvas, on the one click path: on a click,
+     * {@link fr.maxlego08.menu.api.event.CanvasClickEvent}, then the click handlers of the element, then its actions,
+     * then a redraw when they or a handler ask for one. Outside a dialog, only the actions run.
+     *
+     * @param context The context the element is drawn in, which gives the dialog and the list entry.
+     * @param element The name of the element.
+     * @param actions The element's own requirements and actions, run unless a handler cancelled the click; true draws
+     *                the dialog again.
+     * @return The click event.
+     * @since 1.2.0.0
+     */
+    @NotNull
+    ClickEvent click(@NotNull CanvasRenderContext context, @NotNull String element, @NotNull Predicate<Player> actions);
+
+    /**
+     * @param context The context the element is drawn in.
+     * @param element The name of the element.
+     * @return True when a plugin registered a click handler for the element of this dialog.
+     * @since 1.2.0.0
+     */
+    boolean hasClickHandlers(@NotNull CanvasRenderContext context, @NotNull String element);
+
+    /**
+     * Announces a change of a value of the canvas state, made by a widget or an action, before it is written:
+     * {@link fr.maxlego08.menu.api.event.CanvasStateChangeEvent}, then the change handlers of the key. The value is
+     * not written here.
+     *
+     * @param player   The player.
+     * @param dialog   The dialog.
+     * @param element  The widget making the change, or null for an action.
+     * @param key      The key.
+     * @param previous The value before the change, or null when it is not set.
+     * @param value    The new value, or null to remove it.
+     * @return True when the change may be written, false when a listener or a handler refused it.
+     * @since 1.2.0.0
+     */
+    boolean change(@NotNull Player player, @NotNull DialogInventory dialog, @Nullable String element, @NotNull String key, @Nullable String previous,
+                   @Nullable String value);
 
     /**
      * Forgets the click areas of the canvases drawn for a player before: their clicks stop working. Called

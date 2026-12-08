@@ -1226,6 +1226,21 @@ New defaults, nothing to change: `CanvasVariants#entryIcons()` and `#entryIcon(g
 item of a list entry declares the source's icons through them; `entryIcon` calls `glyph` by default) and
 `CanvasBuilder#hasGlyph(glyph, y)` (true by default).
 
+New abstract methods, for the few addons that implement these interfaces themselves (zMenu is their only known
+implementation):
+
+- `CanvasManager#click(context, element, actions)`: the click event of a canvas element. Its click runs
+  `CanvasClickEvent`, the click handlers, then the element's own actions. An element calling
+  `callback(player, consumer)` still works, but nothing can listen to its clicks. Custom elements should use
+  `context.click(name(), player -> { ...; return refresh; })`, where returning `true` draws the dialog again.
+- `CanvasManager#hasClickHandlers(context, element)`
+- `CanvasManager#change(player, dialog, element, key, previous, value)`: called before a widget writes a value. A
+  custom widget calls it and writes nothing when it returns `false`.
+- `DialogService#name(dialog)` and `DialogService#handlers(plugin)`
+
+A dialog's name is now `<plugin>:<name>` with the plugin that loaded it. `Menu#getPlugin()` of a dialog is always
+zMenu, so it no longer gives the name: use `DialogService#name(dialog)`.
+
 ## Storage and variables
 
 _Nothing yet._
