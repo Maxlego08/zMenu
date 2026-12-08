@@ -27,4 +27,14 @@ public class ZStaticOpenFileDialogAction implements ZDialogAction {
     public DialogAction build(@NotNull List<@NotNull DialogInput> inputs, @NotNull Player player, @NotNull MenuPlugin plugin, @NotNull MenuView inventoryEngine, @Nullable DialogButton<?> button, @NotNull Placeholders placeholders) {
         return DialogAction.staticAction(ClickEvent.openFile(this.filePath.render(placeholders.values(), player)));
     }
+
+    @Override
+    public boolean equals(Object other) {
+        return this == other || other instanceof ZStaticOpenFileDialogAction action && this.filePath.source().equals(action.filePath.source());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.filePath.source().hashCode();
+    }
 }

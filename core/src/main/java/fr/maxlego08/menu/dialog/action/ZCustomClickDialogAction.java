@@ -19,6 +19,7 @@ import java.time.temporal.TemporalAmount;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * A dialog button running zMenu actions. Once the values of the inputs are read and checked, the answer is announced
@@ -42,6 +43,18 @@ public class ZCustomClickDialogAction implements ZDialogAction {
         this.usageLimit = usageLimit;
         this.actionDurationLimit = actionDurationLimit;
         this.enablePlaceholders = enablePlaceholders;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return this == other || other instanceof ZCustomClickDialogAction action && this.usageLimit == action.usageLimit
+                && this.button.equals(action.button) && this.requirements.equals(action.requirements)
+                && Objects.equals(this.actionDurationLimit, action.actionDurationLimit) && Objects.equals(this.enablePlaceholders, action.enablePlaceholders);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.button, this.requirements, this.usageLimit, this.actionDurationLimit, this.enablePlaceholders);
     }
 
     @Override

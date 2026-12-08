@@ -27,4 +27,14 @@ public class ZStaticOpenUrlDialogAction implements ZDialogAction {
     public DialogAction build(@NotNull List<@NotNull DialogInput> inputs, @NotNull Player player, @NotNull MenuPlugin plugin, @NotNull MenuView inventoryEngine, @Nullable DialogButton<?> button, @NotNull Placeholders placeholders) {
         return DialogAction.staticAction(ClickEvent.openUrl(this.url.render(placeholders.values(), player)));
     }
+
+    @Override
+    public boolean equals(Object other) {
+        return this == other || other instanceof ZStaticOpenUrlDialogAction action && this.url.source().equals(action.url.source());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.url.source().hashCode();
+    }
 }

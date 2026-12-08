@@ -183,6 +183,7 @@
 
 ## Fixes
 
+* Two dialog action buttons (`ActionButtonRecord`) with the same label, tooltip, width and action are now equal: the dialog actions (`static` and `custom`) compare their settings instead of being equal only to themselves.
 * The errors of canvas elements name the dialog file (`plugins/zMenu/dialogs/shop.yml`) instead of `body.canvas.`, and the actions, requirements and items of canvas elements are loaded with that file.
 * Fixed the amount of a canvas `item` moving left on items whose texture is narrower than 16 pixels (potions, sticks, nether stars...): it is aligned on the slot, like in an inventory, and the item's hover and click area covers the whole slot.
 * Fixed the `default-value` of a Bedrock text input (`bedrock_text`) showing as the grey hint of an empty box instead of the text the box starts with. The hint now has its own key, `placeholder`. `BedrockTextInput` has a new constructor with the placeholder; the existing one now fills the box. The bundled `custom-form.yml` uses `placeholder`, and `dynamic-bedrock-example.yml` uses `initial-value` for its toggles (it used `default`, which nothing read).

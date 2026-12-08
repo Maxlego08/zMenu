@@ -27,4 +27,14 @@ public class ZStaticCopyToClipBoardDialogAction implements ZDialogAction {
     public DialogAction build(@NotNull List<@NotNull DialogInput> inputs, @NotNull Player player, @NotNull MenuPlugin plugin, @NotNull MenuView inventoryEngine, @Nullable DialogButton<?> button, @NotNull Placeholders placeholders) {
         return DialogAction.staticAction(ClickEvent.copyToClipboard(this.text.render(placeholders.values(), player)));
     }
+
+    @Override
+    public boolean equals(Object other) {
+        return this == other || other instanceof ZStaticCopyToClipBoardDialogAction action && this.text.source().equals(action.text.source());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.text.source().hashCode();
+    }
 }
