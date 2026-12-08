@@ -136,4 +136,33 @@ public class CodeDialogsTest extends MenuRuntimeTestBase {
 
         assertFalse(dialogs().getDialog(this.homes, "broken").isPresent());
     }
+
+    @Test
+    public void aListOfASourceWithEntryItemsLoadsFromTheBuilderOrFromMaps() {
+        dialogs().register(this.homes, "listed", () -> DialogBuilder.notice("<gold>Listed")
+                .canvas(CanvasBodyBuilder.builder(200, 60)
+                        .fallback("<gray>No pack")
+                        .add(Canvas.list("homes").source("homes:homes").perPage(2).at(10, 8).slot(180, 18)
+                                .template(Canvas.row("home").gap(4)
+                                        .add(Canvas.item("icon").fromEntry())
+                                        .add(Canvas.text("label").text("<white>%entry%")))
+                                .previous(10, 46, 30, 12, "<")
+                                .next(160, 46, 30, 12, ">")))
+                .toSection());
+        assertNotNull(this.find("Homes:listed"), "the template of a list with a source takes item: entry");
+
+        dialogs().register(this.homes, "maps", () -> {
+            YamlConfiguration section = new YamlConfiguration();
+            section.set("type", "notice");
+            section.set("name", "Maps");
+            section.set("body.canvas.type", "dialog-canvas");
+            section.set("body.canvas.width", 200);
+            section.set("body.canvas.height", 60);
+            section.set("body.canvas.elements.homes", Map.of("type", "list", "entries", Map.of("source", "homes:homes"), "x", 10, "y", 8,
+                    "previous", Map.of("x", 10, "y", 46), "next", Map.of("x", 160, "y", 46),
+                    "template", Map.of("type", "item", "item", "entry")));
+            return section;
+        });
+        assertNotNull(this.find("Homes:maps"), "a section holding maps is read like a file");
+    }
 }

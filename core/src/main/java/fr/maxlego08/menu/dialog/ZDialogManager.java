@@ -283,7 +283,11 @@ public class ZDialogManager implements DialogService, Listener {
         if (section == null) throw new IllegalArgumentException("the supplier gave no section");
         YamlConfiguration configuration = new YamlConfiguration();
         section.getValues(true).forEach((path, value) -> {
-            if (!(value instanceof ConfigurationSection)) configuration.set(path, value);
+            if (value instanceof Map<?, ?> map) {
+                configuration.createSection(path, map);
+            } else if (!(value instanceof ConfigurationSection)) {
+                configuration.set(path, value);
+            }
         });
         return configuration;
     }

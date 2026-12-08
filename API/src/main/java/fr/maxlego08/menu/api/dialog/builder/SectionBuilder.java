@@ -62,6 +62,8 @@ public abstract class SectionBuilder<B extends SectionBuilder<B>> {
     private static void write(@NotNull ConfigurationSection section, @NotNull String path, @NotNull Object value) {
         if (value instanceof SectionBuilder<?> builder) {
             builder.writeTo(section.createSection(path));
+        } else if (value instanceof Map<?, ?> map) {
+            section.createSection(path, (Map<?, ?>) plain(map));
         } else {
             section.set(path, plain(value));
         }

@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.dialog.builder;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -112,6 +113,9 @@ public class DialogBuilderTest {
 
         assertEquals(yaml(HOMES).getValues(true).toString(), yaml(homes.toYaml()).getValues(true).toString());
         assertEquals(HOMES, homes.toYaml());
+        YamlConfiguration file = yaml(HOMES);
+        YamlConfiguration built = homes.toSection();
+        file.getValues(true).forEach((path, value) -> assertEquals(value instanceof ConfigurationSection, built.isConfigurationSection(path), path));
     }
 
     @Test
