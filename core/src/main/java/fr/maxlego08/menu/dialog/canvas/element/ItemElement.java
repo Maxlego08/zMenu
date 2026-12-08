@@ -7,6 +7,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
+import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
@@ -122,7 +123,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     @Override
     public int preferredWidth(@NotNull Function<String, Optional<ResolvedGlyph>> glyphs) {
         if (this.glyph == null) return this.height == null ? ICON_SIZE : this.height;
-        return this.icon(glyphs, this.glyph.fallback()).map(ResolvedGlyph::visualWidth).orElse(ICON_SIZE);
+        return this.icon(glyphs, this.glyph.fallback()).map(ItemElement::slotWidth).orElse(ICON_SIZE);
     }
 
     @Override
@@ -175,7 +176,22 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     }
 
     private static long size(@NotNull ResolvedGlyph icon) {
-        return ((long) icon.visualWidth() << 32) | (icon.height() & 0xFFFFFFFFL);
+        return ((long) slotWidth(icon) << 32) | (icon.height() & 0xFFFFFFFFL);
+    }
+
+    /**
+     * @return The width of the icon's whole texture, transparent columns included: the slot the amount is aligned
+     * on, like in an inventory, whatever the item's shape.
+     */
+    static int slotWidth(@NotNull ResolvedGlyph icon) {
+        int width = icon.visualWidth();
+        for (List<GlyphCell> row : icon.rows()) {
+            if (row.isEmpty()) continue;
+            int[] offsets = icon.cellOffsets(row);
+            GlyphCell last = row.getLast();
+            width = Math.max(width, offsets[row.size() - 1] + (int) Math.round(last.cellWidth() * ((double) last.height() / last.cellHeight())));
+        }
+        return width;
     }
 
     @Override
@@ -194,7 +210,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
             stack = null;
         }
         if (icon.isEmpty()) return;
-        int width = icon.get().visualWidth();
+        int width = slotWidth(icon.get());
         int height = icon.get().height();
         builder.glyph(icon.get(), left, top);
 

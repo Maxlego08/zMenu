@@ -174,6 +174,7 @@
 
 ## Fixes
 
+* Fixed the amount of a canvas `item` moving left on items whose texture is narrower than 16 pixels (potions, sticks, nether stars...): it is aligned on the slot, like in an inventory, and the item's hover and click area covers the whole slot.
 * Fixed the `default-value` of a Bedrock text input (`bedrock_text`) showing as the grey hint of an empty box instead of the text the box starts with. The hint now has its own key, `placeholder`. `BedrockTextInput` has a new constructor with the placeholder; the existing one now fills the box. The bundled `custom-form.yml` uses `placeholder`, and `dynamic-bedrock-example.yml` uses `initial-value` for its toggles (it used `default`, which nothing read).
 * Fixed `take-item` taking what the player had when it was less than the amount, and the actions after it (the reward) still running: it now takes nothing unless the player holds the full amount, and stops the actions after it otherwise.
 * Fixed the `item` requirement letting every player through when it had no `amount`, or a placeholder as `amount` (read as 0): the amount defaults to 1, can be a placeholder like `take-item`'s, and at least one item is required. API: `ItemPermissible#getAmount()` returns a `ResolvableInt` (see `MIGRATION.md`).
