@@ -130,6 +130,30 @@ public class ClearedInventoryRecoveryTest extends MenuRuntimeTestBase {
     }
 
     @Test
+    public void aStashedItemStillInItsSlotAfterACrashIsKeptAsideNotGivenTwice() {
+        PlayerMock player = this.playerWithDirt();
+        this.service.stash(player, 2, new ItemStack(Material.DIRT, 12));
+
+        this.service.leave(player, LeaveReason.RECOVERY);
+
+        assertEquals(12, count(player, Material.DIRT));
+        assertEquals(1, this.service.inspect(player).setAside().size());
+        assertEquals(1, this.recoveryFiles(player, "suspected-duplicate").size());
+    }
+
+    @Test
+    public void aStashedItemNoLongerInItsSlotAfterACrashIsGivenBack() {
+        PlayerMock player = this.playerWithDirt();
+        this.service.stash(player, 2, new ItemStack(Material.DIRT, 12));
+        player.getInventory().setItem(2, null);
+
+        this.service.leave(player, LeaveReason.RECOVERY);
+
+        assertEquals(12, count(player, Material.DIRT));
+        assertTrue(this.service.inspect(player).setAside().isEmpty());
+    }
+
+    @Test
     public void crashRecoveriesAndCopiesKeptAsideAreWrittenToRecoveryFiles() throws IOException {
         PlayerMock player = this.withSuspectedDuplicate();
 

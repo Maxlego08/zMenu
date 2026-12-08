@@ -11,7 +11,6 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWi
 public class PacketSession {
 
     private volatile WrapperPlayServerOpenWindow lastOpenWindow;
-    private volatile WrapperPlayServerWindowItems lastWindowItems;
 
     private volatile int animationContainerId;
     private volatile int animationWindowId;
@@ -31,17 +30,8 @@ public class PacketSession {
         this.lastOpenWindow = lastOpenWindow;
     }
 
-    public WrapperPlayServerWindowItems getLastWindowItems() {
-        return this.lastWindowItems;
-    }
-
-    public void setLastWindowItems(WrapperPlayServerWindowItems lastWindowItems) {
-        this.lastWindowItems = lastWindowItems;
-    }
-
     public void clearWindow() {
         this.lastOpenWindow = null;
-        this.lastWindowItems = null;
     }
 
     public int getAnimationContainerId() {

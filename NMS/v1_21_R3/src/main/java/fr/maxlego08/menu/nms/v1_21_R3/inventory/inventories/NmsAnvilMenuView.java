@@ -20,11 +20,11 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -105,11 +105,12 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
 
                     PlacedItem item = this.getItem(2);
 
-                    if (item != null) {
+                    AbstractContainerMenu menu = ((CraftPlayer) player).getHandle().containerMenu;
+                    if (item != null && menu.containerId == this.containerId) {
                         ItemStack nmsCopy = CraftItemStack.asNMSCopy(item.getDisplayItem());
                         ClientboundContainerSetSlotPacket clientboundContainerSetSlotPacket = new ClientboundContainerSetSlotPacket(
                                 this.containerId,
-                                8,
+                                menu.incrementStateId(),
                                 2,
                                 nmsCopy
                         );
@@ -148,19 +149,12 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
 
     @Override
     protected void onClosed(@NotNull CloseReason reason) {
-        if (this.incomingPackets != null) this.incomingPackets.cancel();
+        PacketQueue<Packet<? super ServerGamePacketListener>> queue = this.incomingPackets;
         Player player = this.getPlayer();
-        if (player != null && !this.anotherAnvilIsOpen(player)) {
-            NMSMenuPacketListener.get().stopRedirecting(player, ServerboundRenameItemPacket.class);
+        if (queue != null) {
+            queue.cancel();
+            if (player != null) NMSMenuPacketListener.get().stopRedirecting(player, ServerboundRenameItemPacket.class, queue);
         }
         super.onClosed(reason);
-    }
-
-    /**
-     * The next anvil menu redirects the rename packets itself: stopping the redirect would stop its one.
-     */
-    private boolean anotherAnvilIsOpen(Player player) {
-        Inventory top = player.getOpenInventory().getTopInventory();
-        return top != null && top.getHolder() instanceof AnvilMenuView other && other != this;
     }
 }

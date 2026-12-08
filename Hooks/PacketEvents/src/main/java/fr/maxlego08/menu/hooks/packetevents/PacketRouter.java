@@ -66,7 +66,6 @@ public class PacketRouter implements PacketListener {
             PacketSession session = this.sessions.getOrCreate(player.getUniqueId());
             WrapperPlayServerWindowItems wrapper = new WrapperPlayServerWindowItems(event);
             this.hiddenInventoryFeature.rewriteWindowItems(event, player.getUniqueId(), wrapper);
-            this.titleFeature.onWindowItems(session, wrapper);
             this.titleAnimationFeature.onWindowItems(event, player, session, wrapper);
         } else if (packetType == PacketType.Play.Server.SET_SLOT) {
             UUID playerUniqueId = event.getUser().getUUID();

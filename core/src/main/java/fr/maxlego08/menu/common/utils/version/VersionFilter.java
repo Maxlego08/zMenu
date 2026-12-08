@@ -89,7 +89,9 @@ public class VersionFilter {
         UntilVersion until = clazz.getAnnotation(UntilVersion.class);
         if (until != null) {
             MinecraftVersion maximum = MinecraftVersion.parse(until.value());
-            return MinecraftVersion.getCurrentVersion().isAtMost(maximum);
+            if (!MinecraftVersion.getCurrentVersion().isAtMost(maximum)) {
+                return false;
+            }
         }
 
         RequireSupport requireSupport = clazz.getAnnotation(RequireSupport.class);

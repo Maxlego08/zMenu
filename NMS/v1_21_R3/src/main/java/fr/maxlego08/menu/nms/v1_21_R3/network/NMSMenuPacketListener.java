@@ -138,8 +138,12 @@ public class NMSMenuPacketListener implements Listener {
         this.handler(player).redirections.put(type, queue);
     }
 
-    public void stopRedirecting(Player player, Class<? extends Packet<ServerGamePacketListener>> type) {
-        this.handler(player).redirections.remove(type);
+    /**
+     * Stops redirecting a packet type to the given queue; a redirect another queue took over since is kept.
+     */
+    public void stopRedirecting(Player player, Class<? extends Packet<ServerGamePacketListener>> type,
+                                PacketQueue<Packet<? super ServerGamePacketListener>> queue) {
+        this.handler(player).redirections.remove(type, queue);
     }
 
     /**

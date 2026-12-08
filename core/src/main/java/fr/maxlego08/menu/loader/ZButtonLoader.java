@@ -300,7 +300,7 @@ public class ZButtonLoader extends ZUtils implements Loader<Button> {
             }
             button.setPermissions(mappedPermissions);
         }
-        String permission = configuration.getString(path + "permission", null);
+        String permission = configuration.isString(path + "permission") ? configuration.getString(path + "permission") : null;
         if (permission != null) {
             button.getPermissions().add(new ZPermissionPermissible(permission));
         }

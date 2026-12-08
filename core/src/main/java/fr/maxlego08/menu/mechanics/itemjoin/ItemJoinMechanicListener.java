@@ -8,9 +8,9 @@ import org.bukkit.Material;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -28,6 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ItemJoinMechanicListener extends MechanicListener {
+    private static final int OFFHAND_SLOT = 40;
     private final ItemJoinMechanicFactory itemJoinMechanicFactory;
     private final CustomItemService itemManager;
     private final MenuPlugin plugin;
@@ -159,30 +160,47 @@ public class ItemJoinMechanicListener extends MechanicListener {
         }
     }
 
+    /**
+     * Whether the item is a protected item with a fixed slot, sitting in that slot of the player inventory.
+     */
+    private boolean isLockedInSlot(ItemStack item, int slot) {
+        Optional<ItemJoinMechanic> mechanic = this.getProtectedMechanic(item);
+        return mechanic.isPresent() && mechanic.get().getFixedSlot().isPresent() && mechanic.get().getFixedSlot().getAsInt() == slot;
+    }
+
+    /**
+     * Keeps a protected item in its fixed slot whatever menu or container is open: a click on it, a number key that
+     * swaps it out of its hotbar slot, and the offhand swap key are cancelled.
+     */
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (event.getInventory().getType() != InventoryType.CRAFTING) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        PlayerInventory inventory = player.getInventory();
+
+        if (inventory.equals(event.getClickedInventory()) && this.isLockedInSlot(event.getCurrentItem(), event.getSlot())) {
+            event.setCancelled(true);
             return;
         }
 
-        Optional<ItemJoinMechanic> mechanic = this.getProtectedMechanic(event.getCurrentItem());
-        if (mechanic.isPresent() && mechanic.get().getFixedSlot().isPresent() && event.getSlot() == mechanic.get().getFixedSlot().getAsInt()) {
+        int hotbarButton = event.getHotbarButton();
+        if (hotbarButton >= 0 && this.isLockedInSlot(inventory.getItem(hotbarButton), hotbarButton)) {
+            event.setCancelled(true);
+            return;
+        }
+
+        if (event.getClick() == ClickType.SWAP_OFFHAND && this.isLockedInSlot(inventory.getItemInOffHand(), OFFHAND_SLOT)) {
             event.setCancelled(true);
         }
     }
 
+    /**
+     * A protected item on the cursor already left its slot: it may only be put back there, with a click.
+     */
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
-        if (event.getInventory().getType() != InventoryType.CRAFTING) {
-            return;
-        }
-
-        for (ItemStack draggedItem : event.getNewItems().values()) {
-            Optional<ItemJoinMechanic> mechanic = this.getProtectedMechanic(draggedItem);
-            if (mechanic.isPresent() && mechanic.get().getFixedSlot().isPresent() && event.getRawSlots().contains(mechanic.get().getFixedSlot().getAsInt())) {
-                event.setCancelled(true);
-                return;
-            }
+        Optional<ItemJoinMechanic> mechanic = this.getProtectedMechanic(event.getOldCursor());
+        if (mechanic.isPresent() && mechanic.get().getFixedSlot().isPresent()) {
+            event.setCancelled(true);
         }
     }
 

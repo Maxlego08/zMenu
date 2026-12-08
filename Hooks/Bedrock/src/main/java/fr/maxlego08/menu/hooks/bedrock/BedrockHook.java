@@ -41,8 +41,9 @@ public class BedrockHook implements PluginHook {
         try {
             Logger.info("Floodgate detected, loading Bedrock Inventory support");
             MenuPlugin plugin = context.getPlugin();
-            BedrockService bedrockManager = new ZBedrockManager(plugin);
+            ZBedrockManager bedrockManager = new ZBedrockManager(plugin);
             context.setBedrockManager(bedrockManager);
+            context.addListener(bedrockManager);
             context.addListener(new BedrockReplacementListener(bedrockManager, plugin.getInventoryManager()));
             context.registerService(BedrockService.class, bedrockManager);
             loaded = true;

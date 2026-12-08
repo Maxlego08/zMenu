@@ -43,6 +43,9 @@ import fr.robie.minimessageflow.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.util.FormBuilder;
@@ -51,12 +54,17 @@ import org.geysermc.floodgate.api.FloodgateApi;
 
 import java.io.File;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
-public class ZBedrockManager extends BedrockBuilderManager implements BedrockService {
+public class ZBedrockManager extends BedrockBuilderManager implements BedrockService, Listener {
     private final MenuPlugin menuPlugin;
     private final MenuService inventoryManager;
     private final FolderMenus<BedrockInventory<?,?,?>> bedrockInventory;
-    private final Map<UUID, BedrockInventory<?,?,?>> activeBedrockInventory = new HashMap<>();
+    /**
+     * The last form sent to each player, until it is closed, rejected as invalid or the player quits; form results
+     * arrive on Geyser threads.
+     */
+    private final Map<UUID, BedrockInventory<?,?,?>> activeBedrockInventory = new ConcurrentHashMap<>();
     private final MetaUpdater metaUpdater;
 
     public ZBedrockManager(final MenuPlugin menuPlugin) {
@@ -249,11 +257,17 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
 
     protected  <B extends FormBuilder<B, F, R>, F extends Form, R extends FormResponse> Form withDefaultResultHandler(B builder, Player player, BedrockInventory inventory) {
         builder.closedResultHandler((form) -> {
-            this.activeBedrockInventory.remove(player.getUniqueId());
+            this.activeBedrockInventory.remove(player.getUniqueId(), inventory);
 
             Action.runAll(inventory.getCloseActions(), this.inventoryManager.context(player, inventory, new Placeholders(), MenuTrigger.CLOSE));
         });
+        builder.invalidResultHandler(() -> this.activeBedrockInventory.remove(player.getUniqueId(), inventory));
         return builder.build();
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        this.activeBedrockInventory.remove(event.getPlayer().getUniqueId());
     }
 
     /**

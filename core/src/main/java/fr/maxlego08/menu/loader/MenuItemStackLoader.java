@@ -22,12 +22,15 @@ import fr.maxlego08.menu.api.text.LoreType;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.loader.components.LegacyComponentKeys;
 import fr.maxlego08.menu.zcore.logger.Logger;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.*;
 import org.bukkit.block.banner.Pattern;
 import org.bukkit.block.banner.PatternType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
@@ -267,6 +270,16 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
      * <p>
      * {@inheritDoc}
      */
+    /**
+     * @return the enchantment of a namespaced key ({@code minecraft:sharpness}, or one a datapack or plugin adds), or
+     * null when there is none
+     */
+    private static @Nullable Enchantment registryEnchantment(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+        if (key == null) return null;
+        return RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(key);
+    }
+
     private void loadEnchantements(ZMenuItemStack menuItemStack, YamlConfiguration configuration, String path, File file) {
         Enchantments helperEnchantments = this.manager.getPlugin().getEnchantments();
 
@@ -279,25 +292,24 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
 
             try {
 
-                String[] splitEnchant = enchantString.contains(":") ? enchantString.split(":") : enchantString.split(",");
-
-                if (splitEnchant.length == 1)
+                int separator = Math.max(enchantString.lastIndexOf(':'), enchantString.lastIndexOf(','));
+                if (separator <= 0)
                     throw new ItemEnchantException("an error occurred while loading the enchantment " + enchantString + " for file " + file.getAbsolutePath() + " with path " + path);
 
                 int level;
-                String enchant = splitEnchant[0];
+                String enchant = enchantString.substring(0, separator).trim();
                 try {
-                    level = Integer.parseInt(splitEnchant[1]);
+                    level = Integer.parseInt(enchantString.substring(separator + 1).trim());
                 } catch (NumberFormatException e) {
                     throw new ItemEnchantException("an error occurred while loading the enchantment " + enchantString + " for file " + file.getAbsolutePath() + " with path " + path);
                 }
 
-                Optional<MenuEnchantment> optional = helperEnchantments.getEnchantments(enchant);
-                if (optional.isEmpty()) {
+                Enchantment enchantment = helperEnchantments.getEnchantments(enchant).map(MenuEnchantment::enchantment).orElseGet(() -> registryEnchantment(enchant));
+                if (enchantment == null) {
                     throw new ItemEnchantException("an error occurred while loading the enchantment " + enchantString + " for file " + file.getAbsolutePath() + " with path " + path);
                 }
 
-                enchantments.put(optional.get().enchantment(), level);
+                enchantments.put(enchantment, level);
 
             } catch (ItemEnchantException e) {
                 Logger.error(e);

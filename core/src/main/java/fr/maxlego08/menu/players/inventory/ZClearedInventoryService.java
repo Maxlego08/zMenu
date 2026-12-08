@@ -182,7 +182,7 @@ public class ZClearedInventoryService implements ClearedInventoryService, Listen
         this.removeMenuItems(player, shown);
 
         if (reason == LeaveReason.RECOVERY) this.logRecord(player, "crash-recovery", record, Map.of());
-        if (reason == LeaveReason.RECOVERY && record.stored() && this.isStillInPlace(inventory, record)) {
+        if (reason == LeaveReason.RECOVERY && this.isStillInPlace(inventory, record)) {
             NamespacedKey aside = this.store.moveAside(player, ClearedInventoryStore.SUSPECTED_DUPLICATE_PREFIX);
             this.logRecord(player, "suspected-duplicate", record, Map.of("kept-as", String.valueOf(aside)));
             Logger.info("The inventory emptied for " + player.getName() + " (" + player.getUniqueId() + ") on " + record.server()
@@ -232,18 +232,25 @@ public class ZClearedInventoryService implements ClearedInventoryService, Listen
     }
 
     /**
-     * Whether every stored item is still in its slot, the same item in the same amount. zMenu writes the copy in the
+     * Whether every stored item, and every item set aside from a slot, is still in its slot, the same item in the same
+     * amount. zMenu writes the copy in the
      * same tick it empties the inventory, so the player data the server saves holds both or neither; after a crash,
      * finding the inventory from before the menu next to the copy means another plugin brought the inventory back
      * without the player data. Comparing every slot, not one, keeps an item the player got meanwhile in one of these
      * slots from being taken for the stored one.
      */
     private boolean isStillInPlace(PlayerInventory inventory, ClearedInventoryStore.Record record) {
-        if (record.saved().isEmpty()) return false;
-        for (Map.Entry<Integer, byte[]> entry : record.saved().entrySet()) {
+        Map<Integer, byte[]> expected = new LinkedHashMap<>();
+        if (record.stored()) expected.putAll(record.saved());
+        for (int index = 0; index < record.stash().size(); index++) {
+            int slot = record.stashSlot(index);
+            if (slot >= 0 && expected.putIfAbsent(slot, record.stash().get(index)) != null) return false;
+        }
+        if (expected.isEmpty()) return false;
+        for (Map.Entry<Integer, byte[]> entry : expected.entrySet()) {
             ItemStack current = inventory.getItem(entry.getKey());
             ItemStack stored = ClearedInventoryStore.decode(entry.getValue());
-            if (isEmpty(current) || stored == null || !current.isSimilar(stored) || current.getAmount() != stored.getAmount()) return false;
+            if (isEmpty(current) || this.isMarked(current) || stored == null || !current.isSimilar(stored) || current.getAmount() != stored.getAmount()) return false;
         }
         return true;
     }

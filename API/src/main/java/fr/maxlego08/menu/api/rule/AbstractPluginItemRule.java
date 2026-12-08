@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 public abstract class AbstractPluginItemRule implements Rule {
 
     private final List<String> itemIds;
+    private final List<String> wildcards;
     private final List<Pattern> patterns;
     private final boolean ignoreCase;
 
@@ -23,9 +24,12 @@ public abstract class AbstractPluginItemRule implements Rule {
                 .filter(id -> !id.contains("*"))
                 .map(id -> ignoreCase ? id.toLowerCase(Locale.ROOT) : id)
                 .toList();
-        this.patterns = itemIds.stream()
+        this.wildcards = itemIds.stream()
                 .filter(id -> id.contains("*"))
-                .map(id -> wildcardToPattern(id, ignoreCase))
+                .map(id -> ignoreCase ? id.toLowerCase(Locale.ROOT) : id)
+                .toList();
+        this.patterns = this.wildcards.stream()
+                .map(AbstractPluginItemRule::wildcardToPattern)
                 .toList();
     }
 
@@ -77,9 +81,7 @@ public abstract class AbstractPluginItemRule implements Rule {
     @Override
     public @NotNull Map<String, Object> serialize() {
         List<String> items = new ArrayList<>(this.itemIds);
-        for (Pattern pattern : this.patterns) {
-            items.add(patternToWildcard(pattern));
-        }
+        items.addAll(this.wildcards);
 
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("type", this.getType());
@@ -88,32 +90,19 @@ public abstract class AbstractPluginItemRule implements Rule {
         return map;
     }
 
-    private static Pattern wildcardToPattern(String wildcard, boolean ignoreCase) {
-        String normalized = ignoreCase ? wildcard.toLowerCase(Locale.ROOT) : wildcard;
-        String regex = normalized.replace(".", "\\.").replace("*", ".*");
-        return Pattern.compile("^" + regex + "$");
-    }
-
     /**
-     * Reverses {@link #wildcardToPattern(String, boolean)}: strips the anchors, turns {@code .*} back into {@code *}
-     * and {@code \.} back into {@code .}.
+     * Compiles a wildcard where {@code *} matches any run of characters and every other character is literal.
      */
-    private static String patternToWildcard(Pattern pattern) {
-        String regex = pattern.pattern();
-        regex = regex.substring(1, regex.length() - 1);
-        StringBuilder wildcard = new StringBuilder(regex.length());
-        for (int i = 0; i < regex.length(); i++) {
-            char c = regex.charAt(i);
-            if (c == '\\' && i + 1 < regex.length() && regex.charAt(i + 1) == '.') {
-                wildcard.append('.');
-                i++;
-            } else if (c == '.' && i + 1 < regex.length() && regex.charAt(i + 1) == '*') {
-                wildcard.append('*');
-                i++;
-            } else {
-                wildcard.append(c);
-            }
+    private static Pattern wildcardToPattern(String normalized) {
+        StringBuilder regex = new StringBuilder("^");
+        int start = 0;
+        int star;
+        while ((star = normalized.indexOf('*', start)) >= 0) {
+            if (star > start) regex.append(Pattern.quote(normalized.substring(start, star)));
+            regex.append(".*");
+            start = star + 1;
         }
-        return wildcard.toString();
+        if (start < normalized.length()) regex.append(Pattern.quote(normalized.substring(start)));
+        return Pattern.compile(regex.append('$').toString());
     }
 }

@@ -286,6 +286,15 @@
 * When writing the variables of a player who leaves fails, zMenu tries twice more before handing the player over to the next server, which then reads their latest values instead of older ones.
 * Disabling zMenu removes its resource pack listener from the open connections and stops the Redis subscriber even when it is still connecting.
 * A failed database read no longer gives the first world join items again, nor plays again the animations played once: they are skipped until the next join. API: `StorageManager#getVisitedWorlds` and `#loadPlayedAnimations` throw `StorageReadException` instead of returning an empty result.
+* Fixed `permission:` written as a list on a button: it also added a permission named after the whole list (`[a, b]`).
+* Fixed namespaced enchantments (`minecraft:sharpness:2`, `myplugin:custom,1`): they could not be read; enchantments from datapacks and plugins are found in the registry.
+* Fixed wildcard item rules (`items: ["myplugin:sword_*"]`): every character but `*` is now matched as written; `+`, `(`, `[` and others were read as regular expression syntax.
+* Fixed the anvil menus: the rename redirect of a menu stayed on its closed queue when the anvil opened after it was cancelled, and the result slot was sent with a fixed state id the client could reject.
+* Fixed the `packet_event` title change: it resent the content of the window as it was when opened instead of its current content, and failed when no content had been sent yet.
+* Fixed loaders annotated with both `@UntilVersion` and `@RequireSupport`: the support was not checked.
+* Fixed the Bedrock forms of players who quit staying in memory, and their tracking being unsafe from Geyser threads.
+* Fixed a crash recovery giving twice an item set aside from a slot (a player item under a button) when another plugin had already put it back: the record is kept aside as a suspected duplicate, like an emptied inventory still in place.
+* Fixed the join items with `prevent-inventory-modification` and a fixed slot: they could be moved while a chest or a menu was open, with a number key or the offhand key from another slot, or dragged.
 
 ## Internal Changes
 
