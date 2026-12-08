@@ -97,6 +97,19 @@ public final class ZCanvasBuilder implements CanvasBuilder {
     }
 
     @Override
+    public boolean hasGlyph(@NotNull ResolvedGlyph glyph, int y) {
+        int top = y - this.line * LINE_HEIGHT;
+        if (glyph.hasNativeGlyph() && top == glyph.nativeY()) return true;
+        List<List<GlyphCell>> rows = glyph.rows();
+        for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
+            for (GlyphCell cell : rows.get(rowIndex)) {
+                if (this.layout.glyph(new GlyphVariant(cell, top + rowIndex * glyph.rowHeight())) == null) return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
     public @NotNull CanvasBuilder glyph(@NotNull ResolvedGlyph glyph, int x, int y) {
         int canvasTop = y == Integer.MIN_VALUE ? (glyph.hasNativeGlyph() ? glyph.nativeY() : 0) : y;
         int top = canvasTop - this.line * LINE_HEIGHT;

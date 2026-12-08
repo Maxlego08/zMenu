@@ -47,12 +47,20 @@ public final class CanvasChecker implements CanvasVariants {
      */
     public static final int MAX_VARIANTS = 256;
 
+    /**
+     * Above this number of heights the item icons of one list are drawn at, each holding every icon of its source, a
+     * warning says the list is costly. The icons do not count in {@link #MAX_VARIANTS}.
+     */
+    public static final int MAX_ENTRY_ICON_SETS = 8;
+
     private final CanvasVariants request;
     private final Function<String, CanvasTextFont> fonts;
     private final Function<String, Component> formatter;
     private final Map<String, Set<String>> problems = new LinkedHashMap<>();
     private final Set<String> variants = new HashSet<>();
     private final Map<String, Integer> variantCounts = new LinkedHashMap<>();
+    private final Set<Integer> entryIconOffsets = new HashSet<>();
+    private final Set<String> entryIconSets = new LinkedHashSet<>();
 
     private final Map<DialogCanvasBody, CanvasLines> lines = new IdentityHashMap<>();
 
@@ -98,11 +106,16 @@ public final class CanvasChecker implements CanvasVariants {
             this.overlayLine = canvasLines.overlay()[index];
             this.overlayDepth = 0;
             this.variants.clear();
+            this.entryIconOffsets.clear();
             canvasElement.collectVariants(this);
             this.variantCounts.merge(dialog, this.variants.size(), Integer::sum);
             if (this.variants.size() > MAX_VARIANTS) {
                 this.report("the pack holds it " + this.variants.size() + " times (every value at every position), more than " + MAX_VARIANTS
                         + ": the resource pack grows with each, list fewer values or positions");
+            }
+            if (this.entryIconOffsets.size() > MAX_ENTRY_ICON_SETS) {
+                this.report("its rows draw the item icons at " + this.entryIconOffsets.size() + " heights, and the pack holds every icon once per height:"
+                        + " fewer rows (per-page, columns) make the pack smaller");
             }
             this.checkText(canvasElement);
             this.checkWidget(canvasElement);
@@ -175,6 +188,26 @@ public final class CanvasChecker implements CanvasVariants {
         if (this.outside(y, glyph.height())) {
             this.report("the image " + glyph.reference() + " at y " + y + " (" + glyph.height() + " pixels high) is outside the canvas" + this.heightHint());
         }
+    }
+
+    @Override
+    public void entryIcon(@NotNull ResolvedGlyph glyph, int y) {
+        int local = this.local(y);
+        this.request.entryIcon(glyph, local);
+        if (glyph.hasNativeGlyph() && local == glyph.nativeY()) return;
+        this.entryIconOffsets.add(local);
+        this.entryIconSets.add(glyph.height() + "@" + local);
+        if (this.outside(y, glyph.height())) {
+            this.report("the item icons at y " + y + " (" + glyph.height() + " pixels high) are outside the canvas" + this.heightHint());
+        }
+    }
+
+    /**
+     * @return How many sets of list item icons the pack holds: one per icon height and position inside the text line
+     * of the list, shared by every dialog.
+     */
+    public int entryIconSets() {
+        return this.entryIconSets.size();
     }
 
     @Override

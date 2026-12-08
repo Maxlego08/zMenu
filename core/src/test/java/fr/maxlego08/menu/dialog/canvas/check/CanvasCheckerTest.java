@@ -4,9 +4,11 @@ import com.google.gson.JsonArray;
 import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.*;
 import fr.maxlego08.menu.dialog.canvas.element.ImageElement;
+import fr.maxlego08.menu.dialog.canvas.element.ItemElement;
 import fr.maxlego08.menu.dialog.canvas.element.PackValue;
 import fr.maxlego08.menu.dialog.canvas.element.PositionValue;
 import fr.maxlego08.menu.dialog.canvas.element.TextElement;
+import fr.maxlego08.menu.dialog.canvas.source.EntryIconVariants;
 import fr.maxlego08.menu.dialog.canvas.text.CanvasTextFont;
 import fr.maxlego08.menu.dialog.canvas.widget.ChoiceWidget;
 import fr.maxlego08.menu.dialog.canvas.widget.DropdownWidget;
@@ -14,6 +16,7 @@ import fr.maxlego08.menu.dialog.canvas.widget.ModalWidget;
 import fr.maxlego08.menu.dialog.canvas.widget.WidgetSettings;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -191,5 +194,46 @@ public class CanvasCheckerTest {
         assertEquals(2, problems.size(), problems.toString());
         assertTrue(problems.get(0).startsWith("name: the text \"abcdefgh\" is 48 pixels wide but its width is 30"));
         assertTrue(problems.get(1).startsWith("description: the text needs 3 lines but max-lines is 1"));
+    }
+
+    private static CanvasElement entryIcons(int rows) {
+        List<ResolvedGlyph> icons = new ArrayList<>();
+        for (int index = 0; index < 300; index++) icons.add(new ResolvedGlyph("zmenu:icon" + index, List.of(CELL), false));
+        return new CanvasElement() {
+            @Override
+            public @NotNull String name() {
+                return "homes";
+            }
+
+            @Override
+            public void collectVariants(@NotNull CanvasVariants variants) {
+                EntryIconVariants entryVariants = new EntryIconVariants(variants, () -> icons);
+                for (int row = 0; row < rows; row++) {
+                    new ItemElement("icon", PositionValue.of(0), PositionValue.of(row), null, null, 4, false, List.of(), List.of(), false, null)
+                            .collectVariants(entryVariants);
+                }
+            }
+
+            @Override
+            public void render(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder) {
+            }
+
+            @Override
+            public void serialize(@NotNull ConfigurationSection section) {
+            }
+        };
+    }
+
+    @Test
+    void theItemIconsOfAListCountAsOneSetPerRow() {
+        CanvasChecker checker = new CanvasChecker(this.request, name -> null, Component::text);
+        checker.check("homes", new DialogCanvasBody(CanvasValue.of(100), CanvasValue.of(20), List.of(entryIcons(3)), List.of()));
+        assertTrue(checker.problems().isEmpty(), checker.problems().toString());
+        assertEquals(3, checker.entryIconSets());
+        assertEquals(900, this.forwarded.stream().filter(variant -> variant.startsWith("glyph zmenu:icon")).count());
+
+        List<String> problems = this.check(entryIcons(CanvasChecker.MAX_ENTRY_ICON_SETS + 1)).get("shop");
+        assertEquals(1, problems.size(), String.valueOf(problems));
+        assertTrue(problems.getFirst().startsWith("homes: its rows draw the item icons at 9 heights"));
     }
 }

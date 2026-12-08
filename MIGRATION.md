@@ -1214,6 +1214,18 @@ New: `onAnimatePlayerSlot(MenuView, int slot, ItemStack)` is called when a slot 
 slot; return true when you showed it yourself (a mode that only hides the inventory, like `zmenu:packet_event`), and
 zMenu leaves the real item in the slot.
 
+## Dialog canvases
+
+`CanvasRenderContext` has a new record component, `scope` (`CanvasScope`): what one drawing of a canvas shares, a
+cache asked once per drawing (`scope().cached(key, supplier)`) and the list entry an element is drawn for
+(`scope().entry()`). Code calling the canonical constructor (eleven arguments) adds `CanvasScope.create()`; the
+seven-argument constructor is unchanged. `with(Map)` keeps the scope; `withEntry(list, entry, index)` is the context of
+an entry of a `CanvasSource`.
+
+New defaults, nothing to change: `CanvasVariants#entryIcons()` and `#entryIcon(glyph, y)` (an element drawing the
+item of a list entry declares the source's icons through them; `entryIcon` calls `glyph` by default) and
+`CanvasBuilder#hasGlyph(glyph, y)` (true by default).
+
 ## Storage and variables
 
 _Nothing yet._

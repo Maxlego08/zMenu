@@ -53,6 +53,19 @@ public interface CanvasBuilder {
     CanvasBuilder glyph(@NotNull ResolvedGlyph glyph, int x, int y);
 
     /**
+     * Whether the generated pack holds a glyph at a vertical position, so an element can draw another glyph instead of
+     * nothing, such as the default icon of an item the pack has no copy of.
+     *
+     * @param glyph The glyph.
+     * @param y     The y of its top edge.
+     * @return True when {@link #glyph} draws it there.
+     * @since 1.2.0.0
+     */
+    default boolean hasGlyph(@NotNull ResolvedGlyph glyph, int y) {
+        return true;
+    }
+
+    /**
      * Draws a text on one line.
      *
      * @param text The text, already resolved for the player.

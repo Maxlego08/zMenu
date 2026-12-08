@@ -9,9 +9,11 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.dialog.canvas.source.EntryIcons;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.configuration.ConfigurationSection;
@@ -20,8 +22,11 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -45,10 +50,21 @@ import java.util.function.Function;
  * </pre>
  * A canvas cannot draw an item model, so the icon is a glyph: vanilla item textures by default, any glyph
  * otherwise (a block, a Nexo or ItemsAdder glyph...). The tooltip is the item's own.
+ * <p>
+ * In the template of a list fed by a source, {@code item: entry} draws the item of each entry. Its icon is, in
+ * order: the entry's icon, the element's {@code glyph}, {@code minecraft:item/<material>},
+ * {@code minecraft:block/<material>}, then a barrier; the pack holds the icons the source declares. An entry
+ * without an item draws nothing.
  */
 public final class ItemElement implements CanvasElement, CanvasLayoutable {
 
+    /**
+     * The value of {@code item} that draws the item of each entry of a list.
+     */
+    public static final String ENTRY = "entry";
+
     private static final int TEXT_HEIGHT = 8;
+    private static final int ICON_SIZE = 16;
 
     private final String name;
     private final PositionValue x;
@@ -62,9 +78,14 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     private final boolean refresh;
     private final ClickValue click;
 
-    public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @NotNull MenuItem item, @NotNull PackValue glyph,
+    /**
+     * @param item  The item, or null to draw the item of the list entry ({@code item: entry}).
+     * @param glyph The icon, or null for an entry item without a {@code glyph}.
+     */
+    public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @Nullable MenuItem item, @Nullable PackValue glyph,
                        @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
                        @Nullable ClickValue click) {
+        if (item != null && glyph == null) throw new IllegalArgumentException("an item element with an item needs a glyph");
         this.name = name;
         this.x = x;
         this.y = y;
@@ -83,6 +104,13 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         return this.name;
     }
 
+    /**
+     * @return True when it draws the item of the list entry.
+     */
+    public boolean isEntryItem() {
+        return this.item == null;
+    }
+
     private @NotNull ResolvedGlyph scaled(@NotNull ResolvedGlyph glyph) {
         return this.height == null ? glyph : glyph.withHeight(this.height);
     }
@@ -93,12 +121,14 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
 
     @Override
     public int preferredWidth(@NotNull Function<String, Optional<ResolvedGlyph>> glyphs) {
-        return this.icon(glyphs, this.glyph.fallback()).map(ResolvedGlyph::visualWidth).orElse(16);
+        if (this.glyph == null) return this.height == null ? ICON_SIZE : this.height;
+        return this.icon(glyphs, this.glyph.fallback()).map(ResolvedGlyph::visualWidth).orElse(ICON_SIZE);
     }
 
     @Override
     public int preferredHeight(@NotNull Function<String, Optional<ResolvedGlyph>> glyphs) {
-        return this.icon(glyphs, this.glyph.fallback()).map(ResolvedGlyph::height).orElse(16);
+        if (this.glyph == null) return this.height == null ? ICON_SIZE : this.height;
+        return this.icon(glyphs, this.glyph.fallback()).map(ResolvedGlyph::height).orElse(ICON_SIZE);
     }
 
     @Override
@@ -114,29 +144,61 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
 
     @Override
     public void collectVariants(@NotNull CanvasVariants variants) {
-        for (String reference : this.glyph.values()) {
-            ResolvedGlyph resolved = variants.resolve(reference);
-            if (resolved == null) continue;
-            ResolvedGlyph icon = this.scaled(resolved);
-            for (int top : this.y.all()) {
+        List<ResolvedGlyph> icons = new ArrayList<>();
+        if (this.glyph != null) {
+            for (String reference : this.glyph.values()) {
+                ResolvedGlyph resolved = variants.resolve(reference);
+                if (resolved != null) icons.add(this.scaled(resolved));
+            }
+        }
+        List<ResolvedGlyph> entryIcons = new ArrayList<>();
+        if (this.item == null) {
+            for (ResolvedGlyph icon : variants.entryIcons()) entryIcons.add(this.scaled(icon));
+        }
+        for (int top : this.y.all()) {
+            Set<Long> sizes = new LinkedHashSet<>();
+            for (ResolvedGlyph icon : icons) {
                 variants.glyph(icon, top);
-                if (this.showAmount) variants.text("default", top + Math.max(0, icon.height() - TEXT_HEIGHT));
-                variants.area(top, icon.visualWidth(), icon.height());
+                sizes.add(size(icon));
+            }
+            for (ResolvedGlyph icon : entryIcons) {
+                variants.entryIcon(icon, top);
+                sizes.add(size(icon));
+            }
+            for (long size : sizes) {
+                int width = (int) (size >>> 32);
+                int iconHeight = (int) size;
+                if (this.showAmount) variants.text("default", top + Math.max(0, iconHeight - TEXT_HEIGHT));
+                variants.area(top, width, iconHeight);
             }
         }
     }
 
+    private static long size(@NotNull ResolvedGlyph icon) {
+        return ((long) icon.visualWidth() << 32) | (icon.height() & 0xFFFFFFFFL);
+    }
+
     @Override
     public void render(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder) {
-        Optional<ResolvedGlyph> icon = this.icon(context.canvasManager()::resolveGlyph, this.glyph.resolve(context));
-        if (icon.isEmpty()) return;
         int left = this.x.resolve(context);
         int top = this.y.resolve(context);
+        ItemStack stack;
+        Optional<ResolvedGlyph> icon;
+        if (this.item == null) {
+            CanvasEntry entry = context.scope().entry().orElse(null);
+            stack = entry == null ? null : entry.item();
+            if (stack == null) return;
+            icon = this.entryIcon(context, builder, entry, stack, top);
+        } else {
+            icon = this.icon(context.canvasManager()::resolveGlyph, this.glyph.resolve(context));
+            stack = null;
+        }
+        if (icon.isEmpty()) return;
         int width = icon.get().visualWidth();
         int height = icon.get().height();
         builder.glyph(icon.get(), left, top);
 
-        ItemStack stack = this.item.build(context.player(), false, context.placeholders());
+        if (stack == null) stack = this.item.build(context.player(), false, context.placeholders());
         if (this.showAmount && stack != null && stack.getAmount() > 1) {
             builder.text(Component.text(stack.getAmount()), "default", left, top + Math.max(0, height - TEXT_HEIGHT), width, HAlign.RIGHT);
         }
@@ -144,6 +206,20 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         if (this.click != null) click = this.click.clickEvent(context);
         else click = this.isClickable() ? context.canvasManager().callback(context.player(), clicker -> this.click(context, clicker)) : null;
         builder.area(left, top, width, height, click, stack == null || stack.getType().isAir() ? null : stack);
+    }
+
+    private @NotNull Optional<ResolvedGlyph> entryIcon(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder, @NotNull CanvasEntry entry,
+                                                       @NotNull ItemStack stack, int top) {
+        List<String> references = new ArrayList<>(4);
+        if (entry.icon() != null) references.add(entry.icon());
+        if (this.glyph != null) references.add(this.glyph.resolve(context));
+        references.addAll(EntryIcons.vanillaReferences(stack.getType()));
+        references.add(EntryIcons.DEFAULT_GLYPH);
+        for (String reference : references) {
+            Optional<ResolvedGlyph> icon = this.icon(context.canvasManager()::resolveGlyph, reference);
+            if (icon.isPresent() && builder.hasGlyph(icon.get(), top)) return icon;
+        }
+        return Optional.empty();
     }
 
     private void click(@NotNull CanvasRenderContext context, @NotNull Player player) {
@@ -161,8 +237,9 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         section.set("type", "item");
         this.x.serialize(section, "x");
         this.y.serialize(section, "y");
-        this.item.serialize(section.createSection("item"));
-        this.glyph.serialize(section, "glyph");
+        if (this.item == null) section.set("item", ENTRY);
+        else this.item.serialize(section.createSection("item"));
+        if (this.glyph != null) this.glyph.serialize(section, "glyph");
         if (this.height != null) section.set("height", this.height);
         if (!this.showAmount) section.set("show-amount", false);
         if (!this.clickRequirements.isEmpty()) {

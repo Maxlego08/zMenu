@@ -18,6 +18,7 @@ import java.io.File;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 /**
@@ -27,6 +28,24 @@ public final class ItemElementLoader implements CanvasElementLoader {
 
     private static final Set<String> KEYS = Set.of("type", "x", "y", "y-values", "item", "glyph", "glyph-values", "glyph-default", "height", "show-amount",
             "actions", "click-requirement", "refresh", "click");
+    private static final ThreadLocal<int[]> SOURCE_TEMPLATES_DEPTH = ThreadLocal.withInitial(() -> new int[1]);
+
+    /**
+     * Loads the template of a list fed by a source, where {@code item: entry} is allowed.
+     *
+     * @param loading Loads the template.
+     * @param <T>     The template.
+     * @return The template.
+     */
+    public static <T> T inSourceTemplate(@NotNull Supplier<T> loading) {
+        int[] depth = SOURCE_TEMPLATES_DEPTH.get();
+        depth[0]++;
+        try {
+            return loading.get();
+        } finally {
+            depth[0]--;
+        }
+    }
 
     @Override
     public @NotNull Key key() {
@@ -36,27 +55,39 @@ public final class ItemElementLoader implements CanvasElementLoader {
     @Override
     public @NotNull CanvasElement load(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull ConfigurationSection section, @NotNull String source) {
         ElementSections.rejectUnknownKeys(section, KEYS, name, source);
-        if (!section.isConfigurationSection("item")) throw ElementSections.error(name, source, "needs an item section, in the zMenu item format");
+        boolean entryItem = ItemElement.ENTRY.equalsIgnoreCase(section.getString("item", ""));
+        if (entryItem && SOURCE_TEMPLATES_DEPTH.get()[0] == 0) {
+            throw ElementSections.error(name, source, "has item: entry, which only works in the template of a list with entries: { source: ... }");
+        }
+        if (!entryItem && !section.isConfigurationSection("item")) {
+            throw ElementSections.error(name, source, "needs an item section, in the zMenu item format (or item: entry in a list template)");
+        }
         if (!(section.getRoot() instanceof YamlConfiguration configuration) || section.getCurrentPath() == null) {
             throw ElementSections.error(name, source, "must be read from a YAML file");
         }
         String path = section.getCurrentPath();
         File file = new File(source);
 
-        String material = section.getString("item.material", "");
-        String defaultGlyph = material.isBlank() || material.contains(":") || material.contains("%") ? null : "minecraft:item/" + material.toLowerCase(Locale.ROOT);
-        if (defaultGlyph == null && !section.contains("glyph")) {
-            throw ElementSections.error(name, source, "needs a glyph: its material " + material + " has no vanilla item texture zMenu can guess"
-                    + " (a placeholder material needs glyph with glyph-values)");
+        PackValue glyph;
+        if (entryItem) {
+            glyph = section.contains("glyph") ? PackValue.read(section, "glyph", null, UnaryOperator.identity(), name, source) : null;
+        } else {
+            String material = section.getString("item.material", "");
+            String defaultGlyph = material.isBlank() || material.contains(":") || material.contains("%") ? null
+                    : "minecraft:item/" + material.toLowerCase(Locale.ROOT);
+            if (defaultGlyph == null && !section.contains("glyph")) {
+                throw ElementSections.error(name, source, "needs a glyph: its material " + material + " has no vanilla item texture zMenu can guess"
+                        + " (a placeholder material needs glyph with glyph-values)");
+            }
+            glyph = PackValue.read(section, "glyph", defaultGlyph, UnaryOperator.identity(), name, source);
         }
-        PackValue glyph = PackValue.read(section, "glyph", defaultGlyph, UnaryOperator.identity(), name, source);
 
         Integer height = section.contains("height") ? ElementSections.requireInt(section, "height", name, source) : null;
         if (height != null && (height < 1 || height > PanelElementLoader.MAX_HEIGHT)) {
             throw ElementSections.error(name, source, "needs a height from 1 to " + PanelElementLoader.MAX_HEIGHT);
         }
 
-        MenuItem item = plugin.getItemStackService().load(configuration, path + ".item", file);
+        MenuItem item = entryItem ? null : plugin.getItemStackService().load(configuration, path + ".item", file);
         ButtonService buttonManager = plugin.getButtonManager();
         List<Action> actions;
         List<Requirement> clickRequirements;

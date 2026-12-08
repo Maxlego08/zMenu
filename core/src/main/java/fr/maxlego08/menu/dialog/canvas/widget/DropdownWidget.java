@@ -1,20 +1,32 @@
 package fr.maxlego08.menu.dialog.canvas.widget;
 
+import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
+import fr.maxlego08.menu.api.dialog.canvas.source.CanvasListQuery;
+import fr.maxlego08.menu.api.dialog.canvas.source.CanvasListSource;
+import fr.maxlego08.menu.api.dialog.canvas.source.CanvasSource;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
+import fr.maxlego08.menu.dialog.canvas.source.CanvasSources;
 import fr.maxlego08.menu.dialog.canvas.state.CanvasStateAction;
+import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * One value out of a list that opens over the canvas.
@@ -30,6 +42,7 @@ import java.util.Optional;
  *   options:
  *     en: "English"
  *     fr: "Français"
+ *   # options-source: "myplugin:languages"   # instead of options: a list source, id = value, field label (and hover)
  *   panel: widgets/dropdown      # panel texture of the box
  *   list-panel: widgets/dropdown # optional, of the open list (the box's by default)
  *   selected-panel: widgets/dropdown_selected  # optional, behind the selected option
@@ -43,6 +56,10 @@ import java.util.Optional;
  * glyph part), {@code list} (its x and y: where the open list appears, under the box by default) and
  * {@code option-text} (the label in each row, relative to the row). A {@code text} or {@code option-text}
  * with a text of its own shows the label with {@code %label%}: {@code text: { text: "&lt;gray&gt;Language: %label%" }}.
+ * <p>
+ * The options of a source are asked once per drawing; their labels and hovers are shown as written. Its value is
+ * empty until the player picks one, unless {@code default} is set. The pack holds the open list at every height up
+ * to {@code max-visible} rows.
  * <p>
  * Plus the keys of {@link WidgetSettings}. The list is drawn in the overlay pass, over every element; a click
  * outside it closes it. Its open state is the key {@code <key>_open}, its page {@code <key>_page}.
@@ -72,6 +89,9 @@ public final class DropdownWidget extends WidgetElement {
     }
 
     private final List<Option> options;
+    private final Key sourceKey;
+    private final MenuPlugin plugin;
+    private final AtomicBoolean failureLogged = new AtomicBoolean();
     private final int width;
     private final int height;
     private final String panel;
@@ -99,7 +119,23 @@ public final class DropdownWidget extends WidgetElement {
                           @NotNull String listPanel, @Nullable String selectedPanel, int border, @NotNull WidgetPart arrow, int optionHeight, int maxVisible,
                           @NotNull String previousText, @NotNull String nextText, @NotNull String font, @NotNull WidgetPart text, @NotNull WidgetPart list,
                           @NotNull WidgetPart optionText) {
+        this(settings, options, null, null, width, height, panel, listPanel, selectedPanel, border, arrow, optionHeight, maxVisible, previousText, nextText,
+                font, text, list, optionText);
+    }
+
+    /**
+     * @param options   The options, empty with a source.
+     * @param sourceKey The key of the {@link CanvasListSource} giving the options, or null.
+     * @param plugin    The plugin, to find the source; null only without a source.
+     */
+    public DropdownWidget(@NotNull WidgetSettings settings, @NotNull List<Option> options, @Nullable Key sourceKey, @Nullable MenuPlugin plugin, int width,
+                          int height, @NotNull String panel, @NotNull String listPanel, @Nullable String selectedPanel, int border, @NotNull WidgetPart arrow,
+                          int optionHeight, int maxVisible, @NotNull String previousText, @NotNull String nextText, @NotNull String font,
+                          @NotNull WidgetPart text, @NotNull WidgetPart list, @NotNull WidgetPart optionText) {
         super(settings);
+        if (sourceKey == null && options.isEmpty()) throw new IllegalArgumentException("a dropdown needs options or a source");
+        this.sourceKey = sourceKey;
+        this.plugin = plugin;
         this.text = text;
         this.list = list;
         this.optionText = optionText;
@@ -130,28 +166,79 @@ public final class DropdownWidget extends WidgetElement {
      * @return True if the options do not fit in one page.
      */
     public boolean isPaged() {
-        return this.options.size() > this.maxVisible;
+        return this.isPaged(this.options.size());
+    }
+
+    private boolean isPaged(int count) {
+        return count > this.maxVisible;
     }
 
     /**
      * @return The number of options on a page.
      */
     public int pageSize() {
-        return this.isPaged() ? this.maxVisible - 1 : this.options.size();
+        return this.pageSize(this.options.size());
+    }
+
+    private int pageSize(int count) {
+        return this.isPaged(count) ? this.maxVisible - 1 : Math.max(1, count);
     }
 
     /**
      * @return The number of pages.
      */
     public int pages() {
-        return (this.options.size() + this.pageSize() - 1) / this.pageSize();
+        return this.pages(this.options.size());
+    }
+
+    private int pages(int count) {
+        return Math.max(1, (count + this.pageSize(count) - 1) / this.pageSize(count));
     }
 
     /**
      * @return The number of rows of the open list, the page row included.
      */
     public int rows() {
-        return this.isPaged() ? this.maxVisible : this.options.size();
+        return this.rows(this.options.size());
+    }
+
+    private int rows(int count) {
+        return this.isPaged(count) ? this.maxVisible : count;
+    }
+
+    /**
+     * @return The key of the source giving the options, if the dropdown has one.
+     */
+    public @NotNull Optional<Key> sourceKey() {
+        return Optional.ofNullable(this.sourceKey);
+    }
+
+    /**
+     * @param context The player.
+     * @return The options for the player: the source's, asked once per drawing, or the options written.
+     */
+    public @NotNull List<Option> options(@NotNull CanvasRenderContext context) {
+        if (this.sourceKey == null) return this.options;
+        return context.scope().cached(new CacheKey(this, context.scope().entry().orElse(null)), () -> this.sourceOptions(context));
+    }
+
+    private @NotNull List<Option> sourceOptions(@NotNull CanvasRenderContext context) {
+        if (!(CanvasSources.find(context.plugin(), this.sourceKey).orElse(null) instanceof CanvasListSource source)) return List.of();
+        try {
+            List<Option> options = new ArrayList<>();
+            for (CanvasEntry entry : source.entries(new CanvasListQuery(context.player(), context.data(), context, "", 1, this.maxVisible))) {
+                String label = entry.field("label");
+                String hover = entry.field("hover");
+                options.add(new Option(entry.id(), MiniMessage.miniMessage().escapeTags(label == null ? entry.id() : label),
+                        hover == null ? List.of() : Arrays.stream(hover.split("\n")).map(MiniMessage.miniMessage()::escapeTags).toList()));
+            }
+            return options;
+        } catch (RuntimeException exception) {
+            if (this.failureLogged.compareAndSet(false, true)) {
+                Logger.error("The canvas source " + this.sourceKey.asString() + " of the dropdown " + this.name() + " failed: it shows no option", exception);
+            }
+            return List.of();
+        }
     }
 
     /**
@@ -172,7 +259,11 @@ public final class DropdownWidget extends WidgetElement {
      * @return The height of the open list.
      */
     public int listHeight() {
-        return this.rows() * this.optionHeight + 2 * this.border;
+        return this.listHeight(this.options.size());
+    }
+
+    private int listHeight(int count) {
+        return this.rows(count) * this.optionHeight + 2 * this.border;
     }
 
     /**
@@ -188,7 +279,12 @@ public final class DropdownWidget extends WidgetElement {
      * @return Its option, the first one for an unknown value.
      */
     public @NotNull Option current(@NotNull String value) {
-        return this.options.stream().filter(option -> option.id().equals(value)).findFirst().orElse(this.options.getFirst());
+        return current(this.options, value);
+    }
+
+    private static @NotNull Option current(@NotNull List<Option> options, @NotNull String value) {
+        if (options.isEmpty()) return new Option(value, MiniMessage.miniMessage().escapeTags(value));
+        return options.stream().filter(option -> option.id().equals(value)).findFirst().orElse(options.getFirst());
     }
 
     private static int textY(int top, int height) {
@@ -232,24 +328,32 @@ public final class DropdownWidget extends WidgetElement {
 
         variants.beginOverlay();
         coverCanvas(variants);
-        this.glyph(variants, PanelGlyphProvider.reference(this.listPanel, this.width, this.listHeight(), this.border), this.listTop());
-        for (int row = 0; row < this.rows(); row++) {
+        boolean fromSource = this.sourceKey != null;
+        if (fromSource) {
+            for (int count = 1; count <= this.maxVisible + 1; count++) {
+                this.glyph(variants, PanelGlyphProvider.reference(this.listPanel, this.width, this.listHeight(count), this.border), this.listTop());
+            }
+        } else {
+            this.glyph(variants, PanelGlyphProvider.reference(this.listPanel, this.width, this.listHeight(), this.border), this.listTop());
+        }
+        int rows = fromSource ? this.maxVisible : this.rows();
+        for (int row = 0; row < rows; row++) {
             int rowY = this.rowY(row);
-            boolean pageRow = this.isPaged() && row == this.rows() - 1;
-            if (!pageRow && this.selectedPanel != null) {
-                this.glyph(variants, PanelGlyphProvider.reference(this.selectedPanel, this.innerWidth(), this.optionHeight, this.selectedBorder()), rowY);
+            boolean lastRow = row == rows - 1;
+            boolean optionRow = fromSource || !this.isPaged() || !lastRow;
+            boolean pageRow = (fromSource || this.isPaged()) && lastRow;
+            if (optionRow) {
+                if (this.selectedPanel != null) {
+                    this.glyph(variants, PanelGlyphProvider.reference(this.selectedPanel, this.innerWidth(), this.optionHeight, this.selectedBorder()), rowY);
+                }
+                collectText(variants, this.optionText, "", rowY, textOffset(this.optionHeight), this.font);
+                variants.area(rowY, this.innerWidth(), this.optionHeight);
             }
             if (pageRow) {
                 variants.text(this.font, textY(rowY, this.optionHeight));
-            } else {
-                collectText(variants, this.optionText, "", rowY, textOffset(this.optionHeight), this.font);
-            }
-            if (pageRow) {
                 int half = this.innerWidth() / 2;
                 variants.area(rowY, half, this.optionHeight);
                 variants.area(rowY, this.innerWidth() - half, this.optionHeight);
-            } else {
-                variants.area(rowY, this.innerWidth(), this.optionHeight);
             }
         }
         variants.endOverlay();
@@ -258,7 +362,7 @@ public final class DropdownWidget extends WidgetElement {
     @Override
     public void render(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder) {
         String value = this.value(context);
-        Option current = this.current(value);
+        Option current = current(this.options(context), value);
         int x = this.settings.x();
         int y = this.settings.y();
         boolean open = "true".equals(this.stored(context, this.openKey()));
@@ -283,20 +387,23 @@ public final class DropdownWidget extends WidgetElement {
     @Override
     public void renderOverlay(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder) {
         if (!"true".equals(this.stored(context, this.openKey()))) return;
-        Option current = this.current(this.value(context));
+        List<Option> options = this.options(context);
+        int count = options.size();
+        Option current = current(options, this.value(context));
         int x = this.listX();
-        int page = Math.clamp((int) CanvasStateAction.number(this.stored(context, this.pageKey()), 0), 0, this.pages() - 1);
+        int page = Math.clamp((int) CanvasStateAction.number(this.stored(context, this.pageKey()), 0), 0, this.pages(count) - 1);
 
         Map<String, String> close = new LinkedHashMap<>();
         close.put(this.openKey(), null);
         coverCanvas(builder, this.update(context, close, null));
+        if (count == 0) return;
 
-        this.glyph(context, builder, PanelGlyphProvider.reference(this.listPanel, this.width, this.listHeight(), this.border), x, this.listTop());
+        this.glyph(context, builder, PanelGlyphProvider.reference(this.listPanel, this.width, this.listHeight(count), this.border), x, this.listTop());
         int innerX = x + this.border;
-        for (int row = 0; row < this.pageSize(); row++) {
-            int index = page * this.pageSize() + row;
-            if (index >= this.options.size()) break;
-            Option option = this.options.get(index);
+        for (int row = 0; row < this.pageSize(count); row++) {
+            int index = page * this.pageSize(count) + row;
+            if (index >= count) break;
+            Option option = options.get(index);
             int rowY = this.rowY(row);
             if (option == current && this.selectedPanel != null) {
                 this.glyph(context, builder, PanelGlyphProvider.reference(this.selectedPanel, this.innerWidth(), this.optionHeight, this.selectedBorder()),
@@ -313,15 +420,15 @@ public final class DropdownWidget extends WidgetElement {
                     option.hover().isEmpty() ? null : this.hover(context, option.id(), option.hover()));
         }
 
-        if (!this.isPaged()) return;
-        int rowY = this.rowY(this.rows() - 1);
+        if (!this.isPaged(count)) return;
+        int rowY = this.rowY(this.rows(count) - 1);
         int half = this.innerWidth() / 2;
         int textY = textY(rowY, this.optionHeight);
         if (page > 0) {
             builder.text(this.text(context, this.previousText, String.valueOf(page)), this.font, innerX, textY, half, HAlign.CENTER);
             builder.area(innerX, rowY, half, this.optionHeight, this.update(context, Map.of(this.pageKey(), String.valueOf(page - 1)), null), null);
         }
-        if (page < this.pages() - 1) {
+        if (page < this.pages(count) - 1) {
             builder.text(this.text(context, this.nextText, String.valueOf(page + 2)), this.font, innerX + half, textY, this.innerWidth() - half, HAlign.CENTER);
             builder.area(innerX + half, rowY, this.innerWidth() - half, this.optionHeight,
                     this.update(context, Map.of(this.pageKey(), String.valueOf(page + 1)), null), null);
@@ -330,15 +437,27 @@ public final class DropdownWidget extends WidgetElement {
 
     @Override
     public @NotNull List<String> problems(int canvasWidth, int canvasHeight) {
-        return outside(this.listX() + this.width, this.listTop() + this.listHeight(), canvasWidth, canvasHeight, "the open list");
+        int count = this.sourceKey == null ? this.options.size() : this.maxVisible + 1;
+        List<String> problems = new ArrayList<>(outside(this.listX() + this.width, this.listTop() + this.listHeight(count), canvasWidth, canvasHeight,
+                "the open list"));
+        if (this.sourceKey != null) {
+            Optional<CanvasSource> found = CanvasSources.find(this.plugin, this.sourceKey);
+            if (found.isEmpty()) {
+                problems.add("its source " + this.sourceKey.asString() + " is not registered: it shows no option (register it in the plugin's onLoad)");
+            } else if (!(found.get() instanceof CanvasListSource)) {
+                problems.add("its source " + this.sourceKey.asString() + " gives pages: a dropdown needs every option, from a list source");
+            }
+        }
+        return problems;
     }
 
     @Override
     public void serialize(@NotNull ConfigurationSection section) {
-        this.settings.serialize(section, TYPE, this.options.getFirst().id());
+        this.settings.serialize(section, TYPE, this.options.isEmpty() ? "" : this.options.getFirst().id());
         section.set("width", this.width);
         section.set("height", this.height);
-        ConfigurationSection options = section.createSection("options");
+        if (this.sourceKey != null) section.set("options-source", this.sourceKey.asString());
+        ConfigurationSection options = this.options.isEmpty() ? null : section.createSection("options");
         for (Option option : this.options) {
             if (option.hover().isEmpty()) {
                 options.set(option.id(), option.label());
@@ -361,5 +480,8 @@ public final class DropdownWidget extends WidgetElement {
         section.set("previous-text", this.previousText);
         section.set("next-text", this.nextText);
         if (!this.font.equals("default")) section.set("font", this.font);
+    }
+
+    private record CacheKey(@NotNull DropdownWidget dropdown, @Nullable CanvasEntry entry) {
     }
 }

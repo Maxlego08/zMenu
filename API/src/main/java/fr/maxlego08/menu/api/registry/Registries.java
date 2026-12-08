@@ -13,6 +13,7 @@ import fr.maxlego08.menu.api.dialog.DialogActionLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
+import fr.maxlego08.menu.api.dialog.canvas.source.CanvasSource;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MaterialLoader;
@@ -126,6 +127,11 @@ public final class Registries {
      * The element types a dialog canvas can draw, by their {@code type}: {@code image}, {@code text}...
      */
     public static final RegistryType<CanvasElementLoader> CANVAS_ELEMENT = RegistryType.createOpen(ZMenuKeys.key("canvas_element"), CanvasElementLoader.class);
+
+    /**
+     * The entries plugins give to canvas lists, by key: {@code entries: { source: "myhomes:homes" }}.
+     */
+    public static final RegistryType<CanvasSource> CANVAS_SOURCE = RegistryType.createOpen(ZMenuKeys.key("canvas_source"), CanvasSource.class);
 
     public static final RegistryType<DialogActionLoader> DIALOG_ACTION = RegistryType.createOpen(ZMenuKeys.key("dialog_action"), DialogActionLoader.class);
 

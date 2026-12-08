@@ -8,10 +8,13 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
+import fr.maxlego08.menu.api.dialog.canvas.source.CanvasPagedSource;
 import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.dialog.canvas.element.ConditionalElement;
 import fr.maxlego08.menu.dialog.canvas.element.ElementSections;
+import fr.maxlego08.menu.dialog.canvas.element.ItemElementLoader;
 import fr.maxlego08.menu.dialog.canvas.element.VisibleCondition;
 import fr.maxlego08.menu.dialog.canvas.state.CanvasStateAction;
 import net.kyori.adventure.key.Key;
@@ -394,7 +397,7 @@ public final class WidgetLoaders {
      */
     public static final class Dropdown implements CanvasElementLoader {
 
-        private static final Set<String> KEYS = keys("width", "height", "options", "panel", "list-panel", "selected-panel", "border", "arrow",
+        private static final Set<String> KEYS = keys("width", "height", "options", "options-source", "panel", "list-panel", "selected-panel", "border", "arrow",
                 "option-height", "max-visible", "previous-text", "next-text", "font", "text", "list", "option-text");
         private static final Set<String> OPTION_KEYS = Set.of("label", "hover");
         private static final int MIN_OPTION_HEIGHT = 9;
@@ -408,9 +411,19 @@ public final class WidgetLoaders {
         public @NotNull CanvasElement load(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull ConfigurationSection section, @NotNull String source) {
             ElementSections.rejectUnknownKeys(section, KEYS, name, source);
             List<DropdownWidget.Option> options = new ArrayList<>();
+            Key sourceKey = null;
+            if (section.contains("options-source")) {
+                if (section.contains("options")) throw ElementSections.error(name, source, "has options and options-source: keep one");
+                sourceKey = ZMenuKeys.parse(ElementSections.requireString(section, "options-source", name, source));
+                if (plugin.getInventoryManager().getRegistries().registry(Registries.CANVAS_SOURCE).get(sourceKey).orElse(null) instanceof CanvasPagedSource) {
+                    throw ElementSections.error(name, source, "has the source " + sourceKey.asString() + ", which gives pages: a dropdown needs every option");
+                }
+            }
             ConfigurationSection optionsSection = section.getConfigurationSection("options");
-            if (optionsSection == null || optionsSection.getKeys(false).isEmpty()) throw ElementSections.error(name, source, "needs options");
-            for (String id : optionsSection.getKeys(false)) {
+            if (sourceKey == null && (optionsSection == null || optionsSection.getKeys(false).isEmpty())) {
+                throw ElementSections.error(name, source, "needs options or options-source");
+            }
+            for (String id : optionsSection == null ? Set.<String>of() : optionsSection.getKeys(false)) {
                 ConfigurationSection option = optionsSection.getConfigurationSection(id);
                 if (option == null) {
                     options.add(new DropdownWidget.Option(id, optionsSection.getString(id, id)));
@@ -435,8 +448,9 @@ public final class WidgetLoaders {
             String panel = texture(section, "panel", name, source);
             String listPanel = section.contains("list-panel") ? texture(section, "list-panel", name, source) : panel;
             String selectedPanel = section.contains("selected-panel") ? texture(section, "selected-panel", name, source) : null;
-            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, options.getFirst().id());
-            return new DropdownWidget(settings, options, width, height, panel, listPanel, selectedPanel, border, WidgetPart.read(section, "arrow", true, name, source),
+            WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, options.isEmpty() ? "" : options.getFirst().id());
+            return new DropdownWidget(settings, options, sourceKey, plugin, width, height, panel, listPanel, selectedPanel, border,
+                    WidgetPart.read(section, "arrow", true, name, source),
                     optionHeight, maxVisible, section.getString("previous-text", "<gray>« %value%"), section.getString("next-text", "<gray>%value% »"),
                     section.getString("font", "default"), WidgetPart.read(section, "text", false, name, source),
                     WidgetPart.read(section, "list", false, name, source), WidgetPart.read(section, "option-text", false, name, source));
@@ -461,8 +475,20 @@ public final class WidgetLoaders {
         public @NotNull CanvasElement load(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull ConfigurationSection section, @NotNull String source) {
             ElementSections.rejectUnknownKeys(section, KEYS, name, source);
             List<String> entries = section.isList("entries") ? section.getStringList("entries") : List.of();
-            String entriesSource = section.isList("entries") ? null : section.getString("entries");
-            if (entriesSource == null && !section.isList("entries")) throw ElementSections.error(name, source, "needs entries: a list or a placeholder");
+            Key sourceKey = null;
+            String entriesSource = null;
+            ConfigurationSection sourceSection = section.getConfigurationSection("entries");
+            if (sourceSection != null) {
+                ElementSections.rejectUnknownKeys(sourceSection, Set.of("source"), name + ".entries", source);
+                sourceKey = ZMenuKeys.parse(ElementSections.requireString(sourceSection, "source", name + ".entries", source));
+            } else if (!section.isList("entries")) {
+                entriesSource = section.getString("entries");
+                if (entriesSource == null) throw ElementSections.error(name, source, "needs entries: a list, a placeholder or { source: <key> }");
+            }
+            if (sourceKey != null && section.contains("filter-on")
+                    && plugin.getInventoryManager().getRegistries().registry(Registries.CANVAS_SOURCE).get(sourceKey).orElse(null) instanceof CanvasPagedSource) {
+                throw ElementSections.error(name, source, "has the source " + sourceKey.asString() + ", which gives pages and filters itself: remove filter-on");
+            }
             String direction = section.getString("direction", "column").toLowerCase(Locale.ROOT);
             if (!direction.equals("row") && !direction.equals("column")) throw ElementSections.error(name, source, "needs direction: row or column");
             int perPage = positive(section, "per-page", 4, name, source);
@@ -470,10 +496,12 @@ public final class WidgetLoaders {
 
             ConfigurationSection templateSection = section.getConfigurationSection("template");
             if (templateSection == null) throw ElementSections.error(name, source, "needs a template element");
-            CanvasLayoutable template = template(plugin, name, templateSection, source);
+            CanvasLayoutable template = sourceKey == null ? template(plugin, name, templateSection, source)
+                    : ItemElementLoader.inSourceTemplate(() -> template(plugin, name, templateSection, source));
 
             WidgetSettings settings = WidgetSettings.read(plugin, name, section, source, "1");
-            return new ListWidget(settings, PageNavigation.read(section, name, source), entries, entriesSource, section.getString("separator", ","),
+            return new ListWidget(settings, PageNavigation.read(section, name, source), entries, entriesSource, sourceKey, plugin,
+                    section.getString("separator", ","),
                     perPage, columns, positive(section, "slot-width", 100, name, source),
                     positive(section, "slot-height", 12, name, source), section.contains("gap") ? ElementSections.requireInt(section, "gap", name, source) : 0,
                     template, section.getString("empty-text"), section.getString("font", "default"), section.getString("filter"),
