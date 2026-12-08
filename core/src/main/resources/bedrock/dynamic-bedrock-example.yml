@@ -36,7 +36,7 @@ buttons:
     input:
       type: bedrock_toggle
       text: "&bEnable feature #%index%?"
-      default: true
+      initial-value: true
 
 actions:
   1:

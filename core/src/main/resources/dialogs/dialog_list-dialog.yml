@@ -36,7 +36,14 @@ dialogs:
 # closing a listed dialog closes everything, as the client does not return to the list.
 # notice and confirmation dialogs have no exit slot and are left unchanged.
 # To write your own back button instead, give the dialog an exit-button with the "dialog"
-# action, as in dialogs/multi_action-dialog.yml.
+# action, for example in a multi_action dialog:
+#   exit-button:
+#     label: "&7« Back"
+#     actions:
+#       1:
+#         success:
+#           - type: dialog
+#             dialog: "dialog_list-dialog"
 back-button:
   enabled: true
   label: "&7« Back"

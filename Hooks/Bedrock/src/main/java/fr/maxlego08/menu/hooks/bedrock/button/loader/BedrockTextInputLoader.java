@@ -21,7 +21,8 @@ public class BedrockTextInputLoader extends ButtonLoader {
     @Override
     public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, @NonNull DefaultButtonValue defaultButtonValue) {
         String text = configuration.getString(path + ".text", "");
+        String placeholder = configuration.getString(path + ".placeholder", "");
         String defaultValue = configuration.getString(path + ".default-value", "");
-        return new BedrockTextInput(text, defaultValue);
+        return new BedrockTextInput(text, placeholder, defaultValue);
     }
 }
