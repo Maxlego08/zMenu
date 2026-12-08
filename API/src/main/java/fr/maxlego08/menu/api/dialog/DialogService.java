@@ -4,6 +4,8 @@ import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenResult;
 import io.papermc.paper.dialog.DialogResponseView;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import org.bukkit.entity.Player;
@@ -47,11 +49,31 @@ public interface DialogService {
 
     //void registerBuilder(DialogBuilder builder);
 
-    void openDialog(Player player, DialogInventory dialog);
+    /**
+     * Opens a dialog: the menu of the request must be a {@link DialogInventory}. Its {@link MenuOpenRequest#data()} is
+     * read as {@code %open_<key>%} in the whole dialog and kept while a canvas draws it again; its
+     * {@link fr.maxlego08.menu.api.menu.open.OpenData#state()} gives the initial canvas values, unless the cause is
+     * {@link fr.maxlego08.menu.api.menu.open.OpenCause#REFRESH}. A player whose client cannot show dialogs gets the
+     * dialog's fallback inventory.
+     *
+     * <pre>{@code
+     * dialogs.open(MenuOpenRequest.builder(player, dialog).data("target", target.getName()).build());
+     * }</pre>
+     *
+     * @param request what to open
+     * @return what came of it
+     * @since 1.2.0.0
+     */
+    @NotNull
+    OpenResult open(@NotNull MenuOpenRequest request);
 
-    //Optional<DialogBuilder> getDialogBuilder(DialogBodyType type);
+    default void openDialog(Player player, DialogInventory dialog) {
+        this.open(MenuOpenRequest.of(player, dialog));
+    }
 
-    void openDialog(Player player, DialogInventory dialogInventory, MenuHistory history);
+    default void openDialog(Player player, DialogInventory dialogInventory, MenuHistory history) {
+        this.open(MenuOpenRequest.builder(player, dialogInventory).history(history).build());
+    }
 
     Collection<DialogInventory> getDialogs();
 

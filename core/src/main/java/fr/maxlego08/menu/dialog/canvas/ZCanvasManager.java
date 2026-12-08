@@ -12,6 +12,9 @@ import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.canvas.*;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenCause;
+import fr.maxlego08.menu.api.menu.session.MenuSession;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.RegistryManager;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
@@ -474,7 +477,12 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         dialogManager.getDialog(dialog).ifPresent(inventory -> this.plugin.getScheduler().runAtEntity(player, task -> {
             this.stateService.markReopen(player.getUniqueId(), ZDialogManager.reference(inventory));
             try {
-                dialogManager.openDialog(player, inventory);
+                MenuSession session = this.plugin.getInventoryManager().session(player);
+                MenuOpenRequest request = MenuOpenRequest.builder(player, inventory).cause(OpenCause.REFRESH).build();
+                if (session.currentMenu().orElse(null) == inventory) {
+                    request = request.withHistory(session.history()).withData(session.data());
+                }
+                dialogManager.open(request);
             } finally {
                 this.stateService.cancelReopen(player.getUniqueId(), ZDialogManager.reference(inventory));
             }

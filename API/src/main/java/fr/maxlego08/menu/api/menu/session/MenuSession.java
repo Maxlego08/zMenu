@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.api.menu.session;
 
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -57,13 +58,19 @@ public interface MenuSession {
     int maxPage();
 
     /**
-     * @return the history the next menu gets when it is opened from the current one: the current menu and page
-     * added to {@link #history()}, or the history alone when no menu is open
+     * @return the values the current menu was opened with, kept while it is drawn again; empty when no menu is open
+     */
+    @Contract(pure = true)
+    @NotNull OpenData data();
+
+    /**
+     * @return the history the next menu gets when it is opened from the current one: the current menu, page and
+     * data added to {@link #history()}, or the history alone when no menu is open
      */
     @Contract(pure = true)
     default @NotNull MenuHistory historyForNextMenu() {
         MenuHistory history = this.history();
         Optional<Menu> current = this.currentMenu();
-        return current.isPresent() ? history.push(current.get(), this.page()) : history;
+        return current.isPresent() ? history.push(current.get(), this.page(), this.data()) : history;
     }
 }

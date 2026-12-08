@@ -918,12 +918,17 @@ menuService.open(MenuOpenRequest.builder(player, target)
 | `api.menu.engine.OpenCause` (enum `OPEN`, `REFRESH`) | `api.menu.open.OpenCause` (`OPEN`, `REFRESH`, `PAGE`, `BACK`, `HOME`, `RELOAD`, or your own with `OpenCause.of(key)`); `InventoryEngine#getOpenCause()` |
 | `Menu#getMaxPage(Collection<Pattern>, Player, Object...)`, `sortButtons(int, Object...)`, `sortPatterns(Pattern, int, Object...)` | the same without the `Object...` |
 | `MenuListener#onInventoryPreOpen(Player, BaseInventory, int, Object...)` | `onInventoryPreOpen(Player, BaseInventory, MenuOpenRequest)` |
-| `DialogService#openDialog(Player, DialogInventory, List<Menu>)`, `BedrockService#openBedrockInventory(Player, BedrockInventory, List<Menu>)` | the same with a `MenuHistory` (`session(player).historyForNextMenu()` to come back to the current menu) |
+| `DialogService#openDialog(Player, DialogInventory, List<Menu>)`, `BedrockService#openBedrockInventory(Player, BedrockInventory, List<Menu>)` | the same with a `MenuHistory` (`session(player).historyForNextMenu()` to come back to the current menu); for dialogs, `DialogService#open(MenuOpenRequest)`, which also takes `OpenData` and returns an `OpenResult` |
+| menu arguments (`arguments` of the `inventory` and `dialog` actions, `%zmenu_argument_<name>%`) to pass a value to one menu | still work; for a value of this opening only, `OpenData` (`MenuOpenRequest.Builder#data(key, value)`, or `data:` on the actions), read as `%open_<key>%` |
 | `Button#onBackClick(...)` | listen to `PlayerOpenInventoryEvent` and check `getCause() == OpenCause.BACK` |
 
 `PlayerOpenInventoryEvent` holds the request: `getRequest()`/`setRequest(...)`, plus `getPage`/`setPage`,
 `getHistory`/`setHistory` and `getCause()`. `getOldInventories()`/`setOldInventories(...)` are removed. Dialogs and
 Bedrock forms now use the page and history a listener sets.
+
+A request carries `OpenData`: values for this opening (`%open_<key>%` in the menu, shown as written) and, for a
+dialog, its initial canvas state. They are kept by pages, refreshes and canvas clicks (`MenuSession#data()`) and in
+the history (`MenuHistory.Entry#data()`), so `back` and `home` give them back.
 
 The session is emptied when the player leaves the menus (closes the last one, dies, opens an inventory that is not a
 zMenu one) and removed when they quit, so `back` after leaving does nothing. The `jump` button keeps the history like

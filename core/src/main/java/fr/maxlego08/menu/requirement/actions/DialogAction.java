@@ -5,6 +5,8 @@ import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.Message;
@@ -24,12 +26,18 @@ public class DialogAction extends ActionHelper {
     private final TextTemplate dialog;
     private final String plugin;
     private final InventoryArgument inventoryArgument;
+    private final OpenDataTemplate data;
 
     public DialogAction(DialogService dialogManager, CommandManager commandManager, String dialog, String plugin, List<String> arguments) {
+        this(dialogManager, commandManager, dialog, plugin, arguments, OpenDataTemplate.of(null));
+    }
+
+    public DialogAction(DialogService dialogManager, CommandManager commandManager, String dialog, String plugin, List<String> arguments, OpenDataTemplate data) {
         this.dialogManager = dialogManager;
         this.dialog = TextService.text(dialog);
         this.plugin = plugin;
         this.inventoryArgument = new InventoryArgument(commandManager, arguments);
+        this.data = data;
     }
 
     @Override
@@ -45,7 +53,8 @@ public class DialogAction extends ActionHelper {
             if (optional.isPresent()) {
 
                 this.inventoryArgument.process(player,placeholders);
-                this.dialogManager.openDialog(player, optional.get(), context.plugin().getInventoryManager().session(player).historyForNextMenu());
+                MenuHistory history = context.plugin().getInventoryManager().session(player).historyForNextMenu();
+                this.dialogManager.open(MenuOpenRequest.builder(player, optional.get()).history(history).data(this.data.render(placeholders, player)).build());
             } else {
                 MessageUtils.message(player, Message.INVENTORY_NOT_FOUND, Placeholders.raw("name", fromName).withRaw("toName", TextService.source(this.dialog)));
             }
@@ -59,5 +68,6 @@ public class DialogAction extends ActionHelper {
         if (this.plugin != null) map.put("plugin", this.plugin);
         List<String> arguments = this.inventoryArgument.getArguments();
         if (arguments != null && !arguments.isEmpty()) map.put("arguments", arguments);
+        this.data.serialize(map);
     }
 }

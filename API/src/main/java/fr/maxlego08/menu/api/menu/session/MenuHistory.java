@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.api.menu.session;
 
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.open.OpenData;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -51,9 +52,20 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
      */
     @Contract(pure = true)
     public @NotNull MenuHistory push(@NotNull Menu menu, int page) {
+        return this.push(menu, page, OpenData.empty());
+    }
+
+    /**
+     * @param menu the menu the player leaves
+     * @param page the page they were on
+     * @param data the values it was opened with
+     * @return this history with the menu added as the most recent entry
+     */
+    @Contract(pure = true)
+    public @NotNull MenuHistory push(@NotNull Menu menu, int page, @NotNull OpenData data) {
         List<Entry> copy = new ArrayList<>(this.entries.size() + 1);
         copy.addAll(this.entries);
-        copy.add(new Entry(menu, page));
+        copy.add(new Entry(menu, page, data));
         return new MenuHistory(copy);
     }
 
@@ -94,7 +106,7 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
         if (!this.contains(oldMenu)) return this;
         List<Entry> copy = new ArrayList<>(this.entries.size());
         for (Entry entry : this.entries) {
-            copy.add(entry.menu() == oldMenu ? new Entry(newMenu, entry.page()) : entry);
+            copy.add(entry.menu() == oldMenu ? new Entry(newMenu, entry.page(), entry.data()) : entry);
         }
         return new MenuHistory(copy);
     }
@@ -158,16 +170,25 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
-     * A menu the player came through and the page they were on.
+     * A menu the player came through, the page they were on and the values it was opened with.
      *
      * @param menu the menu
      * @param page the page, from 1
+     * @param data the values of its opening, given back when the player returns to it
      */
-    public record Entry(@NotNull Menu menu, int page) {
+    public record Entry(@NotNull Menu menu, int page, @NotNull OpenData data) {
 
         public Entry {
             Objects.requireNonNull(menu, "menu");
+            Objects.requireNonNull(data, "data");
             page = Math.max(1, page);
+        }
+
+        /**
+         * An entry without data.
+         */
+        public Entry(@NotNull Menu menu, int page) {
+            this(menu, page, OpenData.empty());
         }
     }
 }

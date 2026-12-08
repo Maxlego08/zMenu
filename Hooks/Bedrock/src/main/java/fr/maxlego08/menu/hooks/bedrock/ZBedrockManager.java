@@ -24,6 +24,7 @@ import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.exception.DialogFileNotFound;
@@ -239,7 +240,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
             FormBuilder formBuilder = bedrockInventory.buildForm(targetPlayer, this.metaUpdater, fakeInventory);
             Form form = this.withDefaultResultHandler(formBuilder, player, bedrockInventory);
 
-            ((ZInventoryManager) this.inventoryManager).session(player).opened(bedrockInventory, null, 1, 1, history);
+            ((ZInventoryManager) this.inventoryManager).session(player).opened(bedrockInventory, null, 1, 1, history, OpenData.empty());
             FloodgateApi.getInstance().sendForm(player.getUniqueId(), form);
 
             Action.runAll(bedrockInventory.getOpenActions(), this.inventoryManager.context(player, bedrockInventory, new Placeholders(), MenuTrigger.OPEN));

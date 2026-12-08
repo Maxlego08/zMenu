@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.api.dialog.DialogService;
 import fr.maxlego08.menu.requirement.actions.DialogAction;
+import fr.maxlego08.menu.requirement.actions.OpenDataTemplate;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
@@ -26,6 +27,6 @@ public class DialogLoader extends ActionLoader {
         String dialog = accessor.getString("dialog");
         String plugin = accessor.getString("plugin", null);
         List<String> arguments = accessor.getStringList("arguments");
-        return new DialogAction(this.dialogManager, this.plugin.getCommandManager(), dialog, plugin, arguments);
+        return new DialogAction(this.dialogManager, this.plugin.getCommandManager(), dialog, plugin, arguments, OpenDataTemplate.of(accessor.getObject("data")));
     }
 }

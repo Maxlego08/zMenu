@@ -5,6 +5,8 @@ import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.Message;
@@ -25,11 +27,18 @@ public class InventoryAction extends ActionHelper {
     private final TextTemplate inventory;
     private final String plugin;
     private final InventoryArgument inventoryArgument;
+    private final OpenDataTemplate data;
     private String stringPage;
     private int intPage;
 
     public InventoryAction(MenuService inventoryManager, CommandManager commandManager, String inventory, String plugin, String page, List<String> arguments) {
+        this(inventoryManager, commandManager, inventory, plugin, page, arguments, OpenDataTemplate.of(null));
+    }
+
+    public InventoryAction(MenuService inventoryManager, CommandManager commandManager, String inventory, String plugin, String page, List<String> arguments,
+                           OpenDataTemplate data) {
         this.inventoryManager = inventoryManager;
+        this.data = data;
         this.inventory = TextService.text(inventory);
         this.plugin = plugin;
         if (page.contains("%")) {
@@ -49,6 +58,7 @@ public class InventoryAction extends ActionHelper {
         else if (this.intPage != 1) map.put("page", this.intPage);
         List<String> arguments = this.inventoryArgument.getArguments();
         if (arguments != null && !arguments.isEmpty()) map.put("arguments", arguments);
+        this.data.serialize(map);
     }
 
     @Override
@@ -67,7 +77,9 @@ public class InventoryAction extends ActionHelper {
                 int page = this.stringPage == null ? this.intPage : this.getInt(this.papi(placeholders.parse(this.stringPage), player));
 
                 this.inventoryArgument.process(player,placeholders);
-                Runnable open = () -> this.inventoryManager.openFromCurrent(player, optional.get(), page);
+                OpenData data = this.data.render(placeholders, player);
+                Runnable open = () -> this.inventoryManager.open(MenuOpenRequest.builder(player, optional.get()).page(page)
+                        .history(this.inventoryManager.session(player).historyForNextMenu()).data(data).build());
                 context.view().ifPresentOrElse(view -> view.closeWithAnimation(open), open);
 
             } else {

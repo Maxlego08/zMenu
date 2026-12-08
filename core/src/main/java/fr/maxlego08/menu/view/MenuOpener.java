@@ -9,6 +9,7 @@ import fr.maxlego08.menu.api.event.MenuOpenedEvent;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
@@ -52,7 +53,7 @@ public final class MenuOpener {
     /**
      * What the player's session showed before the opening, to put back when it fails.
      */
-    private record SessionBefore(@Nullable Menu menu, @Nullable MenuView view, int page, int maxPage, @NotNull MenuHistory history) {
+    private record SessionBefore(@Nullable Menu menu, @Nullable MenuView view, int page, int maxPage, @NotNull MenuHistory history, @NotNull OpenData data) {
     }
 
     /**
@@ -69,7 +70,8 @@ public final class MenuOpener {
         ContainerMenuView view = CoreRegistries.viewFactory(this.plugin, menu).create().get();
         List<MenuListener> listeners = this.plugin.getInventoryManager().getInventoryListeners();
         ZMenuSession session = ((ZInventoryManager) this.plugin.getInventoryManager()).session(player);
-        SessionBefore before = new SessionBefore(session.currentMenu().orElse(null), session.currentView().orElse(null), session.page(), session.maxPage(), session.history());
+        SessionBefore before = new SessionBefore(session.currentMenu().orElse(null), session.currentView().orElse(null), session.page(), session.maxPage(), session.history(),
+                session.data());
         Runnable failed = () -> this.openFailed(player, view, before);
         try {
             listeners.forEach(listener -> listener.onPreOpen(view, request));
@@ -149,7 +151,7 @@ public final class MenuOpener {
 
         if (this.plugin.getInventoryManager().findSession(player.getUniqueId()).orElse(null) instanceof ZMenuSession session
                 && session.currentView().orElse(null) == view) {
-            if (before.menu() != null) session.opened(before.menu(), before.view(), before.page(), before.maxPage(), before.history());
+            if (before.menu() != null) session.opened(before.menu(), before.view(), before.page(), before.maxPage(), before.history(), before.data());
             else session.clear();
         }
         if (!player.isOnline()) return;

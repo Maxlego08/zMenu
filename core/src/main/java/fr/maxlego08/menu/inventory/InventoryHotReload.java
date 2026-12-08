@@ -581,7 +581,7 @@ public class InventoryHotReload {
                 if (!oldInventory.equals(inventoryDefault.getMenuInventory())) return;
 
                 debug("Reopening " + newInventory.getFileName() + " for " + player.getName() + " on page " + inventoryDefault.getPage());
-                inventoryManager.open(MenuOpenRequest.builder(player, newInventory).page(inventoryDefault.getPage()).history(session.history()).cause(OpenCause.RELOAD).build());
+                inventoryManager.open(MenuOpenRequest.builder(player, newInventory).page(inventoryDefault.getPage()).history(session.history()).cause(OpenCause.RELOAD).data(session.data()).build());
             });
         }
         return viewers;

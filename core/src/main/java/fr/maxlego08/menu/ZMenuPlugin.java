@@ -20,6 +20,7 @@ import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import fr.maxlego08.menu.api.item.enchantment.Enchantments;
 import fr.maxlego08.menu.api.loader.ClassRegistry;
 import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
 import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
 import fr.maxlego08.menu.api.configuration.ZMenuSettings;
@@ -818,6 +819,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         placeholders.addAll(((ZDataManager) this.dataManager).placeholders());
         placeholders.add(ZMenuPlaceholder.prefix("argument_")
                 .plain(context -> context.player() == null ? null : this.commandManager.getPlayerArgument(context.player().getUniqueId(), context.argument()).orElse(null)));
+        placeholders.add(ZMenuPlaceholder.prefix(OpenData.PLACEHOLDER_PREFIX).withoutPlayer("")
+                .plain(context -> this.inventoryManager.findSession(context.player().getUniqueId()).map(session -> session.data().value(context.argument())).orElse("")));
 
         WritableRegistry<ZMenuPlaceholder> registry = this.inventoryManager.getRegistries().writable(Registries.PLACEHOLDER);
         for (ZMenuPlaceholder placeholder : placeholders) {

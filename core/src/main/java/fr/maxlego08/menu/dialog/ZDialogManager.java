@@ -16,6 +16,9 @@ import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenCause;
+import fr.maxlego08.menu.api.menu.open.OpenData;
+import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.exception.DialogFileNotFound;
@@ -260,29 +263,26 @@ public class ZDialogManager implements DialogService, Listener {
         Logger.info("Dialogs reloaded successfully!");
     }
 
-    /**
-     * Opens a specific dialog for the specified player
-     */
     @Override
-    public void openDialog(@NotNull Player player,@NotNull DialogInventory zDialog) {
-        this.openDialog(player, zDialog, MenuHistory.empty());
-    }
-
-    @Override
-    public void openDialog(Player player, DialogInventory requestedDialog, MenuHistory requestedHistory) {
+    public @NotNull OpenResult open(@NotNull MenuOpenRequest request) {
+        Player player = request.player();
+        if (!(request.menu() instanceof DialogInventory requestedDialog)) {
+            Logger.info(request.menu().key().asString() + " is not a dialog, open it with its own service", Logger.LogType.ERROR);
+            return OpenResult.FAILED;
+        }
         if (!this.menuPlugin.getClientVersionManager().supportsDialogs(player)) {
-            if (!this.checkRequirement(requestedDialog.getOpenRequirement(), player)) return;
-            this.openFallbackInventory(player, requestedDialog, requestedHistory);
-            return;
+            if (!this.checkRequirement(requestedDialog.getOpenRequirement(), player)) return OpenResult.DENIED;
+            return this.openFallbackInventory(player, requestedDialog, request.history(), request.data());
         }
 
-        MenuOpenEvent openEvent = new MenuOpenEvent(MenuOpenRequest.builder(player, requestedDialog).history(requestedHistory).build());
+        MenuOpenEvent openEvent = new MenuOpenEvent(request);
         openEvent.call();
-        if (openEvent.isCancelled()) return;
+        if (openEvent.isCancelled()) return OpenResult.CANCELLED;
 
-        DialogInventory dialogInventory = openEvent.getMenu() instanceof DialogInventory changed ? changed : requestedDialog;
-        MenuHistory history = openEvent.getHistory();
-
+        MenuOpenRequest opened = openEvent.getRequest();
+        DialogInventory dialogInventory = opened.menu() instanceof DialogInventory changed ? changed : requestedDialog;
+        MenuHistory history = opened.history();
+        OpenData data = opened.data();
 
         Player targetPlayer = Bukkit.getPlayer(dialogInventory.getTargetPlayerNameTemplate() == null ? player.getName()
                 : dialogInventory.getTargetPlayerNameTemplate().render(Placeholder.empty(), player));
@@ -293,30 +293,35 @@ public class ZDialogManager implements DialogService, Listener {
         try {
             boolean canOpen = this.checkRequirement(dialogInventory.getOpenRequirement(), player);
             if (!canOpen){
-                return;
+                return OpenResult.DENIED;
             }
 
             MenuView fakeInventory = this.menuPlugin.getInventoryManager().detachedView();
             Placeholders placeholders = new Placeholders();
             placeholders.register("player", player.getName());
+            if (!data.values().isEmpty()) placeholders.registerRawLookup(OpenData.PLACEHOLDER_PREFIX, data.values()::get);
             CanvasManager canvasManager = this.menuPlugin.getCanvasManager();
             if (canvasManager != null) {
                 String fileName = reference(dialogInventory);
-                canvasManager.getStateService().onOpen(player.getUniqueId(), fileName);
-                placeholders.register(CanvasStateActions.DIALOG_PLACEHOLDER, fileName);
                 CanvasStateService state = canvasManager.getStateService();
+                state.onOpen(player.getUniqueId(), fileName);
+                if (!opened.cause().equals(OpenCause.REFRESH)) {
+                    data.state().forEach((key, value) -> state.set(player.getUniqueId(), fileName, key, value, CanvasStateService.Keep.OPEN));
+                }
+                placeholders.register(CanvasStateActions.DIALOG_PLACEHOLDER, fileName);
                 placeholders.registerRawLookup(CanvasStateActions.PREFIX, key -> CanvasStateActions.lookup(state.get(player.getUniqueId(), fileName, key), key));
             }
 
             Player builtFor = targetPlayer;
-            ((ZInventoryManager) this.menuPlugin.getInventoryManager()).session(player).opened(dialogInventory, null, 1, 1, history);
+            ((ZInventoryManager) this.menuPlugin.getInventoryManager()).session(player).opened(dialogInventory, null, 1, 1, history, data);
             this.clicks.open(player.getUniqueId(), () -> player.showDialog(dialogInventory.buildDialog(builtFor, this.paperComponent, fakeInventory, placeholders)));
 
             Shown shown = new Shown(dialogInventory, closesOnClick(dialogInventory, builtFor, placeholders));
             Shown previous = this.activeDialogs.put(player.getUniqueId(), shown);
-            if (previous != null && previous.dialog == dialogInventory && previous.onScreen) return;
+            if (previous != null && previous.dialog == dialogInventory && previous.onScreen) return OpenResult.OPENED;
             if (previous != null) this.runCloseActions(player, previous);
             Action.runAll(dialogInventory.getOpenActions(), this.menuPlugin.getInventoryManager().context(player, dialogInventory, placeholders, MenuTrigger.OPEN));
+            return OpenResult.OPENED;
         } catch (Exception e) {
             if (Configuration.enableInformationMessage){
                 Logger.info("Failed to open dialog for player: " + player.getName()+" error :"+ e.getMessage(), Logger.LogType.ERROR);
@@ -325,33 +330,35 @@ public class ZDialogManager implements DialogService, Listener {
                     Logger.error(e);
                 }
             }
+            return OpenResult.FAILED;
         }
     }
 
     /**
      * Opens the inventory configured under {@code fallback-inventory} for a player whose
-     * client cannot render dialogs. Sends a message when no usable fallback exists, so the
-     * player is never left with nothing happening.
+     * client cannot render dialogs, with the history and data of the dialog. Sends a message when no usable fallback
+     * exists, so the player is never left with nothing happening.
      */
-    private void openFallbackInventory(Player player, DialogInventory dialogInventory, MenuHistory history) {
+    private @NotNull OpenResult openFallbackInventory(Player player, DialogInventory dialogInventory, MenuHistory history, OpenData data) {
         DialogFallback fallback = dialogInventory.getFallbackInventory();
 
         if (fallback == null || !fallback.isValid()) {
             MessageUtils.message(player, Message.DIALOG_NOT_SUPPORTED, Placeholders.raw("version", ClientVersionManager.DIALOG_MINIMUM_VERSION.toString()));
-            return;
+            return OpenResult.FAILED;
         }
 
         Optional<Menu> optional = this.menuPlugin.getInventoryManager().findInventory(fallback.plugin() + ":" + fallback.inventoryName());
         if (optional.isEmpty()) {
             MessageUtils.message(player, Message.INVENTORY_NOT_FOUND, Placeholders.raw("name", dialogInventory.getFileName()).withRaw("toName", fallback.inventoryName()));
-            return;
+            return OpenResult.FAILED;
         }
 
         try {
-            this.menuPlugin.getInventoryManager().open(MenuOpenRequest.builder(player, optional.get()).page(fallback.page()).history(history).build());
+            return this.menuPlugin.getInventoryManager().open(MenuOpenRequest.builder(player, optional.get()).page(fallback.page()).history(history).data(data).build());
         } catch (Exception exception) {
             Logger.info("Failed to open the fallback inventory " + fallback.inventoryName() + " of the dialog " + dialogInventory.getFileName() + " for " + player.getName() + ": " + exception.getMessage(), Logger.LogType.ERROR);
             if (Configuration.enableDebug) Logger.error(exception);
+            return OpenResult.FAILED;
         }
     }
 

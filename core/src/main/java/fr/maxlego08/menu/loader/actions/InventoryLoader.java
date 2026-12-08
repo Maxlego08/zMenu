@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.action.ActionLoader;
 import fr.maxlego08.menu.api.annotation.AutoActionLoader;
 import fr.maxlego08.menu.api.config.TypedMapAccessor;
 import fr.maxlego08.menu.requirement.actions.InventoryAction;
+import fr.maxlego08.menu.requirement.actions.OpenDataTemplate;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
@@ -27,6 +28,7 @@ public class InventoryLoader extends ActionLoader {
         String plugin = accessor.getString("plugin", null);
         String page = accessor.getString("page", "1");
         List<String> arguments = accessor.getStringList("arguments");
-        return new InventoryAction(this.plugin.getInventoryManager(), this.plugin.getCommandManager(), inventory, plugin, page, arguments);
+        return new InventoryAction(this.plugin.getInventoryManager(), this.plugin.getCommandManager(), inventory, plugin, page, arguments,
+                OpenDataTemplate.of(accessor.getObject("data")));
     }
 }

@@ -16,6 +16,7 @@ import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
+import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
@@ -121,7 +122,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         }
         this.updatedButtons = clickableUpdates;
         this.idleAnimator.useSharedTimer(idleButtons > 0 && idleButtons >= Configuration.sharedIdleTimerThreshold);
-        ((ZInventoryManager) this.plugin.getInventoryManager()).session(player).opened(this.inventory, this, page, this.maxPage, request.history());
+        ((ZInventoryManager) this.plugin.getInventoryManager()).session(player).opened(this.inventory, this, page, this.maxPage, request.history(), request.data());
 
         if (!async) {
             this.render(player, page, null);
@@ -179,6 +180,8 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         placeholders.register("page", String.valueOf(page));
         placeholders.register("maxPage", String.valueOf(this.maxPage));
         placeholders.register("max-page", String.valueOf(this.maxPage));
+        OpenData data = this.request == null ? OpenData.empty() : this.request.data();
+        if (!data.values().isEmpty()) placeholders.registerRawLookup(OpenData.PLACEHOLDER_PREFIX, data.values()::get);
 
         this.perfDebug.start("openInventory.onInventoryOpen");
         for (Button button : this.buttons) {

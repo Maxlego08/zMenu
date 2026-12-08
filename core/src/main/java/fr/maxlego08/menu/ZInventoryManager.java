@@ -651,7 +651,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         ZMenuSession session = this.session(player);
         Optional<Menu> menu = session.currentMenu();
         if (menu.isEmpty()) return OpenResult.FAILED;
-        return this.open(MenuOpenRequest.builder(player, menu.get()).page(page).history(session.history()).cause(OpenCause.PAGE).build());
+        return this.open(MenuOpenRequest.builder(player, menu.get()).page(page).history(session.history()).cause(OpenCause.PAGE).data(session.data()).build());
     }
 
     @Override
@@ -660,14 +660,14 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         Optional<MenuHistory.Entry> previous = history.last();
         if (previous.isEmpty()) return OpenResult.FAILED;
         MenuHistory.Entry entry = previous.get();
-        return this.open(MenuOpenRequest.builder(player, entry.menu()).page(entry.page()).history(history.pop()).cause(OpenCause.BACK).build());
+        return this.open(MenuOpenRequest.builder(player, entry.menu()).page(entry.page()).history(history.pop()).cause(OpenCause.BACK).data(entry.data()).build());
     }
 
     @Override
     public @NotNull OpenResult home(@NotNull Player player) {
         Optional<MenuHistory.Entry> first = this.session(player).history().first();
         if (first.isEmpty()) return OpenResult.FAILED;
-        return this.open(MenuOpenRequest.builder(player, first.get().menu()).cause(OpenCause.HOME).build());
+        return this.open(MenuOpenRequest.builder(player, first.get().menu()).cause(OpenCause.HOME).data(first.get().data()).build());
     }
 
     @Override
@@ -908,7 +908,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             if (view.isEmpty() || view.get().isClosed()) return;
             Menu menu = view.get().getMenuInventory();
             if (menu == null || !predicate.test(menu)) return;
-            this.open(MenuOpenRequest.builder(player, menu).page(view.get().getPage()).history(session.history()).cause(OpenCause.REFRESH).build());
+            this.open(MenuOpenRequest.builder(player, menu).page(view.get().getPage()).history(session.history()).cause(OpenCause.REFRESH).data(session.data()).build());
         });
     }
 

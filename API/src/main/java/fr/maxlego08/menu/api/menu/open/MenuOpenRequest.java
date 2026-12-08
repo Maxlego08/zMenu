@@ -9,7 +9,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 /**
- * Everything needed to open a menu: who, which menu, which page, the history the menu gets and why it is opened.
+ * Everything needed to open a menu: who, which menu, which page, the history the menu gets, why it is opened and the
+ * values given to this opening ({@link OpenData}).
  *
  * <pre>{@code
  * MenuOpenRequest request = MenuOpenRequest.builder(player, menu)
@@ -24,16 +25,26 @@ import java.util.Objects;
  * @param page    the page, from 1
  * @param history the menus before this one
  * @param cause   why the menu is opened
+ * @param data    the values of this opening, kept when the menu is drawn again
  * @since 1.2.0.0
  */
-public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int page, @NotNull MenuHistory history, @NotNull OpenCause cause) {
+public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int page, @NotNull MenuHistory history, @NotNull OpenCause cause,
+                              @NotNull OpenData data) {
 
     public MenuOpenRequest {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(menu, "menu");
         Objects.requireNonNull(history, "history");
         Objects.requireNonNull(cause, "cause");
+        Objects.requireNonNull(data, "data");
         page = Math.max(1, page);
+    }
+
+    /**
+     * A request without data.
+     */
+    public MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int page, @NotNull MenuHistory history, @NotNull OpenCause cause) {
+        this(player, menu, page, history, cause, OpenData.empty());
     }
 
     /**
@@ -42,7 +53,7 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
      * @return a request on page 1, with an empty history and {@link OpenCause#OPEN}
      */
     public static @NotNull MenuOpenRequest of(@NotNull Player player, @NotNull Menu menu) {
-        return new MenuOpenRequest(player, menu, 1, MenuHistory.empty(), OpenCause.OPEN);
+        return new MenuOpenRequest(player, menu, 1, MenuHistory.empty(), OpenCause.OPEN, OpenData.empty());
     }
 
     /**
@@ -56,27 +67,32 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
 
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withMenu(@NotNull Menu menu) {
-        return new MenuOpenRequest(this.player, menu, this.page, this.history, this.cause);
+        return new MenuOpenRequest(this.player, menu, this.page, this.history, this.cause, this.data);
     }
 
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withPage(int page) {
-        return new MenuOpenRequest(this.player, this.menu, page, this.history, this.cause);
+        return new MenuOpenRequest(this.player, this.menu, page, this.history, this.cause, this.data);
     }
 
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withHistory(@NotNull MenuHistory history) {
-        return new MenuOpenRequest(this.player, this.menu, this.page, history, this.cause);
+        return new MenuOpenRequest(this.player, this.menu, this.page, history, this.cause, this.data);
     }
 
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withCause(@NotNull OpenCause cause) {
-        return new MenuOpenRequest(this.player, this.menu, this.page, this.history, cause);
+        return new MenuOpenRequest(this.player, this.menu, this.page, this.history, cause, this.data);
+    }
+
+    @Contract(pure = true)
+    public @NotNull MenuOpenRequest withData(@NotNull OpenData data) {
+        return new MenuOpenRequest(this.player, this.menu, this.page, this.history, this.cause, data);
     }
 
     @Contract(pure = true)
     public @NotNull Builder toBuilder() {
-        return new Builder(this.player, this.menu).page(this.page).history(this.history).cause(this.cause);
+        return new Builder(this.player, this.menu).page(this.page).history(this.history).cause(this.cause).data(this.data);
     }
 
     /**
@@ -89,6 +105,7 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
         private int page = 1;
         private MenuHistory history = MenuHistory.empty();
         private OpenCause cause = OpenCause.OPEN;
+        private OpenData data = OpenData.empty();
 
         private Builder(@NotNull Player player, @NotNull Menu menu) {
             this.player = player;
@@ -115,8 +132,25 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
             return this;
         }
 
+        public @NotNull Builder data(@NotNull OpenData data) {
+            this.data = data;
+            return this;
+        }
+
+        /**
+         * Adds a value to the data, read as {@code %open_<key>%}.
+         *
+         * @param key   the key
+         * @param value the value
+         * @return this builder
+         */
+        public @NotNull Builder data(@NotNull String key, @NotNull String value) {
+            this.data = this.data.with(key, value);
+            return this;
+        }
+
         public @NotNull MenuOpenRequest build() {
-            return new MenuOpenRequest(this.player, this.menu, this.page, this.history, this.cause);
+            return new MenuOpenRequest(this.player, this.menu, this.page, this.history, this.cause, this.data);
         }
     }
 }
