@@ -46,7 +46,7 @@ The deprecations added for the new text engine are listed in [Text and placehold
 
 | Removed | Use instead |
 |---|---|
-| `getInventory(String)`, `getInventory(Plugin, String)`, `getInventory(String, String)` | `getInventory(Key)` with `ZMenuKeys.fileKey(plugin, file)`, or `findInventory(String)` for a name written by a user (`plugin:file` or `file`) |
+| `getInventory(String)`, `getInventory(Plugin, String)`, `getInventory(String, String)` | `getInventory(Key)` with `ZMenuKeys.fileKey(namespace, file)` (`ZMenuKeys.NAMESPACE` for zMenu's own menus), or `findInventory(String)` for a name written by a user (`plugin:file` or `file`) |
 | `getInventoryNames()` | `getInventoryKeys()` |
 | `deleteInventory(String)` | `deleteInventory(Key)` |
 | `openInventory(Player, String)`, `(Player, String, int)`, `(Player, Plugin, String)`, `(Player, String, String)`, `(Player, String, String, int)` | `openInventory(Player, Key)` / `openInventory(Player, Key, int)`; it still closes the player's inventory and sends the "inventory not found" message when the key is unknown |
@@ -141,7 +141,7 @@ Dialog and Bedrock inventories no longer have these methods at all.
 
 | Removed | Use instead |
 |---|---|
-| `MenuItemStack#getDurability()`, `MenuItemStackContext#getDurability()` | `getDura()` (the text as written) or `parseDura(Player)` |
+| `MenuItemStack#getDurability()` returning a number | `MenuItemStackContext#getDurability()` (the durability as written, a `TextTemplate`) or `parseDurability(Player)` |
 | `MenuItemStack#setNeedPlaceholderAPI(boolean)`, `setCacheItemStack(ItemStack)` | nothing: zMenu finds whether an item can be cached (`isStatic()`) and fills the cache itself |
 | `Potion#fromDamage`, `getBrewer`, `setPotionBrewer`, `toDamageValue`, `getNameId` | nothing: pre-1.9 damage values. `Potion#getEffects()` now returns the effects of the potion type (it always failed before) |
 | `Loader#save(…)` | `Loader#serialize(object, section, …)`, then save the configuration yourself |
@@ -412,7 +412,7 @@ way the strategy says. The recipe migrates `Comparison` and `ReturnBiConsumer` (
 
 `FastEvent` is removed, with `MenuService#registerFastEvent`, `#unregisterListener(Plugin)` and `#getFastEvents()`, and
 the `enable-fast-event` option. zMenu always fires the Bukkit events: listen to `ButtonLoadEvent`, `InventoryLoadEvent`
-and `PlayerOpenInventoryEvent` with a Bukkit `Listener`.
+and `MenuOpenEvent` (see [Menu events](#menu-events-and-menulistener)) with a Bukkit `Listener`.
 
 ```java
 // Before
@@ -423,7 +423,7 @@ inventoryManager.registerFastEvent(this, new FastEvent() {
 
 // After
 @EventHandler
-public void onOpen(PlayerOpenInventoryEvent event) { ... }
+public void onOpen(MenuOpenEvent event) { ... }
 ```
 
 ## Registries and registration
@@ -911,7 +911,7 @@ menuService.open(MenuOpenRequest.builder(player, target)
 | opening another page of the same menu with its old inventories | `MenuService#openPage(Player, int)` |
 | `MenuService#updateInventory(Player)`, `updateInventory(Player, Plugin)` | `reopen(Player)`, `reopen(Player, Plugin)` |
 | `MenuService#updateInventoryCurrentPage(Player)` | `reopen(Player)` |
-| `MenuService#getCurrentPlayerInventory(Player)` | `session(player).currentMenu()` |
+| `MenuService#getCurrentPlayerInventory(Player)` | `session(player).currentMenu()`, an `Optional<Menu>` |
 | `PaginationManager#getMenuPage(UUID)`, `getMenuMaxPage(UUID)`, `setMenuPage(UUID, int, int)` | `findSession(uuid)` then `page()`, `maxPage()`; zMenu sets them when a menu opens |
 | `InventoryEngine#getOldInventories()` (a live, changeable list) | `getHistory()` (the history the view was opened with) or `session(player).history()` |
 | `BaseInventory#getArgs()` | `getOpenRequest()` |
@@ -920,9 +920,9 @@ menuService.open(MenuOpenRequest.builder(player, target)
 | `MenuListener#onInventoryPreOpen(Player, BaseInventory, int, Object...)` | `onInventoryPreOpen(Player, BaseInventory, MenuOpenRequest)` |
 | `DialogService#openDialog(Player, DialogInventory, List<Menu>)`, `BedrockService#openBedrockInventory(Player, BedrockInventory, List<Menu>)` | the same with a `MenuHistory` (`session(player).historyForNextMenu()` to come back to the current menu); for dialogs, `DialogService#open(MenuOpenRequest)`, which also takes `OpenData` and returns an `OpenResult` |
 | menu arguments (`arguments` of the `inventory` and `dialog` actions, `%zmenu_argument_<name>%`) to pass a value to one menu | still work; for a value of this opening only, `OpenData` (`MenuOpenRequest.Builder#data(key, value)`, or `data:` on the actions), read as `%open_<key>%` |
-| `Button#onBackClick(...)` | listen to `PlayerOpenInventoryEvent` and check `getCause() == OpenCause.BACK` |
+| `Button#onBackClick(...)` | listen to `MenuOpenEvent` and check `OpenCause.BACK.equals(event.getCause())` (`OpenCause` is a record: compare with `equals`) |
 
-`PlayerOpenInventoryEvent` holds the request: `getRequest()`/`setRequest(...)`, plus `getPage`/`setPage`,
+`MenuOpenEvent` (named `PlayerOpenInventoryEvent` in 1.1.x, see [Menu events](#menu-events-and-menulistener)) holds the request: `getRequest()`/`setRequest(...)`, plus `getPage`/`setPage`,
 `getHistory`/`setHistory` and `getCause()`. `getOldInventories()`/`setOldInventories(...)` are removed. Dialogs and
 Bedrock forms now use the page and history a listener sets.
 
@@ -986,10 +986,12 @@ the builder, and a menu file picks it with `menu-type: <key>`. Without `menu-typ
 
 ```java
 public final class ShopType implements MenuType {
-    public Key key() { return new NamespacedKey(plugin, "shop"); }
-    public InventoryType inventoryType() { return InventoryType.CHEST; }
-    public void load(LoadContext context, ContainerMenu.Builder builder) {
-        builder.attribute(DISCOUNT, context.configuration().getDouble("discount"));
+    public static final MenuAttribute<Double> DISCOUNT = MenuAttribute.of(Key.key("myshop", "discount"), Double.class);
+
+    public @NotNull Key key() { return Key.key("myshop", "shop"); }
+    public @NotNull InventoryType inventoryType() { return InventoryType.CHEST; }
+    public void load(@NotNull LoadContext context, @NotNull ContainerMenu.Builder builder) {
+        builder.attribute(DISCOUNT, context.configuration().getDouble(context.path() + "discount"));
     }
 }
 ```

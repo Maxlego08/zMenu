@@ -27,9 +27,9 @@ public interface MessageSender {
      * @param player   The player
      * @param title    The main title text to be displayed at the top of the screen. Can be formatted with color codes.
      * @param subtitle The secondary text to be displayed beneath the main title. Also supports formatting with color codes.
-     * @param start    The duration in ticks (1 tick = 1/20th of a second) before the title and subtitle start fading in.
-     * @param duration The time in ticks that the title and subtitle will stay fully visible on the screen before starting to fade out.
-     * @param end      The duration in ticks for the title and subtitle to fade out.
+     * @param start    The fade-in duration, in milliseconds.
+     * @param duration The time the title and subtitle stay fully visible, in milliseconds.
+     * @param end      The fade-out duration, in milliseconds.
      */
     void sendTitle(@NotNull Player player,@Nullable String title, @Nullable String subtitle, long start, long duration, long end);
 

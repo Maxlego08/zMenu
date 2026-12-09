@@ -183,6 +183,8 @@
 
 ## Fixes
 
+* An `Action` created in code runs: its chance is 100 until `setChance` is called (it was 0, so the action never ran without `setChance(100)`). Actions read from files are unchanged.
+* The Javadoc of `MessageSender#sendTitle` gives the timings in milliseconds, as zMenu reads them, and `MenuView#setting` says it also reads an addon's `menuOverridable()` settings.
 * Two dialog action buttons (`ActionButtonRecord`) with the same label, tooltip, width and action are now equal: the dialog actions (`static` and `custom`) compare their settings instead of being equal only to themselves.
 * The errors of canvas elements name the dialog file (`plugins/zMenu/dialogs/shop.yml`) instead of `body.canvas.`, and the actions, requirements and items of canvas elements are loaded with that file.
 * Fixed the amount of a canvas `item` moving left on items whose texture is narrower than 16 pixels (potions, sticks, nether stars...): it is aligned on the slot, like in an inventory, and the item's hover and click area covers the whole slot.

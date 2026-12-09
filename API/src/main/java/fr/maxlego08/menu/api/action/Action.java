@@ -21,7 +21,10 @@ public abstract class Action {
      * A value of 0 means no delay.
      */
     private int delay;
-    private float chance;
+    /**
+     * The chance, from 0 to 100, that the action runs; 100 (always) until set.
+     */
+    private float chance = 100;
     protected boolean debug = false;
 
     /**

@@ -212,10 +212,11 @@ public interface MenuView extends InventoryHolder {
     ClearInventoryMode getClearInventoryMode();
 
     /**
-     * Reads a setting of zMenu for this view: the value its menu sets in its {@code settings} section, else the
-     * current value of {@code config.yml}.
+     * Reads a setting for this view: the value its menu (or one of its patterns) sets in its {@code settings} section,
+     * else the current value of the setting's file.
      *
-     * @param setting a setting of {@code ZMenuSettings}
+     * @param setting a setting declared {@code menuOverridable()}: one of {@code ZMenuSettings}, or of a schema an addon
+     *                registered with {@code SettingsService#register}
      * @return the value that applies to this view
      */
     @Contract(pure = true)
