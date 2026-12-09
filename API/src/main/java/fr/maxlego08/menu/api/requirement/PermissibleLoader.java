@@ -17,10 +17,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Reads one type of {@link Permissible} (requirement) from the configuration, chosen by its {@code type} key.
+ */
 public abstract class PermissibleLoader implements Keyed {
 
     private final String key;
 
+    /**
+     * Creates a loader.
+     *
+     * @param key the type name, as written in the configuration
+     */
     public PermissibleLoader(@NotNull String key) {
         this.key = key;
     }
@@ -85,6 +93,7 @@ public abstract class PermissibleLoader implements Keyed {
      * @param file          the file of the configuration.
      * @param actionPatterns the list of action patterns to use.
      * @param useSuccess    whether to use success actions or not.
+     * @param stopOnEmpty   true to append nothing (not even the action patterns) when the list itself is empty.
      * @return a list of Action.
      */
     @SuppressWarnings("unchecked")

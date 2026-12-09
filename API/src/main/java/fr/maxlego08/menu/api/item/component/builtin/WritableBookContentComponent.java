@@ -16,20 +16,39 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code writable_book_content} data component: the pages of a book and quill.
+ */
 @SuppressWarnings("unused")
 public class WritableBookContentComponent extends ItemComponent {
     private final @Nullable ResolvableString title;
     private final @NotNull List<ResolvableString> pages;
 
+    /**
+     * Creates the component.
+     *
+     * @param title the title, or {@code null} for none
+     * @param pages the page texts
+     */
     public WritableBookContentComponent(@Nullable ResolvableString title, @NotNull List<ResolvableString> pages) {
         this.title = title;
         this.pages = pages;
     }
 
+    /**
+     * Returns the title.
+     *
+     * @return the title, or {@code null}
+     */
     public @Nullable ResolvableString getTitle() {
         return this.title;
     }
 
+    /**
+     * Returns the page texts.
+     *
+     * @return the pages
+     */
     public @NotNull List<ResolvableString> getPages() {
         return this.pages;
     }

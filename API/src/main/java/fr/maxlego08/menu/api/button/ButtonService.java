@@ -101,6 +101,18 @@ public interface ButtonService {
     @NotNull
     List<@NotNull Action> loadActions(@NotNull List<@NotNull Map<String, Object>> elements,@NotNull String path,@NotNull File file);
 
+    /**
+     * Converts a list of map elements into actions, then appends the actions of the given patterns whose type is not
+     * already in the list.
+     *
+     * @param elements       the configuration items, one per action
+     * @param path           the path of the action list, for error messages
+     * @param file           the configuration file in use
+     * @param defaultActions the patterns whose actions are appended
+     * @param useSuccess     true to append the patterns' success actions, false their deny actions
+     * @param stopOnEmpty    true to append nothing when the list itself is empty
+     * @return the actions
+     */
     @NotNull
     List<@NotNull Action> loadActions(@NotNull List<Map<String, Object>> elements,@NotNull String path,@NotNull File file, @NotNull List<@NotNull ActionPattern> defaultActions, boolean useSuccess, boolean stopOnEmpty);
 
@@ -117,12 +129,42 @@ public interface ButtonService {
     @NotNull
     List<@NotNull Action> loadActions(@NotNull YamlConfiguration configuration,@NotNull String path,@NotNull File file);
 
+    /**
+     * Reads the action list at a path of a configuration, then appends the actions of the given patterns whose type
+     * is not already in the list.
+     *
+     * @param configuration  the configuration holding the action list
+     * @param path           the path of the action list
+     * @param file           the configuration file in use
+     * @param defaultActions the patterns whose actions are appended
+     * @param useSuccess     true to append the patterns' success actions, false their deny actions
+     * @param stopOnEmpty    true to append nothing when the list itself is empty
+     * @return the actions
+     */
     @NotNull
     List<@NotNull Action> loadActions(@NotNull YamlConfiguration configuration,@NotNull String path,@NotNull File file, @NotNull List<@NotNull ActionPattern> defaultActions, boolean useSuccess, boolean stopOnEmpty);
 
+    /**
+     * Loads the list of requirements at a path of a configuration.
+     *
+     * @param configuration the configuration
+     * @param path          the path of the requirement list
+     * @param file          the configuration file in use
+     * @return the requirements
+     * @throws InventoryException if a requirement is invalid
+     */
     @NotNull
     List<Requirement> loadRequirements(@Nullable YamlConfiguration configuration,@NotNull String path,@NotNull File file) throws InventoryException;
 
+    /**
+     * Loads the requirement at a path of a configuration.
+     *
+     * @param configuration the configuration
+     * @param path          the path of the requirement
+     * @param file          the configuration file in use
+     * @return the requirement
+     * @throws InventoryException if the requirement is invalid
+     */
     @NotNull
     Requirement loadRequirement(@NotNull YamlConfiguration configuration,@NotNull String path,@NotNull File file) throws InventoryException;
 

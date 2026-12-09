@@ -14,6 +14,12 @@ import java.util.List;
  */
 public abstract class ItemPermissible extends Permissible {
 
+    /**
+     * Creates the permissible.
+     *
+     * @param denyActions    the actions run when the check fails
+     * @param successActions the actions run when the check passes
+     */
     public ItemPermissible(@NotNull List<Action> denyActions,@NotNull List<Action> successActions) {
         super(denyActions, successActions);
     }

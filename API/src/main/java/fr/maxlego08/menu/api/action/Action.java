@@ -25,6 +25,9 @@ public abstract class Action {
      * The chance, from 0 to 100, that the action runs; 100 (always) until set.
      */
     private float chance = 100;
+    /**
+     * Whether the action logs debug messages when it runs.
+     */
     protected boolean debug = false;
 
     /**
@@ -100,28 +103,59 @@ public abstract class Action {
         return ActionResult.CONTINUE;
     }
 
+    /**
+     * Returns the delay before the action runs.
+     *
+     * @return the delay in ticks, 0 for none
+     */
     @Contract(pure= true)
     public int getDelay() {
         return this.delay;
     }
 
+    /**
+     * Sets the delay before the action runs.
+     *
+     * @param delay the delay in ticks, 0 for none
+     */
     public void setDelay(int delay) {
         this.delay = delay;
     }
 
+    /**
+     * Tells whether the action logs debug messages.
+     *
+     * @return true when debug is on
+     */
     public boolean isDebug() {
         return this.debug;
     }
 
+    /**
+     * Turns the debug messages of the action on or off.
+     *
+     * @param debug true to log debug messages
+     */
     public void setDebug(boolean debug) {
         this.debug = debug;
     }
 
+    /**
+     * Returns the chance that the action runs.
+     *
+     * @return the chance, from 0 to 100
+     */
     @Contract(pure= true)
     public float getChance() {
         return this.chance;
     }
 
+    /**
+     * Sets the chance that the action runs. A value outside 0 to 100 throws when debug is enabled in the configuration,
+     * otherwise it is replaced by 100.
+     *
+     * @param chance the chance, from 0 to 100
+     */
     public void setChance(float chance) {
         if (chance < 0 || chance > 100) {
             if (Configuration.enableDebug) {
@@ -176,10 +210,20 @@ public abstract class Action {
         return commands;
     }
 
+    /**
+     * Sets the type of the action, the name it is written with in the configuration.
+     *
+     * @param type the type
+     */
     public void setType(@NotNull String type) {
         this.type = Objects.requireNonNull(type, "Type cannot be null");
     }
 
+    /**
+     * Returns the type of the action, the name it is written with in the configuration.
+     *
+     * @return the type
+     */
     @NotNull
     public String getType() {
         return this.type;

@@ -17,24 +17,32 @@ import java.util.Optional;
 public interface CanvasChange extends DialogInteraction {
 
     /**
+     * Returns the widget that makes the change.
+     *
      * @return the widget that changes the value, or empty for a {@code canvas-*} action
      */
     @NotNull
     Optional<String> element();
 
     /**
+     * Returns the key of the changed value.
+     *
      * @return the key of the value
      */
     @NotNull
     String key();
 
     /**
+     * Returns the value before the change.
+     *
      * @return the value before the change, or null when it was not set
      */
     @Nullable
     String previous();
 
     /**
+     * Returns the value after the change.
+     *
      * @return the new value, or null when the value is removed
      */
     @Nullable
@@ -46,6 +54,8 @@ public interface CanvasChange extends DialogInteraction {
     void reject();
 
     /**
+     * Returns whether the change was refused.
+     *
      * @return true when a handler refused the change
      */
     boolean isRejected();

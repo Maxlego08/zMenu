@@ -21,6 +21,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code blocks_attacks} data component: lets the item block attacks like a shield while used.
+ */
 public class BlockAttacksComponent extends ItemComponent {
     private final ResolvableFloat blockDelaySeconds;
     private final ResolvableFloat disableCooldownScale;
@@ -30,6 +33,17 @@ public class BlockAttacksComponent extends ItemComponent {
     private final ResolvableItemDamageFunction itemDamageFunction;
     private final List<ResolvableDamageReduction> damageReductions;
 
+    /**
+     * Creates the component. A {@code null} value keeps the vanilla default.
+     *
+     * @param blockDelaySeconds    the time, in seconds, the item must be used before it blocks
+     * @param disableCooldownScale the multiplier of the cooldown applied when an attack disables the blocking
+     * @param blockSound           the sound played when an attack is blocked
+     * @param disableSound         the sound played when the blocking is disabled
+     * @param bypassedBy           the damage type tag that is not blocked
+     * @param itemDamageFunction   how much durability the item loses when it blocks
+     * @param damageReductions     how much damage is blocked, per damage type and angle
+     */
     public BlockAttacksComponent(ResolvableFloat blockDelaySeconds, ResolvableFloat disableCooldownScale, ResolvableNamespacedKey blockSound, ResolvableNamespacedKey disableSound, TagKeyResolvable<DamageType> bypassedBy, ResolvableItemDamageFunction itemDamageFunction, List<ResolvableDamageReduction> damageReductions) {
         this.blockDelaySeconds = blockDelaySeconds;
         this.disableCooldownScale = disableCooldownScale;

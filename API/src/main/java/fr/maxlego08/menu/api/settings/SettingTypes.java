@@ -41,7 +41,10 @@ public final class SettingTypes {
     }
 
     /**
+     * Returns a type of enum constants.
+     *
      * @param type the enum
+     * @param <E>  the enum type
      * @return a type reading the constants of the enum by name, without case, {@code -} and space read as {@code _}
      */
     @NotNull
@@ -50,7 +53,10 @@ public final class SettingTypes {
     }
 
     /**
+     * Returns a type of lists.
+     *
      * @param elementType the type of each element
+     * @param <E>         the element type
      * @return a type of immutable lists, written as YAML lists and typed one element per line
      */
     @NotNull
@@ -59,6 +65,8 @@ public final class SettingTypes {
     }
 
     /**
+     * Returns a type of durations.
+     *
      * @param unit the unit of a bare number, in the file and in text ({@link ChronoUnit#MILLIS} to {@link ChronoUnit#DAYS})
      * @return a type of {@link java.time.Duration}s, typed as {@code 500ms}, {@code 10s}, {@code 1m30s}
      */

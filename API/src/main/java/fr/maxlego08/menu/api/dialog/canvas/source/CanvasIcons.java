@@ -25,11 +25,19 @@ public record CanvasIcons(boolean vanillaItems, @NotNull Set<String> glyphs) {
     private static final CanvasIcons NONE = new CanvasIcons(false, Set.of());
     private static final CanvasIcons ALL_ITEMS = new CanvasIcons(true, Set.of());
 
+    /**
+     * Copies the glyph references.
+     *
+     * @param vanillaItems whether every vanilla item is included
+     * @param glyphs       other glyph references
+     */
     public CanvasIcons {
         glyphs = Set.copyOf(Objects.requireNonNull(glyphs, "glyphs"));
     }
 
     /**
+     * Returns the icons of a source without icons.
+     *
      * @return no icon: entries draw the default glyph
      */
     public static @NotNull CanvasIcons none() {
@@ -37,6 +45,8 @@ public record CanvasIcons(boolean vanillaItems, @NotNull Set<String> glyphs) {
     }
 
     /**
+     * Returns the icons of every vanilla item.
+     *
      * @return every vanilla item
      */
     public static @NotNull CanvasIcons allItems() {
@@ -44,6 +54,8 @@ public record CanvasIcons(boolean vanillaItems, @NotNull Set<String> glyphs) {
     }
 
     /**
+     * Returns the icons of some glyphs.
+     *
      * @param glyphs glyph references, such as {@code minecraft:item/diamond_sword} or {@code nexo:ruby}
      * @return only these glyphs
      */
@@ -52,6 +64,8 @@ public record CanvasIcons(boolean vanillaItems, @NotNull Set<String> glyphs) {
     }
 
     /**
+     * Adds glyphs to these icons.
+     *
      * @param glyphs glyph references to add
      * @return these icons and the glyphs
      */

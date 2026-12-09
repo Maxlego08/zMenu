@@ -14,14 +14,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code charged_projectiles} data component: the projectiles loaded in a crossbow, each built for the viewing player.
+ */
 @SuppressWarnings("unused")
 public class ChargedProjectilesComponent extends ItemComponent {
     private final @NotNull List<@NotNull MenuItem> projectiles;
 
+    /**
+     * Creates the component.
+     *
+     * @param projectiles the loaded projectiles
+     */
     public ChargedProjectilesComponent(@NotNull List<@NotNull MenuItem> projectiles) {
         this.projectiles = projectiles;
     }
 
+    /**
+     * Returns the loaded projectiles.
+     *
+     * @return the projectiles
+     */
     public @NotNull List<@NotNull MenuItem> getProjectiles() {
         return this.projectiles;
     }

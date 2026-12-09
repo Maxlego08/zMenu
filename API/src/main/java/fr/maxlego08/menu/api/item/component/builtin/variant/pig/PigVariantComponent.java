@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code pig/variant} data component: the variant of the pig spawned from the item.
+ */
 public final class PigVariantComponent extends ItemComponent {
     private final ResolvableRegistryEntry<Pig.Variant> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the pig variant registry entry, resolved when the item is built
+     */
     public PigVariantComponent(ResolvableRegistryEntry<Pig.Variant> variant) {
         this.variant = variant;
     }

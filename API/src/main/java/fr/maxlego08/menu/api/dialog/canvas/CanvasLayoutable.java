@@ -15,12 +15,16 @@ import java.util.function.Function;
 public interface CanvasLayoutable {
 
     /**
+     * Measures the width the element needs in a row or a column.
+     *
      * @param glyphs Resolves glyph references, to measure images.
      * @return The width the element would like, in GUI pixels.
      */
     int preferredWidth(@NotNull Function<String, Optional<ResolvedGlyph>> glyphs);
 
     /**
+     * Measures the height the element needs in a row or a column.
+     *
      * @param glyphs Resolves glyph references, to measure images.
      * @return The height the element would like, in GUI pixels.
      */

@@ -45,6 +45,8 @@ public interface CommandArgumentType extends Keyed {
     }
 
     /**
+     * Returns the type name, such as {@code player} or {@code myaddon:level}.
+     *
      * @return the name written as {@code type} in a command file
      */
     @NotNull

@@ -10,14 +10,27 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code potion_duration_scale} data component: the multiplier applied to the duration of the item's potion effects.
+ */
 @SuppressWarnings("unused")
 public class PotionDurationScaleComponent extends ItemComponent {
     private final @NotNull ResolvableFloat durationScale;
 
+    /**
+     * Creates the component.
+     *
+     * @param durationScale the duration multiplier
+     */
     public PotionDurationScaleComponent(@NotNull ResolvableFloat durationScale) {
         this.durationScale = durationScale;
     }
 
+    /**
+     * Returns the duration multiplier.
+     *
+     * @return the multiplier
+     */
     public @NotNull ResolvableFloat getDurationScale() {
         return this.durationScale;
     }

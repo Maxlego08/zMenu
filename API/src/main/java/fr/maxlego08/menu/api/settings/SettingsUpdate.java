@@ -19,11 +19,23 @@ import java.util.List;
 public record SettingsUpdate(@NotNull Settings settings, @NotNull SettingsChangeCause cause, @Nullable CommandSender actor,
                              @NotNull SettingsSnapshot before, @NotNull SettingsSnapshot after, @NotNull List<SettingChange<?>> changes) {
 
+    /**
+     * Creates an update, copying the changes.
+     *
+     * @param settings the settings
+     * @param cause    why they changed
+     * @param actor    who changed them, or null
+     * @param before   the values before
+     * @param after    the values now in use
+     * @param changes  the changed settings
+     */
     public SettingsUpdate {
         changes = List.copyOf(changes);
     }
 
     /**
+     * Returns whether a setting changed.
+     *
      * @param setting a setting of the schema
      * @return whether it is one of the changes
      */

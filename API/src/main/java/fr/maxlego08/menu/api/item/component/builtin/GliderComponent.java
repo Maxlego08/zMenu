@@ -9,14 +9,27 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code glider} data component: lets the wearer glide like with an elytra.
+ */
 @SuppressWarnings("unused")
 public class GliderComponent extends ItemComponent {
     private final @NotNull ResolvableBoolean glider;
 
+    /**
+     * Creates the component.
+     *
+     * @param glider whether the item enables gliding
+     */
     public GliderComponent(@NotNull ResolvableBoolean glider) {
         this.glider = glider;
     }
 
+    /**
+     * Returns whether the item enables gliding.
+     *
+     * @return the flag
+     */
     public @NotNull ResolvableBoolean isGlider() {
         return this.glider;
     }

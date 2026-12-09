@@ -38,6 +38,14 @@ public class DialogCanvasBody extends VanillaDialogBody {
     private volatile Rendered rendered;
     private volatile Lines lines;
 
+    /**
+     * Creates a canvas body.
+     *
+     * @param canvasWidth  the width of the canvas, in pixels, fixed or a placeholder
+     * @param canvasHeight the height of the canvas, in pixels, fixed or a placeholder
+     * @param elements     the elements, in drawing order
+     * @param fallback     the lines shown instead to players who cannot see the canvas
+     */
     public DialogCanvasBody(@NotNull CanvasValue<Integer> canvasWidth, @NotNull CanvasValue<Integer> canvasHeight, @NotNull List<CanvasElement> elements, @NotNull List<String> fallback) {
         super(DialogBodyType.PLAIN_MESSAGE, canvasWidth.fixedOrFallback());
         this.canvasWidth = canvasWidth;
@@ -50,6 +58,8 @@ public class DialogCanvasBody extends VanillaDialogBody {
     }
 
     /**
+     * Returns the elements of the canvas.
+     *
      * @return The elements, in drawing order.
      */
     public @NotNull List<CanvasElement> getElements() {
@@ -57,16 +67,28 @@ public class DialogCanvasBody extends VanillaDialogBody {
     }
 
     /**
+     * Returns whether an element of this canvas reacts to clicks.
+     *
      * @return True if an element of this canvas reacts to clicks.
      */
     public boolean hasClickableElements() {
         return this.elements.stream().anyMatch(CanvasElement::isClickable);
     }
 
+    /**
+     * Returns the width of the canvas.
+     *
+     * @return the width, in pixels, fixed or a placeholder
+     */
     public @NotNull CanvasValue<Integer> getCanvasWidth() {
         return this.canvasWidth;
     }
 
+    /**
+     * Returns the height of the canvas.
+     *
+     * @return the height, in pixels, fixed or a placeholder
+     */
     public @NotNull CanvasValue<Integer> getCanvasHeight() {
         return this.canvasHeight;
     }
@@ -103,6 +125,8 @@ public class DialogCanvasBody extends VanillaDialogBody {
     }
 
     /**
+     * Returns whether this canvas is static.
+     *
      * @return True if this canvas is drawn once and reused for every player, until the pack is generated again.
      */
     public boolean isStatic() {

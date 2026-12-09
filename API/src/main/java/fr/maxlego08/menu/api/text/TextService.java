@@ -37,6 +37,8 @@ public interface TextService {
     @NotNull String ZMENU_PREFIX = "zmenu_";
 
     /**
+     * Returns the text service.
+     *
      * @return the installed service, or a plain one with the same options before zMenu installs its own
      */
     static @NotNull TextService get() {
@@ -208,6 +210,8 @@ public interface TextService {
     }
 
     /**
+     * Returns the MiniMessageFlow instance texts are compiled and rendered with.
+     *
      * @return the instance
      */
     @NotNull MiniMessageFlow flow();

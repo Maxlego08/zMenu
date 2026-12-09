@@ -22,6 +22,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The configured values of a menu item, read when it is built.
+ */
 public interface MenuItemStackContext {
 
     /**
@@ -351,13 +354,31 @@ public interface MenuItemStackContext {
      */
     Collection<@NotNull ItemComponent> getItemComponents();
 
+    /**
+     * Returns the configured durability (damage) expression.
+     *
+     * @return the template, or {@code null} if none is set
+     */
     @Nullable
     TextTemplate getDurability();
 
+    /**
+     * Parses the configured durability for a player, without extra placeholders.
+     *
+     * @param player the player
+     * @return the durability
+     */
     default int parseDurability(Player player) {
         return this.parseDurability(player, new Placeholders());
     }
 
+    /**
+     * Parses the configured durability for a player.
+     *
+     * @param offlinePlayer the player the placeholders are resolved for
+     * @param placeholders  the extra placeholders
+     * @return the durability
+     */
     int parseDurability(OfflinePlayer offlinePlayer, Placeholders placeholders);
 
     /**

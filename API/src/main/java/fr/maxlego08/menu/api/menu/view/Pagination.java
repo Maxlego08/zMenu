@@ -8,6 +8,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Cuts a list or the values of a map into pages.
+ *
+ * @param <T> the type of the elements
+ */
 public class Pagination<T> {
 
     /**

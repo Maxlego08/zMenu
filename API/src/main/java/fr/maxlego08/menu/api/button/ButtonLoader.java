@@ -34,17 +34,39 @@ import java.util.stream.IntStream;
  */
 public abstract class ButtonLoader implements Keyed {
 
+    /**
+     * The plugin that registers this loader.
+     */
     protected final Plugin plugin;
+    /**
+     * The button type name, the {@code type} value of a button in the configuration.
+     */
     protected final String name;
 
+    /**
+     * Other type names this loader answers to.
+     */
     protected final List<String> aliases = new ArrayList<>();
 
+    /**
+     * Creates a loader with aliases.
+     *
+     * @param plugin  the plugin that registers this loader
+     * @param name    the button type name
+     * @param aliases other type names this loader answers to
+     */
     public ButtonLoader(@NotNull Plugin plugin,@NotNull String name, String... aliases) {
         this.plugin = plugin;
         this.name = name;
         this.aliases.addAll(List.of(aliases));
     }
 
+    /**
+     * Creates a loader without aliases.
+     *
+     * @param plugin the plugin that registers this loader
+     * @param name   the button type name
+     */
     public ButtonLoader(@NotNull Plugin plugin,@NotNull String name) {
         this(plugin, name, new String[0]);
     }

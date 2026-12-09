@@ -60,10 +60,17 @@ public sealed interface PlaceholderValue {
     @Nullable String asText();
 
     /**
+     * Formatted text, read by the text engine.
+     *
      * @param value the formatted text
      */
     record Text(@NotNull String value) implements PlaceholderValue {
 
+        /**
+         * Creates the value.
+         *
+         * @param value the formatted text
+         */
         public Text {
             Objects.requireNonNull(value, "value");
         }
@@ -75,10 +82,17 @@ public sealed interface PlaceholderValue {
     }
 
     /**
+     * Plain text, shown as written.
+     *
      * @param value the text as written
      */
     record Plain(@NotNull String value) implements PlaceholderValue {
 
+        /**
+         * Creates the value.
+         *
+         * @param value the text as written
+         */
         public Plain {
             Objects.requireNonNull(value, "value");
         }
@@ -90,10 +104,17 @@ public sealed interface PlaceholderValue {
     }
 
     /**
+     * A component, inserted as it is.
+     *
      * @param component the component
      */
     record ComponentValue(@NotNull Component component) implements PlaceholderValue {
 
+        /**
+         * Creates the value.
+         *
+         * @param component the component
+         */
         public ComponentValue {
             Objects.requireNonNull(component, "component");
         }

@@ -55,6 +55,8 @@ public interface DupeManager {
     boolean isDupeItem(@NotNull ItemStack itemStack);
 
     /**
+     * Returns the token of the view that marked an item.
+     *
      * @param itemStack the item to check
      * @return the token of the view that marked it; empty when it is not marked or marked with {@link #NO_OWNER}
      * @since 1.2.0.0

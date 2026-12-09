@@ -15,6 +15,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * A potion effect; resolves to null when the type key is invalid or any part does not resolve.
+ */
 public final class ResolvablePotionEffect implements Resolvable<PotionEffect> {
 
     private final Resolvable<String> typeId;
@@ -24,6 +27,16 @@ public final class ResolvablePotionEffect implements Resolvable<PotionEffect> {
     private final ResolvableBoolean particles;
     private final ResolvableBoolean showIcon;
 
+    /**
+     * Creates a potion effect.
+     *
+     * @param typeId    the effect type registry key
+     * @param duration  the duration, in ticks
+     * @param amplifier the amplifier, 0 for level I
+     * @param ambient   whether the effect is ambient (as from a beacon)
+     * @param particles whether particles are shown
+     * @param showIcon  whether the icon is shown
+     */
     public ResolvablePotionEffect(@NotNull Resolvable<String> typeId, @NotNull ResolvableInt duration, @NotNull ResolvableByte amplifier, @NotNull ResolvableBoolean ambient, @NotNull ResolvableBoolean particles, @NotNull ResolvableBoolean showIcon) {
         this.typeId = typeId;
         this.duration = duration;

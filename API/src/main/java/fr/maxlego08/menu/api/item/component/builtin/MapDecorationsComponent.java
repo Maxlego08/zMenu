@@ -14,9 +14,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the {@code map_decorations} data component: the icons drawn on a filled map.
+ */
 public class MapDecorationsComponent extends ItemComponent {
     private final Map<@NotNull String, PaperResolvableMapDecorationEntry> decorations;
 
+    /**
+     * Creates the component.
+     *
+     * @param decorations the decorations, by unique id
+     */
     public MapDecorationsComponent(@NotNull Map<@NotNull String, PaperResolvableMapDecorationEntry> decorations){
         this.decorations = decorations;
     }

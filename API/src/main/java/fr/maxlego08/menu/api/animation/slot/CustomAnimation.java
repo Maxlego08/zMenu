@@ -60,6 +60,8 @@ public abstract class CustomAnimation {
     private final Key key;
 
     /**
+     * Creates the animation.
+     *
      * @param key the key the animation is registered under, in the namespace of the plugin, such as
      *            {@code myplugin:glow}; the {@code animation} action plays it with {@code file: myplugin:glow}
      */

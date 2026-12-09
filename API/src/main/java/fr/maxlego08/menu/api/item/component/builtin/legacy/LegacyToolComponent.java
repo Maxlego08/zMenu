@@ -21,8 +21,19 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * {@link ToolComponent} for servers without the Paper data component API: applied through the Bukkit {@code ItemMeta} tool component.
+ */
 public class LegacyToolComponent extends ToolComponent {
 
+    /**
+     * Creates the component.
+     *
+     * @param defaultMiningSpeed         the mining speed for blocks no rule matches
+     * @param damagePerBlock             the durability lost per block mined
+     * @param canDestroyBlocksInCreative whether the tool can break blocks in creative mode
+     * @param rules                      the mining rules, in the order they are checked
+     */
     public LegacyToolComponent(@NotNull ResolvableFloat defaultMiningSpeed, @NotNull ResolvableInt damagePerBlock, @NotNull ResolvableBoolean canDestroyBlocksInCreative,
                                @NotNull List<ResolvableToolRule> rules) {
         super(defaultMiningSpeed, damagePerBlock, canDestroyBlocksInCreative, rules);

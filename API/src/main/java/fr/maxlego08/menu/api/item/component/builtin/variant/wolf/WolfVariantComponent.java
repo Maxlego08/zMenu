@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code wolf/variant} data component: the variant of the wolf spawned from the item.
+ */
 public final class WolfVariantComponent extends ItemComponent {
     private final ResolvableRegistryEntry<Wolf.Variant> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the wolf variant registry entry, resolved when the item is built
+     */
     public WolfVariantComponent(ResolvableRegistryEntry<Wolf.Variant> variant) {
         this.variant = variant;
     }

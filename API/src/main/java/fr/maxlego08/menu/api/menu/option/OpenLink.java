@@ -49,7 +49,9 @@ public interface OpenLink extends SectionSerializable {
     String getReplace();
 
     /**
-     * @return list of string
+     * Returns the hover text of the link.
+     *
+     * @return the lines of the hover text, null for none
      */
     @Nullable
     List<String> getHover();

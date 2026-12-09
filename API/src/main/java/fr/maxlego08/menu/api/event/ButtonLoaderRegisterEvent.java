@@ -16,18 +16,35 @@ public class ButtonLoaderRegisterEvent extends MenuEvent {
     private final MenuService inventoryManager;
     private final PatternManager patternManager;
 
+    /**
+     * Creates the event.
+     *
+     * @param buttonManager    the service button loaders are registered in
+     * @param inventoryManager the menu service
+     * @param patternManager   the pattern manager
+     */
     public ButtonLoaderRegisterEvent(@NotNull ButtonService buttonManager, @NotNull MenuService inventoryManager,@NotNull PatternManager patternManager) {
         this.buttonManager = buttonManager;
         this.inventoryManager = inventoryManager;
         this.patternManager = patternManager;
     }
 
+    /**
+     * Returns the menu service.
+     *
+     * @return the menu service
+     */
     @Contract(pure = true)
     @NotNull
     public MenuService getInventoryManager() {
         return this.inventoryManager;
     }
 
+    /**
+     * Returns the pattern manager.
+     *
+     * @return the pattern manager
+     */
     @Contract(pure = true)
     @NotNull
     public PatternManager getPatternManager() {
@@ -35,6 +52,8 @@ public class ButtonLoaderRegisterEvent extends MenuEvent {
     }
 
     /**
+     * Returns the service to register button loaders in.
+     *
      * @return the buttonManager
      */
     @Contract(pure = true)

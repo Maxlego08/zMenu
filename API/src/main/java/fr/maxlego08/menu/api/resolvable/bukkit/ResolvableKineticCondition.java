@@ -11,11 +11,21 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * A condition of a kinetic weapon; resolves to null unless all three parts resolve.
+ */
 public final class ResolvableKineticCondition implements Resolvable<KineticWeapon.Condition> {
     private final @Nullable ResolvableInt maxDurationTicks;
     private final @Nullable ResolvableFloat minSpeed;
     private final @Nullable ResolvableFloat minRelativeSpeed;
 
+    /**
+     * Creates a condition.
+     *
+     * @param maxDurationTicks the maximum duration, in ticks
+     * @param minSpeed         the minimum speed
+     * @param minRelativeSpeed the minimum relative speed
+     */
     public ResolvableKineticCondition(
             @Nullable ResolvableInt maxDurationTicks,
             @Nullable ResolvableFloat minSpeed,

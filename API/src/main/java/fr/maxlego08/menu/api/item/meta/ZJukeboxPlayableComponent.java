@@ -8,10 +8,19 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
 
+/**
+ * A plain implementation of the Bukkit {@link JukeboxPlayableComponent}, holding a song and its key.
+ */
 public class ZJukeboxPlayableComponent implements JukeboxPlayableComponent {
     private @NotNull JukeboxSong song;
     private @NotNull NamespacedKey songKey;
 
+    /**
+     * Creates the component.
+     *
+     * @param song    the jukebox song
+     * @param songKey the key of the song
+     */
     public ZJukeboxPlayableComponent(@NotNull JukeboxSong song, @NotNull NamespacedKey songKey) {
         this.song = song;
         this.songKey = songKey;

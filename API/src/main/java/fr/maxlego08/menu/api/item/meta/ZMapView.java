@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * A detached {@link MapView} that holds its settings in memory, used to give a map item an id and view without registering a world map.
+ */
 public class ZMapView implements MapView {
     private final int id;
     private @Nullable World world;
@@ -23,10 +26,21 @@ public class ZMapView implements MapView {
     private boolean unlimitedTracking = false;
     private boolean locked = false;
 
+    /**
+     * Creates an empty view (normal scale, centered on 0, 0, no world).
+     *
+     * @param id the map id
+     */
     public ZMapView(int id) {
         this.id = id;
     }
 
+    /**
+     * Creates a view copying the settings and renderers of another view.
+     *
+     * @param id       the map id
+     * @param original the view to copy
+     */
     public ZMapView(int id, @NotNull MapView original) {
         this.id = id;
         this.world = original.getWorld();

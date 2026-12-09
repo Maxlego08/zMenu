@@ -10,9 +10,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The {@code death_protection} item component, which saves its holder from death like a totem of undying.
+ */
 public final class PaperResolvableDeathProtection implements Resolvable<DeathProtection> {
     private final List<PaperResolvableConsumeEffect> effectsResolvable;
 
+    /**
+     * Creates the component.
+     *
+     * @param effectsResolvable the effects applied when the item saves its holder; those that do not resolve are skipped
+     */
     public PaperResolvableDeathProtection(List<PaperResolvableConsumeEffect> effectsResolvable) {
         this.effectsResolvable = effectsResolvable;
     }

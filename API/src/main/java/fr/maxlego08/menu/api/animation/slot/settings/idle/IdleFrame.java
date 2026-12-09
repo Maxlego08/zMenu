@@ -28,6 +28,9 @@ public record IdleFrame(@NotNull MenuItem item, long duration, @Nullable SoundOp
         this(item, 0, null);
     }
 
+    /**
+     * Raises a negative duration to 0.
+     */
     public IdleFrame {
         duration = Math.max(0, duration);
     }

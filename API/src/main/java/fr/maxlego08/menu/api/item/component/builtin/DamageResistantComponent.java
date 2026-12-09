@@ -19,16 +19,29 @@ import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the {@code damage_resistant} data component: the damage types (as a tag) the item entity is immune to.
+ */
 @SuppressWarnings("unused")
 public class DamageResistantComponent extends ItemComponent {
     private static final Method FACTORY = findFactory();
 
     private final @NotNull ResolvableDamageTypeTag damageType;
 
+    /**
+     * Creates the component.
+     *
+     * @param damageType the damage type tag the item resists
+     */
     public DamageResistantComponent(@NotNull ResolvableDamageTypeTag damageType) {
         this.damageType = damageType;
     }
 
+    /**
+     * Returns the damage type tag the item resists.
+     *
+     * @return the tag
+     */
     public @NotNull ResolvableDamageTypeTag getDamageType() {
         return this.damageType;
     }

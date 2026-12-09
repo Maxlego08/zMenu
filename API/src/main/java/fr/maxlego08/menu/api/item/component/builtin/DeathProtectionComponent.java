@@ -10,9 +10,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code death_protection} data component: the item saves its holder from death like a totem of undying.
+ */
 public class DeathProtectionComponent extends ItemComponent {
     private final PaperResolvableDeathProtection deathProtectionResolvable;
 
+    /**
+     * Creates the component.
+     *
+     * @param deathProtectionResolvable the effects applied when the item prevents a death
+     */
     public DeathProtectionComponent(@NotNull PaperResolvableDeathProtection deathProtectionResolvable) {
         this.deathProtectionResolvable = deathProtectionResolvable;
     }

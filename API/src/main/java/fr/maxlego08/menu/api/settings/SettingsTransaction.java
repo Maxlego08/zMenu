@@ -15,12 +15,16 @@ import java.util.concurrent.CompletableFuture;
 public interface SettingsTransaction {
 
     /**
+     * Returns the settings being changed.
+     *
      * @return the settings being changed
      */
     @NotNull
     Settings settings();
 
     /**
+     * Returns the values the transaction started from.
+     *
      * @return the values when the transaction started; a commit fails with {@link SettingsCommitStatus#CONFLICT} if the
      * settings changed since
      */
@@ -28,6 +32,8 @@ public interface SettingsTransaction {
     SettingsSnapshot base();
 
     /**
+     * Returns the values with the pending changes.
+     *
      * @return the values with the pending changes
      */
     @NotNull
@@ -39,6 +45,7 @@ public interface SettingsTransaction {
      *
      * @param setting a setting of the schema
      * @param value   its new value
+     * @param <T>     the type of the value
      * @return this transaction
      */
     @NotNull
@@ -49,6 +56,7 @@ public interface SettingsTransaction {
      *
      * @param setting a setting of the schema
      * @param text    the text typed
+     * @param <T>     the type of the value
      * @return the value read, or the problems; the transaction is unchanged when there are problems
      */
     @NotNull
@@ -73,12 +81,16 @@ public interface SettingsTransaction {
     SettingsTransaction reset(@NotNull Setting<?> setting);
 
     /**
+     * Returns the pending changes.
+     *
      * @return the pending changes, in the order of the schema
      */
     @NotNull
     List<SettingChange<?>> changes();
 
     /**
+     * Validates the changed values.
+     *
      * @return the problems of the changed values, by setting; empty when every change is valid
      */
     @NotNull

@@ -27,6 +27,8 @@ public interface CommandManager {
     RegisteredCommand register(@NotNull Plugin plugin, @NotNull CommandNodeDefinition definition);
 
     /**
+     * Returns the commands a plugin owns.
+     *
      * @param plugin a plugin
      * @return the commands it owns
      */
@@ -34,12 +36,16 @@ public interface CommandManager {
     Collection<RegisteredCommand> getCommands(@NotNull Plugin plugin);
 
     /**
+     * Returns every registered command, of zMenu and of addons.
+     *
      * @return every registered command
      */
     @NotNull
     Collection<RegisteredCommand> getCommands();
 
     /**
+     * Finds a command by its name or one of its aliases.
+     *
      * @param name a command name or alias
      * @return the command, if one has this name
      */
@@ -93,6 +99,8 @@ public interface CommandManager {
     void setPlayerArgument(@NotNull Player player, @NotNull String key, @NotNull String value);
 
     /**
+     * Returns the value a player last gave to a command argument, see {@link #setPlayerArgument}.
+     *
      * @param uuid the player uuid
      * @param key  the argument name
      * @return the last value given to this argument by the player
@@ -101,6 +109,8 @@ public interface CommandManager {
     Optional<String> getPlayerArgument(@NotNull UUID uuid, @NotNull String key);
 
     /**
+     * Returns the value a player last gave to a command argument, see {@link #setPlayerArgument}.
+     *
      * @param player the player
      * @param key    the argument name
      * @return the last value given to this argument by the player

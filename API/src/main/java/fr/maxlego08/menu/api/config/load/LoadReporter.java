@@ -23,6 +23,8 @@ public interface LoadReporter {
     void error(@NotNull String message);
 
     /**
+     * Returns whether loading this part failed somewhere.
+     *
      * @return whether an error was reported through this reporter or one of its children
      */
     boolean hasErrors();

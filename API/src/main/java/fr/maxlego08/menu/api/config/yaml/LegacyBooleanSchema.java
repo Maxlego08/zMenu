@@ -22,6 +22,9 @@ import java.util.regex.Pattern;
 public final class LegacyBooleanSchema extends CoreSchema {
 
     private static final Pattern LEGACY_BOOL = Pattern.compile("^(?:yes|Yes|YES|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF)$");
+    /**
+     * The shared instance.
+     */
     public static final LegacyBooleanSchema INSTANCE = new LegacyBooleanSchema();
 
     private final ScalarResolver resolver = new CoreScalarResolver() {{
@@ -37,6 +40,7 @@ public final class LegacyBooleanSchema extends CoreSchema {
     /**
      * Reads a YAML 1.1 boolean.
      *
+     * @param value the scalar text, may be {@code null}
      * @return the boolean, or {@code null} when the text is not one
      */
     public static Boolean parse(String value) {
@@ -47,11 +51,18 @@ public final class LegacyBooleanSchema extends CoreSchema {
 
     /**
      * Loader settings reading YAML 1.1 booleans, without creating the file or updating it.
+     *
+     * @return new loader settings using this schema
      */
     public static LoaderSettings loaderSettings() {
         return LoaderSettings.builder().setSchema(INSTANCE).setCreateFileIfAbsent(false).setAutoUpdate(false).build();
     }
 
+    /**
+     * Dumper settings using this schema, so strings that read as legacy booleans stay quoted.
+     *
+     * @return new dumper settings using this schema
+     */
     public static DumperSettings dumperSettings() {
         return DumperSettings.builder().setSchema(INSTANCE).build();
     }

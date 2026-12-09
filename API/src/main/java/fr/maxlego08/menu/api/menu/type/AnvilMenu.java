@@ -21,6 +21,8 @@ public interface AnvilMenu extends ContainerMenu {
     MenuAttribute<List<Requirement>> RENAME_REQUIREMENTS = (MenuAttribute) MenuAttribute.of(ZMenuKeys.key("rename_requirements"), List.class);
 
     /**
+     * Returns the requirements of the {@code rename-requirements} key.
+     *
      * @return the requirements run each time the player changes the text
      */
     default @NotNull List<Requirement> getRenameRequirements() {

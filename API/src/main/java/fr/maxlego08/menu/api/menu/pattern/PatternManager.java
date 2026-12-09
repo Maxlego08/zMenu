@@ -21,6 +21,11 @@ public interface PatternManager {
     @NotNull
     Collection<Pattern> getPatterns();
 
+    /**
+     * Retrieves the registered action patterns.
+     *
+     * @return the action patterns
+     */
     @NotNull
     Collection<ActionPattern> getActionPatterns();
 
@@ -33,6 +38,12 @@ public interface PatternManager {
     @NotNull
     Optional<Pattern> getPattern(String name);
 
+    /**
+     * Retrieves an action pattern by its name.
+     *
+     * @param name the name of the action pattern
+     * @return the action pattern, if it exists
+     */
     @NotNull
     Optional<ActionPattern> getActionPattern(String name);
 
@@ -43,6 +54,11 @@ public interface PatternManager {
      */
     void registerPattern(@NotNull Pattern pattern);
 
+    /**
+     * Registers an action pattern.
+     *
+     * @param pattern the action pattern
+     */
     void registerActionPattern(@NotNull ActionPattern pattern);
 
     /**
@@ -52,6 +68,11 @@ public interface PatternManager {
      */
     void unregisterPattern(@NotNull Pattern pattern);
 
+    /**
+     * Unregisters an action pattern.
+     *
+     * @param pattern the action pattern
+     */
     void unregisterActionPattern(@NotNull ActionPattern pattern);
 
     /**
@@ -64,6 +85,13 @@ public interface PatternManager {
     @Nullable
     Pattern loadPattern(@NotNull File file) throws InventoryException;
 
+    /**
+     * Loads an action pattern from a file.
+     *
+     * @param file the file
+     * @return the loaded action pattern
+     * @throws InventoryException if an error occurs while loading the action pattern
+     */
     @Nullable
     ActionPattern loadActionPattern(@NotNull File file) throws InventoryException;
 

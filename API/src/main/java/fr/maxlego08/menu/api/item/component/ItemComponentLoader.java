@@ -30,8 +30,15 @@ import java.io.File;
 import java.util.*;
 import java.util.function.Function;
 
+/**
+ * Reads one entry of the {@code components} section of an item into an {@link ItemComponent}, and turns an existing item back into
+ * that component. Registered in the {@link ItemComponentService} under its component name.
+ */
 @SuppressWarnings("unused")
 public abstract class ItemComponentLoader implements Keyed {
+    /**
+     * Who provides a component, which decides its namespace.
+     */
     public enum ComponentOwnerType {
         /**
          * Component provided by Minecraft itself.
@@ -48,6 +55,11 @@ public abstract class ItemComponentLoader implements Keyed {
     @Nullable
     private final Plugin plugin;
 
+    /**
+     * Constructor for Minecraft components.
+     *
+     * @param componentName The name of the component, without namespace
+     */
     public ItemComponentLoader(@NotNull String componentName) {
         this(componentName, ComponentOwnerType.MINECRAFT, null);
     }
@@ -77,6 +89,16 @@ public abstract class ItemComponentLoader implements Keyed {
         this.plugin = plugin;
     }
 
+    /**
+     * Reads the component from an item configuration.
+     *
+     * @param context          the item being loaded
+     * @param file             the file being loaded
+     * @param configuration    the whole file
+     * @param path             the path of the component in the file
+     * @param componentSection the section of the component, or {@code null} when the component is set with a plain value
+     * @return the component, or {@code null} when the configuration is invalid
+     */
     @Nullable
     public abstract ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection);
 
@@ -95,6 +117,7 @@ public abstract class ItemComponentLoader implements Keyed {
     /**
      * Reads the data component named like this loader ({@code cat/collar} → {@code minecraft:cat/collar}).
      *
+     * @param itemStack The item to read.
      * @return The value, or null when the item has none or the component carries no value.
      */
     protected @Nullable Object getNamedData(@NotNull ItemStack itemStack) {
@@ -104,6 +127,9 @@ public abstract class ItemComponentLoader implements Keyed {
     }
 
     /**
+     * Writes a component as legacy text, when that text reads back as the same component.
+     *
+     * @param component The component to write.
      * @return The text with {@code §} codes, or null when they cannot express the component (fonts, events, translations…).
      */
     protected static @Nullable String toLegacyText(@NotNull Component component) {
@@ -115,12 +141,19 @@ public abstract class ItemComponentLoader implements Keyed {
 
     /**
      * A text with two {@code %} is read back as a placeholder expression, so it would not stay the same text.
+     *
+     * @param text The text to check.
+     * @return {@code true} if the text would be read as a placeholder expression
      */
     protected static boolean isPlaceholderLike(@NotNull String text) {
         return Resolvable.isExpression(text);
     }
 
     /**
+     * Wraps a text component so it can be written as MiniMessage.
+     *
+     * @param component   The component to wrap.
+     * @param metaUpdater Converts between components and MiniMessage text.
      * @return The component, kept as is, or null when its MiniMessage text would not read back as the same component.
      */
     protected static @Nullable ResolvableComponent toResolvableComponent(@NotNull Component component, @NotNull MetaUpdater metaUpdater) {
@@ -130,6 +163,12 @@ public abstract class ItemComponentLoader implements Keyed {
         return ResolvableComponent.ofValue(component, metaUpdater);
     }
 
+    /**
+     * Removes the trailing dot of a configuration path.
+     *
+     * @param path the path
+     * @return the path without its trailing dot
+     */
     protected String normalizePath(@NotNull String path) {
         if (path.endsWith(".")) {
             return path.substring(0, path.length() - 1);
@@ -155,6 +194,11 @@ public abstract class ItemComponentLoader implements Keyed {
         return Collections.unmodifiableList(names);
     }
 
+    /**
+     * Returns the name of the component, without namespace.
+     *
+     * @return the name
+     */
     @NotNull
     public String getComponentName() {
         return this.componentName;
@@ -181,11 +225,21 @@ public abstract class ItemComponentLoader implements Keyed {
         return this.ownerType == ComponentOwnerType.MINECRAFT ? List.of(ZMenuKeys.parse(this.componentName)) : List.of();
     }
 
+    /**
+     * Returns who provides the component.
+     *
+     * @return the owner type
+     */
     @NotNull
     public ComponentOwnerType getOwnerType() {
         return this.ownerType;
     }
 
+    /**
+     * Returns the plugin that owns the component.
+     *
+     * @return the plugin, or {@code null} for a Minecraft component
+     */
     @Nullable
     public Plugin getPlugin() {
         return this.plugin;
@@ -195,6 +249,16 @@ public abstract class ItemComponentLoader implements Keyed {
     // Utils methods ||
     //**************//
 
+    /**
+     * Reads a value written as a number or as a string (a placeholder expression).
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param numberMapper  converts a number
+     * @param stringMapper  converts a string
+     * @param <T>           the value type
+     * @return the value, or {@code null} when it is missing or neither a number nor a string
+     */
     @Nullable
     protected <T> T resolveValue(ConfigurationSection configuration, String path, Function<Number, T> numberMapper, Function<String, T> stringMapper) {
         Object value = configuration.get(path);
@@ -210,12 +274,30 @@ public abstract class ItemComponentLoader implements Keyed {
         return null;
     }
 
+    /**
+     * Reads a value written as a number or as a string (a placeholder expression), with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param numberMapper  converts a number
+     * @param stringMapper  converts a string
+     * @param defaultValue  the value returned when none is read
+     * @param <T>           the value type
+     * @return the value, or the default
+     */
     @NotNull
     protected <T> T resolveValue(ConfigurationSection configuration, String path, Function<Number, T> numberMapper, Function<String, T> stringMapper, T defaultValue) {
         T value = this.resolveValue(configuration, path, numberMapper, stringMapper);
         return value != null ? value : defaultValue;
     }
 
+    /**
+     * Reads an integer, fixed or as a placeholder expression.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @return the value, or {@code null} when missing
+     */
     @Nullable
     protected ResolvableInt asResolvableInt(ConfigurationSection configuration, String path) {
         return this.resolveValue(
@@ -226,6 +308,14 @@ public abstract class ItemComponentLoader implements Keyed {
         );
     }
 
+    /**
+     * Reads an integer, fixed or as a placeholder expression, with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param defaultValue  the value used when missing
+     * @return the value
+     */
     @NotNull
     protected ResolvableInt asResolvableInt(ConfigurationSection configuration, String path, int defaultValue) {
         return this.resolveValue(
@@ -237,6 +327,13 @@ public abstract class ItemComponentLoader implements Keyed {
         );
     }
 
+    /**
+     * Reads a float, fixed or as a placeholder expression.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @return the value, or {@code null} when missing
+     */
     @Nullable
     protected ResolvableFloat asResolvableFloat(ConfigurationSection configuration, String path) {
         return this.resolveValue(
@@ -247,6 +344,14 @@ public abstract class ItemComponentLoader implements Keyed {
         );
     }
 
+    /**
+     * Reads a float, fixed or as a placeholder expression, with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param defaultValue  the value used when missing
+     * @return the value
+     */
     @NotNull
     protected ResolvableFloat asResolvableFloat(ConfigurationSection configuration, String path, float defaultValue) {
         return this.resolveValue(
@@ -258,6 +363,13 @@ public abstract class ItemComponentLoader implements Keyed {
         );
     }
 
+    /**
+     * Reads a double, fixed or as a placeholder expression.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @return the value, or {@code null} when missing
+     */
     @Nullable
     protected ResolvableDouble asResolvableDouble(ConfigurationSection configuration, String path) {
         return this.resolveValue(
@@ -268,6 +380,14 @@ public abstract class ItemComponentLoader implements Keyed {
         );
     }
 
+    /**
+     * Reads a double, fixed or as a placeholder expression, with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param defaultValue  the value used when missing
+     * @return the value
+     */
     @NotNull
     protected ResolvableDouble asResolvableDouble(ConfigurationSection configuration, String path, double defaultValue) {
         return this.resolveValue(
@@ -279,6 +399,13 @@ public abstract class ItemComponentLoader implements Keyed {
         );
     }
 
+    /**
+     * Reads a long, fixed or as a placeholder expression.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @return the value, or {@code null} when missing
+     */
     @Nullable
     protected ResolvableLong asResolvableLong(ConfigurationSection configuration, String path) {
         return this.resolveValue(
@@ -289,6 +416,14 @@ public abstract class ItemComponentLoader implements Keyed {
         );
     }
 
+    /**
+     * Reads a long, fixed or as a placeholder expression, with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param defaultValue  the value used when missing
+     * @return the value
+     */
     @NotNull
     protected ResolvableLong asResolvableLong(ConfigurationSection configuration, String path, long defaultValue) {
         return this.resolveValue(
@@ -300,6 +435,13 @@ public abstract class ItemComponentLoader implements Keyed {
         );
     }
 
+    /**
+     * Reads a boolean, fixed or as a placeholder expression.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @return the value, or {@code null} when missing
+     */
     @Nullable
     protected ResolvableBoolean asResolvableBoolean(ConfigurationSection configuration, String path) {
         Object value = configuration.get(path);
@@ -315,12 +457,27 @@ public abstract class ItemComponentLoader implements Keyed {
         return null;
     }
 
+    /**
+     * Reads a boolean, fixed or as a placeholder expression, with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param defaultValue  the value used when missing
+     * @return the value
+     */
     @NotNull
     protected ResolvableBoolean asResolvableBoolean(ConfigurationSection configuration, String path, boolean defaultValue) {
         ResolvableBoolean value = this.asResolvableBoolean(configuration, path);
         return value != null ? value : ResolvableBoolean.of(defaultValue);
     }
 
+    /**
+     * Reads a sound key; a string that is not a registered sound is kept as a placeholder expression.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @return the value, or {@code null} when missing
+     */
     @Nullable
     protected ResolvableSound asResolvableSound(ConfigurationSection configuration, String path) {
         Object value = configuration.get(path);
@@ -333,12 +490,27 @@ public abstract class ItemComponentLoader implements Keyed {
         return null;
     }
 
+    /**
+     * Reads a sound key, with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param defaultValue  the sound used when missing
+     * @return the value
+     */
     @NotNull
     protected ResolvableSound asResolvableSound(ConfigurationSection configuration, String path, Sound defaultValue) {
         ResolvableSound value = this.asResolvableSound(configuration, path);
         return value != null ? value : ResolvableSound.of(defaultValue);
     }
 
+    /**
+     * Reads a namespaced key; a string that is not a valid key is kept as a placeholder expression.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @return the value, or {@code null} when missing
+     */
     @Nullable
     protected ResolvableNamespacedKey asResolvableKey(ConfigurationSection configuration, String path) {
         Object value = configuration.get(path);
@@ -351,6 +523,14 @@ public abstract class ItemComponentLoader implements Keyed {
         return null;
     }
 
+    /**
+     * Reads a namespaced key, with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param defaultValue  the key used when missing
+     * @return the value
+     */
     @NotNull
     protected ResolvableNamespacedKey asResolvableKey(ConfigurationSection configuration, String path, NamespacedKey defaultValue) {
         ResolvableNamespacedKey value = this.asResolvableKey(configuration, path);
@@ -358,6 +538,15 @@ public abstract class ItemComponentLoader implements Keyed {
     }
 
 
+    /**
+     * Reads an enum constant, by name or as a placeholder expression.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param enumClass     the enum type
+     * @param <E>           the enum type
+     * @return the value, or {@code null} when missing
+     */
     @Nullable
     protected <E extends Enum<E>> ResolvableEnum<E> asResolvableEnum(ConfigurationSection configuration, String path, Class<E> enumClass
     ) {
@@ -370,6 +559,16 @@ public abstract class ItemComponentLoader implements Keyed {
         return null;
     }
 
+    /**
+     * Reads an enum constant, with a default.
+     *
+     * @param configuration the section to read
+     * @param path          the path of the value
+     * @param enumClass     the enum type
+     * @param defaultValue  the constant used when missing
+     * @param <E>           the enum type
+     * @return the value
+     */
     @NotNull
     protected <E extends Enum<E>> ResolvableEnum<E> asResolvableEnum(ConfigurationSection configuration, String path, Class<E> enumClass, E defaultValue) {
         ResolvableEnum<E> value = this.asResolvableEnum(configuration, path, enumClass);
@@ -379,6 +578,12 @@ public abstract class ItemComponentLoader implements Keyed {
                 : ResolvableEnum.of(enumClass, defaultValue);
     }
 
+    /**
+     * Finds a sound in the sound registry.
+     *
+     * @param soundName the sound key, such as {@code minecraft:entity.player.levelup}
+     * @return the sound, or empty when the name is blank, invalid or unknown
+     */
     protected Optional<Sound> getSound(@Nullable String soundName) {
         if (soundName == null || soundName.isBlank()) {
             return Optional.empty();

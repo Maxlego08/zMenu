@@ -30,6 +30,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Creates a message shown as written.
+     *
      * @param text the text, shown as written
      * @return a message without key, never translated
      */
@@ -39,6 +41,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Creates a translatable message.
+     *
      * @param key       the key translations are looked up by
      * @param fallback  the English text, with {@code %name%} for each argument
      * @param arguments name, value, name, value…; a value is a {@code SettingMessage} or anything else, shown with
@@ -58,6 +62,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Returns the key.
+     *
      * @return the key, or null for a message shown as written
      */
     @Nullable
@@ -66,6 +72,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Returns the English text.
+     *
      * @return the English text, with {@code %name%} for each argument
      */
     @NotNull
@@ -74,6 +82,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Returns the arguments by name.
+     *
      * @return the arguments, in order
      */
     @NotNull
@@ -82,6 +92,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Formats the message in English.
+     *
      * @return the message in English
      */
     @NotNull
@@ -90,6 +102,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Formats the message with translations.
+     *
      * @param translations the text of a key, or null to keep the English one
      * @return the message, its arguments formatted with the same translations
      */
@@ -106,6 +120,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Copies this message with its arguments transformed.
+     *
      * @param transform changes each argument that is not a message (to escape it, for example)
      * @return a copy of this message with the arguments changed, the nested messages too
      */
@@ -131,6 +147,8 @@ public final class SettingMessage {
     }
 
     /**
+     * Formats the message in English.
+     *
      * @return the message in English
      */
     @Override

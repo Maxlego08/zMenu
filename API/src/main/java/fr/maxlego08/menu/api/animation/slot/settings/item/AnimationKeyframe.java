@@ -23,14 +23,32 @@ import java.util.List;
  */
 public record AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItem item, @Nullable SoundOption sound, float chance, @NotNull List<ItemChoice> choices) {
 
+    /**
+     * Creates a keyframe displaying a single item.
+     *
+     * @param at     when the keyframe happens
+     * @param item   the item to display from then on, or null to remove the temporary item
+     * @param sound  the sound to play, or null for a silent keyframe
+     * @param chance the chance of the keyframe happening, in percent
+     */
     public AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItem item, @Nullable SoundOption sound, float chance) {
         this(at, item, sound, chance, List.of());
     }
 
+    /**
+     * Creates a keyframe displaying a single item, always happening.
+     *
+     * @param at    when the keyframe happens
+     * @param item  the item to display from then on, or null to remove the temporary item
+     * @param sound the sound to play, or null for a silent keyframe
+     */
     public AnimationKeyframe(@NotNull AnimationAnchor at, @Nullable MenuItem item, @Nullable SoundOption sound) {
         this(at, item, sound, 100, List.of());
     }
 
+    /**
+     * Copies the choices, so the keyframe stays immutable.
+     */
     public AnimationKeyframe {
         choices = List.copyOf(choices);
     }

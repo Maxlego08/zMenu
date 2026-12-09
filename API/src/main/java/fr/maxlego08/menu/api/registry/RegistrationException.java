@@ -8,6 +8,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class RegistrationException extends RuntimeException {
 
+    /**
+     * Creates the exception.
+     *
+     * @param message why the value cannot be registered
+     */
     public RegistrationException(@NotNull String message) {
         super(message);
     }

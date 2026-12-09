@@ -23,6 +23,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+/**
+ * A text field input, on one or several lines. Values that cannot be resolved fall back to a width of 200 (clamped to
+ * 1-1024), a visible label, a maximum length of the default text's length, one line and a height of 20 (clamped to
+ * 1-512); a default text longer than the maximum length is cut.
+ */
 public class DialogTextInput extends VanillaDialogInput {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
@@ -34,6 +39,17 @@ public class DialogTextInput extends VanillaDialogInput {
     private final @Nullable ResolvableInt multilineMaxLines;
     private final @Nullable ResolvableInt multilineHeight;
 
+    /**
+     * Creates a text input with fixed values.
+     *
+     * @param label             the label, a MiniMessage text
+     * @param textVisible       whether the label is shown, null for true
+     * @param defaultValue      the text in the field when the dialog opens, null for none
+     * @param width             the width, in pixels
+     * @param maxLength         the maximum number of characters, or null
+     * @param multilineMaxLines the maximum number of lines, or null for one
+     * @param multilineHeight   the height of the field, in pixels, or null
+     */
     public DialogTextInput(
             String label,
             Boolean textVisible,
@@ -49,6 +65,17 @@ public class DialogTextInput extends VanillaDialogInput {
                 multilineHeight != null ? ResolvableInt.of(multilineHeight) : null);
     }
 
+    /**
+     * Creates a text input whose values may be placeholders, resolved each time the dialog opens.
+     *
+     * @param label             the label, a MiniMessage text
+     * @param textVisible       whether the label is shown
+     * @param defaultValue      the text in the field when the dialog opens, null for none
+     * @param width             the width, in pixels
+     * @param maxLength         the maximum number of characters, or null
+     * @param multilineMaxLines the maximum number of lines, or null for one
+     * @param multilineHeight   the height of the field, in pixels, or null
+     */
     public DialogTextInput(
             String label,
             @NotNull ResolvableBoolean textVisible,
@@ -68,10 +95,20 @@ public class DialogTextInput extends VanillaDialogInput {
         this.multilineHeight = multilineHeight;
     }
 
+    /**
+     * Returns the supplier of the default text, used instead of the configured text when present.
+     *
+     * @return the supplier, empty when the configured text is used
+     */
     public Optional<Supplier<String>> getDefaultTextSupplierX() {
         return Optional.ofNullable(this.defaultTextSupplier);
     }
 
+    /**
+     * Returns the compiled default text.
+     *
+     * @return the text in the field when the dialog opens
+     */
     public TextTemplate getDefaultText() {
         return this.defaultText;
     }

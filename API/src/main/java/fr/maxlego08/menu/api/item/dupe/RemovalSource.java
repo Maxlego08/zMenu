@@ -44,6 +44,8 @@ public enum RemovalSource {
     CLICK;
 
     /**
+     * Returns the lowercase id of this source.
+     *
      * @return the name used in placeholders: {@code interact}, {@code interact_entity}, {@code place}...
      */
     public String id() {

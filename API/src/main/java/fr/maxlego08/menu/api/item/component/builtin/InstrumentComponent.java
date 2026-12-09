@@ -13,18 +13,36 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code instrument} data component: the sound of a goat horn.
+ */
 @SuppressWarnings("unused")
 public class InstrumentComponent extends ItemComponent {
     private final @Nullable ResolvableMusicInstrument instrument;
 
+    /**
+     * Creates the component from an instrument key or placeholder expression.
+     *
+     * @param instrument the key of the instrument in the instrument registry
+     */
     public InstrumentComponent(@NotNull String instrument) {
         this.instrument = new ResolvableMusicInstrument(ResolvableRegistry.autoOrNull(instrument, RegistryKey.INSTRUMENT));
     }
 
+    /**
+     * Creates the component.
+     *
+     * @param instrument the instrument
+     */
     public InstrumentComponent(@NotNull ResolvableMusicInstrument instrument) {
         this.instrument = instrument;
     }
 
+    /**
+     * Returns the instrument.
+     *
+     * @return the instrument
+     */
     public @Nullable ResolvableMusicInstrument getInstrument() {
         return this.instrument;
     }

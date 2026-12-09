@@ -13,11 +13,20 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * A banner pattern layer; resolves to null when the color or the pattern type does not resolve.
+ */
 public final class ResolvableBannerPattern implements Resolvable<Pattern> {
 
     private final ResolvableEnum<DyeColor> color;
     private final ResolvableRegistryEntry<PatternType> patternType;
 
+    /**
+     * Creates a pattern layer.
+     *
+     * @param color       the dye color
+     * @param patternType the pattern type
+     */
     public ResolvableBannerPattern(
             @NotNull ResolvableEnum<DyeColor> color,
             @NotNull ResolvableRegistryEntry<PatternType> patternType
@@ -26,6 +35,12 @@ public final class ResolvableBannerPattern implements Resolvable<Pattern> {
         this.patternType = patternType;
     }
 
+    /**
+     * Reads a pattern map: {@code color}, a dye color name, and {@code pattern}, a banner pattern registry key.
+     *
+     * @param map the configuration map
+     * @return the pattern layer, or null when either entry is missing or not a string
+     */
     @Nullable
     public static ResolvableBannerPattern fromMap(@NotNull Map<String, Object> map) {
         Object colorObj = map.get("color");

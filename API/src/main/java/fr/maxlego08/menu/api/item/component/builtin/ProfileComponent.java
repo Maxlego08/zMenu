@@ -10,13 +10,26 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code profile} data component: the player profile (owner and skin) of a player head.
+ */
 public class ProfileComponent extends ItemComponent {
     private final @Nullable ResolvableProfileResolvable resolvable;
 
+    /**
+     * Creates the component.
+     *
+     * @param resolvable the profile, or {@code null} to leave the item unchanged
+     */
     public ProfileComponent(@Nullable ResolvableProfileResolvable resolvable) {
         this.resolvable = resolvable;
     }
 
+    /**
+     * Returns the profile.
+     *
+     * @return the profile, or {@code null}
+     */
     public @Nullable ResolvableProfileResolvable getProfile() {
         return this.resolvable;
     }

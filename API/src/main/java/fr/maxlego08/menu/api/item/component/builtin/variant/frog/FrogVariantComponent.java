@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code frog/variant} data component: the variant of the frog spawned from the item.
+ */
 public final class FrogVariantComponent extends ItemComponent {
     private final ResolvableRegistryEntry<Frog.Variant> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the frog variant registry entry, resolved when the item is built
+     */
     public FrogVariantComponent(ResolvableRegistryEntry<Frog.Variant> variant) {
         this.variant = variant;
     }

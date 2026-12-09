@@ -17,12 +17,21 @@ import java.util.Objects;
  */
 public record RegisteredCommand(@NotNull Plugin plugin, @NotNull CommandNodeDefinition definition, @Nullable File file) {
 
+    /**
+     * Creates a registered command.
+     *
+     * @param plugin     the plugin owning the command
+     * @param definition the command
+     * @param file       the command file it was read from, or {@code null} for a command registered from code
+     */
     public RegisteredCommand {
         Objects.requireNonNull(plugin, "plugin");
         Objects.requireNonNull(definition, "definition");
     }
 
     /**
+     * Returns the name of the command's root node.
+     *
      * @return the command name
      */
     @NotNull

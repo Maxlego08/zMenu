@@ -50,6 +50,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Starts a schema.
+     *
      * @param id the id, lower case letters, digits, {@code _} and {@code -}
      * @return a builder of schema
      */
@@ -59,6 +61,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Returns the id.
+     *
      * @return the id, unique for the plugin that registers the schema
      */
     @NotNull
@@ -67,6 +71,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Returns the title.
+     *
      * @return the MiniMessage title of the editor
      */
     @NotNull
@@ -75,6 +81,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Returns the file.
+     *
      * @return the file of the settings, relative to the data folder of the plugin
      */
     @NotNull
@@ -83,6 +91,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Returns the categories.
+     *
      * @return the categories, in display order
      */
     @NotNull
@@ -91,6 +101,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Returns the settings.
+     *
      * @return every setting, in display order
      */
     @NotNull
@@ -99,6 +111,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Returns the settings of a category.
+     *
      * @param category a category of the schema, or null for the settings without category
      * @return the settings of this category, in display order
      */
@@ -108,6 +122,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Finds a setting by id.
+     *
      * @param id the id of a setting
      * @return the setting, if the schema has it
      */
@@ -117,6 +133,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Returns whether a setting belongs to this schema.
+     *
      * @param setting a setting
      * @return whether it is one of this schema (same instance)
      */
@@ -125,6 +143,8 @@ public final class SettingsSchema {
     }
 
     /**
+     * Returns the default values.
+     *
      * @return a snapshot holding the default value of every setting
      */
     @NotNull
@@ -209,7 +229,10 @@ public final class SettingsSchema {
         }
 
         /**
+         * Sets the title of the editor.
+         *
          * @param title the MiniMessage title of the editor; the id made readable by default
+         * @return this builder
          */
         @Contract("_ -> this")
         @NotNull
@@ -219,7 +242,10 @@ public final class SettingsSchema {
         }
 
         /**
+         * Sets the file of the settings.
+         *
          * @param file the file of the settings, relative to the data folder of the plugin; {@code config.yml} by default
+         * @return this builder
          */
         @Contract("_ -> this")
         @NotNull
@@ -228,6 +254,12 @@ public final class SettingsSchema {
             return this;
         }
 
+        /**
+         * Adds categories, in display order.
+         *
+         * @param categories the categories
+         * @return this builder
+         */
         @Contract("_ -> this")
         @NotNull
         public Builder categories(@NotNull SettingCategory... categories) {
@@ -235,6 +267,12 @@ public final class SettingsSchema {
             return this;
         }
 
+        /**
+         * Adds settings, in display order.
+         *
+         * @param settings the settings
+         * @return this builder
+         */
         @Contract("_ -> this")
         @NotNull
         public Builder settings(@NotNull Setting<?>... settings) {
@@ -242,6 +280,12 @@ public final class SettingsSchema {
             return this;
         }
 
+        /**
+         * Adds settings, in display order.
+         *
+         * @param settings the settings
+         * @return this builder
+         */
         @Contract("_ -> this")
         @NotNull
         public Builder settings(@NotNull Collection<? extends Setting<?>> settings) {
@@ -250,6 +294,8 @@ public final class SettingsSchema {
         }
 
         /**
+         * Builds the schema.
+         *
          * @return the schema
          * @throws IllegalArgumentException when two categories or settings share an id, two settings share a path, a
          *                                  path is inside another one, or a setting's category is not in the schema

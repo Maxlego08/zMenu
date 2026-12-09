@@ -17,6 +17,13 @@ import java.util.List;
  */
 public record CommandExecution(@Nullable String inventory, @NotNull List<Action> actions, @NotNull List<Requirement> requirements) {
 
+    /**
+     * Creates an execution; the lists are copied.
+     *
+     * @param inventory    the inventory to open, or {@code null}
+     * @param actions      the actions to run
+     * @param requirements the requirements run first
+     */
     public CommandExecution {
         actions = List.copyOf(actions);
         requirements = List.copyOf(requirements);

@@ -10,9 +10,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code tropical_fish/pattern_color} data component: the pattern color of the tropical fish spawned from the item.
+ */
 public final class TropicalFishPatternColorComponent extends ItemComponent {
     private final ResolvableDyeColor patternColor;
 
+    /**
+     * Creates the component.
+     *
+     * @param patternColor the pattern color, resolved when the item is built
+     */
     public TropicalFishPatternColorComponent(ResolvableDyeColor patternColor) {
         this.patternColor = patternColor;
     }

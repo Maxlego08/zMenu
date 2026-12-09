@@ -24,6 +24,8 @@ import java.util.List;
 public interface CanvasListSource extends CanvasSource {
 
     /**
+     * Gives every entry of the list; zMenu filters and pages them.
+     *
      * @param query the player, the data of the opening, the canvas being drawn
      * @return the entries, in order
      */

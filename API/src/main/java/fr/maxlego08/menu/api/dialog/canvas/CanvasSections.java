@@ -18,6 +18,8 @@ public final class CanvasSections {
     }
 
     /**
+     * Fails when the section of an element holds a key it does not accept.
+     *
      * @param section The section of the element.
      * @param allowed The keys it accepts.
      * @param name    The element name.
@@ -33,6 +35,8 @@ public final class CanvasSections {
     }
 
     /**
+     * Reads a whole number the element needs.
+     *
      * @param section The section of the element.
      * @param key     The key.
      * @param name    The element name.
@@ -46,6 +50,8 @@ public final class CanvasSections {
     }
 
     /**
+     * Reads a text the element needs.
+     *
      * @param section The section of the element.
      * @param key     The key.
      * @param name    The element name.
@@ -75,6 +81,8 @@ public final class CanvasSections {
     }
 
     /**
+     * Creates the error of an element, naming the element and where it is read from.
+     *
      * @param name    The element name.
      * @param source  Where it is read from.
      * @param message What is wrong, such as {@code needs a key}.

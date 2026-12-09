@@ -12,6 +12,8 @@ import org.jetbrains.annotations.NotNull;
 public interface CanvasPagedSource extends CanvasSource {
 
     /**
+     * Gives one page of entries, already filtered by the source.
+     *
      * @param query the player, the data of the opening, the filter text, the page (from 1) and the page size
      * @return the entries of the page and the number of entries of every page, so the page count stays right
      */

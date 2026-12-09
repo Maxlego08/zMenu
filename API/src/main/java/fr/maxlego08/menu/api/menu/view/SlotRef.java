@@ -13,6 +13,8 @@ import org.jetbrains.annotations.NotNull;
 public record SlotRef(boolean playerInventory, int index) {
 
     /**
+     * Refers to a slot of the menu.
+     *
      * @param index a slot of the menu
      * @return the slot
      */
@@ -21,6 +23,8 @@ public record SlotRef(boolean playerInventory, int index) {
     }
 
     /**
+     * Refers to a slot of the player inventory.
+     *
      * @param index a slot of the player inventory, 0 to 35
      * @return the slot
      */
@@ -29,6 +33,8 @@ public record SlotRef(boolean playerInventory, int index) {
     }
 
     /**
+     * Refers to a slot of the menu or of the player inventory.
+     *
      * @param playerInventory true for the player inventory
      * @param index           the slot
      * @return the slot

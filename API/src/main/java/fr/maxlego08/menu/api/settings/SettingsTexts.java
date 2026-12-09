@@ -15,6 +15,8 @@ import org.jetbrains.annotations.Nullable;
 public interface SettingsTexts {
 
     /**
+     * Returns the translated title of the editor.
+     *
      * @param settings registered settings
      * @return the title of the editor
      */
@@ -22,6 +24,8 @@ public interface SettingsTexts {
     String title(@NotNull Settings settings);
 
     /**
+     * Returns the translated label of a category.
+     *
      * @param settings registered settings
      * @param category a category of the schema, or null for the settings without category
      * @return its label
@@ -30,6 +34,8 @@ public interface SettingsTexts {
     String label(@NotNull Settings settings, @Nullable SettingCategory category);
 
     /**
+     * Returns the translated description of a category.
+     *
      * @param settings registered settings
      * @param category a category of the schema, or null for the settings without category
      * @return its description, or null
@@ -38,6 +44,8 @@ public interface SettingsTexts {
     String description(@NotNull Settings settings, @Nullable SettingCategory category);
 
     /**
+     * Returns the translated label of a setting.
+     *
      * @param settings registered settings
      * @param setting  a setting of the schema
      * @return its label
@@ -46,6 +54,8 @@ public interface SettingsTexts {
     String label(@NotNull Settings settings, @NotNull Setting<?> setting);
 
     /**
+     * Returns the translated description of a setting.
+     *
      * @param settings registered settings
      * @param setting  a setting of the schema
      * @return its description, or null
@@ -54,6 +64,8 @@ public interface SettingsTexts {
     String description(@NotNull Settings settings, @NotNull Setting<?> setting);
 
     /**
+     * Returns the translated label of a choice.
+     *
      * @param settings registered settings
      * @param setting  a setting whose type is a {@link ChoiceSettingType}, or a list of one
      * @param choice   one of its choices
@@ -63,6 +75,8 @@ public interface SettingsTexts {
     String choice(@NotNull Settings settings, @NotNull Setting<?> setting, @NotNull Object choice);
 
     /**
+     * Formats a message as plain text.
+     *
      * @param message a message
      * @return the message as text, translated when the server translates its key, its arguments put as they are (for
      * logs and the console)
@@ -71,6 +85,8 @@ public interface SettingsTexts {
     String format(@NotNull SettingMessage message);
 
     /**
+     * Renders a message as a component.
+     *
      * @param message a message
      * @param viewer  who reads it, for PlaceholderAPI, or null
      * @return the message, translated when the server translates its key; its arguments are values of the template,

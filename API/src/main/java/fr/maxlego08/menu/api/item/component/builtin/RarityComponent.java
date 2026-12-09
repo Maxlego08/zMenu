@@ -10,15 +10,28 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code rarity} data component: the rarity, which gives the default color of the item name.
+ */
 @SuppressWarnings("unused")
 public class RarityComponent extends ItemComponent {
 
     private final @Nullable ResolvableEnum<ItemRarity> rarity;
 
+    /**
+     * Creates the component.
+     *
+     * @param rarity the rarity, or {@code null} to leave the item unchanged
+     */
     public RarityComponent(@Nullable ResolvableEnum<ItemRarity> rarity) {
         this.rarity = rarity;
     }
 
+    /**
+     * Returns the rarity.
+     *
+     * @return the rarity, or {@code null}
+     */
     public @Nullable ResolvableEnum<ItemRarity> getRarity() {
         return this.rarity;
     }

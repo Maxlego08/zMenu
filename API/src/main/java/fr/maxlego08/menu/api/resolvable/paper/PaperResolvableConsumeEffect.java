@@ -21,8 +21,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * An effect applied when an item is consumed, as used by the {@code consumable} and {@code death_protection} item
+ * components.
+ */
 public sealed interface PaperResolvableConsumeEffect extends Resolvable<ConsumeEffect> permits PaperResolvableConsumeEffect.PlaySound, PaperResolvableConsumeEffect.ApplyEffects, PaperResolvableConsumeEffect.TeleportRandomly, PaperResolvableConsumeEffect.ClearAllEffects, PaperResolvableConsumeEffect.RemoveEffects {
 
+    /**
+     * Creates a resolvable holding a fixed copy of a Paper consume effect, so that it can be written back to
+     * configuration.
+     *
+     * @param effect the effect
+     * @return the resolvable, or null when the effect has no configuration form (an amplifier other than 0 or 1, a tag
+     * of effect types, an empty effect list or an unknown effect)
+     */
     static @Nullable PaperResolvableConsumeEffect of(@NotNull ConsumeEffect effect) {
         switch (effect) {
             case ConsumeEffect.PlaySound playSound -> {
@@ -67,6 +79,11 @@ public sealed interface PaperResolvableConsumeEffect extends Resolvable<ConsumeE
         return null;
     }
 
+    /**
+     * Plays a sound.
+     *
+     * @param sound the sound key
+     */
     record PlaySound(@NotNull ResolvableNamespacedKey sound) implements PaperResolvableConsumeEffect {
         @Override
         public @Nullable ConsumeEffect resolve(@NotNull BuildContext context) {
@@ -87,6 +104,12 @@ public sealed interface PaperResolvableConsumeEffect extends Resolvable<ConsumeE
         }
     }
 
+    /**
+     * Applies potion effects; resolves to null when the probability or every effect fails to resolve.
+     *
+     * @param potionEffects the effects to apply
+     * @param probability   the chance to apply them, from 0 to 1
+     */
     record ApplyEffects(@NotNull List<ResolvablePotionEffect> potionEffects, ResolvableFloat probability) implements PaperResolvableConsumeEffect {
         @Override
         public @Nullable ConsumeEffect resolve(@NotNull BuildContext context) {
@@ -116,6 +139,11 @@ public sealed interface PaperResolvableConsumeEffect extends Resolvable<ConsumeE
         }
     }
 
+    /**
+     * Teleports the consumer randomly, like a chorus fruit.
+     *
+     * @param diameter the diameter of the area to teleport in, in blocks
+     */
     record TeleportRandomly(ResolvableFloat diameter) implements PaperResolvableConsumeEffect {
         @Override
         public @Nullable ConsumeEffect resolve(@NotNull BuildContext context) {
@@ -136,6 +164,9 @@ public sealed interface PaperResolvableConsumeEffect extends Resolvable<ConsumeE
         }
     }
 
+    /**
+     * Clears every status effect, like milk.
+     */
     record ClearAllEffects() implements PaperResolvableConsumeEffect {
         @Override
         public @NotNull ConsumeEffect resolve(@NotNull BuildContext context) {
@@ -153,6 +184,11 @@ public sealed interface PaperResolvableConsumeEffect extends Resolvable<ConsumeE
         }
     }
 
+    /**
+     * Removes some status effects.
+     *
+     * @param effectTypes the effect types to remove
+     */
     record RemoveEffects(@NotNull Resolvable<RegistryKeySet<PotionEffectType>> effectTypes) implements PaperResolvableConsumeEffect {
         @Override
         public @Nullable ConsumeEffect resolve(@NotNull BuildContext context) {

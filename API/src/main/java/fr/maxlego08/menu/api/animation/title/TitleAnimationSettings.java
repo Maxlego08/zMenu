@@ -23,7 +23,9 @@ public final class TitleAnimationSettings {
     private final int itemUpdateInterval;
 
     /**
-     * @param titles                  the frames as written, compiled once
+     * Creates the settings.
+     *
+     * @param titles                 the frames as written, compiled once
      * @param cycles                  how many times the animation runs; -1 for no end
      * @param initialDelay            the delay before the first frame, in {@code timeUnit}
      * @param interval                the time between two frames, in {@code timeUnit}
@@ -43,36 +45,73 @@ public final class TitleAnimationSettings {
     }
 
     /**
+     * Returns the frames.
+     *
      * @return the frames, compiled once, rendered for the player at each frame
      */
     public @NotNull TemplateList frames() {
         return this.frames;
     }
 
+    /**
+     * Returns how many times the animation runs.
+     *
+     * @return the cycles; -1 for no end
+     */
     public int cycles() {
         return this.cycles;
     }
 
+    /**
+     * Returns the delay before the first frame.
+     *
+     * @return the delay, in {@link #timeUnit()}
+     */
     public int initialDelay() {
         return this.initialDelay;
     }
 
+    /**
+     * Returns the time between two frames.
+     *
+     * @return the interval, in {@link #timeUnit()}
+     */
     public int interval() {
         return this.interval;
     }
 
+    /**
+     * Returns the unit of the delay and the interval.
+     *
+     * @return the time unit
+     */
     public @NotNull TimeUnit timeUnit() {
         return this.timeUnit;
     }
 
+    /**
+     * Returns whether the items are shown only once the animation ends.
+     *
+     * @return true to show the items at the end
+     */
     public boolean showItemsAfterAnimation() {
         return this.showItemsAfterAnimation;
     }
 
+    /**
+     * Returns every how many frames the items are sent again; 0 or less never sends them during the animation.
+     *
+     * @return the item update interval, in frames
+     */
     public int itemUpdateInterval() {
         return this.itemUpdateInterval;
     }
 
+    /**
+     * Writes these settings in the format {@link TitleAnimationLoader} reads, leaving out values at their default.
+     *
+     * @param section the section to write into
+     */
     public void serialize(@NotNull ConfigurationSection section) {
         section.set("titles", TextService.sources(this.frames));
         if (this.cycles != -1) section.set("cycles", this.cycles);

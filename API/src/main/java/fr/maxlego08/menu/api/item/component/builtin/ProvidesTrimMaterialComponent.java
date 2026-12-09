@@ -11,9 +11,17 @@ import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code provides_trim_material} data component: the armor trim material the item provides in a smithing table.
+ */
 public class ProvidesTrimMaterialComponent extends ItemComponent {
     private final ResolvableRegistryEntry<TrimMaterial> trimMaterial;
 
+    /**
+     * Creates the component.
+     *
+     * @param trimMaterial the trim material, or {@code null} to leave the item unchanged
+     */
     public ProvidesTrimMaterialComponent(@Nullable ResolvableRegistryEntry<TrimMaterial> trimMaterial) {
         this.trimMaterial = trimMaterial;
     }

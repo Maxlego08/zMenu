@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code painting/variant} data component: the art of the painting placed from the item.
+ */
 public final class PaintingVariantComponent extends ItemComponent {
     private final ResolvableRegistryEntry<Art> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the painting art registry entry, resolved when the item is built
+     */
     public PaintingVariantComponent(ResolvableRegistryEntry<Art> variant) {
         this.variant = variant;
     }

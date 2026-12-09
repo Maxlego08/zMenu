@@ -16,17 +16,38 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * A persistent data container entry, a key with a typed value, written to an item's container at build time. In
+ * configuration, a string value may end with {@code @type} ({@code int}, {@code long}, {@code byte_array}...) to choose
+ * its type; see {@link #fromValue}.
+ */
 public abstract class ResolvablePersistentDataEntry {
 
+    /**
+     * The entry key.
+     */
     protected final ResolvableNamespacedKey key;
 
+    /**
+     * Creates an entry.
+     *
+     * @param key the entry key
+     */
     protected ResolvablePersistentDataEntry(@NotNull ResolvableNamespacedKey key) {
         this.key = key;
     }
 
+    /**
+     * Resolves the key and the value and sets them in the container; does nothing when either does not resolve.
+     *
+     * @param container the container to write to
+     * @param context   the build context
+     */
     public abstract void applyTo(@NotNull PersistentDataContainer container, @NotNull BuildContext context);
 
     /**
+     * Returns the key in its configuration form.
+     *
      * @return the key as {@link #fromKeyValue} reads it
      */
     public @NotNull Object serializeKey() {
@@ -37,27 +58,48 @@ public abstract class ResolvablePersistentDataEntry {
      * Writes the value as {@link #fromValue} reads it back: a plain YAML value when YAML holds the
      * type, otherwise the value followed by its {@code @type} suffix.
      *
+     * @return the value in its configuration form
      * @throws UnsupportedOperationException If this entry cannot be serialized.
      */
     public @NotNull Object serializeValue() {
         throw new UnsupportedOperationException("The data entry " + this.getClass().getName() + " cannot be serialized");
     }
 
+    /**
+     * Writes a value followed by its {@code @type} suffix.
+     *
+     * @param value the value
+     * @param type  the type suffix, such as {@code long}
+     * @return the string {@code value@type}
+     */
     protected static @NotNull Object typed(@NotNull ParsableResolvable<?> value, @NotNull String type) {
         return value.serialize() + "@" + type;
     }
 
     /**
      * The value as it is when fixed, since YAML reads it back with the same type; an expression needs its type.
+     *
+     * @param value the value
+     * @param type  the type suffix used for an expression
+     * @return the plain value, or {@code expression@type}
      */
     protected static @NotNull Object plainOrTyped(@NotNull ParsableResolvable<?> value, @NotNull String type) {
         return value.isDynamic() ? typed(value, type) : Objects.requireNonNull(value.serialize());
     }
 
 
+    /**
+     * A {@link PersistentDataType#STRING} entry.
+     */
     public static final class StringEntry extends ResolvablePersistentDataEntry {
         private final ResolvableString value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public StringEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableString value) {
             super(key);
             this.value = value;
@@ -79,9 +121,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#INTEGER} entry.
+     */
     public static final class IntEntry extends ResolvablePersistentDataEntry {
         private final ResolvableInt value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public IntEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableInt value) {
             super(key);
             this.value = value;
@@ -102,9 +153,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#LONG} entry.
+     */
     public static final class LongEntry extends ResolvablePersistentDataEntry {
         private final ResolvableLong value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public LongEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableLong value) {
             super(key);
             this.value = value;
@@ -125,9 +185,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#DOUBLE} entry.
+     */
     public static final class DoubleEntry extends ResolvablePersistentDataEntry {
         private final ResolvableDouble value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public DoubleEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableDouble value) {
             super(key);
             this.value = value;
@@ -148,9 +217,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#FLOAT} entry.
+     */
     public static final class FloatEntry extends ResolvablePersistentDataEntry {
         private final ResolvableFloat value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public FloatEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableFloat value) {
             super(key);
             this.value = value;
@@ -171,9 +249,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#BYTE} entry.
+     */
     public static final class ByteEntry extends ResolvablePersistentDataEntry {
         private final ResolvableByte value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public ByteEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableByte value) {
             super(key);
             this.value = value;
@@ -194,9 +281,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#BOOLEAN} entry.
+     */
     public static final class BooleanEntry extends ResolvablePersistentDataEntry {
         private final ResolvableBoolean value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public BooleanEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableBoolean value) {
             super(key);
             this.value = value;
@@ -217,9 +313,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#SHORT} entry.
+     */
     public static final class ShortEntry extends ResolvablePersistentDataEntry {
         private final ResolvableShort value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public ShortEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableShort value) {
             super(key);
             this.value = value;
@@ -240,9 +345,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#BYTE_ARRAY} entry.
+     */
     public static final class ByteArrayEntry extends ResolvablePersistentDataEntry {
         private final ResolvableByteArray value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public ByteArrayEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableByteArray value) {
             super(key);
             this.value = value;
@@ -263,9 +377,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#INTEGER_ARRAY} entry.
+     */
     public static final class IntArrayEntry extends ResolvablePersistentDataEntry {
         private final ResolvableIntArray value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public IntArrayEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableIntArray value) {
             super(key);
             this.value = value;
@@ -286,9 +409,18 @@ public abstract class ResolvablePersistentDataEntry {
         }
     }
 
+    /**
+     * A {@link PersistentDataType#LONG_ARRAY} entry.
+     */
     public static final class LongArrayEntry extends ResolvablePersistentDataEntry {
         private final ResolvableLongArray value;
 
+        /**
+         * Creates the entry.
+         *
+         * @param key   the entry key
+         * @param value the value
+         */
         public LongArrayEntry(@NotNull ResolvableNamespacedKey key, @NotNull ResolvableLongArray value) {
             super(key);
             this.value = value;
@@ -322,6 +454,13 @@ public abstract class ResolvablePersistentDataEntry {
     );
 
 
+    /**
+     * Reads an entry from a container, trying each readable type in turn (booleans are read as bytes).
+     *
+     * @param container the container
+     * @param key       the entry key
+     * @return the entry with a fixed value, or null when the key is absent or of an unreadable type
+     */
     @Nullable
     public static ResolvablePersistentDataEntry fromContainer(@NotNull PersistentDataContainerView container, @NotNull NamespacedKey key) {
         for (PersistentDataType<?, ?> type : READABLE_TYPES) {
@@ -333,6 +472,13 @@ public abstract class ResolvablePersistentDataEntry {
         return null;
     }
 
+    /**
+     * Reads an entry from a container, trying each readable type in turn (booleans are read as bytes).
+     *
+     * @param container the container
+     * @param key       the entry key
+     * @return the entry with a fixed value, or null when the key is absent or of an unreadable type
+     */
     @Nullable
     public static ResolvablePersistentDataEntry fromContainer(@NotNull PersistentDataContainer container, @NotNull NamespacedKey key) {
         for (PersistentDataType<?, ?> type : READABLE_TYPES) {
@@ -344,12 +490,29 @@ public abstract class ResolvablePersistentDataEntry {
         return null;
     }
 
+    /**
+     * Reads a configured entry, see {@link #fromValue}.
+     *
+     * @param rawKey   the configured key, read with {@link ResolvableNamespacedKey#auto}
+     * @param rawValue the configured value
+     * @return the entry, or null when the value has no supported type
+     */
     @Nullable
     public static ResolvablePersistentDataEntry fromKeyValue(@NotNull String rawKey, @NotNull Object rawValue) {
         ResolvableNamespacedKey key = ResolvableNamespacedKey.auto(rawKey);
         return fromValue(key, rawValue);
     }
 
+    /**
+     * Creates an entry from a value. A number, boolean or primitive array picks the matching type. A string ending with
+     * a known {@code @type} suffix ({@code string}, {@code int}/{@code integer}, {@code long}, {@code double},
+     * {@code float}, {@code byte}, {@code short}, {@code boolean}/{@code bool}, {@code byte_array}, {@code int_array},
+     * {@code long_array}) is read as that type; any other string is a string entry.
+     *
+     * @param key      the entry key
+     * @param rawValue the value
+     * @return the entry, or null when the value has no supported type
+     */
     @Nullable
     public static ResolvablePersistentDataEntry fromValue(@NotNull ResolvableNamespacedKey key, @NotNull Object rawValue) {
         return switch (rawValue) {

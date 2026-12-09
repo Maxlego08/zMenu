@@ -21,6 +21,7 @@ public interface OwnedRegistry<T extends Keyed> extends KeyedRegistry<T> {
      *
      * @param value   the entry
      * @param aliases other keys that find it
+     * @param <V>     the type of the entry
      * @return the entry
      * @throws RegistrationException if a key is already taken
      */
@@ -29,18 +30,25 @@ public interface OwnedRegistry<T extends Keyed> extends KeyedRegistry<T> {
     /**
      * Replaces the entry with the same key; it comes back when the addon disables.
      *
+     * @param value the new entry, registered under its own key
      * @return the entry replaced
      */
     @NotNull T replace(@NotNull T value);
 
     /**
      * Registers an entry, or replaces the one with the same key.
+     *
+     * @param value the entry
+     * @param <V>   the type of the entry
+     * @return the entry
      */
     <V extends T> @NotNull V registerOrReplace(@NotNull V value);
 
     /**
      * Wraps the entry of a key, as {@link WritableRegistry#compose(String, Key, UnaryOperator)}.
      *
+     * @param key     the key of the entry to wrap
+     * @param wrapper builds the new entry from the current one
      * @return the wrapped entry now registered
      */
     @NotNull T compose(@NotNull Key key, @NotNull UnaryOperator<T> wrapper);
@@ -48,6 +56,7 @@ public interface OwnedRegistry<T extends Keyed> extends KeyedRegistry<T> {
     /**
      * Removes an entry, whoever registered it.
      *
+     * @param key the key of the entry
      * @return whether there was one
      */
     boolean unregister(@NotNull Key key);

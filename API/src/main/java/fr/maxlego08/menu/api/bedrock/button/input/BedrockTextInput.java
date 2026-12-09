@@ -10,12 +10,17 @@ import org.geysermc.cumulus.component.Component;
 import org.geysermc.cumulus.component.InputComponent;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * A text field of a custom Bedrock form.
+ */
 public class BedrockTextInput extends VanillaBedrockInput {
     private final TextTemplate placeholderTemplate;
     private final TextTemplate defaultTextTemplate;
 
     /**
-     * @param text        The label above the box.
+     * Creates a text field with a hint.
+     *
+     * @param text       The label above the box.
      * @param placeholder The grey hint shown while the box is empty.
      * @param defaultText The text the box starts with.
      */
@@ -26,6 +31,8 @@ public class BedrockTextInput extends VanillaBedrockInput {
     }
 
     /**
+     * Creates a text field without hint.
+     *
      * @param text        The label above the box.
      * @param defaultText The text the box starts with.
      */

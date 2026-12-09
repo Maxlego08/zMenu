@@ -14,6 +14,8 @@ public final class Canvas {
     }
 
     /**
+     * Starts an element of any type.
+     *
      * @param type the {@code type} of an element: a built-in one, a widget ({@code toggle}, {@code slider},
      *             {@code confirm}...) or one an addon registered
      * @param name the name of the element
@@ -24,6 +26,9 @@ public final class Canvas {
     }
 
     /**
+     * Starts a {@code panel} element.
+     *
+     * @param name the name of the element
      * @return an image stretched from a texture, its border kept: {@link CanvasElementBuilder#texture},
      * {@link CanvasElementBuilder#border}
      */
@@ -32,6 +37,9 @@ public final class Canvas {
     }
 
     /**
+     * Starts an {@code image} element.
+     *
+     * @param name the name of the element
      * @return a glyph: {@link CanvasElementBuilder#glyph}
      */
     public static @NotNull CanvasElementBuilder image(@NotNull String name) {
@@ -39,6 +47,9 @@ public final class Canvas {
     }
 
     /**
+     * Starts a {@code text} element.
+     *
+     * @param name the name of the element
      * @return a text: {@link CanvasElementBuilder#text}
      */
     public static @NotNull CanvasElementBuilder text(@NotNull String name) {
@@ -46,6 +57,9 @@ public final class Canvas {
     }
 
     /**
+     * Starts a {@code button} element.
+     *
+     * @param name the name of the element
      * @return a clickable area with an optional glyph and text
      */
     public static @NotNull CanvasElementBuilder button(@NotNull String name) {
@@ -53,6 +67,9 @@ public final class Canvas {
     }
 
     /**
+     * Starts an {@code item} element.
+     *
+     * @param name the name of the element
      * @return an item with its real tooltip: {@link CanvasElementBuilder#item} or
      * {@link CanvasElementBuilder#fromEntry()}
      */
@@ -61,6 +78,9 @@ public final class Canvas {
     }
 
     /**
+     * Starts a {@code row} element.
+     *
+     * @param name the name of the element
      * @return a row of children: {@link CanvasElementBuilder#add}
      */
     public static @NotNull CanvasElementBuilder row(@NotNull String name) {
@@ -68,6 +88,9 @@ public final class Canvas {
     }
 
     /**
+     * Starts a {@code column} element.
+     *
+     * @param name the name of the element
      * @return a column of children: {@link CanvasElementBuilder#add}
      */
     public static @NotNull CanvasElementBuilder column(@NotNull String name) {
@@ -75,6 +98,9 @@ public final class Canvas {
     }
 
     /**
+     * Starts a {@code list} element.
+     *
+     * @param name the name of the element
      * @return a list with pages, drawing a template for each entry: {@link CanvasElementBuilder#source},
      * {@link CanvasElementBuilder#template}
      */

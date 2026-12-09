@@ -31,6 +31,14 @@ public class ToolComponent extends ItemComponent {
     private final @NotNull ResolvableBoolean canDestroyBlocksInCreative;
     private final @NotNull List<ResolvableToolRule> rules;
 
+    /**
+     * Creates the component.
+     *
+     * @param defaultMiningSpeed         the mining speed for blocks no rule matches
+     * @param damagePerBlock             the durability lost per block mined
+     * @param canDestroyBlocksInCreative whether the tool can break blocks in creative mode
+     * @param rules                      the mining rules, in the order they are checked
+     */
     public ToolComponent(@NotNull ResolvableFloat defaultMiningSpeed, @NotNull ResolvableInt damagePerBlock, @NotNull ResolvableBoolean canDestroyBlocksInCreative,
                          @NotNull List<ResolvableToolRule> rules) {
         this.defaultMiningSpeed = defaultMiningSpeed;
@@ -39,19 +47,36 @@ public class ToolComponent extends ItemComponent {
         this.rules = rules;
     }
 
+    /**
+     * Returns the mining speed for blocks no rule matches.
+     *
+     * @return the default mining speed
+     */
     public @NotNull ResolvableFloat getDefaultMiningSpeed() {
         return this.defaultMiningSpeed;
     }
 
+    /**
+     * Returns the durability lost per block mined.
+     *
+     * @return the damage per block
+     */
     public @NotNull ResolvableInt getDamagePerBlock() {
         return this.damagePerBlock;
     }
 
+    /**
+     * Returns whether the tool can break blocks in creative mode.
+     *
+     * @return the flag
+     */
     public @NotNull ResolvableBoolean isCanDestroyBlocksInCreative() {
         return this.canDestroyBlocksInCreative;
     }
 
     /**
+     * Returns the mining rules.
+     *
      * @return the rules, in the order they are checked
      */
     public @NotNull List<ResolvableToolRule> getRules() {

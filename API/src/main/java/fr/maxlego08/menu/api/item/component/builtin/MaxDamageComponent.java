@@ -9,19 +9,37 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code max_damage} data component: the item's maximum durability.
+ */
 @SuppressWarnings("unused")
 public class MaxDamageComponent extends ItemComponent {
 
     private final ResolvableInt maxDamage;
 
+    /**
+     * Creates the component with a fixed value.
+     *
+     * @param maxDamage the maximum durability
+     */
     public MaxDamageComponent(int maxDamage) {
         this.maxDamage = ResolvableInt.of(maxDamage);
     }
 
+    /**
+     * Creates the component.
+     *
+     * @param maxDamage the maximum durability, resolved when the item is built
+     */
     public MaxDamageComponent(ResolvableInt maxDamage) {
         this.maxDamage = maxDamage;
     }
 
+    /**
+     * Returns the maximum durability.
+     *
+     * @return the maximum durability
+     */
     public ResolvableInt getMaxDamage() {
         return this.maxDamage;
     }

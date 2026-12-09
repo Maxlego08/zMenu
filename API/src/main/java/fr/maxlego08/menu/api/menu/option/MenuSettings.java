@@ -142,8 +142,11 @@ public final class MenuSettings {
     }
 
     /**
+     * Sets the menu's value of a setting.
+     *
      * @param setting a menu overridable setting
      * @param value   the value of the menu
+     * @param <T>     the type of the value
      * @return a copy of these settings with the value
      * @throws IllegalArgumentException when the setting is not menu overridable or refuses the value
      */
@@ -161,6 +164,8 @@ public final class MenuSettings {
     }
 
     /**
+     * Merges other settings into these.
+     *
      * @param other settings whose values win over these
      * @return a copy of these settings with the values of {@code other} added
      */
@@ -175,6 +180,8 @@ public final class MenuSettings {
     }
 
     /**
+     * Removes the menu's value of a setting.
+     *
      * @param setting a setting
      * @return a copy of these settings keeping the server's value of the setting
      */
@@ -188,7 +195,10 @@ public final class MenuSettings {
     }
 
     /**
+     * Reads the menu's value of a setting.
+     *
      * @param setting a setting
+     * @param <T>     the type of the value
      * @return the value of the menu, empty when it keeps the server's
      */
     @NotNull
@@ -198,8 +208,11 @@ public final class MenuSettings {
     }
 
     /**
+     * Reads the value of a setting that applies to the menu.
+     *
      * @param setting a setting
      * @param server  the server's values, used when the menu does not change the setting
+     * @param <T>     the type of the value
      * @return the value that applies to the menu
      */
     @NotNull
@@ -208,8 +221,11 @@ public final class MenuSettings {
     }
 
     /**
+     * Reads the value of a zMenu setting that applies to the menu.
+     *
      * @param setting a setting of zMenu ({@code ZMenuSettings}); for an addon's, use {@link #resolve(Setting, SettingsView)}
      *                with the addon's {@code Settings}
+     * @param <T>     the type of the value
      * @return the value that applies to the menu: its own, else the current value of {@code config.yml}
      */
     @NotNull
@@ -218,6 +234,8 @@ public final class MenuSettings {
     }
 
     /**
+     * Returns the settings the menu changes.
+     *
      * @return the settings the menu changes
      */
     @NotNull
@@ -225,6 +243,11 @@ public final class MenuSettings {
         return this.values.keySet();
     }
 
+    /**
+     * Tells whether the menu changes no setting.
+     *
+     * @return true when every setting keeps the server's value
+     */
     public boolean isEmpty() {
         return this.values.isEmpty();
     }

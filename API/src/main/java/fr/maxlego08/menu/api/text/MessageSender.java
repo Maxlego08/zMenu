@@ -33,5 +33,11 @@ public interface MessageSender {
      */
     void sendTitle(@NotNull Player player,@Nullable String title, @Nullable String subtitle, long start, long duration, long end);
 
+    /**
+     * Sends a message to the player's action bar.
+     *
+     * @param player  the player
+     * @param message the message, formatted by the text engine
+     */
     void sendAction(@NotNull Player player,@NotNull String message);
 }

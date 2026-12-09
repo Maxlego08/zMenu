@@ -21,8 +21,28 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * {@link EquippableComponent} for servers without the Paper data component API: applied through the Bukkit
+ * {@code ItemMeta} equippable component.
+ */
 public class LegacyEquippableComponent extends EquippableComponent {
 
+    /**
+     * Creates the component; see {@link EquippableComponent} for the meaning of each value.
+     *
+     * @param slot              the equipment slot the item goes in
+     * @param equipSound        the sound played when the item is equipped
+     * @param assetId           the equipment model asset rendered when worn
+     * @param dispensable       whether a dispenser can equip the item
+     * @param swappable         whether the item can be equipped by right-clicking
+     * @param damageOnHurt      whether the item loses durability when the wearer is hurt
+     * @param equipOnInteract   whether the item can be put on an entity by interacting with it
+     * @param cameraOverlay     the texture overlaid on the screen when worn on the head
+     * @param canBeSheared      whether shears can remove the item from the entity wearing it
+     * @param shearingSound     the sound played when the item is sheared off
+     * @param allowedEntities   the entity types that can wear the item
+     * @param allowedEntityTags the entity type tag that can wear the item
+     */
     public LegacyEquippableComponent(
             @Nullable ResolvableEquipmentSlot slot,
             @Nullable ResolvableNamespacedKey equipSound,

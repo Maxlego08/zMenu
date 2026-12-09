@@ -29,6 +29,8 @@ public final class CanvasScope {
     }
 
     /**
+     * Creates an empty scope.
+     *
      * @return a scope for a new drawing
      */
     public static @NotNull CanvasScope create() {
@@ -36,6 +38,8 @@ public final class CanvasScope {
     }
 
     /**
+     * Copies this scope for an entry of a list, sharing its cache.
+     *
      * @param list  the name of the list element
      * @param entry the entry drawn
      * @return this scope, for an element drawn for an entry of a list
@@ -63,6 +67,8 @@ public final class CanvasScope {
     }
 
     /**
+     * Returns the list the element is drawn in.
+     *
      * @return the name of the list the element is drawn in, if any
      */
     public @NotNull Optional<String> list() {
@@ -70,6 +76,8 @@ public final class CanvasScope {
     }
 
     /**
+     * Returns the entry the element is drawn for.
+     *
      * @return the entry the element is drawn for, inside a list fed by a source
      */
     public @NotNull Optional<CanvasEntry> entry() {

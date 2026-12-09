@@ -10,6 +10,13 @@ package fr.maxlego08.menu.api.dialog.option;
  */
 public record DialogFallback(String inventoryName, String plugin, int page) {
 
+    /**
+     * Creates a fallback; a null or empty plugin becomes {@code zMenu} and a page below 1 becomes 1.
+     *
+     * @param inventoryName the name of the inventory file, without its extension
+     * @param plugin        the plugin owning the inventory
+     * @param page          the page to open
+     */
     public DialogFallback(String inventoryName, String plugin, int page) {
         this.inventoryName = inventoryName;
         this.plugin = plugin == null || plugin.isEmpty() ? "zMenu" : plugin;
@@ -17,6 +24,8 @@ public record DialogFallback(String inventoryName, String plugin, int page) {
     }
 
     /**
+     * Returns whether this fallback names an inventory.
+     *
      * @return true if an inventory name was configured.
      */
     public boolean isValid() {

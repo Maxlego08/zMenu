@@ -13,10 +13,18 @@ import org.jetbrains.annotations.NotNull;
  */
 public record ItemChoice(@NotNull MenuItem item, int weight) {
 
+    /**
+     * Creates a choice of weight 1.
+     *
+     * @param item the item
+     */
     public ItemChoice(@NotNull MenuItem item) {
         this(item, 1);
     }
 
+    /**
+     * Raises a weight below 1 to 1.
+     */
     public ItemChoice {
         weight = Math.max(1, weight);
     }

@@ -23,6 +23,8 @@ public final class ListSettingType<E> implements SettingType<List<E>> {
     }
 
     /**
+     * Returns the element type.
+     *
      * @return the type of the elements
      */
     @NotNull

@@ -19,6 +19,9 @@ import java.util.Objects;
  */
 public final class DialogListBackButton {
 
+    /**
+     * The button used when a list configures none: enabled, labelled {@code Back}, no tooltip, 150 pixels wide.
+     */
     public static final DialogListBackButton DEFAULT = new DialogListBackButton(true, "Back", "", 150);
 
     private final boolean enabled;
@@ -27,6 +30,8 @@ public final class DialogListBackButton {
     private final int width;
 
     /**
+     * Creates a back button, compiling its texts.
+     *
      * @param enabled whether the button is added
      * @param label   the button text
      * @param tooltip the button tooltip, empty for none
@@ -39,11 +44,18 @@ public final class DialogListBackButton {
         this.width = width;
     }
 
+    /**
+     * Returns whether the button is added to the dialogs opened from the list.
+     *
+     * @return true if the button is added
+     */
     public boolean enabled() {
         return this.enabled;
     }
 
     /**
+     * Returns the compiled label.
+     *
      * @return the button text
      */
     public @NotNull Template labelTemplate() {
@@ -51,12 +63,19 @@ public final class DialogListBackButton {
     }
 
     /**
+     * Returns the compiled tooltip.
+     *
      * @return the button tooltip; its source is empty for none
      */
     public @NotNull Template tooltipTemplate() {
         return this.tooltip;
     }
 
+    /**
+     * Returns the width of the button.
+     *
+     * @return the width, in pixels
+     */
     public int width() {
         return this.width;
     }

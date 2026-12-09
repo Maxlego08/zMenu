@@ -20,11 +20,18 @@ public class DialogResponseEvent extends CancelledMenuEvent {
 
     private final DialogResponse response;
 
+    /**
+     * Creates the event.
+     *
+     * @param response the player's answer to the dialog
+     */
     public DialogResponseEvent(@NotNull DialogResponse response) {
         this.response = response;
     }
 
     /**
+     * Returns the player's answer.
+     *
      * @return the answer: dialog, button, inputs, open data
      */
     @Contract(pure = true)
@@ -32,11 +39,21 @@ public class DialogResponseEvent extends CancelledMenuEvent {
         return this.response;
     }
 
+    /**
+     * Returns the player who answered.
+     *
+     * @return the player
+     */
     @Contract(pure = true)
     public @NotNull Player getPlayer() {
         return this.response.player();
     }
 
+    /**
+     * Returns the handler list of this event, as required by Bukkit.
+     *
+     * @return the handler list
+     */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }

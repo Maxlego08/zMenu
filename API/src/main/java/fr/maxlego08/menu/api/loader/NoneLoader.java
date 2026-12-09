@@ -11,12 +11,23 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
+/**
+ * A button loader that reads nothing from the configuration: it builds the button class with its constructor taking
+ * the plugin, or with its no-argument constructor.
+ */
 public class NoneLoader extends ButtonLoader {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
 
     private final Class<? extends Button> clazz;
 
+    /**
+     * Creates a loader.
+     *
+     * @param plugin the plugin owning the button type
+     * @param clazz  the button class to build
+     * @param name   the button type name, as written in the configuration
+     */
     public NoneLoader(@NotNull Plugin plugin,@NotNull Class<? extends Button> clazz, String name) {
         super(plugin, name);
         this.clazz = clazz;

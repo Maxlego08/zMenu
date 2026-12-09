@@ -11,20 +11,41 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 
+/**
+ * An entity type tag, given by its key (case-insensitive) or a placeholder expression; an unknown tag resolves to null.
+ */
 public final class ResolvableEntityTypeTag extends ParsableResolvable<Tag<EntityType>> {
 
     private ResolvableEntityTypeTag(@Nullable Tag<EntityType> resolvedValue, @Nullable String expression) {
         super(resolvedValue, expression);
     }
 
+    /**
+     * Creates a resolvable holding a fixed tag.
+     *
+     * @param value the tag
+     * @return the resolvable
+     */
     public static @NotNull ResolvableEntityTypeTag of(@NotNull Tag<EntityType> value) {
         return new ResolvableEntityTypeTag(value, null);
     }
 
+    /**
+     * Creates a resolvable holding a placeholder expression, looked up as a tag key at each build.
+     *
+     * @param expression the expression
+     * @return the resolvable
+     */
     public static @NotNull ResolvableEntityTypeTag of(@NotNull String expression) {
         return new ResolvableEntityTypeTag(null, expression);
     }
 
+    /**
+     * Reads a configured string: an expression when it contains {@code %} or is not a known tag, a fixed tag otherwise.
+     *
+     * @param value the configured string
+     * @return the resolvable
+     */
     public static @NotNull ResolvableEntityTypeTag auto(@NotNull String value) {
         if (value.contains("%")) {
             return new ResolvableEntityTypeTag(null, value);
@@ -35,6 +56,12 @@ public final class ResolvableEntityTypeTag extends ParsableResolvable<Tag<Entity
         }, ResolvableEntityTypeTag::new);
     }
 
+    /**
+     * Like {@link #auto(String)}, but returns null for a null string.
+     *
+     * @param value the configured string, may be null
+     * @return the resolvable, or null
+     */
     @Nullable
     @Contract("null -> null; !null -> !null")
     public static ResolvableEntityTypeTag autoOrNull(@Nullable String value) {

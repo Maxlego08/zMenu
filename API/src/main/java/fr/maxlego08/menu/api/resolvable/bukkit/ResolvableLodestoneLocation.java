@@ -13,6 +13,10 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The block location a lodestone compass points to; resolves to null when a coordinate does not resolve or the world is
+ * not loaded.
+ */
 public final class ResolvableLodestoneLocation implements Resolvable<Location> {
 
     private final @Nullable ResolvableInt x;
@@ -20,6 +24,14 @@ public final class ResolvableLodestoneLocation implements Resolvable<Location> {
     private final @Nullable ResolvableInt z;
     private final @NotNull Resolvable<String> world;
 
+    /**
+     * Creates a location.
+     *
+     * @param x     the block x
+     * @param y     the block y
+     * @param z     the block z
+     * @param world the world name
+     */
     public ResolvableLodestoneLocation(
             @Nullable ResolvableInt x,
             @Nullable ResolvableInt y,

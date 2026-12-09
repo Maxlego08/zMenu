@@ -24,6 +24,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Returns the name of the element.
+     *
      * @return the name of the element: its key in the canvas, the name its click handlers use
      */
     public @NotNull String name() {
@@ -31,6 +33,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the position of the element.
+     *
      * @param x the left edge, in pixels from the canvas's
      * @param y the top edge
      * @return this builder
@@ -40,6 +44,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the size of the element, in pixels.
+     *
      * @param width  the width
      * @param height the height
      * @return this builder
@@ -49,6 +55,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the text of the element.
+     *
      * @param text the text, MiniMessage ({@code text}, {@code button}, widgets)
      * @return this builder
      */
@@ -57,6 +65,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the glyph drawn by the element.
+     *
      * @param glyph a glyph reference, such as {@code nexo:shop_button} or {@code widgets/arrow}
      * @return this builder
      */
@@ -65,6 +75,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the texture of a panel.
+     *
      * @param texture the texture of a {@code panel}, in zMenu's resource pack folder
      * @return this builder
      */
@@ -73,6 +85,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the border of a panel, in pixels.
+     *
      * @param border the border of a {@code panel} texture, kept unstretched
      * @return this builder
      */
@@ -81,6 +95,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the tooltip shown when the element is hovered.
+     *
      * @param lines the tooltip, MiniMessage
      * @return this builder
      */
@@ -89,6 +105,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the actions of a click.
+     *
      * @param actions zMenu actions run on a click, each a map as written in YAML
      * @return this builder
      */
@@ -97,6 +115,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets whether a click draws the dialog again.
+     *
      * @param refresh true to draw the dialog again after a click
      * @return this builder
      */
@@ -105,6 +125,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the item drawn by an {@code item} element.
+     *
      * @param item the item of an {@code item} element, in the zMenu item format ({@code material}, {@code name}...)
      * @return this builder
      */
@@ -122,6 +144,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Feeds a list from a registered source.
+     *
      * @param source the key of a {@code CanvasSource} feeding a {@code list}, such as {@code myhomes:homes}
      * @return this builder
      */
@@ -130,6 +154,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the size of a page of a list.
+     *
      * @param perPage the entries a {@code list} shows per page
      * @return this builder
      */
@@ -138,6 +164,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the size of a slot of a list, in pixels.
+     *
      * @param width  the width of a slot of a {@code list}
      * @param height its height
      * @return this builder
@@ -147,6 +175,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the gap, in pixels.
+     *
      * @param gap the space between the slots of a {@code list}, or the children of a {@code row} or {@code column}
      * @return this builder
      */
@@ -155,6 +185,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the filter of a list.
+     *
      * @param filter the text a {@code list} keeps its entries by, usually a {@code %canvas_<key>%}
      * @return this builder
      */
@@ -163,6 +195,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets what the filter of a list is matched against.
+     *
      * @param filterOn what the filter of a {@code list} is looked for in, such as {@code %entry% %entry_world%}
      * @return this builder
      */
@@ -171,6 +205,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the text of an empty list.
+     *
      * @param emptyText the text a {@code list} shows without entries
      * @return this builder
      */
@@ -179,6 +215,8 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     }
 
     /**
+     * Sets the template of a list.
+     *
      * @param template the element a {@code list} draws for each entry
      * @return this builder
      */
@@ -189,6 +227,11 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     /**
      * The button of a {@code list} showing the previous page.
      *
+     * @param x      the left edge of the button, in pixels from the list's
+     * @param y      the top edge of the button
+     * @param width  the width of the button
+     * @param height the height of the button
+     * @param text   the text of the button, MiniMessage
      * @return this builder
      */
     public @NotNull CanvasElementBuilder previous(int x, int y, int width, int height, @NotNull String text) {
@@ -198,6 +241,11 @@ public final class CanvasElementBuilder extends SectionBuilder<CanvasElementBuil
     /**
      * The button of a {@code list} showing the next page.
      *
+     * @param x      the left edge of the button, in pixels from the list's
+     * @param y      the top edge of the button
+     * @param width  the width of the button
+     * @param height the height of the button
+     * @param text   the text of the button, MiniMessage
      * @return this builder
      */
     public @NotNull CanvasElementBuilder next(int x, int y, int width, int height, @NotNull String text) {

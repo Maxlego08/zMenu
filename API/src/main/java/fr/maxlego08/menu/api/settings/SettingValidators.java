@@ -19,8 +19,11 @@ public final class SettingValidators {
     }
 
     /**
+     * Bounds a value, the bounds written with {@link String#valueOf}.
+     *
      * @param min the smallest valid value, or null for none
      * @param max the largest valid value, or null for none
+     * @param <T> the type of the value
      * @return a validator refusing values outside {@code min..max}
      */
     @NotNull
@@ -29,10 +32,14 @@ public final class SettingValidators {
     }
 
     /**
+     * Bounds a value.
+     *
      * @param min       the smallest valid value, or null for none
      * @param max       the largest valid value, or null for none
      * @param formatter writes the bounds in the problem
+     * @param <T>       the type of the value
      * @return a validator refusing values outside {@code min..max}
+     * @throws IllegalArgumentException if {@code min} is greater than {@code max}
      */
     @NotNull
     public static <T extends Comparable<? super T>> SettingValidator<T> range(@Nullable T min, @Nullable T max, @NotNull Function<? super T, String> formatter) {
@@ -54,6 +61,8 @@ public final class SettingValidators {
     }
 
     /**
+     * Bounds the length of a text.
+     *
      * @param maxLength the largest valid number of characters
      * @return a validator refusing longer texts
      */
@@ -66,6 +75,8 @@ public final class SettingValidators {
     }
 
     /**
+     * Refuses blank texts.
+     *
      * @return a validator refusing empty and blank texts
      */
     @NotNull
@@ -74,6 +85,8 @@ public final class SettingValidators {
     }
 
     /**
+     * Requires a text to match a pattern.
+     *
      * @param regex       the pattern the whole text must match
      * @param description what the pattern means, for the problem ("a host name")
      * @return a validator refusing texts that do not match
@@ -85,9 +98,13 @@ public final class SettingValidators {
     }
 
     /**
+     * Bounds the size of a collection.
+     *
      * @param min the smallest valid number of elements
      * @param max the largest valid number of elements, or {@link Integer#MAX_VALUE}
+     * @param <C> the type of the collection
      * @return a validator refusing collections of another size
+     * @throws IllegalArgumentException if {@code min} is negative or greater than {@code max}
      */
     @NotNull
     public static <C extends Collection<?>> SettingValidator<C> size(int min, int max) {
@@ -107,7 +124,10 @@ public final class SettingValidators {
     }
 
     /**
+     * Validates every element of a list.
+     *
      * @param validator the validator of one element
+     * @param <E>       the type of the elements
      * @return a validator of lists checking every element, the problem naming the first invalid one
      */
     @NotNull
@@ -124,7 +144,10 @@ public final class SettingValidators {
     }
 
     /**
+     * Restricts a value to a set of values.
+     *
      * @param allowed the valid values
+     * @param <T>     the type of the value
      * @return a validator refusing any other value
      */
     @NotNull
@@ -134,7 +157,10 @@ public final class SettingValidators {
     }
 
     /**
+     * Combines validators.
+     *
      * @param validators validators to run in order
+     * @param <T>        the type of the value
      * @return a validator returning the first problem found
      */
     @SafeVarargs

@@ -10,14 +10,28 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code item_name} data component: the item's base name, which is not italic and cannot be changed in an anvil.
+ * The text is read with legacy section color codes.
+ */
 @SuppressWarnings("unused")
 public class ItemNameComponent extends ItemComponent {
     private final @NotNull ResolvableString itemName;
 
+    /**
+     * Creates the component.
+     *
+     * @param itemName the name, with legacy section color codes
+     */
     public ItemNameComponent(@NotNull ResolvableString itemName) {
         this.itemName = itemName;
     }
 
+    /**
+     * Returns the name.
+     *
+     * @return the name
+     */
     public @NotNull ResolvableString getItemName() {
         return this.itemName;
     }

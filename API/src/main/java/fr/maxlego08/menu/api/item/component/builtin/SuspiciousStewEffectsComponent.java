@@ -15,15 +15,28 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * Sets the {@code suspicious_stew_effects} data component: the effects given when a suspicious stew is eaten.
+ */
 @SuppressWarnings("unused")
 public class SuspiciousStewEffectsComponent extends ItemComponent {
 
     private final @NotNull List<ResolvablePotionEffect> effects;
 
+    /**
+     * Creates the component.
+     *
+     * @param effects the effects
+     */
     public SuspiciousStewEffectsComponent(@NotNull List<ResolvablePotionEffect> effects) {
         this.effects = effects;
     }
 
+    /**
+     * Returns the effects.
+     *
+     * @return the effects
+     */
     public @NotNull List<ResolvablePotionEffect> getEffects() {
         return this.effects;
     }

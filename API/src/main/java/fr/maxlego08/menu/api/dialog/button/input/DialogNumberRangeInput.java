@@ -23,6 +23,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+/**
+ * A slider input between two numbers. Values that cannot be resolved fall back to a width of 200 (clamped to 1-1024),
+ * a range of 0 to 100 and a step of 1; an initial value outside the range is replaced by the middle of the range.
+ */
 public class DialogNumberRangeInput extends VanillaDialogInput {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
@@ -35,6 +39,17 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
     private final @Nullable ResolvableFloat initialValue;
     private final Supplier<Float> initialValueSupplier;
 
+    /**
+     * Creates a slider input with fixed bounds.
+     *
+     * @param label        the label, a MiniMessage text
+     * @param width        the width, in pixels
+     * @param labelFormat  the translation key formatting the label and the value, such as {@code options.generic_value}
+     * @param start        the lowest value
+     * @param end          the highest value
+     * @param step         the step between two values
+     * @param initialValue the value when the dialog opens, a number or a placeholder
+     */
     public DialogNumberRangeInput(
             @NotNull String label,
             int width,
@@ -47,6 +62,17 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
         this(label, ResolvableInt.of(width), labelFormat, ResolvableFloat.of(start), ResolvableFloat.of(end), ResolvableFloat.of(step), ResolvableFloat.auto(initialValue));
     }
 
+    /**
+     * Creates a slider input whose values may be placeholders, resolved each time the dialog opens.
+     *
+     * @param label        the label, a MiniMessage text
+     * @param width        the width, in pixels
+     * @param labelFormat  the translation key formatting the label and the value, such as {@code options.generic_value}
+     * @param start        the lowest value
+     * @param end          the highest value
+     * @param step         the step between two values
+     * @param initialValue the value when the dialog opens, or null for the middle of the range
+     */
     public DialogNumberRangeInput(
             @NotNull String label,
             @NotNull ResolvableInt width,
@@ -66,6 +92,11 @@ public class DialogNumberRangeInput extends VanillaDialogInput {
         this.initialValueSupplier = null;
     }
 
+    /**
+     * Returns the supplier of the initial value, used instead of the configured value when present.
+     *
+     * @return the supplier, empty when the configured value is used
+     */
     public Optional<Supplier<Float>> getInitialValueSupplierX() {
         return Optional.ofNullable(this.initialValueSupplier);
     }

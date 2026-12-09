@@ -11,10 +11,19 @@ import java.util.AbstractMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * An enchantment with its level; resolves to null when either part does not resolve.
+ */
 public final class ResolvableEnchantmentEntry implements Resolvable<AbstractMap.SimpleEntry<Enchantment, Integer>> {
     private final ResolvableEnchantment enchantment;
     private final ResolvableInt level;
 
+    /**
+     * Creates an entry.
+     *
+     * @param enchantment the enchantment
+     * @param level       the level
+     */
     public ResolvableEnchantmentEntry(@NotNull ResolvableEnchantment enchantment, @NotNull ResolvableInt level) {
         super();
         this.enchantment = enchantment;

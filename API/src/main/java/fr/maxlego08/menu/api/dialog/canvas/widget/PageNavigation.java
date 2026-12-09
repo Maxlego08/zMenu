@@ -45,6 +45,8 @@ public record PageNavigation(@NotNull Button previous, @NotNull Button next, @Nu
                          @NotNull String font) {
 
         /**
+         * Returns the y of the text, centered vertically in the button.
+         *
          * @return The y of its text.
          */
         public int textY() {

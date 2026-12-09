@@ -10,9 +10,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code break_sound} data component: the sound played when the item breaks.
+ */
 public final class BreakSoundComponent extends ItemComponent {
     private final ResolvableNamespacedKey breakSound;
 
+    /**
+     * Creates the component.
+     *
+     * @param breakSound the key of the sound
+     */
     public BreakSoundComponent(ResolvableNamespacedKey breakSound) {
         this.breakSound = breakSound;
     }

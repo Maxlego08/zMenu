@@ -12,6 +12,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A button shown only when its placeholder conditions are met, on top of its permissions.
+ */
 public abstract class PlaceholderButton extends PermissibleButton {
 
     private List<PlaceholderPermissible> placeholders = new ArrayList<>();

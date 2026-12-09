@@ -20,22 +20,46 @@ public class OpenWithItem {
     private final List<Action> actions;
     private final ItemStackSimilar itemStackSimilar;
 
+    /**
+     * Creates an item that opens a menu.
+     *
+     * @param menuItemStack    the item
+     * @param actions          the interactions (left or right click, on a block or in the air) that open the menu
+     * @param itemStackSimilar how the held item is compared to the built item
+     */
     public OpenWithItem(@NotNull MenuItem menuItemStack,@NotNull List<Action> actions,@NotNull ItemStackSimilar itemStackSimilar) {
         this.menuItemStack = menuItemStack;
         this.actions = actions;
         this.itemStackSimilar = itemStackSimilar;
     }
 
+    /**
+     * Returns the item that opens the menu.
+     *
+     * @return the item
+     */
     @NotNull
     public MenuItem getItemStack() {
         return this.menuItemStack;
     }
 
+    /**
+     * Returns the interactions that open the menu.
+     *
+     * @return the interactions
+     */
     @NotNull
     public List<Action> getActions() {
         return this.actions;
     }
 
+    /**
+     * Tells whether an interaction opens the menu: its action is one of {@link #getActions()} and the held item is
+     * similar to the item built for the player.
+     *
+     * @param event the interaction
+     * @return true when the menu must open
+     */
     public boolean shouldTrigger(@NotNull PlayerInteractEvent event) {
         ItemStack item = event.getItem();
         if (item == null) {
@@ -53,6 +77,11 @@ public class OpenWithItem {
         return this.itemStackSimilar.isSimilar(itemStackA, item);
     }
 
+    /**
+     * Writes this item to a section: {@code item}, {@code actions} and {@code type} when it is not {@code full}.
+     *
+     * @param section the {@code open-with-item} section
+     */
     public void serialize(@NotNull ConfigurationSection section) {
         this.menuItemStack.serialize(section.createSection("item"));
         List<String> actionNames = new ArrayList<>(this.actions.size());

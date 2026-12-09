@@ -54,8 +54,16 @@ import java.util.Set;
  */
 public abstract class AbstractCanvasWidget implements CanvasWidget {
 
+    /**
+     * The common settings.
+     */
     protected final CanvasWidgetSettings settings;
 
+    /**
+     * Creates a widget.
+     *
+     * @param settings The common settings.
+     */
     protected AbstractCanvasWidget(@NotNull CanvasWidgetSettings settings) {
         this.settings = settings;
     }
@@ -76,6 +84,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     }
 
     /**
+     * Returns the reference of a dialog in the canvas state.
+     *
      * @param dialog A dialog.
      * @return The reference its canvas state is kept under.
      */
@@ -105,6 +115,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     public static final int CLICK_ROW = 9;
 
     /**
+     * Checks that a box stays inside the canvas.
+     *
      * @param right       The right edge of the widget.
      * @param bottom      The bottom edge of the widget.
      * @param canvasWidth  The width of the canvas.
@@ -120,6 +132,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     }
 
     /**
+     * Returns the common settings.
+     *
      * @return The common settings.
      */
     public @NotNull CanvasWidgetSettings settings() {
@@ -137,6 +151,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     }
 
     /**
+     * Tests the {@code enabled} condition.
+     *
      * @param context The player.
      * @return True if the widget takes clicks for the player.
      */
@@ -157,6 +173,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     }
 
     /**
+     * Renders the widget's tooltip.
+     *
      * @param context The player.
      * @param value   The current value.
      * @return The tooltip, or null.
@@ -169,6 +187,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     }
 
     /**
+     * Renders the tooltip of a part.
+     *
      * @param context The player.
      * @param value   The value, for {@code %value%}.
      * @param part    A clickable part.
@@ -179,6 +199,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     }
 
     /**
+     * Renders tooltip lines.
+     *
      * @param context The player.
      * @param value   The value, for {@code %value%}.
      * @param lines   Tooltip lines, empty for the widget's {@code hover}.
@@ -289,6 +311,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     }
 
     /**
+     * Reads a value of the canvas state of the dialog.
+     *
      * @param context The player.
      * @param key     A state key.
      * @return Its value, or null when it is not set.
@@ -346,6 +370,8 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
     }
 
     /**
+     * Creates a click event that does nothing.
+     *
      * @param context The player.
      * @return A click event that does nothing, to stop clicks from reaching what is under an area.
      */

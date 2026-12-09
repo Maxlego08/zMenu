@@ -17,11 +17,19 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
+/**
+ * Sets the {@code provides_banner_patterns} data component: the banner patterns the item unlocks in a loom.
+ */
 public class ProvidesBannerPatternsComponent extends ItemComponent {
     private static final boolean TAKES_TAG_KEY = findTakesTagKey();
 
     private final TagKey<PatternType> patterns;
 
+    /**
+     * Creates the component.
+     *
+     * @param patterns the tag of the banner patterns provided
+     */
     public ProvidesBannerPatternsComponent(@NotNull TagKey<PatternType> patterns) {
         this.patterns = patterns;
     }

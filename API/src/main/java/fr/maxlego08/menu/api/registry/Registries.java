@@ -33,11 +33,24 @@ import fr.maxlego08.menu.api.storage.spi.StorageProvider;
 import fr.maxlego08.menu.api.text.TextTag;
 import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
 
+/**
+ * The registries of zMenu, by {@link RegistryType}. Read them with {@link RegistryAccess#registry(RegistryType)};
+ * write in the open ones through {@link RegistrationContext#registry(RegistryType)}.
+ */
 public final class Registries {
+    /**
+     * The slot animation types a button can use, by their {@code type}.
+     */
     public static final RegistryType<SlotAnimationLoader> SLOT_ANIMATION = RegistryType.createOpen(ZMenuKeys.key("slot_animation"), SlotAnimationLoader.class);
 
+    /**
+     * The menus loaded by zMenu and its addons, by key. Reloaded with zMenu.
+     */
     public static final RegistryType<Menu> INVENTORY = RegistryType.createReloadable(ZMenuKeys.key("inventory"), Menu.class);
 
+    /**
+     * The named animations of menus, by key. Reloaded with zMenu.
+     */
     public static final RegistryType<Animation> ANIMATION = RegistryType.createReloadable(ZMenuKeys.key("animation"), Animation.class);
 
     /**
@@ -109,6 +122,9 @@ public final class Registries {
      */
     public static final RegistryType<ClearInventoryMode> CLEAR_INVENTORY_MODE = RegistryType.createOpen(ZMenuKeys.key("clear_inventory_mode"), ClearInventoryMode.class);
 
+    /**
+     * The menu types an inventory file can name, each shown in a Bukkit inventory type.
+     */
     public static final RegistryType<MenuType> MENU_TYPE = RegistryType.createOpen(ZMenuKeys.key("menu_type"), MenuType.class);
 
     /**
@@ -133,6 +149,9 @@ public final class Registries {
      */
     public static final RegistryType<CanvasSource> CANVAS_SOURCE = RegistryType.createOpen(ZMenuKeys.key("canvas_source"), CanvasSource.class);
 
+    /**
+     * The action types a dialog can run, by their {@code type}.
+     */
     public static final RegistryType<DialogActionLoader> DIALOG_ACTION = RegistryType.createOpen(ZMenuKeys.key("dialog_action"), DialogActionLoader.class);
 
     /**

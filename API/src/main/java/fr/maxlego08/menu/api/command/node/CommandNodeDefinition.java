@@ -31,6 +31,22 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
                                     @Nullable CommandExecution executes, @Nullable String usage,
                                     @NotNull List<CommandNodeDefinition> subCommands) {
 
+    /**
+     * Creates a node; the lists are copied.
+     *
+     * @param name        the literal typed to reach this node
+     * @param aliases     other literals for it
+     * @param description the description of a root command, or {@code null}
+     * @param permission  the permission needed, or {@code null}
+     * @param denyMessage the message sent to a sender without the permission, or {@code null} to hide the node from them
+     * @param sender      who may run the node
+     * @param arguments   its positional arguments, required ones first
+     * @param flags       its flags
+     * @param executes    what it does, or {@code null} for a node that only groups sub-commands
+     * @param usage       the usage message replacing the generated one, or {@code null}
+     * @param subCommands its sub-commands
+     * @throws IllegalArgumentException if a required argument comes after an optional one
+     */
     public CommandNodeDefinition {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(sender, "sender");
@@ -89,12 +105,24 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
             this.name = Objects.requireNonNull(name, "name");
         }
 
+        /**
+         * Adds aliases.
+         *
+         * @param aliases other literals for the node
+         * @return this builder
+         */
         @NotNull
         public Builder alias(@NotNull String... aliases) {
             this.aliases.addAll(List.of(aliases));
             return this;
         }
 
+        /**
+         * Sets the description of a root command.
+         *
+         * @param description the description, or {@code null}
+         * @return this builder
+         */
         @NotNull
         public Builder description(@Nullable String description) {
             this.description = description;
@@ -102,7 +130,10 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
         }
 
         /**
+         * Sets the permission, hiding the node from senders without it.
+         *
          * @param permission the permission; a sender without it does not see the node
+         * @return this builder
          */
         @NotNull
         public Builder permission(@Nullable String permission) {
@@ -112,8 +143,11 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
         }
 
         /**
+         * Sets the permission and the message sent to senders without it.
+         *
          * @param permission  the permission
          * @param denyMessage the message sent to a sender without it; the node stays visible
+         * @return this builder
          */
         @NotNull
         public Builder permission(@NotNull String permission, @NotNull String denyMessage) {
@@ -122,12 +156,24 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
             return this;
         }
 
+        /**
+         * Sets who may run the node; {@link CommandSenderType#ANY} by default.
+         *
+         * @param sender the sender type
+         * @return this builder
+         */
         @NotNull
         public Builder sender(@NotNull CommandSenderType sender) {
             this.sender = sender;
             return this;
         }
 
+        /**
+         * Adds a positional argument.
+         *
+         * @param argument the argument
+         * @return this builder
+         */
         @NotNull
         public Builder argument(@NotNull CommandArgumentDefinition argument) {
             this.arguments.add(argument);
@@ -136,6 +182,10 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
 
         /**
          * Adds a required argument without options.
+         *
+         * @param name the argument name, also its placeholder
+         * @param type the argument type
+         * @return this builder
          */
         @NotNull
         public Builder argument(@NotNull String name, @NotNull CommandArgumentType type) {
@@ -145,13 +195,22 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
         /**
          * Adds an optional argument without options.
          *
+         * @param name         the argument name, also its placeholder
+         * @param type         the argument type
          * @param defaultValue the placeholder value when it is left out, or {@code null}
+         * @return this builder
          */
         @NotNull
         public Builder optionalArgument(@NotNull String name, @NotNull CommandArgumentType type, @Nullable String defaultValue) {
             return this.argument(new CommandArgumentDefinition(name, type, new MemoryConfiguration(), true, defaultValue, Map.of()));
         }
 
+        /**
+         * Adds a flag.
+         *
+         * @param flag the flag
+         * @return this builder
+         */
         @NotNull
         public Builder flag(@NotNull CommandFlagDefinition flag) {
             this.flags.add(flag);
@@ -160,6 +219,10 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
 
         /**
          * Adds a switch flag: {@code true} when given, {@code false} otherwise.
+         *
+         * @param name    the flag name, also its placeholder
+         * @param aliases other names of the flag
+         * @return this builder
          */
         @NotNull
         public Builder switchFlag(@NotNull String name, @NotNull String... aliases) {
@@ -169,13 +232,22 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
         /**
          * Adds a flag taking a value of a type, without options.
          *
+         * @param name         the flag name, also its placeholder
+         * @param type         the type of its value
          * @param defaultValue the placeholder value when it is not given, or {@code null}
+         * @return this builder
          */
         @NotNull
         public Builder valueFlag(@NotNull String name, @NotNull CommandArgumentType type, @Nullable String defaultValue) {
             return this.flag(new CommandFlagDefinition(name, List.of(), type, new MemoryConfiguration(), defaultValue));
         }
 
+        /**
+         * Sets what the node does, replacing any inventory set with {@link #opens}.
+         *
+         * @param executes the execution, or {@code null} for a node that only groups sub-commands
+         * @return this builder
+         */
         @NotNull
         public Builder executes(@Nullable CommandExecution executes) {
             this.executes = executes;
@@ -184,6 +256,9 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
 
         /**
          * Opens an inventory when the node runs, keeping the actions and requirements already set.
+         *
+         * @param inventory the inventory name
+         * @return this builder
          */
         @NotNull
         public Builder opens(@NotNull String inventory) {
@@ -193,12 +268,24 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
             return this;
         }
 
+        /**
+         * Sets the usage message replacing the generated one.
+         *
+         * @param usage the usage message, or {@code null}
+         * @return this builder
+         */
         @NotNull
         public Builder usage(@Nullable String usage) {
             this.usage = usage;
             return this;
         }
 
+        /**
+         * Adds a sub-command.
+         *
+         * @param subCommand the sub-command node
+         * @return this builder
+         */
         @NotNull
         public Builder subCommand(@NotNull CommandNodeDefinition subCommand) {
             this.subCommands.add(subCommand);
@@ -206,6 +293,8 @@ public record CommandNodeDefinition(@NotNull String name, @NotNull List<String> 
         }
 
         /**
+         * Builds the node.
+         *
          * @return the node
          * @throws IllegalArgumentException if a required argument comes after an optional one
          */

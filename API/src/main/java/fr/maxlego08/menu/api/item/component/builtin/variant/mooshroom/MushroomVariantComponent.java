@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code mooshroom/variant} data component: the variant of the mooshroom spawned from the item.
+ */
 public final class MushroomVariantComponent extends ItemComponent {
     private final ResolvableEnum<MushroomCow.Variant> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the mooshroom variant, resolved when the item is built
+     */
     public MushroomVariantComponent(ResolvableEnum<MushroomCow.Variant> variant) {
         this.variant = variant;
     }

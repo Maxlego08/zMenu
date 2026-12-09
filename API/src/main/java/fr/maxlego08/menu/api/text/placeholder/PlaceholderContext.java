@@ -16,11 +16,19 @@ import java.util.Objects;
  */
 public record PlaceholderContext(@Nullable OfflinePlayer player, @NotNull String argument) {
 
+    /**
+     * Creates a context.
+     *
+     * @param player   the player the text is for, or null
+     * @param argument what follows the name of a prefix placeholder, empty for an exact one
+     */
     public PlaceholderContext {
         Objects.requireNonNull(argument, "argument");
     }
 
     /**
+     * Returns the online player.
+     *
      * @return the player when they are online, else null
      */
     public @Nullable Player onlinePlayer() {

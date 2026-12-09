@@ -79,6 +79,13 @@ public final class ProtocolVersions {
         VERSIONS.put(protocol, MinecraftVersion.parse(version));
     }
 
+    /**
+     * Finds the Minecraft version of a protocol number: the newest known version whose protocol is not above it, or
+     * the oldest known version for a protocol older than all of them.
+     *
+     * @param protocol the protocol number sent by the client
+     * @return the version, or empty for a negative protocol
+     */
     public static Optional<MinecraftVersion> fromProtocol(int protocol) {
         if (protocol < 0) return Optional.empty();
 

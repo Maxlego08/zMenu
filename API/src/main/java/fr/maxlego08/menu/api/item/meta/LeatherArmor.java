@@ -14,31 +14,63 @@ public class LeatherArmor {
     private ArmorType type;
     private Color color;
 
+    /**
+     * Creates the leather armor.
+     *
+     * @param type  the armor piece
+     * @param color the dye color
+     */
     public LeatherArmor(@NotNull ArmorType type,@NotNull Color color) {
         this.type = type;
         this.color = color;
     }
 
+    /**
+     * Returns the armor piece.
+     *
+     * @return the type
+     */
     @Contract(pure = true)
     @NotNull
     public ArmorType getType() {
         return this.type;
     }
 
+    /**
+     * Sets the armor piece.
+     *
+     * @param type the type
+     */
     public void setType(@NotNull ArmorType type) {
         this.type = type;
     }
 
+    /**
+     * Returns the dye color.
+     *
+     * @return the color
+     */
     @Contract(pure = true)
     @NotNull
     public Color getColor() {
         return this.color;
     }
 
+    /**
+     * Sets the dye color.
+     *
+     * @param color the color
+     */
     public void setColor(@NotNull Color color) {
         this.color = color;
     }
 
+    /**
+     * Creates the colored leather item.
+     *
+     * @param amount the stack size
+     * @return the item
+     */
     @NotNull
     public ItemStack toItemStack(int amount) {
         Material material = switch (this.type) {
@@ -57,6 +89,9 @@ public class LeatherArmor {
         return stack;
     }
 
+    /**
+     * The leather item to create.
+     */
     public enum ArmorType {
         /**
          * Represents a leather helmet item.

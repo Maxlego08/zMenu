@@ -8,6 +8,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A rule loader for {@link AbstractPluginItemRule}s: reads the {@code items} list and the {@code ignore-case} flag
+ * (true by default), and loads nothing when the list is empty.
+ */
 public abstract class AbstractPluginRuleLoader implements fr.maxlego08.menu.api.rule.RuleLoader {
 
     /**

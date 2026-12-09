@@ -18,6 +18,12 @@ public abstract class Permissible {
     private final List<Action> denyActions;
     private final List<Action> successActions;
 
+    /**
+     * Creates a permissible.
+     *
+     * @param denyActions    the actions run when the check fails
+     * @param successActions the actions run when the check passes
+     */
     public Permissible(@NotNull List<Action> denyActions,@NotNull List<Action> successActions) {
         this.denyActions = denyActions;
         this.successActions = successActions;

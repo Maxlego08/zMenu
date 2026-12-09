@@ -10,15 +10,28 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code use_remainder} data component: the item left in the hand once this one is used up.
+ */
 @SuppressWarnings("unused")
 public class UseRemainderComponent extends ItemComponent {
 
     private final @NotNull MenuItem menuItemStack;
 
+    /**
+     * Creates the component.
+     *
+     * @param menuItemStack the remaining item
+     */
     public UseRemainderComponent(@NotNull MenuItem menuItemStack) {
         this.menuItemStack = menuItemStack;
     }
 
+    /**
+     * Returns the remaining item.
+     *
+     * @return the item
+     */
     public @NotNull MenuItem getMenuItemStack() {
         return this.menuItemStack;
     }

@@ -22,48 +22,64 @@ import java.util.UUID;
 public interface MenuSession {
 
     /**
+     * Returns the UUID of the player.
+     *
      * @return the player this session belongs to
      */
     @Contract(pure = true)
     @NotNull UUID playerId();
 
     /**
+     * Returns the history of the player.
+     *
      * @return the menus the player came through before the current one
      */
     @Contract(pure = true)
     @NotNull MenuHistory history();
 
     /**
+     * Returns the menu the player sees.
+     *
      * @return the menu the player sees: a chest menu, a dialog or a Bedrock form
      */
     @Contract(pure = true)
     @NotNull Optional<Menu> currentMenu();
 
     /**
+     * Returns the open chest view.
+     *
      * @return the open chest view, when the current menu is a chest menu
      */
     @Contract(pure = true)
     @NotNull Optional<MenuView> currentView();
 
     /**
+     * Returns the page the player sees.
+     *
      * @return the page of the current menu, 1 when no menu is open
      */
     @Contract(pure = true)
     int page();
 
     /**
+     * Returns the number of pages of the current menu.
+     *
      * @return the number of pages of the current menu, 1 when no menu is open
      */
     @Contract(pure = true)
     int maxPage();
 
     /**
+     * Returns the data of the current menu.
+     *
      * @return the values the current menu was opened with, kept while it is drawn again; empty when no menu is open
      */
     @Contract(pure = true)
     @NotNull OpenData data();
 
     /**
+     * Returns the history to give to a menu opened from the current one.
+     *
      * @return the history the next menu gets when it is opened from the current one: the current menu, page and
      * data added to {@link #history()}, or the history alone when no menu is open
      */

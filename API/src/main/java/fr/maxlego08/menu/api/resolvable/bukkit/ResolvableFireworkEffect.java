@@ -10,6 +10,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * A firework effect; resolves to null when the shape is missing or does not resolve. The other parts are optional.
+ */
 public final class ResolvableFireworkEffect implements Resolvable<FireworkEffect> {
 
     private final @Nullable Resolvable<FireworkEffect.Type> shape;
@@ -18,6 +21,15 @@ public final class ResolvableFireworkEffect implements Resolvable<FireworkEffect
     private final @Nullable ResolvableBoolean hasTrail;
     private final @Nullable ResolvableBoolean hasTwinkle;
 
+    /**
+     * Creates a firework effect.
+     *
+     * @param shape      the effect shape, required for the effect to resolve
+     * @param color      the main color, or null
+     * @param fadeColor  the fade color, or null
+     * @param hasTrail   whether the effect has a trail, or null
+     * @param hasTwinkle whether the effect twinkles, or null
+     */
     public ResolvableFireworkEffect(
             @Nullable Resolvable<FireworkEffect.Type> shape,
             @Nullable ResolvableColor color,

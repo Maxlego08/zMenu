@@ -9,6 +9,8 @@ import org.jetbrains.annotations.NotNull;
 public interface SettingsListener {
 
     /**
+     * Called after some values changed.
+     *
      * @param update what changed
      */
     void onUpdate(@NotNull SettingsUpdate update);

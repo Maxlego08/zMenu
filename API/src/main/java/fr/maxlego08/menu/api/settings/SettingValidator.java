@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 public interface SettingValidator<T> {
 
     /**
+     * Checks a value.
+     *
      * @param value the value to check
      * @return what is wrong with it ({@link SettingMessages} for the built-in messages, {@link SettingMessage#of(String)}
      * for a text shown as written), or null when it is valid

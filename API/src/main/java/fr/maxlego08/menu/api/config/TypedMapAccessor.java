@@ -11,6 +11,8 @@ import java.util.Map;
 /**
  * This class provides typed access to a {@code Map<String, Object>}, allowing retrieval
  * of values of different types with or without default values if the key is not present in the map.
+ *
+ * @param map The map containing key-value pairs.
  */
 public record TypedMapAccessor(Map<String, Object> map) implements MapConfiguration {
 
@@ -326,6 +328,12 @@ public record TypedMapAccessor(Map<String, Object> map) implements MapConfigurat
                 '}';
     }
 
+    /**
+     * Retrieves a list of maps from the map based on the provided key.
+     *
+     * @param key The key to retrieve the value.
+     * @return The list of maps, or an empty list if the key is absent or not such a list.
+     */
     @SuppressWarnings("unchecked")
     public List<Map<String, Object>> getMapList(String key) {
         try {

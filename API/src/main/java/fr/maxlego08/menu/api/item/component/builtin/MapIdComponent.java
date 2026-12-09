@@ -10,18 +10,36 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code map_id} data component: the id of the map shown by a filled map.
+ */
 @SuppressWarnings("unused")
 public class MapIdComponent extends ItemComponent {
     private final ResolvableInt mapId;
 
+    /**
+     * Creates the component with a fixed id.
+     *
+     * @param mapId the map id
+     */
     public MapIdComponent(int mapId) {
         this.mapId = ResolvableInt.of(mapId);
     }
 
+    /**
+     * Creates the component.
+     *
+     * @param mapId the map id, resolved when the item is built
+     */
     public MapIdComponent(ResolvableInt mapId) {
         this.mapId = mapId;
     }
 
+    /**
+     * Returns the map id.
+     *
+     * @return the map id
+     */
     public ResolvableInt getMapId() {
         return this.mapId;
     }

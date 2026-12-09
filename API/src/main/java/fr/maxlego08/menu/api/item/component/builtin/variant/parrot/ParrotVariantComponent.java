@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code parrot/variant} data component: the variant of the parrot spawned from the item.
+ */
 public final class ParrotVariantComponent extends ItemComponent {
     private final ResolvableEnum<Parrot.Variant> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the parrot variant, resolved when the item is built
+     */
     public ParrotVariantComponent(ResolvableEnum<Parrot.Variant> variant) {
         this.variant = variant;
     }

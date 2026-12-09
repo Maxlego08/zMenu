@@ -9,19 +9,37 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code damage} data component: the durability already lost by the item.
+ */
 @SuppressWarnings("unused")
 public class DamageComponent extends ItemComponent {
 
     private final ResolvableInt damage;
 
+    /**
+     * Creates the component with a fixed value.
+     *
+     * @param damage the durability points lost
+     */
     public DamageComponent(int damage) {
         this.damage = ResolvableInt.of(damage);
     }
 
+    /**
+     * Creates the component.
+     *
+     * @param damage the durability points lost, resolved when the item is built
+     */
     public DamageComponent(ResolvableInt damage) {
         this.damage = damage;
     }
 
+    /**
+     * Returns the durability points lost.
+     *
+     * @return the damage
+     */
     public ResolvableInt getDamage() {
         return this.damage;
     }

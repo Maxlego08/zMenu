@@ -17,19 +17,41 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
+/**
+ * A Bedrock form button with a text and an optional image.
+ */
 public class BasicBedrockComponentButton extends BedrockComponentButton {
     private final Template textTemplate;
     private final ResolvableEnum<BedrockImageType> resolvableImageType;
     private final TextTemplate imageDataTemplate;
 
+    /**
+     * Creates a button without image.
+     *
+     * @param text the text, compiled once by the text engine
+     */
     public BasicBedrockComponentButton(@NotNull String text) {
         this(text, BedrockImageType.NONE, null);
     }
 
+    /**
+     * Creates a button with an image.
+     *
+     * @param text      the text, compiled once by the text engine
+     * @param imageType where the image comes from
+     * @param imageData the URL or path of the image, or null for none
+     */
     public BasicBedrockComponentButton(@NotNull String text, @NotNull BedrockImageType imageType, @Nullable String imageData) {
         this(TextService.get().flow().compile(text), ResolvableEnum.of(BedrockImageType.class, imageType), imageData != null ? TextService.get().flow().compileText(imageData) : null);
     }
 
+    /**
+     * Creates a button from compiled templates.
+     *
+     * @param textTemplate        the text
+     * @param resolvableImageType where the image comes from, possibly read from placeholders
+     * @param imageDataTemplate   the URL or path of the image, or null for none
+     */
     public BasicBedrockComponentButton(@NotNull Template textTemplate, @NotNull ResolvableEnum<BedrockImageType> resolvableImageType, @Nullable TextTemplate imageDataTemplate) {
         Objects.requireNonNull(textTemplate, "textTemplate cannot be null");
         Objects.requireNonNull(resolvableImageType, "resolvableImageType cannot be null");
@@ -39,12 +61,19 @@ public class BasicBedrockComponentButton extends BedrockComponentButton {
     }
 
     /**
+     * Returns the button's text template.
+     *
      * @return the button's text, compiled once
      */
     public @NotNull Template getTextTemplate() {
         return this.textTemplate;
     }
 
+    /**
+     * Returns the button's text as written in the configuration.
+     *
+     * @return the source text
+     */
     public @NotNull String getText() {
         return this.textTemplate.source();
     }

@@ -32,29 +32,41 @@ public interface ClearInventoryMode extends Keyed {
      * Whether the items are taken out of the player inventory while the menu is open. When they are, zMenu keeps them
      * and gives them back with the items the player got meanwhile; when they are only hidden, the real inventory never
      * changes.
+     *
+     * @return true when the items are taken out, false when they are only hidden
      */
     boolean storesInventory();
 
     /**
      * Shows a slot of the player inventory as empty, after its item was taken out (when {@link #storesInventory()}) or
      * in place of it.
+     *
+     * @param player the player
+     * @param slot   the slot of the player inventory
      */
     void hideSlot(@NotNull Player player, int slot);
 
     /**
      * Shows a slot that showed a button as empty, when the menu no longer shows it. Buttons written in the real
      * inventory are removed by zMenu itself; this is for modes that only show them.
+     *
+     * @param player the player
+     * @param slot   the slot of the player inventory
      */
     void clearButtonSlot(@NotNull Player player, int slot);
 
     /**
      * Shows the real inventory again, after zMenu gave it back.
      *
+     * @param player the player
      * @since 1.2.0.0
      */
     void reveal(@NotNull Player player);
 
     /**
+     * Reads the key of a mode written in a menu file; a value without namespace is in zMenu's.
+     *
+     * @param value the value of {@code clear-inventory-type}
      * @return the key of a mode written in a menu file: {@code packet_event} is {@code zmenu:packet_event}, case ignored
      */
     static @NotNull Key parseKey(@NotNull String value) {

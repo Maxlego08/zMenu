@@ -17,6 +17,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * A goat horn instrument: either a registered instrument, or a custom one built from its parts (all required to
+ * resolve).
+ */
 public final class ResolvableMusicInstrument implements Resolvable<MusicInstrument> {
     private final ResolvableNamespacedKey key;
     private final ResolvableFloat duration;
@@ -26,6 +30,15 @@ public final class ResolvableMusicInstrument implements Resolvable<MusicInstrume
 
     private final ResolvableRegistryEntry<MusicInstrument> instrumentEntry;
 
+    /**
+     * Creates a custom instrument; it resolves to null unless every part resolves.
+     *
+     * @param key         the instrument key
+     * @param duration    the use duration, in seconds
+     * @param range       the range the sound is heard from, in blocks
+     * @param description the description shown in the tooltip
+     * @param soundEvent  the sound played
+     */
     public ResolvableMusicInstrument(@Nullable ResolvableNamespacedKey key, @Nullable ResolvableFloat duration, @Nullable ResolvableFloat range, @Nullable ResolvableComponent description, @Nullable ResolvableSound soundEvent) {
         this.key = key;
         this.duration = duration;
@@ -35,6 +48,11 @@ public final class ResolvableMusicInstrument implements Resolvable<MusicInstrume
         this.instrumentEntry = null;
     }
 
+    /**
+     * Creates a registered instrument.
+     *
+     * @param instrumentEntry the instrument registry entry
+     */
     public ResolvableMusicInstrument(@NotNull ResolvableRegistryEntry<MusicInstrument> instrumentEntry) {
         this.key = null;
         this.duration = null;

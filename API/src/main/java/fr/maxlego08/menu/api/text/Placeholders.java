@@ -27,14 +27,36 @@ import java.util.function.Function;
  * </ul>
  */
 public final class Placeholders {
+    /**
+     * The scope {@link #register(String, String, Scope)} writes to.
+     */
     public enum Scope {
+        /**
+         * The current scope.
+         */
         LOCAL,
+        /**
+         * The parent scope, or the current one when there is no parent.
+         */
         PARENT,
+        /**
+         * The root of the chain.
+         */
         ROOT
     }
 
+    /**
+     * A modifier written after a placeholder name, such as {@code %price.comma%} or {@code %name.max:16%}.
+     */
     @FunctionalInterface
     public interface Modifier {
+        /**
+         * Applies the modifier to a value.
+         *
+         * @param value the value of the placeholder
+         * @param args  the arguments written after {@code :}, empty when there are none
+         * @return the modified value, or null when it cannot be applied (such as a number modifier on text)
+         */
         @Nullable String apply(@NotNull String value, @NotNull String[] args);
     }
 
@@ -116,11 +138,16 @@ public final class Placeholders {
     private final Set<String> rawExtra = ConcurrentHashMap.newKeySet();
     private volatile boolean any;
 
+    /**
+     * Creates an empty root scope.
+     */
     public Placeholders() {
         this((Placeholders) null);
     }
 
     /**
+     * Creates a root scope holding formatted values, as {@link #register(String, String)} registers them.
+     *
      * @param placeholders values copied into the new scope; later changes to the map are not seen
      */
     public Placeholders(@NotNull Map<String, String> placeholders) {
@@ -172,6 +199,9 @@ public final class Placeholders {
     /**
      * Registers a modifier for {@link #parse(String)}, and in MiniMessageFlow for compiled templates. A template
      * reads the modifiers known when it is compiled: register at load, before menus are loaded.
+     *
+     * @param name     the modifier name, case ignored
+     * @param modifier the modifier
      */
     public static void registerModifier(@NotNull String name, @NotNull Modifier modifier) {
         Preconditions.checkNotNull(name, "name cannot be null");
@@ -190,6 +220,8 @@ public final class Placeholders {
     /**
      * Creates a child scope. The child sees everything this scope sees, but what the child registers
      * stays in the child (unless registered with {@link Scope#PARENT} or {@link Scope#ROOT}).
+     *
+     * @return the child scope
      */
     @NotNull
     public Placeholders child() {
@@ -234,6 +266,9 @@ public final class Placeholders {
     }
 
     /**
+     * Tells whether a value is plain text, shown as written.
+     *
+     * @param key the key to look up
      * @return whether the value of a key, as {@link #get(String)} finds it, was registered with
      * {@link #registerRaw} (or set as plain text in {@link #values()})
      */
@@ -302,6 +337,8 @@ public final class Placeholders {
     /**
      * Snapshot of everything visible from this scope (parents first, children override).
      * The returned map is a copy: changing it does not change any scope.
+     *
+     * @return the visible values, by key
      */
     @NotNull
     public Map<String, String> flatten() {
@@ -321,6 +358,9 @@ public final class Placeholders {
     /**
      * Registers a placeholder in the current scope. A null key is ignored and a null value is stored
      * as an empty string.
+     *
+     * @param key   the name of the placeholder
+     * @param value formatted text written by the server owner or a developer
      */
     public void register(@Nullable String key, @Nullable String value) {
         this.register(key, value, Scope.LOCAL);
@@ -329,6 +369,11 @@ public final class Placeholders {
     /**
      * Registers a placeholder in the given scope.
      * {@link Scope#PARENT} and {@link Scope#ROOT} fall back to the current scope when there is no parent.
+     * A null key is ignored and a null value is stored as an empty string.
+     *
+     * @param key   the name of the placeholder
+     * @param value formatted text written by the server owner or a developer
+     * @param scope the scope to write to
      */
     public void register(@Nullable String key, @Nullable String value, @NotNull Scope scope) {
         if (key == null) return;
@@ -348,6 +393,9 @@ public final class Placeholders {
      * zMenu's PlaceholderAPI pass and {@code MenuPlugin#parse} turn back into {@code %}), so a command or a message
      * built as text cannot run a placeholder the player typed. A null key is ignored and a null value is stored as an
      * empty string.
+     *
+     * @param key   the name of the placeholder
+     * @param value text shown as written
      */
     public void registerRaw(@Nullable String key, @Nullable String value) {
         if (key == null) return;
@@ -392,6 +440,8 @@ public final class Placeholders {
     }
 
     /**
+     * Creates a root scope holding one plain text value.
+     *
      * @param key   the name of the placeholder
      * @param value text shown as written
      * @return placeholders holding this one value, registered with {@link #registerRaw}
@@ -404,6 +454,8 @@ public final class Placeholders {
     /**
      * {@link #registerRaw}, for building values in one expression.
      *
+     * @param key   the name of the placeholder
+     * @param value text shown as written
      * @return this scope
      */
     @NotNull
@@ -416,6 +468,8 @@ public final class Placeholders {
      * {@link #register}, for building values in one expression: the value is formatted text written by the server
      * owner or a developer.
      *
+     * @param key   the name of the placeholder
+     * @param value the formatted text
      * @return this scope
      */
     @NotNull
@@ -427,6 +481,8 @@ public final class Placeholders {
     /**
      * {@link #registerNumber}, for building values in one expression.
      *
+     * @param key   the name of the placeholder
+     * @param value the number
      * @return this scope
      */
     @NotNull
@@ -438,6 +494,8 @@ public final class Placeholders {
     /**
      * {@link #registerComponent}, for building values in one expression.
      *
+     * @param key   the name of the placeholder
+     * @param value the component
      * @return this scope
      */
     @NotNull
@@ -468,6 +526,13 @@ public final class Placeholders {
         this.any = true;
     }
 
+    /**
+     * Replaces the {@code %key%} placeholders of each line with the values visible from this scope, as
+     * {@link #parse(String)} does.
+     *
+     * @param strings the lines
+     * @return a new list with the replaced lines
+     */
     @NotNull
     public List<String> parse(@NotNull List<String> strings) {
         Preconditions.checkNotNull(strings, "strings cannot be null");
@@ -478,6 +543,14 @@ public final class Placeholders {
         return parsed;
     }
 
+    /**
+     * Replaces the {@code %key%} placeholders of a text with the values visible from this scope, applying their
+     * modifiers. Unknown keys are left as written, and the {@code %} of raw values are hidden from PlaceholderAPI.
+     * For configured text, prefer a template compiled once and rendered from {@link #values()}.
+     *
+     * @param string the text
+     * @return the text with its placeholders replaced
+     */
     @NotNull
     public String parse(@NotNull String string) {
         Preconditions.checkNotNull(string, "string cannot be null");
@@ -493,7 +566,11 @@ public final class Placeholders {
         return value != null && value.indexOf('%') >= 0 && this.isRaw(key) ? value.replace('%', '\uF000') : value;
     }
 
-    /** Copies the placeholders registered in {@code placeholders} (that scope only, not its parents) into this scope. */
+    /**
+     * Copies the placeholders registered in {@code placeholders} (that scope only, not its parents) into this scope.
+     *
+     * @param placeholders the scope to copy from
+     */
     public synchronized void merge(@NotNull Placeholders placeholders) {
         this.values.merge(placeholders.values);
         placeholders.extra.forEach((key, value) -> this.put(key, value, !placeholders.rawExtra.contains(key)));

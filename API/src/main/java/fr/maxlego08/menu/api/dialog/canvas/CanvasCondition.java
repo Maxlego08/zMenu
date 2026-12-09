@@ -9,12 +9,16 @@ import org.jetbrains.annotations.NotNull;
 public interface CanvasCondition {
 
     /**
+     * Returns the condition as written.
+     *
      * @return The condition as written.
      */
     @NotNull
     String raw();
 
     /**
+     * Tests the condition for the player of a drawing.
+     *
      * @param context The player.
      * @return True if the condition holds for the player.
      */

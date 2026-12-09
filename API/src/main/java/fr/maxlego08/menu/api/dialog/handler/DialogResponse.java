@@ -14,6 +14,8 @@ import java.util.Map;
 public interface DialogResponse extends DialogInteraction {
 
     /**
+     * Returns the button clicked.
+     *
      * @return the name of the button: its key under {@code multi-actions}, {@code yes} or {@code no} for a
      * confirmation, {@code notice}, {@code exit-button}, {@code server-links}
      */
@@ -21,6 +23,8 @@ public interface DialogResponse extends DialogInteraction {
     String button();
 
     /**
+     * Returns the values of the inputs.
+     *
      * @return the values of the inputs, by key, as the player sent them
      */
     @NotNull
@@ -32,6 +36,8 @@ public interface DialogResponse extends DialogInteraction {
     void cancel();
 
     /**
+     * Returns whether the answer was cancelled.
+     *
      * @return true when a handler cancelled the answer
      */
     boolean isCancelled();

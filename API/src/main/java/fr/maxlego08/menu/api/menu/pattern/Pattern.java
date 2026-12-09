@@ -71,6 +71,8 @@ public interface Pattern extends SectionSerializable, Keyed {
     boolean enableMultiPage();
 
     /**
+     * Returns the settings of the pattern.
+     *
      * @return the settings written in the {@code settings} section of the pattern, given to the menus using it; a
      * menu's own settings win
      */

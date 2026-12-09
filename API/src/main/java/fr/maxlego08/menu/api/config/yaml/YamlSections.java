@@ -55,6 +55,9 @@ public final class YamlSections {
      * The keys of a section. Bukkit skips the empty parts of a route, {@code "items."} is {@code items} and
      * {@code "a..b"} is {@code a.b}: once {@link #link(Section)} has run, the empty key is the section itself, which is
      * how BoostedYAML then reads those routes.
+     *
+     * @param <K> the key type
+     * @param <V> the value type
      */
     private static final class SectionMap<K, V> extends LinkedHashMap<K, V> {
 
@@ -77,6 +80,10 @@ public final class YamlSections {
     /**
      * Lets the routes of the section and its children read like Bukkit's, see {@link SectionMap}. The documents of
      * this class are linked; call it on a document built key by key before reading it with Bukkit's routes.
+     *
+     * @param <T>     the section type
+     * @param section the section to link, with its children
+     * @return the same section
      */
     public static <T extends Section> @NotNull T link(@NotNull T section) {
         if (section.getStoredValue() instanceof SectionMap<?, ?> map) map.owner = section;
@@ -92,6 +99,9 @@ public final class YamlSections {
     /**
      * Reads a file like {@code YamlConfiguration#loadConfiguration}: a missing or invalid file gives an empty
      * document, an invalid one is logged.
+     *
+     * @param file the file to read
+     * @return the document, empty if the file could not be read
      */
     public static @NotNull YamlDocument load(@NotNull File file) {
         try {
@@ -104,6 +114,11 @@ public final class YamlSections {
 
     /**
      * Reads a file, an invalid one throws like {@code YamlConfiguration#load(File)}.
+     *
+     * @param file the file to read
+     * @return the document
+     * @throws IOException                   if the file cannot be read
+     * @throws InvalidConfigurationException if the file is not valid YAML
      */
     public static @NotNull YamlDocument loadStrict(@NotNull File file) throws IOException, InvalidConfigurationException {
         try {
@@ -113,14 +128,33 @@ public final class YamlSections {
         }
     }
 
+    /**
+     * Reads a document from YAML text.
+     *
+     * @param content the YAML text
+     * @return the document
+     * @throws IOException if the text cannot be parsed
+     */
     public static @NotNull YamlDocument load(@NotNull String content) throws IOException {
         return load(new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)));
     }
 
+    /**
+     * Reads a document from a stream of UTF-8 YAML.
+     *
+     * @param inputStream the stream to read; not closed
+     * @return the document
+     * @throws IOException if the stream cannot be read or parsed
+     */
     public static @NotNull YamlDocument load(@NotNull InputStream inputStream) throws IOException {
         return normalize(YamlDocument.create(inputStream, GENERAL_SETTINGS, LegacyBooleanSchema.loaderSettings(), LegacyBooleanSchema.dumperSettings()));
     }
 
+    /**
+     * Creates an empty document with zMenu's settings.
+     *
+     * @return a new empty document
+     */
     public static @NotNull YamlDocument empty() {
         try {
             return YamlDocument.create(InputStream.nullInputStream(), GENERAL_SETTINGS, LegacyBooleanSchema.loaderSettings(), LegacyBooleanSchema.dumperSettings());
@@ -160,6 +194,9 @@ public final class YamlSections {
 
     /**
      * A read-only Bukkit copy of the section, for the methods that still take Bukkit's types.
+     *
+     * @param section the section to copy
+     * @return a new Bukkit configuration holding its values
      */
     public static @NotNull YamlConfiguration toBukkit(@NotNull Section section) {
         YamlConfiguration configuration = new YamlConfiguration();
@@ -169,6 +206,10 @@ public final class YamlSections {
 
     /**
      * The section at the same place in a Bukkit copy of its document, see {@link #toBukkit(Section)}.
+     *
+     * @param copy    the Bukkit copy of the document
+     * @param section a section of the original document, may be {@code null}
+     * @return the matching Bukkit section, or {@code null} if {@code section} is null or absent from the copy
      */
     public static @Nullable ConfigurationSection toBukkit(@NotNull YamlConfiguration copy, @Nullable Section section) {
         if (section == null) return null;
@@ -177,6 +218,9 @@ public final class YamlSections {
 
     /**
      * A BoostedYAML copy of a Bukkit section, for the methods that still receive Bukkit's types.
+     *
+     * @param section the Bukkit section to copy
+     * @return a new linked document holding its values
      */
     public static @NotNull YamlDocument toDocument(@NotNull ConfigurationSection section) {
         YamlDocument document = empty();
@@ -186,6 +230,10 @@ public final class YamlSections {
 
     /**
      * The section at the same place in a copy of its Bukkit document, see {@link #toDocument(ConfigurationSection)}.
+     *
+     * @param copy    the BoostedYAML copy of the document
+     * @param section a section of the original Bukkit document, may be {@code null}
+     * @return the matching section, or {@code null} if {@code section} is null or absent from the copy
      */
     public static @Nullable Section toSection(@NotNull YamlDocument copy, @Nullable ConfigurationSection section) {
         if (section == null) return null;
@@ -195,6 +243,9 @@ public final class YamlSections {
 
     /**
      * Copies the values of a section into a Bukkit section, null values left out as Bukkit's {@code set} does.
+     *
+     * @param from the section to read
+     * @param to   the Bukkit section to write into
      */
     public static void copy(@NotNull Section from, @NotNull ConfigurationSection to) {
         for (Map.Entry<String, Object> entry : from.getStringRouteMappedValues(false).entrySet()) {
@@ -207,6 +258,12 @@ public final class YamlSections {
         }
     }
 
+    /**
+     * Copies the values of a Bukkit section into a section, null values left out.
+     *
+     * @param from the Bukkit section to read
+     * @param to   the section to write into
+     */
     public static void copy(@NotNull ConfigurationSection from, @NotNull Section to) {
         for (String key : from.getKeys(false)) {
             Object value = from.get(key);
@@ -220,6 +277,11 @@ public final class YamlSections {
 
     /**
      * {@code ConfigurationSection#createSection(String, Map)}: a new section holding the map, its maps as sections.
+     *
+     * @param section the parent section
+     * @param path    the path of the new section; an existing value there is replaced
+     * @param map     the values of the new section
+     * @return the created section
      */
     public static @NotNull Section createSection(@NotNull Section section, @NotNull String path, @NotNull Map<?, ?> map) {
         section.remove(path);
@@ -233,6 +295,10 @@ public final class YamlSections {
 
     /**
      * Writes a header above the first key, like Bukkit's {@code options().setHeader}.
+     * Does nothing on an empty document.
+     *
+     * @param document the document
+     * @param header   the header lines, without the {@code #}; an empty string is an empty comment line
      */
     public static void setHeader(@NotNull YamlDocument document, @NotNull List<String> header) {
         Iterator<Object> keys = document.getKeys().iterator();
@@ -248,6 +314,9 @@ public final class YamlSections {
 
     /**
      * Runs a writer of Bukkit's types on a copy of the section, then copies what it wrote into the section.
+     *
+     * @param section the section to write into
+     * @param writer  the writer, given the Bukkit copy
      */
     public static void write(@NotNull Section section, @NotNull Consumer<ConfigurationSection> writer) {
         YamlConfiguration copy = toBukkit(section);
@@ -257,6 +326,9 @@ public final class YamlSections {
 
     /**
      * Runs a writer of BoostedYAML's types on a copy of the Bukkit section, then copies what it wrote into it.
+     *
+     * @param section the Bukkit section to write into
+     * @param writer  the writer, given the BoostedYAML copy
      */
     public static void write(@NotNull ConfigurationSection section, @NotNull Consumer<Section> writer) {
         YamlDocument copy = toDocument(section);
@@ -266,6 +338,8 @@ public final class YamlSections {
 
     /**
      * Removes the null values, which Bukkit's {@code set} never keeps, before a document is written.
+     *
+     * @param section the section to clean, with its children
      */
     public static void removeNulls(@NotNull Section section) {
         for (Object key : new ArrayList<>(section.getKeys())) {
@@ -278,6 +352,10 @@ public final class YamlSections {
     /**
      * {@code ConfigurationSection#getStringList}: only the strings and the primitive values of the list, an empty
      * list when there is none. BoostedYAML also turns the maps of the list into strings.
+     *
+     * @param section the section
+     * @param path    the path of the list
+     * @return the strings, never {@code null}
      */
     public static @NotNull List<String> getStringList(@NotNull Section section, @NotNull String path) {
         List<?> list = getList(section, path);
@@ -293,11 +371,23 @@ public final class YamlSections {
 
     /**
      * {@code ConfigurationSection#getList}: {@code null} when the value is not a list. BoostedYAML gives an empty list.
+     *
+     * @param section the section
+     * @param path    the path of the list
+     * @return the list, or {@code null}
      */
     public static @Nullable List<?> getList(@NotNull Section section, @NotNull String path) {
         return getList(section, path, null);
     }
 
+    /**
+     * {@code ConfigurationSection#getList(String, List)}: the default when the value is not a list.
+     *
+     * @param section the section
+     * @param path    the path of the list
+     * @param def     the default, may be {@code null}
+     * @return the list, or {@code def}
+     */
     public static @Nullable List<?> getList(@NotNull Section section, @NotNull String path, @Nullable List<?> def) {
         Object value = section.get(path, def);
         return value instanceof List<?> list ? list : def;
@@ -305,6 +395,9 @@ public final class YamlSections {
 
     /**
      * {@code ConfigurationSection#getCurrentPath}: empty for the document itself. BoostedYAML gives {@code null}.
+     *
+     * @param section the section
+     * @return its route, or an empty string for the root
      */
     public static @NotNull String getCurrentPath(@NotNull Section section) {
         return section.isRoot() ? "" : section.getRouteAsString();
@@ -312,6 +405,9 @@ public final class YamlSections {
 
     /**
      * {@code ConfigurationSection#getName}: empty for the document itself.
+     *
+     * @param section the section
+     * @return its last key, or an empty string for the root
      */
     public static @NotNull String getName(@NotNull Section section) {
         return section.isRoot() ? "" : section.getNameAsString();

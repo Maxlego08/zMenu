@@ -7,6 +7,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * An item loaded from a menu configuration, built into an {@code ItemStack} for each viewer. Immutable: use {@link #toBuilder()}
+ * or {@link #with(ItemComponent)} to get a changed copy.
+ */
 public interface MenuItem extends MenuItemStackContext, SectionSerializable {
 
     /**
@@ -60,11 +64,15 @@ public interface MenuItem extends MenuItemStackContext, SectionSerializable {
     }
 
     /**
+     * Creates a builder from this item.
+     *
      * @return a builder holding a copy of this item, to build a changed one; this item does not change
      */
     @NotNull MenuItemBuilder toBuilder();
 
     /**
+     * Returns a copy of this item with one more component.
+     *
      * @param component an item component
      * @return a copy of this item with the component added
      */

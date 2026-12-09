@@ -8,20 +8,42 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * A potion type, given by its registry key or a placeholder expression; an unknown key resolves to null.
+ */
 public final class ResolvablePotionType extends ParsableResolvable<PotionType> {
 
     private ResolvablePotionType(@Nullable PotionType resolvedValue, @Nullable String expression) {
         super(resolvedValue, expression);
     }
 
+    /**
+     * Creates a resolvable holding a fixed potion type.
+     *
+     * @param value the potion type
+     * @return the resolvable
+     */
     public static @NotNull ResolvablePotionType of(@NotNull PotionType value) {
         return new ResolvablePotionType(value, null);
     }
 
+    /**
+     * Creates a resolvable holding a placeholder expression, looked up in the registry at each build.
+     *
+     * @param expression the expression
+     * @return the resolvable
+     */
     public static @NotNull ResolvablePotionType of(@NotNull String expression) {
         return new ResolvablePotionType(null, expression);
     }
 
+    /**
+     * Reads a configured string: an expression when it contains {@code %} or is not a known key, a fixed potion type
+     * otherwise.
+     *
+     * @param value the configured string
+     * @return the resolvable
+     */
     public static @NotNull ResolvablePotionType auto(@NotNull String value) {
         if (value.contains("%")) {
             return new ResolvablePotionType(null, value);
@@ -32,6 +54,12 @@ public final class ResolvablePotionType extends ParsableResolvable<PotionType> {
         }, ResolvablePotionType::new);
     }
 
+    /**
+     * Like {@link #auto(String)}, but returns null for a null string.
+     *
+     * @param value the configured string, may be null
+     * @return the resolvable, or null
+     */
     @Nullable
     @Contract("null -> null; !null -> !null")
     public static ResolvablePotionType autoOrNull(@Nullable String value) {

@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code sheep/color} data component: the wool color of the sheep spawned from the item.
+ */
 public final class SheepColorComponent extends ItemComponent {
     private final ResolvableEnum<DyeColor> color;
 
+    /**
+     * Creates the component.
+     *
+     * @param color the wool color, resolved when the item is built
+     */
     public SheepColorComponent(ResolvableEnum<DyeColor> color) {
         this.color = color;
     }

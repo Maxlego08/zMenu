@@ -6,6 +6,9 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * The state an item is built with: the viewing player, the placeholders and the base item. Resolvable values are resolved against it.
+ */
 public interface BuildContext {
 
     /**

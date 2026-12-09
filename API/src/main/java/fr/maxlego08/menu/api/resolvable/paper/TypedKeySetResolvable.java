@@ -13,6 +13,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A set of keys of a registry; keys that do not resolve are skipped, and an empty result resolves to null.
+ *
+ * @param registryKey the registry
+ * @param keys        the keys
+ * @param <T>         the registry entry type
+ */
 public record TypedKeySetResolvable<T extends Keyed>(
         @NotNull RegistryKey<T> registryKey,
         @NotNull List<Resolvable<TypedKey<T>>> keys

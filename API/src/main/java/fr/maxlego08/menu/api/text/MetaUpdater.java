@@ -52,11 +52,22 @@ public interface MetaUpdater extends MessageSender {
         this.getTextService().flow().valueTag(name, tag);
     }
 
+    /**
+     * Builds the MiniMessage instance again with the tag resolvers added so far and gives them to the text service.
+     */
     void buildMiniMessage();
 
+    /**
+     * Formats a text.
+     *
+     * @param text the text, may be null
+     * @return the formatted component, empty for null
+     */
     @NotNull Component getComponent(@Nullable String text);
 
     /**
+     * Returns the text service.
+     *
      * @return the text service zMenu formats with
      */
     default @NotNull TextService getTextService() {
@@ -94,6 +105,9 @@ public interface MetaUpdater extends MessageSender {
 
     /**
      * Sets an item's display name, already formatted.
+     *
+     * @param itemMeta the meta to update
+     * @param name     the display name
      */
     void updateDisplayName(@NotNull ItemMeta itemMeta, @NotNull Component name);
 
@@ -108,6 +122,10 @@ public interface MetaUpdater extends MessageSender {
 
     /**
      * Sets an item's lore, already formatted.
+     *
+     * @param itemMeta the meta to update
+     * @param lore     the lore lines
+     * @param loreType how the lines are combined with the existing lore
      */
     void updateLoreComponents(@NotNull ItemMeta itemMeta, @NotNull List<Component> lore, @NotNull LoreType loreType);
 
@@ -167,9 +185,21 @@ public interface MetaUpdater extends MessageSender {
      */
     void openBook(@NotNull Player player, @NotNull String title, @NotNull String author, @NotNull List<String> lines);
 
+    /**
+     * Formats a text and writes it back as legacy text, with section sign color codes.
+     *
+     * @param message the text, may be null
+     * @return the legacy text, or null for null
+     */
     @Contract("null -> null; !null -> !null")
     String getLegacyMessage(String message);
 
+    /**
+     * Writes a component as MiniMessage text.
+     *
+     * @param component the component, may be null
+     * @return the MiniMessage text, or null for null
+     */
     default String getMiniMessage(Component component) {
         return component == null ? null : MiniMessage.miniMessage().serialize(component);
     }

@@ -29,6 +29,15 @@ public class MenuItemRemovedEvent extends CancelledMenuEvent {
     private final Location location;
     private final Key menu;
 
+    /**
+     * Creates the event.
+     *
+     * @param player    the player the item was found on or near
+     * @param itemStack the removed item
+     * @param source    where the item was found
+     * @param location  where the item was removed
+     * @param menu      the menu the item comes from, or {@code null} if unknown
+     */
     public MenuItemRemovedEvent(@NotNull Player player, @NotNull ItemStack itemStack, @NotNull RemovalSource source,
                                 @NotNull Location location, @Nullable Key menu) {
         this.player = player;
@@ -38,12 +47,19 @@ public class MenuItemRemovedEvent extends CancelledMenuEvent {
         this.menu = menu;
     }
 
+    /**
+     * Returns the player the item was found on or near.
+     *
+     * @return the player
+     */
     @Contract(pure = true)
     public @NotNull Player getPlayer() {
         return this.player;
     }
 
     /**
+     * Returns the removed item.
+     *
      * @return a copy of the removed item
      */
     @Contract(pure = true)
@@ -51,17 +67,29 @@ public class MenuItemRemovedEvent extends CancelledMenuEvent {
         return this.itemStack.clone();
     }
 
+    /**
+     * Returns where the item was found.
+     *
+     * @return the removal source
+     */
     @Contract(pure = true)
     public @NotNull RemovalSource getSource() {
         return this.source;
     }
 
+    /**
+     * Returns where the item was removed.
+     *
+     * @return a copy of the location
+     */
     @Contract(pure = true)
     public @NotNull Location getLocation() {
         return this.location.clone();
     }
 
     /**
+     * Returns the menu the item comes from.
+     *
      * @return the menu the item comes from, when zMenu still knows it (not after a restart, nor an hour after that menu
      * was last opened)
      */
@@ -70,6 +98,11 @@ public class MenuItemRemovedEvent extends CancelledMenuEvent {
         return this.menu;
     }
 
+    /**
+     * Returns the handler list of this event, as required by Bukkit.
+     *
+     * @return the handler list
+     */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }

@@ -24,6 +24,8 @@ public final class EnumSettingType<E extends Enum<E>> implements ChoiceSettingTy
     }
 
     /**
+     * Returns the enum class.
+     *
      * @return the enum
      */
     @NotNull

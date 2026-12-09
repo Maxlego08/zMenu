@@ -10,12 +10,22 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * A color in any form {@link #parseColor} reads, or a placeholder expression rendered and parsed at each build.
+ */
 public final class ResolvableColor extends ParsableResolvable<Color> {
 
     private ResolvableColor(@Nullable Color resolvedValue, @Nullable String expression) {
         super(resolvedValue, expression);
     }
 
+    /**
+     * Reads a configured value: a fixed color when {@link #parseColor} reads it, an expression when it is another
+     * non-blank string.
+     *
+     * @param raw the configured value, may be null
+     * @return the resolvable, or null when the value is null or neither a color nor a string
+     */
     @Nullable
     @Contract("null -> null")
     public static ResolvableColor of(@Nullable Object raw) {
@@ -35,16 +45,34 @@ public final class ResolvableColor extends ParsableResolvable<Color> {
         return null;
     }
 
+    /**
+     * Same as {@link #of(Object)}.
+     *
+     * @param raw the configured value, may be null
+     * @return the resolvable, or null
+     */
     @Nullable
     @Contract("null -> null")
     public static ResolvableColor autoOrNull(@Nullable Object raw) {
         return of(raw);
     }
 
+    /**
+     * Creates a resolvable holding a fixed color.
+     *
+     * @param color the color
+     * @return the resolvable
+     */
     public static @NotNull ResolvableColor of(@NotNull Color color) {
         return new ResolvableColor(color, null);
     }
 
+    /**
+     * Creates a resolvable holding a placeholder expression, parsed with {@link #parseColor} at each build.
+     *
+     * @param expression the expression
+     * @return the resolvable
+     */
     public static @NotNull ResolvableColor ofExpression(@NotNull String expression) {
         return new ResolvableColor(null, expression);
     }

@@ -13,20 +13,39 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code dyed_color} data component: the color of dyeable items (leather armor, wolf armor...).
+ * Nothing is applied when the color does not resolve.
+ */
 @SuppressWarnings("unused")
 public class DyeColorComponent extends ItemComponent {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
     private final @NotNull ResolvableColor color;
 
+    /**
+     * Creates the component with a fixed color.
+     *
+     * @param color the color
+     */
     public DyeColorComponent(@NotNull Color color) {
         this.color = ResolvableColor.of(color);
     }
 
+    /**
+     * Creates the component.
+     *
+     * @param color the color, resolved when the item is built
+     */
     public DyeColorComponent(@NotNull ResolvableColor color) {
         this.color = color;
     }
 
+    /**
+     * Returns the color.
+     *
+     * @return the color
+     */
     public @NotNull ResolvableColor getColor() {
         return this.color;
     }
@@ -39,6 +58,13 @@ public class DyeColorComponent extends ItemComponent {
         itemStack.setData(DataComponentTypes.DYED_COLOR, DyedItemColor.dyedItemColor().color(resolved).build());
     }
 
+    /**
+     * Resolves the color for a build, logging (in debug mode) a dynamic color that cannot be resolved.
+     *
+     * @param context   the build context
+     * @param itemStack the item being built, used in the log message
+     * @return the color, or {@code null} if it does not resolve
+     */
     protected @Nullable Color resolveColor(@NotNull BuildContext context, @NotNull ItemStack itemStack) {
         Color resolved = this.color.resolve(context);
         if (resolved == null && Configuration.enableDebug && this.color.isDynamic()) {

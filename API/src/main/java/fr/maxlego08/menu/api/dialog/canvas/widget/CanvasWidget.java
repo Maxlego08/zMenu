@@ -15,18 +15,24 @@ import java.util.List;
 public interface CanvasWidget extends CanvasElement {
 
     /**
+     * Returns the state key.
+     *
      * @return The state key of its value.
      */
     @NotNull
     String key();
 
     /**
+     * Returns the lifetime of a change.
+     *
      * @return How long a change is kept.
      */
     @NotNull
     CanvasStateService.Keep keep();
 
     /**
+     * Returns the value for a player.
+     *
      * @param context The player.
      * @return The current value: the stored one, else the default with its placeholders resolved.
      */
@@ -45,6 +51,8 @@ public interface CanvasWidget extends CanvasElement {
     }
 
     /**
+     * Returns the child elements; none by default.
+     *
      * @return The elements this widget holds (pages, window elements), checked like the elements of the canvas.
      */
     default @NotNull List<CanvasElement> children() {

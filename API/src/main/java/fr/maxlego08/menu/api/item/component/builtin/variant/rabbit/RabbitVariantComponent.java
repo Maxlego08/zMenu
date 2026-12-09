@@ -10,9 +10,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code rabbit/variant} data component: the type of the rabbit spawned from the item.
+ */
 public final class RabbitVariantComponent extends ItemComponent {
     private final ResolvableEnum<Rabbit.Type> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the rabbit type, resolved when the item is built
+     */
     public RabbitVariantComponent(ResolvableEnum<Rabbit.Type> variant) {
         this.variant = variant;
     }

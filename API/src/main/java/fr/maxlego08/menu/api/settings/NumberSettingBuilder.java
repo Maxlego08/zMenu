@@ -28,6 +28,12 @@ public final class NumberSettingBuilder<N extends Number & Comparable<N>> extend
         return this;
     }
 
+    /**
+     * Sets the smallest valid value, also given to editors ({@link SettingAttribute#MIN}).
+     *
+     * @param min the minimum, inclusive
+     * @return this builder
+     */
     @Contract("_ -> this")
     @NotNull
     public NumberSettingBuilder<N> min(@NotNull N min) {
@@ -35,6 +41,12 @@ public final class NumberSettingBuilder<N extends Number & Comparable<N>> extend
         return this;
     }
 
+    /**
+     * Sets the largest valid value, also given to editors ({@link SettingAttribute#MAX}).
+     *
+     * @param max the maximum, inclusive
+     * @return this builder
+     */
     @Contract("_ -> this")
     @NotNull
     public NumberSettingBuilder<N> max(@NotNull N max) {
@@ -42,6 +54,13 @@ public final class NumberSettingBuilder<N extends Number & Comparable<N>> extend
         return this;
     }
 
+    /**
+     * Sets the smallest and largest valid values.
+     *
+     * @param min the minimum, inclusive
+     * @param max the maximum, inclusive
+     * @return this builder
+     */
     @Contract("_, _ -> this")
     @NotNull
     public NumberSettingBuilder<N> range(@NotNull N min, @NotNull N max) {
@@ -49,7 +68,11 @@ public final class NumberSettingBuilder<N extends Number & Comparable<N>> extend
     }
 
     /**
+     * Sets the step of a slider.
+     *
      * @param step the step of a slider ({@link SettingAttribute#STEP}); a hint only, typed values need not be multiples
+     * @return this builder
+     * @throws IllegalArgumentException if the step is not positive
      */
     @Contract("_ -> this")
     @NotNull

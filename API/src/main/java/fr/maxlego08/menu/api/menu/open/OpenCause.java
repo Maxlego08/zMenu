@@ -40,11 +40,19 @@ public record OpenCause(@NotNull Key key) implements Keyed {
      */
     public static final OpenCause RELOAD = new OpenCause(ZMenuKeys.key("reload"));
 
+    /**
+     * Checks the key.
+     *
+     * @param key the key of the cause
+     * @throws NullPointerException when the key is null
+     */
     public OpenCause {
         Objects.requireNonNull(key, "key");
     }
 
     /**
+     * Creates a cause.
+     *
      * @param key the key of the cause
      * @return a cause with this key
      */
@@ -53,6 +61,8 @@ public record OpenCause(@NotNull Key key) implements Keyed {
     }
 
     /**
+     * Tells whether the cause shows the menu the player already sees.
+     *
      * @return true for the causes that show the menu the player already sees ({@link #REFRESH}, {@link #PAGE},
      * {@link #RELOAD}): opening animations are not played again for them
      */

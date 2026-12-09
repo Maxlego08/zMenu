@@ -26,28 +26,112 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
+/**
+ * Loads, stores and opens the dialogs of zMenu and of its addons.
+ */
 public interface DialogService {
 
+    /**
+     * Loads a dialog file of a plugin, as {@link #loadInventory(Plugin, String)} does, with any
+     * {@link InventoryException} wrapped in a {@link DialogException}.
+     *
+     * @param plugin   the plugin that owns the file
+     * @param fileName the path of the file, relative to the plugin's data folder
+     * @return the loaded dialog, or null when a dialog of that plugin is already loaded under the same name
+     * @throws DialogException if the file does not exist or cannot be read
+     */
     DialogInventory loadDialog(Plugin plugin, String fileName) throws DialogException;
 
+    /**
+     * Finds a loaded dialog by name: {@code <plugin>:<name>}, or only {@code <name>}, which searches every plugin (only
+     * zMenu with {@code enable-inventory-paths}).
+     *
+     * @param name the name of the dialog
+     * @return the dialog, or empty if none is loaded under that name
+     */
     Optional<DialogInventory> getDialog(String name);
 
+    /**
+     * Finds a loaded dialog of a plugin.
+     *
+     * @param pluginName the name of the plugin, case ignored
+     * @param fileName   the name of the dialog
+     * @return the dialog, or empty if the plugin or the dialog does not exist
+     */
     Optional<DialogInventory> getDialog(String pluginName, String fileName);
 
+    /**
+     * Finds a loaded dialog of a plugin.
+     *
+     * @param plugin   the plugin that loaded the dialog
+     * @param fileName the name of the dialog
+     * @return the dialog, or empty if none is loaded under that name
+     */
     Optional<DialogInventory> getDialog(Plugin plugin, String fileName);
 
+    /**
+     * Removes the dialogs with this name, read as {@link #getDialog(String)} reads a name without a plugin.
+     *
+     * @param name the name of the dialog
+     */
     void deleteDialog(String name);
 
+    /**
+     * Removes every dialog loaded by a plugin.
+     *
+     * @param plugin the plugin
+     */
     void deleteDialog(Plugin plugin);
 
+    /**
+     * Loads the dialog files and the dialogs registered in code again, then generates the resource pack of the canvases.
+     */
     void loadDialogs();
 
+    /**
+     * Loads a dialog file of a plugin.
+     *
+     * @param plugin   the plugin that owns the file
+     * @param fileName the path of the file, relative to the plugin's data folder
+     * @return the loaded dialog, or null when a dialog of that plugin is already loaded under the same name
+     * @throws DialogException    if the file does not exist or a dialog value is wrong
+     * @throws InventoryException if the file cannot be read
+     */
     DialogInventory loadInventory(Plugin plugin, String fileName) throws DialogException, InventoryException;
 
+    /**
+     * Loads a dialog file for a plugin.
+     *
+     * @param plugin the plugin the dialog is loaded for
+     * @param file   the dialog file
+     * @return the loaded dialog, or null when a dialog of that plugin is already loaded under the same name
+     * @throws DialogException    if a dialog value is wrong
+     * @throws InventoryException if the file cannot be read
+     */
     DialogInventory loadInventory(Plugin plugin, File file) throws DialogException, InventoryException;
 
+    /**
+     * Loads a dialog file of a plugin.
+     *
+     * @param plugin      the plugin that owns the file
+     * @param fileName    the path of the file, relative to the plugin's data folder
+     * @param dialogClass the class of the dialog; the dialog type of the file decides the class that is built
+     * @return the loaded dialog, or null when a dialog of that plugin is already loaded under the same name
+     * @throws DialogException    if the file does not exist or a dialog value is wrong
+     * @throws InventoryException if the file cannot be read
+     */
     DialogInventory loadInventory(Plugin plugin, String fileName, Class<? extends DialogInventory> dialogClass) throws DialogException, InventoryException;
 
+    /**
+     * Loads a dialog file for a plugin.
+     *
+     * @param plugin      the plugin the dialog is loaded for
+     * @param file        the dialog file
+     * @param dialogClass the class of the dialog; the dialog type of the file decides the class that is built
+     * @return the loaded dialog, or null when a dialog of that plugin is already loaded under the same name
+     * @throws DialogException    if a dialog value is wrong
+     * @throws InventoryException if the file cannot be read
+     */
     DialogInventory loadInventory(Plugin plugin, File file, Class<? extends DialogInventory> dialogClass) throws DialogException, InventoryException;
 
     //void registerBuilder(DialogBuilder builder);
@@ -70,18 +154,44 @@ public interface DialogService {
     @NotNull
     OpenResult open(@NotNull MenuOpenRequest request);
 
+    /**
+     * Opens a dialog to a player, as {@link #open(MenuOpenRequest)} does with a plain request.
+     *
+     * @param player the player
+     * @param dialog the dialog to open
+     */
     default void openDialog(Player player, DialogInventory dialog) {
         this.open(MenuOpenRequest.of(player, dialog));
     }
 
+    /**
+     * Opens a dialog to a player with the history of the menus opened before, used to go back.
+     *
+     * @param player          the player
+     * @param dialogInventory the dialog to open
+     * @param history         the menus opened before
+     */
     default void openDialog(Player player, DialogInventory dialogInventory, MenuHistory history) {
         this.open(MenuOpenRequest.builder(player, dialogInventory).history(history).build());
     }
 
+    /**
+     * Returns every loaded dialog.
+     *
+     * @return the loaded dialogs
+     */
     Collection<DialogInventory> getDialogs();
 
+    /**
+     * Forgets the open dialogs and their click actions, then loads every dialog again, as {@link #loadDialogs()} does.
+     */
     void reloadDialogs();
 
+    /**
+     * Returns the names of the loaded dialogs, as {@code <plugin>:<name>}.
+     *
+     * @return an unmodifiable set of names
+     */
     Set<String> getDialogNames();
 
     /**

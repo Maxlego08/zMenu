@@ -19,6 +19,9 @@ public interface MessageBroker {
     /**
      * Sends events to the other servers. They are sent after every write made before this call,
      * so a server receiving an event reads the new value.
+     *
+     * @param events the events to send, in order
+     * @return a future completed once sent
      */
     @NotNull
     CompletableFuture<Void> publish(@NotNull List<StorageEvent> events);
@@ -26,6 +29,8 @@ public interface MessageBroker {
     /**
      * Receives the events of the other servers, on a background thread. Events of this server are
      * not delivered.
+     *
+     * @param listener called with each received event
      */
     void subscribe(@NotNull Consumer<StorageEvent> listener);
 

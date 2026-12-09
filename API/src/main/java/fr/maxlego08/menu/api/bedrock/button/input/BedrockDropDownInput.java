@@ -13,9 +13,18 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A drop-down component of a custom Bedrock form.
+ */
 public class BedrockDropDownInput extends VanillaBedrockInput {
     private final List<BedrockSimpleOption> options;
 
+    /**
+     * Creates a drop-down. The last option marked as initial value is selected first, the first option when none is.
+     *
+     * @param text    the label, compiled once by the text engine
+     * @param options the options, in order
+     */
     public BedrockDropDownInput(@NotNull String text, @NotNull List<@NotNull BedrockSimpleOption> options) {
         super(BedrockComponentType.DROP_DOWN, text);
         this.options = options;

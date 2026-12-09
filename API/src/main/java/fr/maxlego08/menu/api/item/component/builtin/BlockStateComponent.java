@@ -17,16 +17,29 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the block state of the block placed by the item (its {@code BlockDataMeta}). An invalid state for the item type is ignored.
+ */
 @SuppressWarnings("unused")
 public class BlockStateComponent extends ItemComponent {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
     private final @NotNull ResolvableString resolvableBlockState;
 
+    /**
+     * Creates the component.
+     *
+     * @param resolvableBlockState the block state properties, in the form {@code [key=value,key2=value2]}
+     */
     public BlockStateComponent(@NotNull ResolvableString resolvableBlockState) {
         this.resolvableBlockState = resolvableBlockState;
     }
 
+    /**
+     * Returns the block state properties.
+     *
+     * @return the properties, in the form {@code [key=value,key2=value2]}
+     */
     public @NotNull ResolvableString getResolvableBlockState() {
         return this.resolvableBlockState;
     }

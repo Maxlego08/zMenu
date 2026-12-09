@@ -10,14 +10,27 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code firework_explosion} data component: the explosion of a firework star.
+ */
 @SuppressWarnings("unused")
 public class FireworkExplosionComponent extends ItemComponent {
     private final @NotNull ResolvableFireworkEffect effect;
 
+    /**
+     * Creates the component.
+     *
+     * @param effect the explosion effect
+     */
     public FireworkExplosionComponent(@NotNull ResolvableFireworkEffect effect) {
         this.effect = effect;
     }
 
+    /**
+     * Returns the explosion effect.
+     *
+     * @return the effect
+     */
     public @NotNull ResolvableFireworkEffect getEffect() {
         return this.effect;
     }

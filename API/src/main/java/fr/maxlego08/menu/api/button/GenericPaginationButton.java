@@ -9,6 +9,12 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * A {@link GenericPaginateButton} that renders each element of the current page in one of its slots, with the
+ * {@code page} and {@code max_page} placeholders.
+ *
+ * @param <T> the type of the elements
+ */
 public abstract class GenericPaginationButton <T> extends GenericPaginateButton {
 
     /**

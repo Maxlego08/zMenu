@@ -10,9 +10,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code swing_animation} data component: the arm animation played when the item is swung.
+ */
 public final class SwingAnimationComponent extends ItemComponent {
     private final ResolvableSwingAnimation swingAnimation;
 
+    /**
+     * Creates the component.
+     *
+     * @param swingAnimation the animation type and duration
+     */
     public SwingAnimationComponent(ResolvableSwingAnimation swingAnimation) {
         this.swingAnimation = swingAnimation;
     }

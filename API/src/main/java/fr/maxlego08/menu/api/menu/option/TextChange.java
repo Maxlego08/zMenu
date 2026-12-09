@@ -1,11 +1,27 @@
 package fr.maxlego08.menu.api.menu.option;
 
+/**
+ * How a text typed by a player (an anvil rename) changed from one value to the next.
+ *
+ * @param type        the kind of change
+ * @param oldText     the text before
+ * @param newText     the text after
+ * @param changedChar the character added or removed, null for the other kinds
+ */
 public record TextChange(
         TextChangeType type,
         String oldText,
         String newText,
         Character changedChar
 ) {
+    /**
+     * Compares two texts. A change is {@link TextChangeType#ADDED} or {@link TextChangeType#REMOVED} only for one
+     * character at the end.
+     *
+     * @param oldText the text before
+     * @param newText the text after
+     * @return the change
+     */
     public static TextChange compute(String oldText, String newText) {
         if (oldText.equals(newText))
             return new TextChange(TextChangeType.EQUAL, oldText, newText, null);

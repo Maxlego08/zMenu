@@ -44,6 +44,9 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
+/**
+ * The zMenu plugin, entry point of the API: gives access to zMenu's services and lets addons register what they add.
+ */
 public interface MenuPlugin extends Plugin {
 
     /**
@@ -77,6 +80,11 @@ public interface MenuPlugin extends Plugin {
      */
     PatternManager getPatternManager();
 
+    /**
+     * Tells whether zMenu runs on a MockBukkit server, as in unit tests.
+     *
+     * @return true on a MockBukkit server
+     */
     boolean isMockBukkitServer();
 
     /**
@@ -84,6 +92,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @param classPath the class type of the provider to retrieve.
      * @param <T>       the type of the service provider.
+     * @return the provider registered for that type
      */
     <T> T getProvider(Class<T> classPath);
 
@@ -132,12 +141,16 @@ public interface MenuPlugin extends Plugin {
     List<String> parse(OfflinePlayer offlinePlayer, List<String> strings);
 
     /**
+     * Returns the service emptying the player inventory for {@code clear-inventory} menus and giving it back.
+     *
      * @return the service emptying the player inventory for {@code clear-inventory} menus and giving it back
      * @since 1.2.0.0
      */
     ClearedInventoryService getClearedInventoryService();
 
     /**
+     * Returns the settings service.
+     *
      * @return the service registering the settings of plugins and checking who may change them
      * @since 1.2.0.0
      */
@@ -162,6 +175,11 @@ public interface MenuPlugin extends Plugin {
      */
     FontImage getFontImage();
 
+    /**
+     * Returns the packet manager, present when a packet library hook (such as PacketEvents) is loaded.
+     *
+     * @return the packet manager, or empty
+     */
     Optional<PacketManager> getPacketManager();
 
     /**
@@ -203,6 +221,11 @@ public interface MenuPlugin extends Plugin {
      */
     CommandManager getCommandManager();
 
+    /**
+     * Returns the service loading and opening the Bedrock forms.
+     *
+     * @return the Bedrock service
+     */
     BedrockService getBedrockManager();
 
     /**
@@ -216,6 +239,8 @@ public interface MenuPlugin extends Plugin {
     StorageManager getStorageManager();
 
     /**
+     * Returns the variable service.
+     *
      * @return the variables of every scope: player data, per-server values and values shared by
      * every server
      */
@@ -280,6 +305,11 @@ public interface MenuPlugin extends Plugin {
      */
     ToastHelper getToastHelper();
 
+    /**
+     * Returns the service loading and opening the Paper dialogs.
+     *
+     * @return the dialog service
+     */
     DialogService getDialogManager();
 
     /**
@@ -320,12 +350,33 @@ public interface MenuPlugin extends Plugin {
      */
     boolean isFeatureEnabled(@NotNull Feature feature);
 
+    /**
+     * Returns the helper applying attribute modifiers to items.
+     *
+     * @return the attribute applier
+     */
     AttributApplier getAttributApplier();
 
+    /**
+     * Returns the service playing the animated titles of menus.
+     *
+     * @return the title animation service
+     */
     TitleAnimationService getTitleAnimationManager();
 
+    /**
+     * Returns the service reading item components from the configuration.
+     *
+     * @return the item component service
+     */
     ItemComponentService getComponentsManager();
 
+    /**
+     * Returns the configuration path prefixes accepted for the click requirements of a button, such as
+     * {@code click_requirement.} or {@code click-requirements.}.
+     *
+     * @return the accepted prefixes, each ending with a dot
+     */
     String[] getClickRequirementKeys();
 
     /**

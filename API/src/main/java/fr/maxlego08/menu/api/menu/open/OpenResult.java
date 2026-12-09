@@ -29,6 +29,8 @@ public enum OpenResult {
     FAILED;
 
     /**
+     * Tells whether the opening succeeded.
+     *
      * @return true when the menu is or will be shown
      */
     public boolean isSuccess() {

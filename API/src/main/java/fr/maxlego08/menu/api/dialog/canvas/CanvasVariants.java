@@ -49,6 +49,8 @@ public interface CanvasVariants {
     ResolvedGlyph resolve(@NotNull String reference);
 
     /**
+     * Returns the width of the canvas.
+     *
      * @return The width of the canvas whose variants are collected, or 0 when it is not known. A canvas whose
      * width is a placeholder gives its default width.
      */
@@ -57,6 +59,8 @@ public interface CanvasVariants {
     }
 
     /**
+     * Returns the height of the canvas.
+     *
      * @return The height of the canvas whose variants are collected, or 0 when it is not known.
      */
     default int canvasHeight() {

@@ -10,9 +10,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code shulker/color} data component: the color of the shulker spawned from the item.
+ */
 public final class ShulkerColorComponent extends ItemComponent {
     private final ResolvableDyeColor color;
 
+    /**
+     * Creates the component.
+     *
+     * @param color the shulker color, resolved when the item is built
+     */
     public ShulkerColorComponent(ResolvableDyeColor color) {
         this.color = color;
     }

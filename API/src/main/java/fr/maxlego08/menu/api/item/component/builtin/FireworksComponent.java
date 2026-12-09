@@ -16,20 +16,39 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code fireworks} data component: the flight duration and explosions of a firework rocket.
+ */
 @SuppressWarnings("unused")
 public class FireworksComponent extends ItemComponent {
     private final @NotNull ResolvableInt power;
     private final @NotNull List<ResolvableFireworkEffect> effects;
 
+    /**
+     * Creates the component.
+     *
+     * @param power   the flight duration (number of gunpowder)
+     * @param effects the explosions
+     */
     public FireworksComponent(@NotNull ResolvableInt power, @NotNull List<ResolvableFireworkEffect> effects) {
         this.power = power;
         this.effects = effects;
     }
 
+    /**
+     * Returns the flight duration.
+     *
+     * @return the power
+     */
     public @NotNull ResolvableInt getPower() {
         return this.power;
     }
 
+    /**
+     * Returns the explosions.
+     *
+     * @return the effects
+     */
     public @NotNull List<ResolvableFireworkEffect> getEffects() {
         return this.effects;
     }

@@ -12,6 +12,12 @@ import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+/**
+ * A resolvable that holds either a value parsed at load time, or a placeholder expression rendered for each build and
+ * then parsed with {@link #parse}.
+ *
+ * @param <T> the type of the resolved value
+ */
 public abstract class ParsableResolvable<T> implements Resolvable<T> {
     private final @Nullable T resolvedValue;
     private final @Nullable String expression;
@@ -21,6 +27,13 @@ public abstract class ParsableResolvable<T> implements Resolvable<T> {
      */
     private transient volatile @Nullable TextTemplate expressionTemplate;
 
+    /**
+     * Creates a resolvable from a value or an expression; exactly one of them must be non-null.
+     *
+     * @param resolvedValue the value, or null for an expression
+     * @param expression    the placeholder expression, or null for a value
+     * @throws IllegalArgumentException when both or neither are null
+     */
     protected ParsableResolvable(@Nullable T resolvedValue, @Nullable String expression) {
         if ((resolvedValue == null) == (expression == null)) {
             throw new IllegalArgumentException(
@@ -32,6 +45,12 @@ public abstract class ParsableResolvable<T> implements Resolvable<T> {
         this.expression = expression;
     }
 
+    /**
+     * Returns the held value, or renders the expression with the build's placeholders and parses the result.
+     *
+     * @param context the build context
+     * @return the value, or null when the rendered expression does not parse
+     */
     @Override
     public @Nullable T resolve(@NotNull BuildContext context) {
 
@@ -65,18 +84,39 @@ public abstract class ParsableResolvable<T> implements Resolvable<T> {
         return expression == null || this.expressionTemplate(expression).isStatic();
     }
 
+    /**
+     * Whether this resolvable holds an expression rather than a value.
+     *
+     * @return true when it holds an expression
+     */
     public boolean isDynamic() {
         return this.expression != null;
     }
 
+    /**
+     * Returns the value parsed at load time.
+     *
+     * @return the value, or null when this resolvable holds an expression
+     */
     public @Nullable T getResolvedValue() {
         return this.resolvedValue;
     }
 
+    /**
+     * Returns the placeholder expression as configured.
+     *
+     * @return the expression, or null when this resolvable holds a value
+     */
     public @Nullable String getExpression() {
         return this.expression;
     }
 
+    /**
+     * Parses the rendered expression.
+     *
+     * @param value the expression with its placeholders replaced
+     * @return the parsed value, or null when it is not valid
+     */
     protected abstract @Nullable T parse(@NotNull String value);
 
     /**
@@ -107,6 +147,17 @@ public abstract class ParsableResolvable<T> implements Resolvable<T> {
         };
     }
 
+    /**
+     * Builds a resolvable from a configured string: an expression when it contains placeholders or fails to parse, a
+     * value otherwise.
+     *
+     * @param value   the configured string
+     * @param parser  parses the string, may throw
+     * @param factory creates the resolvable from (value, expression), one of them null
+     * @param <T>     the type of the value
+     * @param <R>     the type of the resolvable
+     * @return the resolvable
+     */
     protected static <T, R extends ParsableResolvable<T>> @NotNull R auto(
             @NotNull String value,
             @NotNull Function<String, T> parser,
@@ -123,6 +174,17 @@ public abstract class ParsableResolvable<T> implements Resolvable<T> {
         }
     }
 
+    /**
+     * Like {@link #auto(String, Function, BiFunction)}, but holds the default value when the string is null.
+     *
+     * @param value        the configured string, may be null
+     * @param defaultValue the value used when the string is null
+     * @param parser       parses the string, may throw
+     * @param factory      creates the resolvable from (value, expression), one of them null
+     * @param <T>          the type of the value
+     * @param <R>          the type of the resolvable
+     * @return the resolvable
+     */
     protected static <T, R extends ParsableResolvable<T>> @NotNull R auto(
             @Nullable String value,
             @NotNull T defaultValue,
@@ -135,6 +197,16 @@ public abstract class ParsableResolvable<T> implements Resolvable<T> {
         return auto(value, parser, factory);
     }
 
+    /**
+     * Like {@link #auto(String, Function, BiFunction)}, but returns null when the string is null.
+     *
+     * @param value   the configured string, may be null
+     * @param parser  parses the string, may throw
+     * @param factory creates the resolvable from (value, expression), one of them null
+     * @param <T>     the type of the value
+     * @param <R>     the type of the resolvable
+     * @return the resolvable, or null
+     */
     protected static <T, R extends ParsableResolvable<T>> @Nullable R autoOrNull(
             @Nullable String value,
             @NotNull Function<String, T> parser,

@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code cat/variant} data component: the variant of the cat spawned from the item.
+ */
 public final class CatVariantComponent extends ItemComponent {
     private final ResolvableRegistryEntry<Cat.Type> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the cat variant registry entry, resolved when the item is built
+     */
     public CatVariantComponent(ResolvableRegistryEntry<Cat.Type> variant) {
         this.variant = variant;
     }

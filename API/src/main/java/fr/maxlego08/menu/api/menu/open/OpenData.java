@@ -34,12 +34,21 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
 
     private static final OpenData EMPTY = new OpenData(Map.of(), Map.of());
 
+    /**
+     * Copies both maps, which become unmodifiable.
+     *
+     * @param values the values, by key
+     * @param state  the initial values of the dialog canvas state, by key
+     * @throws NullPointerException when a map, or a key or value of one, is null
+     */
     public OpenData {
         values = Map.copyOf(Objects.requireNonNull(values, "values"));
         state = Map.copyOf(Objects.requireNonNull(state, "state"));
     }
 
     /**
+     * Returns the empty data.
+     *
      * @return no value and no state
      */
     @Contract(pure = true)
@@ -48,6 +57,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
     }
 
     /**
+     * Creates data holding values only.
+     *
      * @param values the values, by key
      * @return the values, without state
      */
@@ -56,6 +67,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
     }
 
     /**
+     * Starts empty data.
+     *
      * @return an empty builder
      */
     public static @NotNull Builder builder() {
@@ -63,6 +76,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
     }
 
     /**
+     * Reads a value.
+     *
      * @param key a key
      * @return its value, or null when there is none
      */
@@ -72,6 +87,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
     }
 
     /**
+     * Copies this data with one more value.
+     *
      * @param key   a key
      * @param value its value
      * @return this data with the value set
@@ -82,6 +99,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
     }
 
     /**
+     * Tells whether this data holds nothing.
+     *
      * @return true when there is neither value nor state
      */
     @Contract(pure = true)
@@ -90,6 +109,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
     }
 
     /**
+     * Copies this data into a builder.
+     *
      * @return a builder starting from this data
      */
     @Contract(pure = true)
@@ -111,6 +132,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
         }
 
         /**
+         * Sets a value.
+         *
          * @param key   a key, read as {@code %open_<key>%}
          * @param value its value
          * @return this builder
@@ -121,6 +144,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
         }
 
         /**
+         * Sets several values.
+         *
          * @param values values to add, by key
          * @return this builder
          */
@@ -130,6 +155,8 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
         }
 
         /**
+         * Sets an initial value of the dialog canvas state.
+         *
          * @param key   a key of the dialog canvas state, read as {@code %canvas_<key>%}
          * @param value its initial value
          * @return this builder
@@ -139,6 +166,11 @@ public record OpenData(@NotNull Map<String, String> values, @NotNull Map<String,
             return this;
         }
 
+        /**
+         * Builds the data.
+         *
+         * @return the data, {@link #empty()} when nothing was set
+         */
         public @NotNull OpenData build() {
             return this.values.isEmpty() && this.state.isEmpty() ? EMPTY : new OpenData(this.values, this.state);
         }

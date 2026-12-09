@@ -14,16 +14,29 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 
+/**
+ * Sets the {@code pot_decorations} data component: the sherds (or bricks) on the four sides of a decorated pot.
+ */
 public class PotDecorationsComponent extends ItemComponent {
+    /**
+     * The number of sides of a decorated pot.
+     */
     protected static final int SIDES = 4;
 
     private final ResolvableRegistryEntry<ItemType> @NotNull [] sides;
 
+    /**
+     * Creates the component.
+     *
+     * @param sides the item of each side, in the order back, left, right, front
+     */
     public PotDecorationsComponent(@NotNull ResolvableRegistryEntry<ItemType> @NotNull [] sides) {
         this.sides = sides;
     }
 
     /**
+     * Returns the item of each side.
+     *
      * @return the sides in the order back, left, right, front
      */
     public ResolvableRegistryEntry<ItemType> @NotNull [] getSides() {
@@ -37,6 +50,12 @@ public class PotDecorationsComponent extends ItemComponent {
         itemStack.setData(DataComponentTypes.POT_DECORATIONS, PotDecorations.potDecorations(types[0], types[1], types[2], types[3]));
     }
 
+    /**
+     * Resolves the four sides for a build.
+     *
+     * @param context the build context
+     * @return the items in the order back, left, right, front, or {@code null} if any side does not resolve
+     */
     protected ItemType @Nullable [] resolveSides(@NotNull BuildContext context) {
         ItemType[] types = new ItemType[SIDES];
         for (int i = 0; i < SIDES; i++) {

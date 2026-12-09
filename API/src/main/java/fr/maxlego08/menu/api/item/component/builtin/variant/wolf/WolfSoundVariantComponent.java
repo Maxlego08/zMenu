@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code wolf/sound_variant} data component: the sound set of the wolf spawned from the item.
+ */
 public final class WolfSoundVariantComponent extends ItemComponent {
     private final ResolvableRegistryEntry<Wolf.SoundVariant> soundVariant;
 
+    /**
+     * Creates the component.
+     *
+     * @param soundVariant the wolf sound variant registry entry, resolved when the item is built
+     */
     public WolfSoundVariantComponent(ResolvableRegistryEntry<Wolf.SoundVariant> soundVariant) {
         this.soundVariant = soundVariant;
     }

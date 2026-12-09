@@ -19,11 +19,15 @@ import java.util.List;
 public interface CanvasBuilder {
 
     /**
+     * Returns the width of the canvas, in pixels.
+     *
      * @return The width of the canvas.
      */
     int width();
 
     /**
+     * Returns the height of the canvas, in pixels.
+     *
      * @return The height of the canvas.
      */
     int height();
@@ -146,12 +150,16 @@ public interface CanvasBuilder {
     double measure(@NotNull Component text, @NotNull String font);
 
     /**
+     * Builds the drawn canvas.
+     *
      * @return The component to put in a {@code plain_message} body of width {@link #bodyWidth()}.
      */
     @NotNull
     Component build();
 
     /**
+     * Returns the width of the body holding the canvas.
+     *
      * @return The width to give the {@code plain_message} body holding this canvas.
      */
     int bodyWidth();

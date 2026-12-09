@@ -16,6 +16,8 @@ public final class UnappliedMutationsException extends RuntimeException {
     private final transient List<VariableMutation> unapplied;
 
     /**
+     * Creates the exception.
+     *
      * @param unapplied the changes not written, in their order, the failed one first
      * @param cause     why the store stopped
      */
@@ -25,6 +27,8 @@ public final class UnappliedMutationsException extends RuntimeException {
     }
 
     /**
+     * Returns the changes that were not written.
+     *
      * @return the changes not written, in their order, the failed one first
      */
     @NotNull

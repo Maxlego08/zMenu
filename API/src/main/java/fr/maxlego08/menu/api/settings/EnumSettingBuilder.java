@@ -26,7 +26,10 @@ public final class EnumSettingBuilder<E extends Enum<E>> extends SettingBuilder<
     }
 
     /**
+     * Sets the label editors show for each constant.
+     *
      * @param labeler the MiniMessage label of each constant ({@link SettingAttribute#CHOICE_LABEL}); the name by default
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull
@@ -36,7 +39,10 @@ public final class EnumSettingBuilder<E extends Enum<E>> extends SettingBuilder<
     }
 
     /**
+     * Restricts the valid constants.
+     *
      * @param allowed the only constants that are valid
+     * @return this builder
      */
     @SafeVarargs
     @Contract("_ -> this")

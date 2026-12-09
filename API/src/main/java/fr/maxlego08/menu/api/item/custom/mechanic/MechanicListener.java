@@ -14,6 +14,11 @@ public abstract class MechanicListener implements Listener {
     /**
     * Called when an item with the mechanic is given to a player.
     * Return true to cancel the item giving, false to allow it.
+     *
+     * @param player the player receiving the item
+     * @param item   the built item, already tagged with its id
+     * @param itemId the custom item id
+     * @return {@code true} to cancel the giving
      */
     public boolean onItemGive(@NotNull Player player, @NotNull ItemStack item,@NotNull String itemId) {
         return false;

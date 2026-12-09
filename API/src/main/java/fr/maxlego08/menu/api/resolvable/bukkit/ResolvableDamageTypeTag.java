@@ -11,20 +11,41 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 
+/**
+ * A damage type tag, given by its key (case-insensitive) or a placeholder expression; an unknown tag resolves to null.
+ */
 public final class ResolvableDamageTypeTag extends ParsableResolvable<Tag<DamageType>> {
 
     private ResolvableDamageTypeTag(@Nullable Tag<DamageType> resolvedValue, @Nullable String expression) {
         super(resolvedValue, expression);
     }
 
+    /**
+     * Creates a resolvable holding a fixed tag.
+     *
+     * @param value the tag
+     * @return the resolvable
+     */
     public static @NotNull ResolvableDamageTypeTag of(@NotNull Tag<DamageType> value) {
         return new ResolvableDamageTypeTag(value, null);
     }
 
+    /**
+     * Creates a resolvable holding a placeholder expression, looked up as a tag key at each build.
+     *
+     * @param expression the expression
+     * @return the resolvable
+     */
     public static @NotNull ResolvableDamageTypeTag of(@NotNull String expression) {
         return new ResolvableDamageTypeTag(null, expression);
     }
 
+    /**
+     * Reads a configured string: an expression when it contains {@code %} or is not a known tag, a fixed tag otherwise.
+     *
+     * @param value the configured string
+     * @return the resolvable
+     */
     public static @NotNull ResolvableDamageTypeTag auto(@NotNull String value) {
         if (value.contains("%")) {
             return new ResolvableDamageTypeTag(null, value);
@@ -35,6 +56,12 @@ public final class ResolvableDamageTypeTag extends ParsableResolvable<Tag<Damage
         }, ResolvableDamageTypeTag::new);
     }
 
+    /**
+     * Like {@link #auto(String)}, but returns null for a null string.
+     *
+     * @param value the configured string, may be null
+     * @return the resolvable, or null
+     */
     @Nullable
     @Contract("null -> null; !null -> !null")
     public static ResolvableDamageTypeTag autoOrNull(@Nullable String value) {

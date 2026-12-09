@@ -28,6 +28,7 @@ public interface RegistryManager extends RegistryAccess {
      * once the server has finished loading.
      *
      * @param type the registry; use a key in your own namespace
+     * @param <T>  the type of its entries
      * @throws RegistrationException if a registry with this key exists
      */
     <T extends Keyed> void create(@NotNull RegistryType<T> type);
@@ -37,6 +38,7 @@ public interface RegistryManager extends RegistryAccess {
      *
      * @param type     the registry
      * @param listener the listener
+     * @param <T>      the type of its entries
      * @return runs once to stop listening; running it again does nothing
      * @throws IllegalArgumentException if no such registry exists
      */
@@ -58,6 +60,7 @@ public interface RegistryManager extends RegistryAccess {
      * @param type     the reloadable registry
      * @param owner    the name of what provides, shown in reports
      * @param provider the provider
+     * @param <T>      the type of its entries
      * @throws IllegalArgumentException if no such reloadable registry exists
      */
     <T extends Keyed> void provider(@NotNull RegistryType<T> type, @NotNull String owner, @NotNull ReloadableProvider<T> provider);
@@ -65,6 +68,10 @@ public interface RegistryManager extends RegistryAccess {
     /**
      * Adds a check run on every new snapshot, before it is published.
      *
+     * @param type      the reloadable registry
+     * @param owner     the name of what validates, shown in reports
+     * @param validator the check
+     * @param <T>       the type of its entries
      * @throws IllegalArgumentException if no such reloadable registry exists
      */
     <T extends Keyed> void validator(@NotNull RegistryType<T> type, @NotNull String owner, @NotNull ReloadValidator<T> validator);

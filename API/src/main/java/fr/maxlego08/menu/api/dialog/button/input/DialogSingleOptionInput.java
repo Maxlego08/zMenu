@@ -21,15 +21,35 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * An input cycling through a list of options; the id of the chosen option is sent back.
+ */
 public class DialogSingleOptionInput extends VanillaDialogInput {
     private final ResolvableInt width;
     private final ResolvableBoolean labelVisible;
     private final List<SingleOption> singleOptions;
 
+    /**
+     * Creates an option input with fixed values.
+     *
+     * @param label         the label, a MiniMessage text
+     * @param width         the width, in pixels
+     * @param labelVisible  whether the label is shown
+     * @param singleOptions the options, in order
+     */
     public DialogSingleOptionInput(@NotNull String label, int width, boolean labelVisible, @NotNull List<@NotNull SingleOption> singleOptions) {
         this(label, ResolvableInt.of(width), ResolvableBoolean.of(labelVisible), singleOptions);
     }
 
+    /**
+     * Creates an option input whose values may be placeholders, resolved each time the dialog opens; a width that
+     * cannot be resolved is 200 (clamped to 1-1024), a visibility that cannot be resolved is true.
+     *
+     * @param label         the label, a MiniMessage text
+     * @param width         the width, in pixels
+     * @param labelVisible  whether the label is shown
+     * @param singleOptions the options, in order
+     */
     public DialogSingleOptionInput(@NotNull String label, @NotNull ResolvableInt width, @NotNull ResolvableBoolean labelVisible, @NotNull List<@NotNull SingleOption> singleOptions) {
         super(DialogInputType.SINGLE_OPTION, label);
         this.width = width;

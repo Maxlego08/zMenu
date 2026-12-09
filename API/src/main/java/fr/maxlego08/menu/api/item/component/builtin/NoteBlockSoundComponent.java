@@ -10,13 +10,26 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code note_block_sound} data component: the sound a note block plays when this player head is placed on it.
+ */
 public class NoteBlockSoundComponent extends ItemComponent {
     private final ResolvableNamespacedKey resolvableNamespacedKey;
 
+    /**
+     * Creates the component.
+     *
+     * @param resolvableNamespacedKey the sound key, or {@code null} to leave the item unchanged
+     */
     public NoteBlockSoundComponent(@Nullable ResolvableNamespacedKey resolvableNamespacedKey) {
         this.resolvableNamespacedKey = resolvableNamespacedKey;
     }
 
+    /**
+     * Returns the sound key.
+     *
+     * @return the sound key, or {@code null}
+     */
     public @Nullable ResolvableNamespacedKey getNoteBlockSound() {
         return this.resolvableNamespacedKey;
     }

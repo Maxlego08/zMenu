@@ -9,6 +9,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 import java.util.function.Function;
 
+/**
+ * A keyed value looked up by key (lower-cased) through a resolver function; an unknown key resolves to null.
+ * {@link ResolvableRegistry} builds these for Paper registries.
+ *
+ * @param <T> the value type
+ */
 public final class ResolvableRegistryEntry<T extends Keyed> extends ParsableResolvable<T> {
 
     private final @NotNull Function<NamespacedKey, @Nullable T> resolver;
@@ -35,6 +41,14 @@ public final class ResolvableRegistryEntry<T extends Keyed> extends ParsableReso
 
     // -- Builders --
 
+    /**
+     * Creates a resolvable holding a fixed value.
+     *
+     * @param value    the value
+     * @param resolver looks a key up, returns null when unknown
+     * @param <T>      the value type
+     * @return the resolvable
+     */
     @NotNull
     public static <T extends Keyed> ResolvableRegistryEntry<T> ofValue(
             @NotNull T value,
@@ -43,6 +57,14 @@ public final class ResolvableRegistryEntry<T extends Keyed> extends ParsableReso
         return new ResolvableRegistryEntry<>(value, null, resolver);
     }
 
+    /**
+     * Creates a resolvable holding a placeholder expression, looked up at each build.
+     *
+     * @param expression the expression
+     * @param resolver   looks a key up, returns null when unknown
+     * @param <T>        the value type
+     * @return the resolvable
+     */
     @NotNull
     public static <T extends Keyed> ResolvableRegistryEntry<T> ofExpression(
             @NotNull String expression,
@@ -51,6 +73,14 @@ public final class ResolvableRegistryEntry<T extends Keyed> extends ParsableReso
         return new ResolvableRegistryEntry<>(null, expression, resolver);
     }
 
+    /**
+     * Reads a configured string: a fixed value when it is a known key, an expression otherwise.
+     *
+     * @param value    the configured string
+     * @param resolver looks a key up, returns null when unknown
+     * @param <T>      the value type
+     * @return the resolvable
+     */
     @NotNull
     public static <T extends Keyed> ResolvableRegistryEntry<T> auto(
             @NotNull String value,
@@ -66,6 +96,14 @@ public final class ResolvableRegistryEntry<T extends Keyed> extends ParsableReso
         return ofExpression(value, resolver);
     }
 
+    /**
+     * Like {@link #auto(String, Function)}, but returns null for a null string.
+     *
+     * @param value    the configured string, may be null
+     * @param resolver looks a key up, returns null when unknown
+     * @param <T>      the value type
+     * @return the resolvable, or null
+     */
     @Nullable
     public static <T extends Keyed> ResolvableRegistryEntry<T> autoOrNull(
             @Nullable String value,

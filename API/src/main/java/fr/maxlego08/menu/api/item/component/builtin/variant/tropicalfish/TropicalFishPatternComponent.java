@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code tropical_fish/pattern} data component: the pattern of the tropical fish spawned from the item.
+ */
 public final class TropicalFishPatternComponent extends ItemComponent {
     private final ResolvableEnum<TropicalFish.Pattern> pattern;
 
+    /**
+     * Creates the component.
+     *
+     * @param pattern the fish pattern, resolved when the item is built
+     */
     public TropicalFishPatternComponent(ResolvableEnum<TropicalFish.Pattern> pattern) {
         this.pattern = pattern;
     }

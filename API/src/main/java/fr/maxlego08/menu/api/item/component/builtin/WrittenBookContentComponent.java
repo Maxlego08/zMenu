@@ -19,6 +19,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code written_book_content} data component: the title, author, generation and pages of a written book.
+ */
 @SuppressWarnings("unused")
 public class WrittenBookContentComponent extends ItemComponent {
     private final @Nullable ResolvableString title;
@@ -26,6 +29,14 @@ public class WrittenBookContentComponent extends ItemComponent {
     private final @Nullable ResolvableEnum<BookMeta.Generation> generation;
     private final @NotNull List<@NotNull ResolvableString> pages;
 
+    /**
+     * Creates the component.
+     *
+     * @param title      the title, or {@code null} for none
+     * @param author     the author, or {@code null} for none
+     * @param generation the copy generation, or {@code null} for the original
+     * @param pages      the page texts
+     */
     public WrittenBookContentComponent(@Nullable ResolvableString title, @Nullable ResolvableString author, @Nullable ResolvableEnum<BookMeta.Generation> generation, @NotNull List<@NotNull ResolvableString> pages) {
         this.title = title;
         this.author = author;
@@ -33,18 +44,38 @@ public class WrittenBookContentComponent extends ItemComponent {
         this.pages = pages;
     }
 
+    /**
+     * Returns the title.
+     *
+     * @return the title, or {@code null}
+     */
     public @Nullable ResolvableString getTitle() {
         return this.title;
     }
 
+    /**
+     * Returns the author.
+     *
+     * @return the author, or {@code null}
+     */
     public @Nullable ResolvableString getAuthor() {
         return this.author;
     }
 
+    /**
+     * Returns the copy generation.
+     *
+     * @return the generation, or {@code null} for the original
+     */
     public @Nullable ResolvableEnum<BookMeta.Generation> getGeneration() {
         return this.generation;
     }
 
+    /**
+     * Returns the page texts.
+     *
+     * @return the pages
+     */
     public @NotNull List<@NotNull ResolvableString> getPages() {
         return this.pages;
     }

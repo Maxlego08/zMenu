@@ -18,6 +18,11 @@ public abstract class MaterialLoader implements Keyed {
 
     private final String key;
 
+    /**
+     * Creates the loader.
+     *
+     * @param key the key used in the {@code material} option, as {@code key:value}
+     */
     public MaterialLoader(@NotNull String key) {
         this.key = key;
     }

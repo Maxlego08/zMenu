@@ -15,6 +15,11 @@ import java.util.List;
  */
 public record MenuItemStackConversion(@NotNull MenuItem menuItemStack, @NotNull List<String> unsupportedComponents) {
 
+    /**
+     * Returns whether every component was converted, so the menu item is not a {@code base64:} fallback.
+     *
+     * @return {@code true} if no component is unsupported
+     */
     public boolean isReadable() {
         return this.unsupportedComponents.isEmpty();
     }

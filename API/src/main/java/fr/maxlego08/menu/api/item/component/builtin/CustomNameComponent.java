@@ -10,13 +10,26 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code custom_name} data component: the item's display name (italic by default, unlike {@link ItemNameComponent}).
+ */
 public class CustomNameComponent extends ItemComponent {
     private final ResolvableComponent customName;
 
+    /**
+     * Creates the component.
+     *
+     * @param customName the name, rendered for the viewing player
+     */
     public CustomNameComponent(ResolvableComponent customName) {
         this.customName = customName;
     }
 
+    /**
+     * Returns the custom name.
+     *
+     * @return the name
+     */
     public ResolvableComponent getCustomName() {
         return this.customName;
     }

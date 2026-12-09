@@ -19,12 +19,22 @@ import java.util.Map;
 public record SettingsCommitResult(@NotNull SettingsCommitStatus status, @NotNull List<SettingChange<?>> changes,
                                    @NotNull Map<Setting<?>, List<SettingMessage>> problems, @Nullable SettingMessage message) {
 
+    /**
+     * Creates a result, copying the changes and problems.
+     *
+     * @param status   what happened
+     * @param changes  the changes asked for
+     * @param problems why, by setting
+     * @param message  why, for the actor, or null
+     */
     public SettingsCommitResult {
         changes = List.copyOf(changes);
         problems = Collections.unmodifiableMap(new LinkedHashMap<>(problems));
     }
 
     /**
+     * Returns whether the commit was applied.
+     *
      * @return whether the changes are applied
      */
     public boolean isApplied() {
@@ -32,6 +42,8 @@ public record SettingsCommitResult(@NotNull SettingsCommitStatus status, @NotNul
     }
 
     /**
+     * Returns the applied changes not yet in effect.
+     *
      * @return the applied changes whose setting needs a reload or a restart to take effect
      */
     @NotNull

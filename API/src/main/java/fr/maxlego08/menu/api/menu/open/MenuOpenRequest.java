@@ -31,6 +31,17 @@ import java.util.Objects;
 public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int page, @NotNull MenuHistory history, @NotNull OpenCause cause,
                               @NotNull OpenData data) {
 
+    /**
+     * Checks the components; a page below 1 becomes 1.
+     *
+     * @param player  the player
+     * @param menu    the menu to open
+     * @param page    the page, from 1
+     * @param history the menus before this one
+     * @param cause   why the menu is opened
+     * @param data    the values of this opening
+     * @throws NullPointerException when a component other than the page is null
+     */
     public MenuOpenRequest {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(menu, "menu");
@@ -42,12 +53,20 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
 
     /**
      * A request without data.
+     *
+     * @param player  the player
+     * @param menu    the menu to open
+     * @param page    the page, from 1
+     * @param history the menus before this one
+     * @param cause   why the menu is opened
      */
     public MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int page, @NotNull MenuHistory history, @NotNull OpenCause cause) {
         this(player, menu, page, history, cause, OpenData.empty());
     }
 
     /**
+     * Creates the simplest request: open a menu.
+     *
      * @param player the player
      * @param menu   the menu
      * @return a request on page 1, with an empty history and {@link OpenCause#OPEN}
@@ -57,6 +76,8 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
     }
 
     /**
+     * Starts a request.
+     *
      * @param player the player
      * @param menu   the menu
      * @return a builder starting from {@link #of(Player, Menu)}
@@ -65,31 +86,66 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
         return new Builder(player, menu);
     }
 
+    /**
+     * Copies this request with another menu.
+     *
+     * @param menu the menu
+     * @return the new request
+     */
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withMenu(@NotNull Menu menu) {
         return new MenuOpenRequest(this.player, menu, this.page, this.history, this.cause, this.data);
     }
 
+    /**
+     * Copies this request with another page.
+     *
+     * @param page the page, from 1
+     * @return the new request
+     */
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withPage(int page) {
         return new MenuOpenRequest(this.player, this.menu, page, this.history, this.cause, this.data);
     }
 
+    /**
+     * Copies this request with another history.
+     *
+     * @param history the menus before this one
+     * @return the new request
+     */
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withHistory(@NotNull MenuHistory history) {
         return new MenuOpenRequest(this.player, this.menu, this.page, history, this.cause, this.data);
     }
 
+    /**
+     * Copies this request with another cause.
+     *
+     * @param cause why the menu is opened
+     * @return the new request
+     */
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withCause(@NotNull OpenCause cause) {
         return new MenuOpenRequest(this.player, this.menu, this.page, this.history, cause, this.data);
     }
 
+    /**
+     * Copies this request with other data.
+     *
+     * @param data the values of this opening
+     * @return the new request
+     */
     @Contract(pure = true)
     public @NotNull MenuOpenRequest withData(@NotNull OpenData data) {
         return new MenuOpenRequest(this.player, this.menu, this.page, this.history, this.cause, data);
     }
 
+    /**
+     * Copies this request into a builder.
+     *
+     * @return a builder holding every value of this request
+     */
     @Contract(pure = true)
     public @NotNull Builder toBuilder() {
         return new Builder(this.player, this.menu).page(this.page).history(this.history).cause(this.cause).data(this.data);
@@ -112,26 +168,56 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
             this.menu = menu;
         }
 
+        /**
+         * Sets the menu to open.
+         *
+         * @param menu the menu
+         * @return this builder
+         */
         public @NotNull Builder menu(@NotNull Menu menu) {
             this.menu = menu;
             return this;
         }
 
+        /**
+         * Sets the page, 1 by default.
+         *
+         * @param page the page, from 1; a lower page becomes 1
+         * @return this builder
+         */
         public @NotNull Builder page(int page) {
             this.page = page;
             return this;
         }
 
+        /**
+         * Sets the history the menu gets, empty by default.
+         *
+         * @param history the menus before this one
+         * @return this builder
+         */
         public @NotNull Builder history(@NotNull MenuHistory history) {
             this.history = history;
             return this;
         }
 
+        /**
+         * Sets why the menu is opened, {@link OpenCause#OPEN} by default.
+         *
+         * @param cause the cause
+         * @return this builder
+         */
         public @NotNull Builder cause(@NotNull OpenCause cause) {
             this.cause = cause;
             return this;
         }
 
+        /**
+         * Sets the data of the opening, replacing the values added so far.
+         *
+         * @param data the values of this opening
+         * @return this builder
+         */
         public @NotNull Builder data(@NotNull OpenData data) {
             this.data = data;
             return this;
@@ -149,6 +235,12 @@ public record MenuOpenRequest(@NotNull Player player, @NotNull Menu menu, int pa
             return this;
         }
 
+        /**
+         * Builds the request.
+         *
+         * @return the request
+         * @throws NullPointerException when a value set is null
+         */
         public @NotNull MenuOpenRequest build() {
             return new MenuOpenRequest(this.player, this.menu, this.page, this.history, this.cause, this.data);
         }

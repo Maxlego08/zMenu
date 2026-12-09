@@ -11,6 +11,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * An item placed in a slot of a view, in the menu or in the player inventory, with its click handlers.
+ */
 public class PlacedItem {
 
     private final int slot;
@@ -20,6 +23,14 @@ public class PlacedItem {
     private final MenuView baseInventory;
     private Consumer<InventoryClickEvent> onClick;
 
+    /**
+     * Creates a placed item. It is not written to any inventory: see {@link MenuView#addItem(int, ItemStack)}.
+     *
+     * @param displayItem       the item
+     * @param slot              the slot
+     * @param inPlayerInventory true for a slot of the player inventory
+     * @param baseInventory     the view the item is placed in
+     */
     public PlacedItem(@NotNull ItemStack displayItem, int slot, boolean inPlayerInventory, @NotNull MenuView baseInventory) {
         this.displayItem = displayItem;
         this.slot = slot;
@@ -27,11 +38,22 @@ public class PlacedItem {
         this.baseInventory = baseInventory;
     }
 
+    /**
+     * Returns the slot of the item.
+     *
+     * @return the slot, in the menu or in the player inventory
+     */
     @Contract(pure = true)
     public int getSlot() {
         return this.slot;
     }
 
+    /**
+     * Sets the handler run on every click, before the handler of the click type.
+     *
+     * @param onClick the handler
+     * @return this item
+     */
     @Contract("_-> this")
     @NotNull
     public PlacedItem setClick(@NotNull Consumer<InventoryClickEvent> onClick) {
@@ -39,6 +61,13 @@ public class PlacedItem {
         return this;
     }
 
+    /**
+     * Sets the handler of a click type, replacing the previous one.
+     *
+     * @param clickType the click type
+     * @param onClick   the handler
+     * @return this item
+     */
     @Contract("_,_-> this")
     @NotNull
     public PlacedItem setClick(@NotNull ClickType clickType,@NotNull Consumer<InventoryClickEvent> onClick) {
@@ -77,6 +106,12 @@ public class PlacedItem {
         return this;
     }
 
+    /**
+     * Sets the handler of the left click.
+     *
+     * @param onLeftClick the handler
+     * @return this item
+     */
     @Contract("_-> this")
     @NotNull
     public PlacedItem setLeftClick(@NotNull Consumer<InventoryClickEvent> onLeftClick) {
@@ -94,6 +129,12 @@ public class PlacedItem {
         this.displayItem = displayItem;
     }
 
+    /**
+     * Changes the item and shows it: written to the menu inventory, or recorded again in the view's player inventory
+     * items.
+     *
+     * @param displayItem the new display item
+     */
     public void updateDisplayItem(@NotNull ItemStack displayItem) {
         this.displayItem = displayItem;
         if (this.inPlayerInventory) {
@@ -103,6 +144,12 @@ public class PlacedItem {
         }
     }
 
+    /**
+     * Sets the handler of the shift left click.
+     *
+     * @param onLeftClick the handler
+     * @return this item
+     */
     @Contract("_-> this")
     @NotNull
     public PlacedItem setShiftLeftClick(@NotNull Consumer<InventoryClickEvent> onLeftClick) {
@@ -110,6 +157,12 @@ public class PlacedItem {
         return this;
     }
 
+    /**
+     * Sets the handler of the right click.
+     *
+     * @param onRightClick the handler
+     * @return this item
+     */
     @Contract("_-> this")
     @NotNull
     public PlacedItem setRightClick(@NotNull Consumer<InventoryClickEvent> onRightClick) {
@@ -117,6 +170,12 @@ public class PlacedItem {
         return this;
     }
 
+    /**
+     * Sets the handler of the shift right click.
+     *
+     * @param onRightClick the handler
+     * @return this item
+     */
     @Contract("_-> this")
     @NotNull
     public PlacedItem setShiftRightClick(@NotNull Consumer<InventoryClickEvent> onRightClick) {
@@ -124,23 +183,44 @@ public class PlacedItem {
         return this;
     }
 
+    /**
+     * Returns the item.
+     *
+     * @return the item, without the anti-dupe mark
+     */
     @Contract(pure = true)
     @NotNull
     public ItemStack getDisplayItem() {
         return this.displayItem;
     }
 
+    /**
+     * Tells whether the item is in the player inventory.
+     *
+     * @return true for a slot of the player inventory, false for one of the menu
+     */
     @Contract(pure = true)
     public boolean isInPlayerInventory() {
         return this.inPlayerInventory;
     }
 
+    /**
+     * Returns the view the item is placed in.
+     *
+     * @return the view
+     */
     @Contract(pure = true)
     @NotNull
     public MenuView getBaseInventory() {
         return this.baseInventory;
     }
 
+    /**
+     * Runs the handlers of a click: the general one, then the one of the click type. A middle click outside creative
+     * mode is cancelled and runs nothing.
+     *
+     * @param event the click
+     */
     public void onClick(@NotNull InventoryClickEvent event) {
         if (event.getClick() == ClickType.MIDDLE && event.getWhoClicked().getGameMode() != GameMode.CREATIVE) {
             event.setCancelled(true);

@@ -15,9 +15,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code can_place_on} data component: the blocks the item can be placed on in adventure mode.
+ */
 public final class CanPlaceOnComponent extends ItemComponent {
     private final List<ResolvableBlockPredicate> blockPredicates;
 
+    /**
+     * Creates the component.
+     *
+     * @param blockPredicates the predicates matching the blocks the item can be placed on
+     */
     public CanPlaceOnComponent(List<ResolvableBlockPredicate> blockPredicates) {
         this.blockPredicates = blockPredicates;
     }

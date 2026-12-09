@@ -10,9 +10,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code wolf/collar} data component: the collar color of the wolf spawned from the item.
+ */
 public final class WolfCollarComponent extends ItemComponent {
     private final ResolvableDyeColor color;
 
+    /**
+     * Creates the component.
+     *
+     * @param color the collar color, resolved when the item is built
+     */
     public WolfCollarComponent(ResolvableDyeColor color) {
         this.color = color;
     }

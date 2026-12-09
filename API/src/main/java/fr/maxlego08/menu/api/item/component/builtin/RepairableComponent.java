@@ -16,9 +16,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code repairable} data component: the items that can repair this one in an anvil.
+ */
 public class RepairableComponent extends ItemComponent {
     private final @NotNull Repairable repairable;
 
+    /**
+     * Creates the component.
+     *
+     * @param repairable the repair items
+     */
     public RepairableComponent(@NotNull Repairable repairable) {
         this.repairable = repairable;
     }

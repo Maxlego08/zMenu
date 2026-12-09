@@ -11,6 +11,9 @@ import fr.maxlego08.menu.api.animation.slot.SlotAnimation;
  */
 public final class SlotGrid {
 
+    /**
+     * The width of a chest inventory, in slots.
+     */
     public static final int CHEST_WIDTH = 9;
 
     private SlotGrid() {

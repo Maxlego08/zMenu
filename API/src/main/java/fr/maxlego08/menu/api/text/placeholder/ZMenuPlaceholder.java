@@ -37,18 +37,24 @@ public interface ZMenuPlaceholder extends Keyed {
     }
 
     /**
+     * Returns the name of the placeholder.
+     *
      * @return the name, written after {@code zmenu_} ({@code player_page}, {@code pagination_page_})
      */
     @Contract(pure = true)
     @NotNull String name();
 
     /**
+     * Returns how the name matches.
+     *
      * @return how the name matches a key
      */
     @Contract(pure = true)
     @NotNull Match match();
 
     /**
+     * Tells whether the placeholder needs a player.
+     *
      * @return true when the placeholder has no value without a player: it then gives {@link #withoutPlayer()}
      * without being asked
      */
@@ -56,12 +62,16 @@ public interface ZMenuPlaceholder extends Keyed {
     boolean needsPlayer();
 
     /**
+     * Returns the value without a player.
+     *
      * @return the value given when {@link #needsPlayer()} and there is no player
      */
     @Contract(pure = true)
     @NotNull String withoutPlayer();
 
     /**
+     * Resolves the placeholder.
+     *
      * @param context the player and the argument
      * @return the value, {@link PlaceholderValue#none()} to leave the placeholder as written
      */
@@ -78,6 +88,8 @@ public interface ZMenuPlaceholder extends Keyed {
     }
 
     /**
+     * Starts building a placeholder of one exact name.
+     *
      * @param name the name, written after {@code zmenu_}
      * @return a builder of a placeholder answering this name only
      */
@@ -86,6 +98,8 @@ public interface ZMenuPlaceholder extends Keyed {
     }
 
     /**
+     * Starts building a placeholder answering a prefix.
+     *
      * @param name the start of the keys, written after {@code zmenu_} (usually ending with {@code _})
      * @return a builder of a placeholder answering every key starting with this name
      */
@@ -122,6 +136,9 @@ public interface ZMenuPlaceholder extends Keyed {
         }
 
         /**
+         * Builds the placeholder from a resolver giving any kind of value; a null value is read as
+         * {@link PlaceholderValue#none()}.
+         *
          * @param resolver gives the value
          * @return the placeholder
          */
@@ -134,6 +151,8 @@ public interface ZMenuPlaceholder extends Keyed {
         }
 
         /**
+         * Builds the placeholder from a resolver giving formatted text.
+         *
          * @param resolver gives formatted text, or null for no value
          * @return the placeholder
          */
@@ -143,6 +162,8 @@ public interface ZMenuPlaceholder extends Keyed {
         }
 
         /**
+         * Builds the placeholder from a resolver giving plain text.
+         *
          * @param resolver gives text shown as written (what a player typed), or null for no value
          * @return the placeholder
          */
@@ -152,6 +173,8 @@ public interface ZMenuPlaceholder extends Keyed {
         }
 
         /**
+         * Builds the placeholder from a resolver giving a component.
+         *
          * @param resolver gives a component, or null for no value
          * @return the placeholder
          */

@@ -13,18 +13,37 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
+/**
+ * Sets the {@code enchantments} data component: the enchantments applied to the item.
+ */
 @SuppressWarnings("unused")
 public class EnchantementsComponent extends ItemComponent {
     private final @NotNull List<ResolvableEnchantmentEntry> enchantments;
 
+    /**
+     * Creates the component.
+     *
+     * @param enchantments the enchantments and their levels
+     */
     public EnchantementsComponent(@NotNull List<ResolvableEnchantmentEntry> enchantments) {
         this.enchantments = enchantments;
     }
 
+    /**
+     * Returns the enchantments and their levels.
+     *
+     * @return the enchantments
+     */
     public @NotNull List<ResolvableEnchantmentEntry> getEnchantments() {
         return this.enchantments;
     }
 
+    /**
+     * Resolves the enchantments for a build; entries that do not resolve are skipped.
+     *
+     * @param context the build context
+     * @return the level of each resolved enchantment
+     */
     protected @NotNull Map<Enchantment, Integer> resolveEnchantments(@NotNull BuildContext context) {
         Map<Enchantment, Integer> resolved = new HashMap<>();
         for (ResolvableEnchantmentEntry entry : this.enchantments) {

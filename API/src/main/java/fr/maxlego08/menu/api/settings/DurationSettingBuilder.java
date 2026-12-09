@@ -23,6 +23,12 @@ public final class DurationSettingBuilder extends SettingBuilder<Duration, Durat
         return this;
     }
 
+    /**
+     * Sets the shortest valid duration.
+     *
+     * @param min the minimum, inclusive
+     * @return this builder
+     */
     @Contract("_ -> this")
     @NotNull
     public DurationSettingBuilder min(@NotNull Duration min) {
@@ -30,6 +36,12 @@ public final class DurationSettingBuilder extends SettingBuilder<Duration, Durat
         return this;
     }
 
+    /**
+     * Sets the longest valid duration.
+     *
+     * @param max the maximum, inclusive
+     * @return this builder
+     */
     @Contract("_ -> this")
     @NotNull
     public DurationSettingBuilder max(@NotNull Duration max) {
@@ -37,6 +49,13 @@ public final class DurationSettingBuilder extends SettingBuilder<Duration, Durat
         return this;
     }
 
+    /**
+     * Sets the shortest and longest valid durations.
+     *
+     * @param min the minimum, inclusive
+     * @param max the maximum, inclusive
+     * @return this builder
+     */
     @Contract("_, _ -> this")
     @NotNull
     public DurationSettingBuilder range(@NotNull Duration min, @NotNull Duration max) {

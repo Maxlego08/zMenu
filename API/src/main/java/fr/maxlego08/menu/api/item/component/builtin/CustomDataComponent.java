@@ -12,15 +12,28 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Writes entries into the item's persistent data container (the {@code custom_data} data component).
+ */
 @SuppressWarnings("unused")
 public class CustomDataComponent extends ItemComponent {
 
     private final @NotNull List<@NotNull ResolvablePersistentDataEntry> pdcEntries;
 
+    /**
+     * Creates the component.
+     *
+     * @param pdcEntries the entries to write
+     */
     public CustomDataComponent(@NotNull List<@NotNull ResolvablePersistentDataEntry> pdcEntries) {
         this.pdcEntries = pdcEntries;
     }
 
+    /**
+     * Returns the entries written to the persistent data container.
+     *
+     * @return the entries
+     */
     public @NotNull List<@NotNull ResolvablePersistentDataEntry> getPdcEntries() {
         return this.pdcEntries;
     }

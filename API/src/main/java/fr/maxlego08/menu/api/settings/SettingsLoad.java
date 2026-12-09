@@ -12,6 +12,12 @@ import java.util.List;
  */
 public record SettingsLoad(@NotNull SettingsSnapshot snapshot, @NotNull List<SettingProblem> problems) {
 
+    /**
+     * Creates a load result, copying the problems.
+     *
+     * @param snapshot the values
+     * @param problems what is wrong in the file
+     */
     public SettingsLoad {
         problems = List.copyOf(problems);
     }

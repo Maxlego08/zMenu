@@ -25,12 +25,18 @@ public interface ClearedInventoryService {
     /**
      * Empties the inventory with a mode. Nothing happens when it is already emptied by the same mode; an inventory
      * emptied by another mode is given back first.
+     *
+     * @param player the player
+     * @param mode   how the inventory is emptied
      */
     void enter(@NotNull Player player, @NotNull ClearInventoryMode mode);
 
     /**
      * Gives the inventory back. Items marked as menu items are removed first. Does nothing but give the pending items
      * back when the inventory is not emptied.
+     *
+     * @param player the player
+     * @param reason why the inventory is given back
      */
     void leave(@NotNull Player player, @NotNull LeaveReason reason);
 
@@ -40,12 +46,17 @@ public interface ClearedInventoryService {
      * {@code clear-inventory} sets aside the items its buttons cover the same way, and gives them back when it closes.
      * The caller replaces the item right after, in the same tick.
      *
-     * @param slot the slot the item is in (0-35, 40 for the off-hand), where it is given back when that slot is free;
-     *             -1 to give it back wherever there is room
+     * @param player    the player
+     * @param slot      the slot the item is in (0-35, 40 for the off-hand), where it is given back when that slot is
+     *                  free; -1 to give it back wherever there is room
+     * @param itemStack the item set aside
      */
     void stash(@NotNull Player player, int slot, @NotNull ItemStack itemStack);
 
     /**
+     * Returns the emptied inventory of a player.
+     *
+     * @param player the player
      * @return the emptied inventory of the player, if it is emptied
      */
     @NotNull
@@ -54,12 +65,15 @@ public interface ClearedInventoryService {
     /**
      * Gives back the pending items that fit in the inventory.
      *
+     * @param player the player
      * @return how many stacks are still pending
      */
     int givePending(@NotNull Player player);
 
     /**
      * Gives back every emptied inventory of the online players, when zMenu disables.
+     *
+     * @param reason why the inventories are given back
      */
     void leaveAll(@NotNull LeaveReason reason);
 }

@@ -61,7 +61,10 @@ public final class SettingAttribute<V> {
     }
 
     /**
+     * Creates a key.
+     *
      * @param name the name of the hint, for debugging
+     * @param <V>  the type of the hint
      * @return a new key, distinct from every other one
      */
     @NotNull
@@ -70,6 +73,8 @@ public final class SettingAttribute<V> {
     }
 
     /**
+     * Returns the name.
+     *
      * @return the name of the hint
      */
     @NotNull

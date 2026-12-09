@@ -9,18 +9,36 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code enchantment_glint_override} data component: forces the enchantment glint on or off, whatever the enchantments.
+ */
 @SuppressWarnings("unused")
 public class EnchantmentGlintOverrideComponent extends ItemComponent {
     private final ResolvableBoolean hasGlint;
 
+    /**
+     * Creates the component with a fixed value.
+     *
+     * @param hasGlint {@code true} to show the glint, {@code false} to hide it
+     */
     public EnchantmentGlintOverrideComponent(boolean hasGlint) {
         this.hasGlint = ResolvableBoolean.of(hasGlint);
     }
 
+    /**
+     * Creates the component.
+     *
+     * @param hasGlint {@code true} to show the glint, {@code false} to hide it
+     */
     public EnchantmentGlintOverrideComponent(ResolvableBoolean hasGlint) {
         this.hasGlint = hasGlint;
     }
 
+    /**
+     * Returns whether the glint is shown.
+     *
+     * @return the glint override
+     */
     public ResolvableBoolean hasGlint() {
         return this.hasGlint;
     }

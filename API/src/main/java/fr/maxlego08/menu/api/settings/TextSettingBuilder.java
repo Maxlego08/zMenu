@@ -18,7 +18,10 @@ public final class TextSettingBuilder extends SettingBuilder<String, TextSetting
     }
 
     /**
+     * Bounds the length of the text.
+     *
      * @param maxLength the largest number of characters, checked and given to editors ({@link SettingAttribute#MAX_LENGTH})
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull
@@ -28,6 +31,8 @@ public final class TextSettingBuilder extends SettingBuilder<String, TextSetting
 
     /**
      * Refuses empty and blank texts.
+     *
+     * @return this builder
      */
     @Contract("-> this")
     @NotNull
@@ -36,8 +41,11 @@ public final class TextSettingBuilder extends SettingBuilder<String, TextSetting
     }
 
     /**
+     * Requires the text to match a pattern.
+     *
      * @param regex       the pattern the whole text must match
      * @param description what the pattern means, for the problem ("a host name")
+     * @return this builder
      */
     @Contract("_, _ -> this")
     @NotNull
@@ -47,6 +55,8 @@ public final class TextSettingBuilder extends SettingBuilder<String, TextSetting
 
     /**
      * Edits the text on several lines ({@link SettingAttribute#MULTILINE}).
+     *
+     * @return this builder
      */
     @Contract("-> this")
     @NotNull

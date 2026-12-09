@@ -55,12 +55,25 @@ public record CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasMan
     private static final Pattern PLACEHOLDER = Pattern.compile("%[^%\\s]+%");
     private static final String ENTRY_PREFIX = "entry_";
 
+    /**
+     * Creates the context of a new drawing, with no placeholder resolved yet and a new scope.
+     *
+     * @param plugin        The plugin.
+     * @param canvasManager The canvas manager.
+     * @param player        The player the canvas is drawn for.
+     * @param engine        The inventory engine to check requirements with.
+     * @param metaUpdater   The text formatter.
+     * @param placeholders  The placeholders of the dialog being opened.
+     * @param dialog        The dialog holding the canvas, or null when it is drawn outside a dialog.
+     */
     public CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasManager canvasManager, @NotNull Player player, @NotNull MenuView engine,
                                @NotNull MetaUpdater metaUpdater, @NotNull Placeholders placeholders, @Nullable DialogInventory dialog) {
         this(plugin, canvasManager, player, engine, metaUpdater, placeholders, dialog, new HashMap<>(), Set.of(), new HashMap<>(), CanvasScope.create());
     }
 
     /**
+     * Returns the data of the opening, read from the player's menu session.
+     *
      * @return the data the dialog the canvas is drawn in was opened with
      */
     public @NotNull OpenData data() {
@@ -112,6 +125,8 @@ public record CanvasRenderContext(@NotNull MenuPlugin plugin, @NotNull CanvasMan
     }
 
     /**
+     * Returns whether a plugin handles the clicks of an element.
+     *
      * @param element the name of an element
      * @return true when a plugin handles the clicks of the element in this dialog, so it is clickable without actions
      */

@@ -19,11 +19,18 @@ public class CanvasClickEvent extends CancelledMenuEvent {
 
     private final CanvasClick click;
 
+    /**
+     * Creates the event.
+     *
+     * @param click the click on the canvas element
+     */
     public CanvasClickEvent(@NotNull CanvasClick click) {
         this.click = click;
     }
 
     /**
+     * Returns the click.
+     *
      * @return the click: dialog, element, list entry, open data
      */
     @Contract(pure = true)
@@ -31,11 +38,21 @@ public class CanvasClickEvent extends CancelledMenuEvent {
         return this.click;
     }
 
+    /**
+     * Returns the player who clicked.
+     *
+     * @return the player
+     */
     @Contract(pure = true)
     public @NotNull Player getPlayer() {
         return this.click.player();
     }
 
+    /**
+     * Returns the handler list of this event, as required by Bukkit.
+     *
+     * @return the handler list
+     */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }

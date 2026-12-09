@@ -17,6 +17,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the {@code kinetic_weapon} data component: a weapon (like a spear) that deals damage from the holder's movement while used.
+ */
 public final class KineticWeaponComponent extends ItemComponent {
     private final ResolvableInt contactCooldownTicks;
     private final ResolvableInt delayTicks;
@@ -28,6 +31,19 @@ public final class KineticWeaponComponent extends ItemComponent {
     private final ResolvableNamespacedKey sound;
     private final ResolvableNamespacedKey hitSound;
 
+    /**
+     * Creates the component.
+     *
+     * @param contactCooldownTicks the cooldown, in ticks, before the same entity can be hit again
+     * @param delayTicks           the delay, in ticks, before the weapon becomes active once used
+     * @param dismountConditions   the conditions to dismount the target
+     * @param knockbackConditions  the conditions to knock back the target
+     * @param damageConditions     the conditions to damage the target
+     * @param forwardMovement      the distance the weapon is moved forward when used
+     * @param damageMultiplier     the multiplier applied to the relative speed to compute the damage
+     * @param sound                the sound played when the weapon is used
+     * @param hitSound             the sound played when an entity is hit
+     */
     public KineticWeaponComponent(ResolvableInt contactCooldownTicks, ResolvableInt delayTicks, ResolvableKineticCondition dismountConditions, ResolvableKineticCondition knockbackConditions, ResolvableKineticCondition damageConditions, ResolvableFloat forwardMovement, ResolvableFloat damageMultiplier, ResolvableNamespacedKey sound, ResolvableNamespacedKey hitSound) {
         this.contactCooldownTicks = contactCooldownTicks;
         this.delayTicks = delayTicks;

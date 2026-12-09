@@ -49,7 +49,10 @@ public final class CanvasValue<T> {
     }
 
     /**
+     * Wraps a fixed value, also used as its fallback.
+     *
      * @param value A value without placeholders.
+     * @param <T>   The type of the value.
      * @return The value.
      */
     public static <T> @NotNull CanvasValue<T> of(@NotNull T value) {
@@ -90,6 +93,12 @@ public final class CanvasValue<T> {
 
     /**
      * Reads a text, which any result is.
+     *
+     * @param section  The section.
+     * @param key      The key.
+     * @param fallback The value when the key is missing.
+     * @param where    Which element is read, for error messages.
+     * @return The value.
      */
     public static @NotNull CanvasValue<String> text(@NotNull ConfigurationSection section, @NotNull String key, @NotNull String fallback, @NotNull String where) {
         return read(section, key, fallback, text -> text, "a text", where);
@@ -97,6 +106,12 @@ public final class CanvasValue<T> {
 
     /**
      * Reads {@code true}/{@code false} (also {@code yes}/{@code no} and {@code 1}/{@code 0}).
+     *
+     * @param section  The section.
+     * @param key      The key.
+     * @param fallback The value when the key is missing or its placeholder gives something else.
+     * @param where    Which element is read, for error messages.
+     * @return The value.
      */
     public static @NotNull CanvasValue<Boolean> bool(@NotNull ConfigurationSection section, @NotNull String key, boolean fallback, @NotNull String where) {
         return read(section, key, fallback, text -> switch (text.toLowerCase(Locale.ROOT)) {
@@ -108,6 +123,14 @@ public final class CanvasValue<T> {
 
     /**
      * Reads the name of a constant of an enum, in any case, with {@code -} read as {@code _}.
+     *
+     * @param section  The section.
+     * @param key      The key.
+     * @param type     The class of the enum.
+     * @param fallback The value when the key is missing or its placeholder gives something else.
+     * @param where    Which element is read, for error messages.
+     * @param <E>      The type of the enum.
+     * @return The value.
      */
     public static <E extends Enum<E>> @NotNull CanvasValue<E> enumeration(@NotNull ConfigurationSection section, @NotNull String key, @NotNull Class<E> type,
                                                                            @NotNull E fallback, @NotNull String where) {
@@ -122,6 +145,12 @@ public final class CanvasValue<T> {
 
     /**
      * Reads a key such as {@code minecraft:blocks}; a value without namespace is in {@code minecraft}.
+     *
+     * @param section  The section.
+     * @param key      The key.
+     * @param fallback The value when the key is missing or its placeholder gives something else.
+     * @param where    Which element is read, for error messages.
+     * @return The value.
      */
     public static @NotNull CanvasValue<Key> key(@NotNull ConfigurationSection section, @NotNull String key, @NotNull Key fallback, @NotNull String where) {
         return read(section, key, fallback, text -> {
@@ -134,6 +163,8 @@ public final class CanvasValue<T> {
     }
 
     /**
+     * Returns whether the value is resolved for each player.
+     *
      * @return True if the value holds placeholders.
      */
     public boolean isPlaceholder() {
@@ -141,6 +172,8 @@ public final class CanvasValue<T> {
     }
 
     /**
+     * Returns the fixed value.
+     *
      * @return The value when it holds no placeholder, or null.
      */
     public @Nullable T fixed() {
@@ -148,6 +181,8 @@ public final class CanvasValue<T> {
     }
 
     /**
+     * Returns the fallback.
+     *
      * @return The value used when a placeholder gives something that cannot be read.
      */
     public @NotNull T fallback() {
@@ -155,6 +190,8 @@ public final class CanvasValue<T> {
     }
 
     /**
+     * Returns the value known without a player.
+     *
      * @return The value when it holds no placeholder, else its default.
      */
     public @NotNull T fixedOrFallback() {
@@ -162,6 +199,8 @@ public final class CanvasValue<T> {
     }
 
     /**
+     * Returns the value as written.
+     *
      * @return The value as written.
      */
     public @NotNull String raw() {

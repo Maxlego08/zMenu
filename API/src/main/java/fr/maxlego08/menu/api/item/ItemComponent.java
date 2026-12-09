@@ -68,6 +68,15 @@ public abstract class ItemComponent {
         throw new UnsupportedOperationException("The item component " + this.getClass().getName() + " cannot be serialized");
     }
 
+    /**
+     * Resolves a value for the build and passes it to the consumer; nothing happens when the resolvable is {@code null} or
+     * resolves to {@code null}.
+     *
+     * @param context    the build context
+     * @param consumer   receives the resolved value
+     * @param resolvable the value to resolve, may be {@code null}
+     * @param <T>        the value type
+     */
     protected <T> void applyResolvable(@NotNull BuildContext context, @NotNull Consumer<T> consumer, @Nullable Resolvable<T> resolvable) {
         Resolvable.applyResolvable(context, resolvable, consumer);
     }

@@ -18,10 +18,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code tooltip_display} data component: hides the whole tooltip or the tooltip lines of some data components.
+ */
 public class TooltipDisplayComponent extends ItemComponent {
     private final ResolvableBoolean hideTooltip;
     private final List<ResolvableRegistryEntry<DataComponentType>> hiddenComponents;
 
+    /**
+     * Creates the component.
+     *
+     * @param hideTooltip      whether the whole tooltip is hidden
+     * @param hiddenComponents the data components whose tooltip lines are hidden
+     */
     public TooltipDisplayComponent(ResolvableBoolean hideTooltip, List<ResolvableRegistryEntry<DataComponentType>> hiddenComponents) {
         this.hideTooltip = hideTooltip;
         this.hiddenComponents = hiddenComponents;

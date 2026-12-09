@@ -15,6 +15,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Sets the {@code attack_range} data component: the reach of melee attacks made with the item. Distances are in blocks;
+ * a {@code null} value keeps the vanilla default.
+ */
 public final class AttackRangeComponent extends ItemComponent {
 
     private final ResolvableFloat minReach;
@@ -24,6 +28,16 @@ public final class AttackRangeComponent extends ItemComponent {
     private final ResolvableFloat hitboxMargin;
     private final ResolvableFloat mobFactor;
 
+    /**
+     * Creates the component. Each value may be {@code null} to keep the vanilla default.
+     *
+     * @param minReach         the minimum attack distance in survival
+     * @param maxReach         the maximum attack distance in survival
+     * @param minCreativeReach the minimum attack distance in creative
+     * @param maxCreativeReach the maximum attack distance in creative
+     * @param hitboxMargin     the margin added to the target's hitbox
+     * @param mobFactor        the multiplier applied to the reach when a mob uses the item
+     */
     public AttackRangeComponent(
             @Nullable ResolvableFloat minReach,
             @Nullable ResolvableFloat maxReach,
@@ -39,26 +53,56 @@ public final class AttackRangeComponent extends ItemComponent {
         this.mobFactor = mobFactor;
     }
 
+    /**
+     * Returns the minimum attack distance in survival.
+     *
+     * @return the minimum reach, or {@code null} for the default
+     */
     public ResolvableFloat getMinReach() {
         return this.minReach;
     }
 
+    /**
+     * Returns the maximum attack distance in survival.
+     *
+     * @return the maximum reach, or {@code null} for the default
+     */
     public ResolvableFloat getMaxReach() {
         return this.maxReach;
     }
 
+    /**
+     * Returns the minimum attack distance in creative.
+     *
+     * @return the minimum creative reach, or {@code null} for the default
+     */
     public ResolvableFloat getMinCreativeReach() {
         return this.minCreativeReach;
     }
 
+    /**
+     * Returns the maximum attack distance in creative.
+     *
+     * @return the maximum creative reach, or {@code null} for the default
+     */
     public ResolvableFloat getMaxCreativeReach() {
         return this.maxCreativeReach;
     }
 
+    /**
+     * Returns the margin added to the target's hitbox.
+     *
+     * @return the hitbox margin, or {@code null} for the default
+     */
     public ResolvableFloat getHitboxMargin() {
         return this.hitboxMargin;
     }
 
+    /**
+     * Returns the reach multiplier used when a mob attacks with the item.
+     *
+     * @return the mob factor, or {@code null} for the default
+     */
     public ResolvableFloat getMobFactor() {
         return this.mobFactor;
     }

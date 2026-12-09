@@ -16,6 +16,8 @@ import java.util.concurrent.CompletableFuture;
 public interface SavedInventoryStore {
 
     /**
+     * Reads every saved inventory.
+     *
      * @return every saved inventory, encoded as {@code slot:base64;slot:base64} (zMenu 1.1; zMenu 1.2 keeps emptied
      * inventories in the player data and only reads and deletes these)
      */
@@ -23,6 +25,9 @@ public interface SavedInventoryStore {
     CompletableFuture<Map<UUID, String>> loadAll();
 
     /**
+     * Reads the saved inventory of a player.
+     *
+     * @param playerId the player
      * @return the saved inventory of a player, or empty when there is none
      */
     @NotNull
@@ -31,11 +36,19 @@ public interface SavedInventoryStore {
     /**
      * Saves the inventory of a player, replacing any saved before.
      *
+     * @param playerId  the player
      * @param inventory the encoded inventory
+     * @return a future completed once written
      */
     @NotNull
     CompletableFuture<Void> save(@NotNull UUID playerId, @NotNull String inventory);
 
+    /**
+     * Deletes the saved inventory of a player, if any.
+     *
+     * @param playerId the player
+     * @return a future completed once deleted
+     */
     @NotNull
     CompletableFuture<Void> delete(@NotNull UUID playerId);
 }

@@ -11,6 +11,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+/**
+ * A rule matching the items of another plugin (custom items) by their ID, exactly or with {@code *} wildcards.
+ */
 public abstract class AbstractPluginItemRule implements Rule {
 
     private final List<String> itemIds;
@@ -18,6 +21,12 @@ public abstract class AbstractPluginItemRule implements Rule {
     private final List<Pattern> patterns;
     private final boolean ignoreCase;
 
+    /**
+     * Creates the rule.
+     *
+     * @param itemIds    the item IDs, where {@code *} matches any run of characters
+     * @param ignoreCase whether the IDs are compared without case
+     */
     protected AbstractPluginItemRule(@NotNull List<String> itemIds, boolean ignoreCase) {
         this.ignoreCase = ignoreCase;
         this.itemIds = itemIds.stream()

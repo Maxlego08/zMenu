@@ -7,6 +7,9 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * The version of a plugin, as a list of numbers compared one by one; used by {@code @RequiresPlugin}.
+ */
 public final class PluginVersion implements Comparable<PluginVersion> {
     private static final Map<String, PluginVersion> PARSE_CACHE = new ConcurrentHashMap<>();
 
@@ -28,6 +31,13 @@ public final class PluginVersion implements Comparable<PluginVersion> {
         return start == 0 ? segments : Arrays.copyOfRange(segments, start, segments.length);
     }
 
+    /**
+     * Reads a plugin version such as {@code 1.2.0.0-SNAPSHOT}: what follows the first {@code -} is ignored, the
+     * non-digits of each segment are removed and leading zero segments are dropped. Results are cached.
+     *
+     * @param rawVersion the version text, may be null
+     * @return the version, {@code 0} for a null or blank text
+     */
     @NotNull
     public static PluginVersion parse(@Nullable String rawVersion) {
         if (rawVersion == null || rawVersion.isBlank()) {
@@ -62,8 +72,26 @@ public final class PluginVersion implements Comparable<PluginVersion> {
         return 0;
     }
 
+    /**
+     * Tells whether this version is newer than another.
+     *
+     * @param other the other version
+     * @return true when newer
+     */
     public boolean isNewerThan(@NotNull PluginVersion other) { return this.compareTo(other) > 0; }
+    /**
+     * Tells whether this version is older than another.
+     *
+     * @param other the other version
+     * @return true when older
+     */
     public boolean isOlderThan(@NotNull PluginVersion other) { return this.compareTo(other) < 0; }
+    /**
+     * Tells whether this version is the same as another.
+     *
+     * @param other the other version
+     * @return true when the same
+     */
     public boolean isSameAs(@NotNull PluginVersion other) { return this.compareTo(other) == 0; }
 
     @Override

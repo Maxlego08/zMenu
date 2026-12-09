@@ -18,6 +18,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code potion_contents} data component: the effects of a potion, splash/lingering potion or tipped arrow.
+ */
 @SuppressWarnings("unused")
 public class PotionContentsComponent extends ItemComponent {
     private final @Nullable ResolvableRegistryEntry<PotionType> basePotionType;
@@ -25,6 +28,14 @@ public class PotionContentsComponent extends ItemComponent {
     private final @Nullable ResolvableColor color;
     private final @NotNull List<ResolvablePotionEffect> potionEffects;
 
+    /**
+     * Creates the component.
+     *
+     * @param basePotionType the base potion type, or {@code null} for none
+     * @param customName     the custom name suffix used for the item name translation key, or {@code null} for none
+     * @param color          the liquid color, or {@code null} to derive it from the effects
+     * @param potionEffects  the extra effects, added to those of the base type
+     */
     public PotionContentsComponent(@Nullable ResolvableRegistryEntry<PotionType> basePotionType, @Nullable Resolvable<String> customName, @Nullable ResolvableColor color, @NotNull List<ResolvablePotionEffect> potionEffects) {
         this.basePotionType = basePotionType;
         this.customName = customName;
@@ -32,18 +43,38 @@ public class PotionContentsComponent extends ItemComponent {
         this.potionEffects = potionEffects;
     }
 
+    /**
+     * Returns the base potion type.
+     *
+     * @return the potion type, or {@code null}
+     */
     public @Nullable ResolvableRegistryEntry<PotionType> getBasePotionType() {
         return this.basePotionType;
     }
 
+    /**
+     * Returns the custom name suffix.
+     *
+     * @return the custom name, or {@code null}
+     */
     public @Nullable Resolvable<String> getCustomName() {
         return this.customName;
     }
 
+    /**
+     * Returns the liquid color.
+     *
+     * @return the color, or {@code null} to derive it from the effects
+     */
     public @Nullable ResolvableColor getColor() {
         return this.color;
     }
 
+    /**
+     * Returns the extra effects.
+     *
+     * @return the effects
+     */
     public @NotNull List<ResolvablePotionEffect> getPotionEffects() {
         return this.potionEffects;
     }

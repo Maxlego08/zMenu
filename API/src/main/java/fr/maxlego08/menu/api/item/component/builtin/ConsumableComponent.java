@@ -20,6 +20,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code consumable} data component: makes the item consumable (eaten or drunk) and defines what happens when it is.
+ */
 public class ConsumableComponent extends ItemComponent {
     private final ResolvableFloat consumeSeconds;
     private final Resolvable<ItemUseAnimation> animation;
@@ -27,6 +30,15 @@ public class ConsumableComponent extends ItemComponent {
     private final ResolvableBoolean hasConsumeParticles;
     private final List<PaperResolvableConsumeEffect> effects;
 
+    /**
+     * Creates the component.
+     *
+     * @param consumeSeconds      the time, in seconds, needed to consume the item (vanilla default 1.6)
+     * @param animation           the animation played while consuming
+     * @param sound               the sound played while consuming
+     * @param hasConsumeParticles whether item particles are shown while consuming
+     * @param effects             the effects applied once the item is consumed
+     */
     public ConsumableComponent(ResolvableFloat consumeSeconds, Resolvable<ItemUseAnimation> animation, ResolvableNamespacedKey sound, ResolvableBoolean hasConsumeParticles, List<PaperResolvableConsumeEffect> effects) {
         this.consumeSeconds = consumeSeconds;
         this.animation = animation;

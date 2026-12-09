@@ -21,17 +21,24 @@ import org.jetbrains.annotations.NotNull;
 public interface RegistrationContext {
 
     /**
+     * Returns the addon this context registers for.
+     *
      * @return the addon
      */
     @NotNull Plugin plugin();
 
     /**
+     * Returns read access to the registries.
+     *
      * @return every registry, to read
      */
     @NotNull RegistryAccess registries();
 
     /**
+     * Returns an open registry to write in as the addon.
+     *
      * @param type an open registry
+     * @param <T>  the type of its entries
      * @return the registry, writing as the addon
      * @throws IllegalArgumentException if it does not exist or is not open
      */
@@ -39,16 +46,27 @@ public interface RegistrationContext {
 
     /**
      * Creates a registry of the addon's own, with owners, reload and cleanup like zMenu's.
+     *
+     * @param type the registry; use a key in the addon's namespace
+     * @param <T>  the type of its entries
      */
     <T extends Keyed> void createRegistry(@NotNull RegistryType<T> type);
 
     /**
      * Adds a provider to a reloadable registry: it runs at each reload of the registry, with zMenu's.
+     *
+     * @param type     the reloadable registry
+     * @param provider fills the snapshot under construction
+     * @param <T>      the type of its entries
      */
     <T extends Keyed> void reloadable(@NotNull RegistryType<T> type, @NotNull ReloadableProvider<T> provider);
 
     /**
      * Adds a validator to a reloadable registry: it checks each new snapshot before it goes live.
+     *
+     * @param type      the reloadable registry
+     * @param validator the check
+     * @param <T>       the type of its entries
      */
     <T extends Keyed> void validator(@NotNull RegistryType<T> type, @NotNull ReloadValidator<T> validator);
 

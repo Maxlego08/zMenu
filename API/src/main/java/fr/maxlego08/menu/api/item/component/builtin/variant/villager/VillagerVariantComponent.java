@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code villager/variant} data component: the biome type of the villager spawned from the item.
+ */
 public final class VillagerVariantComponent extends ItemComponent {
     private final ResolvableRegistryEntry<Villager.Type> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the villager type registry entry, resolved when the item is built
+     */
     public VillagerVariantComponent(ResolvableRegistryEntry<Villager.Type> variant) {
         this.variant = variant;
     }

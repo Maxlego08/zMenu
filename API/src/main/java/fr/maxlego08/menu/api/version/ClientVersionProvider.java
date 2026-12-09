@@ -16,12 +16,16 @@ import java.util.Optional;
 public interface ClientVersionProvider {
 
     /**
+     * Returns the provider's name.
+     *
      * @return the name of the plugin backing this provider, used for logging.
      */
     @NotNull
     String getName();
 
     /**
+     * Tells whether the provider can be used.
+     *
      * @return true if the backing plugin is present and its API can be used.
      */
     boolean isAvailable();

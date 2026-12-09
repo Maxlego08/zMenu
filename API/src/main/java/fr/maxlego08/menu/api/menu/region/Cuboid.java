@@ -11,16 +11,25 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
+/**
+ * This class is a region/cuboid from one location to another. It can be
+ * used for blocks protection and things like WorldEdit.
+ *
+ * @author desht (Original code), KingFaris10 (Editor of code)
+ */
 public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializable {
 
     /**
-     * This class is a region/cuboid from one location to another. It can be
-     * used for blocks protection and things like WorldEdit.
-     *
-     * @author desht (Original code), KingFaris10 (Editor of code)
+     * The name of the world the cuboid is in.
      */
     protected final String worldName;
+    /**
+     * The block coordinates of the lowest corner (each the minimum of both corners).
+     */
     protected final int x1, y1, z1;
+    /**
+     * The block coordinates of the highest corner (each the maximum of both corners), inclusive.
+     */
     protected final int x2, y2, z2;
 
     /**
@@ -162,6 +171,7 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
     /**
      * Get the blocks in the Cuboid.
      *
+     * @param material the material the blocks must have, null for every block
      * @return The blocks in the Cuboid
      */
     @NotNull
@@ -640,16 +650,32 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
         return new Cuboid(this);
     }
 
+    /**
+     * Returns the world and both corners of the cuboid.
+     *
+     * @return a text such as {@code Cuboid: world,x1,y1,z1=>x2,y2,z2}
+     */
     @Override
     public String toString() {
         return "Cuboid: " + this.worldName + "," + this.x1 + "," + this.y1 + "," + this.z1 + "=>" + this.x2 + "," + this.y2 + "," + this.z2;
     }
 
+    /**
+     * Tells whether this cuboid shares at least one block with another one. The worlds are not compared.
+     *
+     * @param other the other cuboid
+     * @return true when both cuboids overlap
+     */
     @Contract(pure = true)
     public boolean intersects(Cuboid other) {
         return (this.x1 <= other.x2 && this.x2 >= other.x1) && (this.y1 <= other.y2 && this.y2 >= other.y1) && (this.z1 <= other.z2 && this.z2 >= other.z1);
     }
 
+    /**
+     * Returns the online players standing in the cuboid.
+     *
+     * @return the players in the cuboid
+     */
     @NotNull
     public Collection<Player> getPlayers() {
         List<Player> players = new ArrayList<>();
@@ -661,6 +687,11 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
         return players;
     }
 
+    /**
+     * Returns the living entities of the cuboid's world that stand in the cuboid.
+     *
+     * @return the living entities in the cuboid
+     */
     @NotNull
     public Collection<LivingEntity> getEntities() {
         List<LivingEntity> entities = new ArrayList<>();
@@ -672,9 +703,56 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
         return entities;
     }
 
+    /**
+     * A direction or set of faces of a cuboid.
+     */
     public enum CuboidDirection {
-        North, East, South, West, Up, Down, Horizontal, Vertical, Both, Unknown;
+        /**
+         * Towards negative Z.
+         */
+        North,
+        /**
+         * Towards positive X.
+         */
+        East,
+        /**
+         * Towards positive Z.
+         */
+        South,
+        /**
+         * Towards negative X.
+         */
+        West,
+        /**
+         * Towards positive Y.
+         */
+        Up,
+        /**
+         * Towards negative Y.
+         */
+        Down,
+        /**
+         * The four horizontal faces.
+         */
+        Horizontal,
+        /**
+         * The top and bottom faces.
+         */
+        Vertical,
+        /**
+         * Every face.
+         */
+        Both,
+        /**
+         * No known direction.
+         */
+        Unknown;
 
+        /**
+         * Returns the opposite direction: {@link #Horizontal} and {@link #Vertical} swap, {@link #Both} stays.
+         *
+         * @return the opposite direction, {@link #Unknown} for {@link #Unknown}
+         */
         public CuboidDirection opposite() {
             return switch (this) {
                 case North -> South;
@@ -692,6 +770,9 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
 
     }
 
+    /**
+     * Iterates over the blocks of a box, X first, then Y, then Z.
+     */
     public static class CuboidIterator implements Iterator<Block> {
         private final World w;
         private final int baseX;
@@ -702,6 +783,17 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
         private final int sizeZ;
         private int x, y, z;
 
+        /**
+         * Creates an iterator over the blocks between two corners, both inclusive.
+         *
+         * @param w  the world of the blocks
+         * @param x1 the X of the first corner, where the iteration starts
+         * @param y1 the Y of the first corner
+         * @param z1 the Z of the first corner
+         * @param x2 the X of the other corner
+         * @param y2 the Y of the other corner
+         * @param z2 the Z of the other corner
+         */
         public CuboidIterator(World w, int x1, int y1, int z1, int x2, int y2, int z2) {
             this.w = w;
             this.baseX = x1;
@@ -713,10 +805,20 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
             this.x = this.y = this.z = 0;
         }
 
+        /**
+         * Tells whether blocks are left.
+         *
+         * @return true while blocks are left
+         */
         public boolean hasNext() {
             return this.x < this.sizeX && this.y < this.sizeY && this.z < this.sizeZ;
         }
 
+        /**
+         * Returns the next block.
+         *
+         * @return the next block
+         */
         public Block next() {
             Block b = this.w.getBlockAt(this.baseX + this.x, this.baseY + this.y, this.baseZ + this.z);
             if (++this.x >= this.sizeX) {
@@ -729,34 +831,72 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
             return b;
         }
 
+        /**
+         * Does nothing: blocks cannot be removed.
+         */
         public void remove() {
         }
     }
 
+    /**
+     * Returns the name of the cuboid's world.
+     *
+     * @return the world name
+     */
     public String getWorldName() {
         return this.worldName;
     }
 
+    /**
+     * Returns the lowest X of the cuboid.
+     *
+     * @return the minimum block X
+     */
     public int getX1() {
         return this.x1;
     }
 
+    /**
+     * Returns the lowest Y of the cuboid.
+     *
+     * @return the minimum block Y
+     */
     public int getY1() {
         return this.y1;
     }
 
+    /**
+     * Returns the lowest Z of the cuboid.
+     *
+     * @return the minimum block Z
+     */
     public int getZ1() {
         return this.z1;
     }
 
+    /**
+     * Returns the highest X of the cuboid.
+     *
+     * @return the maximum block X, inclusive
+     */
     public int getX2() {
         return this.x2;
     }
 
+    /**
+     * Returns the highest Y of the cuboid.
+     *
+     * @return the maximum block Y, inclusive
+     */
     public int getY2() {
         return this.y2;
     }
 
+    /**
+     * Returns the highest Z of the cuboid.
+     *
+     * @return the maximum block Z, inclusive
+     */
     public int getZ2() {
         return this.z2;
     }

@@ -13,6 +13,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A button shown only to players with its permissions, with an optional else button shown otherwise.
+ */
 public abstract class PermissibleButton extends PerformButton {
 
     private List<PermissionPermissible> permissions = new ArrayList<>();

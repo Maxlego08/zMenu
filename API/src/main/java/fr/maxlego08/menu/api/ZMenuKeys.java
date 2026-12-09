@@ -15,7 +15,13 @@ import java.util.Locale;
  * This class cannot be instantiated.
  */
 public final class ZMenuKeys {
+    /**
+     * The name of the zMenu plugin, as registered with Bukkit.
+     */
     public static final String PLUGIN_NAME = "zMenu";
+    /**
+     * The namespace of zMenu's keys.
+     */
     public static final String NAMESPACE = "zmenu";
 
     /**

@@ -11,6 +11,8 @@ public interface MenuTask {
     void cancel();
 
     /**
+     * Returns whether the task was cancelled.
+     *
      * @return true once the task was cancelled
      */
     boolean isCancelled();

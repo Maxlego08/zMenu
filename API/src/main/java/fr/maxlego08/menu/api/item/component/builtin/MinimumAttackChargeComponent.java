@@ -10,14 +10,27 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code minimum_attack_charge} data component: the attack charge needed before the item can attack.
+ */
 @SuppressWarnings("unused")
 public class MinimumAttackChargeComponent extends ItemComponent {
     private final @NotNull ResolvableFloat minimumAttackCharge;
 
+    /**
+     * Creates the component.
+     *
+     * @param minimumAttackCharge the minimum charge, from 0 to 1
+     */
     public MinimumAttackChargeComponent(@NotNull ResolvableFloat minimumAttackCharge) {
         this.minimumAttackCharge = minimumAttackCharge;
     }
 
+    /**
+     * Returns the minimum attack charge.
+     *
+     * @return the charge, from 0 to 1
+     */
     public @NotNull ResolvableFloat getMinimumAttackCharge() {
         return this.minimumAttackCharge;
     }

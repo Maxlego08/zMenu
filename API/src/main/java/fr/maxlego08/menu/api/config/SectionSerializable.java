@@ -7,6 +7,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * An object that writes itself back into a configuration section, the reverse of its loader.
+ */
 public interface SectionSerializable {
 
     /**

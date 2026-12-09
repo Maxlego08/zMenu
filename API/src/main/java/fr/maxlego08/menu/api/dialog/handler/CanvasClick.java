@@ -15,18 +15,24 @@ import java.util.Optional;
 public interface CanvasClick extends DialogInteraction {
 
     /**
+     * Returns the element clicked.
+     *
      * @return the name of the element clicked; in a list, the name of the element of its template
      */
     @NotNull
     String element();
 
     /**
+     * Returns the list the element is drawn in.
+     *
      * @return the name of the list the element is drawn in, if any
      */
     @NotNull
     Optional<String> list();
 
     /**
+     * Returns the entry the element is drawn for.
+     *
      * @return the entry the element is drawn for, inside a list fed by a source
      */
     @NotNull
@@ -38,6 +44,8 @@ public interface CanvasClick extends DialogInteraction {
     void cancel();
 
     /**
+     * Returns whether the click was cancelled.
+     *
      * @return true when a handler cancelled the click
      */
     boolean isCancelled();

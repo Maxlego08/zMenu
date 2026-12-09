@@ -32,6 +32,8 @@ public interface CanvasStateService {
         SESSION;
 
         /**
+         * Reads a lifetime.
+         *
          * @param value {@code open} or {@code session}, in any case.
          * @return The lifetime, {@link #OPEN} for anything else.
          */
@@ -41,6 +43,8 @@ public interface CanvasStateService {
     }
 
     /**
+     * Checks a state key.
+     *
      * @param key A state key.
      * @return True if the key can be used: not blank, not {@code dialog}, without placeholders, dots or spaces.
      */
@@ -49,6 +53,8 @@ public interface CanvasStateService {
     }
 
     /**
+     * Reads a value.
+     *
      * @param player The player.
      * @param dialog The dialog file name.
      * @param key    The key.
@@ -58,6 +64,8 @@ public interface CanvasStateService {
     String get(@NotNull UUID player, @NotNull String dialog, @NotNull String key);
 
     /**
+     * Writes a value, without announcing the change.
+     *
      * @param player The player.
      * @param dialog The dialog file name.
      * @param key    The key.
@@ -76,6 +84,8 @@ public interface CanvasStateService {
     void remove(@NotNull UUID player, @NotNull String dialog, @NotNull String key);
 
     /**
+     * Reads the values of a dialog.
+     *
      * @param player The player.
      * @param dialog The dialog file name.
      * @return Every value of the dialog for the player, by key.
@@ -84,6 +94,8 @@ public interface CanvasStateService {
     Map<String, String> all(@NotNull UUID player, @NotNull String dialog);
 
     /**
+     * Reads every value of a player.
+     *
      * @param player The player.
      * @return Every value of the player, by dialog file name then key.
      */

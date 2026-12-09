@@ -10,9 +10,17 @@ import org.jspecify.annotations.NonNull;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * A block predicate of the {@code can_break} and {@code can_place_on} item components, matching blocks by type.
+ */
 public final class ResolvableBlockPredicate implements Resolvable<BlockPredicate> {
     private final TypedKeySetResolvable<BlockType> blockTypes;
 
+    /**
+     * Creates a predicate.
+     *
+     * @param blockTypes the matching block types
+     */
     public ResolvableBlockPredicate(TypedKeySetResolvable<BlockType> blockTypes) {
         this.blockTypes = blockTypes;
     }

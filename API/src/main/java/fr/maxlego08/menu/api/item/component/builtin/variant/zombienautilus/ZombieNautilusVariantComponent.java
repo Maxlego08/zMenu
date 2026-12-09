@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code zombie_nautilus/variant} data component: the variant of the zombie nautilus spawned from the item.
+ */
 public final class ZombieNautilusVariantComponent extends ItemComponent {
     private final ResolvableRegistryEntry<ZombieNautilus.Variant> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the zombie nautilus variant registry entry, resolved when the item is built
+     */
     public ZombieNautilusVariantComponent(ResolvableRegistryEntry<ZombieNautilus.Variant> variant) {
         this.variant = variant;
     }

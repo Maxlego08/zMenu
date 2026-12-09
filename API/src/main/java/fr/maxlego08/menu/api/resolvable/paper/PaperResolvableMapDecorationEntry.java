@@ -14,12 +14,23 @@ import org.jspecify.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * A decoration of a filled map; resolves to null unless every part resolves.
+ */
 public final class PaperResolvableMapDecorationEntry implements Resolvable<MapDecorations.DecorationEntry> {
     private final ResolvableRegistryEntry<MapCursor.Type> type;
     private final ResolvableInt x;
     private final ResolvableInt z;
     private final ResolvableFloat rotation;
 
+    /**
+     * Creates a decoration.
+     *
+     * @param type     the cursor type
+     * @param x        the world x position
+     * @param z        the world z position
+     * @param rotation the rotation, in degrees
+     */
     public PaperResolvableMapDecorationEntry(ResolvableRegistryEntry<MapCursor.Type> type, ResolvableInt x, ResolvableInt z, ResolvableFloat rotation) {
         this.type = type;
         this.x = x;

@@ -9,8 +9,17 @@ import java.util.Locale;
  */
 public enum HAlign {
 
+    /**
+     * The text starts at the left edge of its box.
+     */
     LEFT,
+    /**
+     * The text is centered in its box.
+     */
     CENTER,
+    /**
+     * The text ends at the right edge of its box.
+     */
     RIGHT;
 
     /**
@@ -29,6 +38,8 @@ public enum HAlign {
     }
 
     /**
+     * Reads an alignment.
+     *
      * @param value The name of the alignment, in any case.
      * @return The alignment, {@link #LEFT} for an unknown value.
      */

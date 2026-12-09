@@ -40,6 +40,8 @@ public final class DurationSettingType implements SettingType<Duration> {
     }
 
     /**
+     * Returns the unit.
+     *
      * @return the unit of a bare number
      */
     @NotNull

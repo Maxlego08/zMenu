@@ -19,10 +19,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A text message in the body of a dialog, its lines joined with new lines.
+ */
 public class DialogPlainMessageBody extends VanillaDialogBody {
     private final TemplateList messages;
     private final Map<String, TemplateList> localizedMessages;
 
+    /**
+     * Creates a message body, compiling its lines.
+     *
+     * @param messages          the lines of the message
+     * @param width             the width, in pixels
+     * @param localizedMessages the lines by client locale (such as {@code fr_fr}), used instead of {@code messages}
+     *                          for those players; null for none
+     */
     public DialogPlainMessageBody(List<String> messages, int width, @Nullable Map<String, List<String>> localizedMessages) {
         super(DialogBodyType.PLAIN_MESSAGE, width);
         this.messages = TextService.get().flow().compileList(messages);

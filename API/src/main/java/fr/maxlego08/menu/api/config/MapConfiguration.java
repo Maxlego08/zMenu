@@ -173,7 +173,19 @@ public interface MapConfiguration {
      */
     float getFloat(String key, float defaultValue);
 
+    /**
+     * Retrieves a list from the map based on the provided key.
+     *
+     * @param key The key to retrieve the value.
+     * @return The list associated with the key, or {@code null} if absent.
+     */
     List<?> getList(String key);
 
+    /**
+     * Checks whether the map holds the key.
+     *
+     * @param key The key to look for.
+     * @return true if the key is present.
+     */
     boolean contains(String key);
 }

@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
+/**
+ * A Minecraft version, {@code major.minor.patch}, such as {@code 1.21.4}.
+ */
 public final class MinecraftVersion implements Comparable<MinecraftVersion> {
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
     private static final Map<String, MinecraftVersion> PARSE_CACHE = new ConcurrentHashMap<>();
@@ -26,6 +29,11 @@ public final class MinecraftVersion implements Comparable<MinecraftVersion> {
         this.patch = patch;
     }
 
+    /**
+     * Returns the version of the server, read once from Bukkit.
+     *
+     * @return the server version
+     */
     public static MinecraftVersion getCurrentVersion() {
         if (currentVersion == null) {
             currentVersion = parse(Bukkit.getBukkitVersion());
@@ -33,10 +41,23 @@ public final class MinecraftVersion implements Comparable<MinecraftVersion> {
         return currentVersion;
     }
 
+    /**
+     * Tells whether the server runs at least a version.
+     *
+     * @param version the version, such as {@code 1.21.4}
+     * @return true when the server version is the same or newer
+     */
     public static boolean isServerAtLeast(@NotNull String version) {
         return getCurrentVersion().isAtLeast(parse(version));
     }
 
+    /**
+     * Reads a version such as {@code 1.21.4-R0.1-SNAPSHOT}: what follows the first {@code -} is ignored, and missing
+     * numbers are 0. Results are cached.
+     *
+     * @param rawVersion the version text, may be null
+     * @return the version, {@code 0.0.0} for a null, blank or unreadable text
+     */
     @NotNull
     public static MinecraftVersion parse(@Nullable String rawVersion) {
         if (rawVersion == null || rawVersion.isBlank()) {
@@ -73,6 +94,9 @@ public final class MinecraftVersion implements Comparable<MinecraftVersion> {
 
     /**
      * Returns {@code true} if this value is greater than or equal to {@code other}.
+     *
+     * @param other the other version
+     * @return true when this version is the same or newer
      */
     public boolean isAtLeast(MinecraftVersion other) {
         return this.compareTo(other) >= 0;
@@ -80,27 +104,57 @@ public final class MinecraftVersion implements Comparable<MinecraftVersion> {
 
     /**
      * Returns {@code true} if this value is less than or equal to {@code other}.
+     *
+     * @param other the other version
+     * @return true when this version is the same or older
      */
     public boolean isAtMost(MinecraftVersion other) {
         return this.compareTo(other) <= 0;
     }
 
+    /**
+     * Tells whether this version is older than another.
+     *
+     * @param other the other version
+     * @return true when older
+     */
     public boolean isBefore(MinecraftVersion other) {
         return this.compareTo(other) < 0;
     }
 
+    /**
+     * Tells whether this version is newer than another.
+     *
+     * @param other the other version
+     * @return true when newer
+     */
     public boolean isAfter(MinecraftVersion other) {
         return this.compareTo(other) > 0;
     }
 
+    /**
+     * Returns the major number, {@code 1} in {@code 1.21.4}.
+     *
+     * @return the major number
+     */
     public int getMajor() {
         return this.major;
     }
 
+    /**
+     * Returns the minor number, {@code 21} in {@code 1.21.4}.
+     *
+     * @return the minor number
+     */
     public int getMinor() {
         return this.minor;
     }
 
+    /**
+     * Returns the patch number, {@code 4} in {@code 1.21.4}.
+     *
+     * @return the patch number
+     */
     public int getPatch() {
         return this.patch;
     }

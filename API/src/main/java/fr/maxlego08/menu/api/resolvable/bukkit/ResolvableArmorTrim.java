@@ -11,6 +11,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * An armor trim; resolves to null when the material or the pattern does not resolve.
+ *
+ * @param material the trim material
+ * @param pattern  the trim pattern
+ */
 public record ResolvableArmorTrim(@NotNull ResolvableRegistryEntry<TrimMaterial> material,
                                   @NotNull ResolvableRegistryEntry<TrimPattern> pattern) implements Resolvable<ArmorTrim> {
 

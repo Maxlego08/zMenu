@@ -14,6 +14,12 @@ public final class BedrockSimpleOption {
     private final Template optionName;
     private final boolean initialValue;
 
+    /**
+     * Creates an option.
+     *
+     * @param optionName   the name shown, compiled once by the text engine
+     * @param initialValue whether the option is selected first
+     */
     public BedrockSimpleOption(@NotNull String optionName, boolean initialValue) {
         Objects.requireNonNull(optionName, "optionName cannot be null");
         this.optionName = TextService.get().flow().compile(optionName);
@@ -21,12 +27,19 @@ public final class BedrockSimpleOption {
     }
 
     /**
+     * Returns the option's name template.
+     *
      * @return the name shown for the option
      */
     public @NotNull Template optionNameTemplate() {
         return this.optionName;
     }
 
+    /**
+     * Tells whether the option is selected first.
+     *
+     * @return true when it is the initial selection
+     */
     public boolean initialValue() {
         return this.initialValue;
     }

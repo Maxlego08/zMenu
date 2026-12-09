@@ -14,6 +14,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * A rule of the {@code tool} item component; resolves to null when the blocks do not resolve.
+ *
+ * @param blocks          the blocks the rule applies to
+ * @param speed           the mining speed, or null to keep the default
+ * @param correctForDrops whether the blocks drop items when mined with the tool, or null for not set
+ */
 public record ResolvableToolRule(
         @NotNull Resolvable<RegistryKeySet<BlockType>> blocks,
         @Nullable ResolvableFloat speed,

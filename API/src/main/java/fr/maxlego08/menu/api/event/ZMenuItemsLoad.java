@@ -53,6 +53,11 @@ public class ZMenuItemsLoad extends Event {
         return HANDLERS;
     }
 
+    /**
+     * Returns the handler list of this event, as required by Bukkit.
+     *
+     * @return the handler list
+     */
     @NotNull
     public static HandlerList getHandlerList() {
         return HANDLERS;

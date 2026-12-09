@@ -14,23 +14,36 @@ import java.util.Map;
 public interface SoundOption {
 
     /**
+     * Returns the pitch of the sound.
+     *
      * @return pitch
      */
 	float getPitch();
 
     /**
+     * Returns the volume of the sound.
+     *
      * @return volume
      */
 	float getVolume();
 
     /**
+     * Plays the sound for an entity.
+     *
      * @param entity to play the sound
      */
     void play(@NotNull Entity entity);
 
+    /**
+     * Tells whether the sound is a custom sound of a resource pack rather than a vanilla sound.
+     *
+     * @return true for a custom sound
+     */
     boolean isCustom();
 
     /**
+     * Returns the sound's name.
+     *
      * @return the sound as written in the configuration: the custom sound key for a custom sound,
      * otherwise the name of the sound; null when there is no sound
      */
@@ -38,6 +51,8 @@ public interface SoundOption {
     String getSoundName();
 
     /**
+     * Returns the sound category.
+     *
      * @return the name of the category the sound plays in, {@code MASTER} by default
      */
     @NotNull

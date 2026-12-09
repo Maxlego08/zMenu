@@ -16,21 +16,41 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the {@code container_loot} data component: the loot table that fills the container when it is placed and opened.
+ * Nothing is applied when the loot table resolves to {@code null}.
+ */
 @SuppressWarnings("unused")
 public class ContainerLootComponent extends ItemComponent {
 
     private final @Nullable ResolvableEnum<LootTables> resolvableLootTable;
     private final @NotNull ResolvableLong seed;
 
+    /**
+     * Creates the component.
+     *
+     * @param resolvableLootTable the loot table, or {@code null} to apply nothing
+     * @param seed                the loot seed ({@code 0} for a random one)
+     */
     public ContainerLootComponent(@Nullable ResolvableEnum<LootTables> resolvableLootTable, @NotNull ResolvableLong seed) {
         this.resolvableLootTable = resolvableLootTable;
         this.seed = seed;
     }
 
+    /**
+     * Returns the loot table.
+     *
+     * @return the loot table, or {@code null}
+     */
     public @Nullable ResolvableEnum<LootTables> getResolvableLootTable() {
         return this.resolvableLootTable;
     }
 
+    /**
+     * Returns the loot seed.
+     *
+     * @return the seed ({@code 0} for a random one)
+     */
     public @NotNull ResolvableLong getSeed() {
         return this.seed;
     }

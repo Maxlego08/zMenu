@@ -24,8 +24,11 @@ public final class ListSettingBuilder<E> extends SettingBuilder<List<E>, ListSet
     }
 
     /**
+     * Bounds the number of elements.
+     *
      * @param min the smallest number of elements
      * @param max the largest number of elements
+     * @return this builder
      */
     @Contract("_, _ -> this")
     @NotNull
@@ -34,7 +37,10 @@ public final class ListSettingBuilder<E> extends SettingBuilder<List<E>, ListSet
     }
 
     /**
+     * Validates each element.
+     *
      * @param validator checks each element
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull
@@ -43,7 +49,10 @@ public final class ListSettingBuilder<E> extends SettingBuilder<List<E>, ListSet
     }
 
     /**
+     * Sets the label editors show for each element.
+     *
      * @param labeler the MiniMessage label of each element, when the elements are choices ({@link SettingAttribute#CHOICE_LABEL})
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull

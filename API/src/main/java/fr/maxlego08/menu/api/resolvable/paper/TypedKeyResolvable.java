@@ -11,6 +11,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+/**
+ * A typed key of a registry, or a placeholder expression parsed as one; built by {@link ResolvableRegistryKey#typedKey}.
+ *
+ * @param <T> the registry entry type
+ */
 public final class TypedKeyResolvable<T extends Keyed> extends ParsableResolvable<TypedKey<T>> {
 
     private final RegistryKey<T> registryKey;

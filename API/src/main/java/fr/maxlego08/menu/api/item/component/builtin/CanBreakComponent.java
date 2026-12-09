@@ -15,9 +15,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code can_break} data component: the blocks the item can break in adventure mode.
+ */
 public class CanBreakComponent extends ItemComponent {
     private final List<ResolvableBlockPredicate> blockPredicates;
 
+    /**
+     * Creates the component.
+     *
+     * @param blockPredicates the predicates matching the breakable blocks
+     */
     public CanBreakComponent(List<ResolvableBlockPredicate> blockPredicates) {
         this.blockPredicates = blockPredicates;
     }

@@ -5,6 +5,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * Marks a command argument type of the YAML commands that is registered automatically at startup, or through
+ * {@code MenuPlugin#registerAutoClasses} for an addon.
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface AutoCommandArgumentType {

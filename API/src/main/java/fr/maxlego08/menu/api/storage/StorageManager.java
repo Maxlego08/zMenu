@@ -8,8 +8,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * zMenu's player data storage: visited worlds, played animations and the other records of its stores.
+ */
 public interface StorageManager extends Listener {
 
+    /**
+     * Opens the configured storage backend, creating its tables when needed.
+     */
     void loadDatabase();
 
     /**
@@ -25,6 +31,11 @@ public interface StorageManager extends Listener {
     default void flush() {
     }
 
+    /**
+     * Returns whether a storage backend is configured and open.
+     *
+     * @return true when storage is enabled
+     */
     boolean isEnable();
 
     /**
@@ -39,6 +50,12 @@ public interface StorageManager extends Listener {
     @NotNull
     Set<String> getVisitedWorlds(@NotNull UUID playerId);
 
+    /**
+     * Records that a player has entered a world.
+     *
+     * @param playerId  the player
+     * @param worldName the name of the world
+     */
     void markWorldVisited(@NotNull UUID playerId, @NotNull String worldName);
 
     /**

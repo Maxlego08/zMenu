@@ -13,6 +13,8 @@ import org.jetbrains.annotations.NotNull;
 public interface SettingType<T> {
 
     /**
+     * Returns the id of the type.
+     *
      * @return a short name of the type, for messages and debugging ({@code integer}, {@code enum}, {@code list})
      */
     @NotNull
@@ -28,6 +30,8 @@ public interface SettingType<T> {
     SettingResult<T> read(@NotNull Object raw);
 
     /**
+     * Converts a value for a YAML file.
+     *
      * @param value the value
      * @return the value as it is written in a YAML file; {@link #read} of it gives the same value back
      */
@@ -44,6 +48,8 @@ public interface SettingType<T> {
     SettingResult<T> parse(@NotNull String text);
 
     /**
+     * Formats a value as text.
+     *
      * @param value the value
      * @return the value as text; {@link #parse} of it gives the same value back
      */

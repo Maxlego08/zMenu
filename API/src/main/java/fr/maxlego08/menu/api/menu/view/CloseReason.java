@@ -30,6 +30,8 @@ public enum CloseReason {
     OPEN_FAILED;
 
     /**
+     * Tells whether the player leaves the menus, rather than switching to another one.
+     *
      * @return true when the player leaves the menus: their history is dropped and their inventory given back
      */
     public boolean leavesTheMenus() {

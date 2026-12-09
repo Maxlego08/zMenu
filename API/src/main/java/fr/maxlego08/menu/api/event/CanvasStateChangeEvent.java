@@ -20,11 +20,18 @@ public class CanvasStateChangeEvent extends CancelledMenuEvent {
 
     private final CanvasChange change;
 
+    /**
+     * Creates the event.
+     *
+     * @param change the pending change of the canvas state
+     */
     public CanvasStateChangeEvent(@NotNull CanvasChange change) {
         this.change = change;
     }
 
     /**
+     * Returns the pending change.
+     *
      * @return the change: dialog, element, key, previous and new value
      */
     @Contract(pure = true)
@@ -32,11 +39,21 @@ public class CanvasStateChangeEvent extends CancelledMenuEvent {
         return this.change;
     }
 
+    /**
+     * Returns the player whose canvas state changes.
+     *
+     * @return the player
+     */
     @Contract(pure = true)
     public @NotNull Player getPlayer() {
         return this.change.player();
     }
 
+    /**
+     * Returns the handler list of this event, as required by Bukkit.
+     *
+     * @return the handler list
+     */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }

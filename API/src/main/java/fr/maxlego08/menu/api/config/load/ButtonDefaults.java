@@ -33,6 +33,9 @@ public record ButtonDefaults(int inventorySize, @NotNull Map<Character, List<Int
                              boolean updateMasterButton, boolean refreshOnClick, boolean refreshOnDrag, boolean useCache,
                              @Nullable String playerHead) {
 
+    /**
+     * Copies the matrix and the slots, so the record stays immutable.
+     */
     public ButtonDefaults {
         matrix = Map.copyOf(matrix);
         slots = List.copyOf(slots);
@@ -40,6 +43,11 @@ public record ButtonDefaults(int inventorySize, @NotNull Map<Character, List<Int
 
     /**
      * The defaults of a menu, before a pattern or a parent button changes them.
+     *
+     * @param inventorySize the size of the menu
+     * @param matrix        the menu's matrix, by character
+     * @param file          the file being read
+     * @return the defaults, every other value at the default of {@link DefaultButtonValue}
      */
     @NotNull
     public static ButtonDefaults of(int inventorySize, @NotNull Map<Character, List<Integer>> matrix, @NotNull File file) {
@@ -47,6 +55,8 @@ public record ButtonDefaults(int inventorySize, @NotNull Map<Character, List<Int
     }
 
     /**
+     * Copies mutable defaults.
+     *
      * @param value the mutable defaults
      * @return the same defaults, immutable
      */
@@ -58,6 +68,8 @@ public record ButtonDefaults(int inventorySize, @NotNull Map<Character, List<Int
     }
 
     /**
+     * Converts these defaults back to the mutable form.
+     *
      * @return a mutable copy, for a loader still written for {@link DefaultButtonValue}
      */
     @NotNull

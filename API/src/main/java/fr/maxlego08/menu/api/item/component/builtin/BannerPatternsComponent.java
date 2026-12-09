@@ -13,14 +13,27 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * Sets the {@code banner_patterns} data component: the pattern layers of a banner or shield.
+ */
 @SuppressWarnings("unused")
 public class BannerPatternsComponent extends ItemComponent {
     private final @Nullable List<ResolvableBannerPattern> resolvablePatterns;
 
+    /**
+     * Creates the component.
+     *
+     * @param resolvablePatterns the layers, bottom first, or {@code null} to leave the item unchanged
+     */
     public BannerPatternsComponent(@Nullable List<ResolvableBannerPattern> resolvablePatterns) {
         this.resolvablePatterns = resolvablePatterns;
     }
 
+    /**
+     * Returns the pattern layers.
+     *
+     * @return the layers, bottom first, or {@code null} if none are set
+     */
     @Nullable
     public List<ResolvableBannerPattern> getPatterns() {
         return this.resolvablePatterns;

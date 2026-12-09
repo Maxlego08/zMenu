@@ -18,12 +18,24 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+/**
+ * A checkbox input; its value is sent back as {@code onTrueText} or {@code onFalseText}.
+ */
 public class DialogBooleanInput extends VanillaDialogInput {
     private final TextTemplate initialValue;
     private final Supplier<Boolean> initialValueSupplier;
     private final TextTemplate onTrueText;
     private final TextTemplate onFalseText;
 
+    /**
+     * Creates a checkbox input.
+     *
+     * @param label        the label, a MiniMessage text
+     * @param initialValue whether the box is checked when the dialog opens, {@code true} or a placeholder that renders
+     *                     to it; anything else is false
+     * @param onTrueText   the value sent back when the box is checked
+     * @param onFalseText  the value sent back when the box is not checked
+     */
     public DialogBooleanInput(
             @NotNull String label,
             @NotNull String initialValue,
@@ -38,6 +50,11 @@ public class DialogBooleanInput extends VanillaDialogInput {
         this.onFalseText = miniMessageFlow.compileText(onFalseText);
     }
 
+    /**
+     * Returns the supplier of the initial value, used instead of the configured value when present.
+     *
+     * @return the supplier, empty when the configured value is used
+     */
     public Optional<Supplier<Boolean>> getInitialValueSupplierX() {
         return Optional.ofNullable(this.initialValueSupplier);
     }

@@ -18,6 +18,8 @@ import java.util.Optional;
 public interface GlyphProvider extends Keyed {
 
     /**
+     * Returns whether this provider can resolve glyphs.
+     *
      * @return True if the source of this provider is installed and ready.
      */
     boolean isAvailable();

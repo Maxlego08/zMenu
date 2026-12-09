@@ -15,6 +15,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the {@code food} data component: the hunger and saturation restored when the item is eaten.
+ */
 @SuppressWarnings("unused")
 public class FoodComponent extends ItemComponent {
 
@@ -22,26 +25,55 @@ public class FoodComponent extends ItemComponent {
     private final ResolvableFloat saturation;
     private final ResolvableBoolean canAlwaysEat;
 
+    /**
+     * Creates the component with fixed values.
+     *
+     * @param nutrition    the hunger points restored
+     * @param saturation   the saturation restored
+     * @param canAlwaysEat whether the item can be eaten with a full hunger bar
+     */
     public FoodComponent(int nutrition, float saturation, boolean canAlwaysEat) {
         this.nutrition = ResolvableInt.of(nutrition);
         this.saturation = ResolvableFloat.of(saturation);
         this.canAlwaysEat = ResolvableBoolean.of(canAlwaysEat);
     }
 
+    /**
+     * Creates the component.
+     *
+     * @param nutrition    the hunger points restored
+     * @param saturation   the saturation restored
+     * @param canAlwaysEat whether the item can be eaten with a full hunger bar
+     */
     public FoodComponent(ResolvableInt nutrition, ResolvableFloat saturation, ResolvableBoolean canAlwaysEat) {
         this.nutrition = nutrition;
         this.saturation = saturation;
         this.canAlwaysEat = canAlwaysEat;
     }
 
+    /**
+     * Returns the hunger points restored.
+     *
+     * @return the nutrition
+     */
     public ResolvableInt getNutrition() {
         return this.nutrition;
     }
 
+    /**
+     * Returns the saturation restored.
+     *
+     * @return the saturation
+     */
     public ResolvableFloat getSaturation() {
         return this.saturation;
     }
 
+    /**
+     * Returns whether the item can be eaten with a full hunger bar.
+     *
+     * @return the flag
+     */
     public ResolvableBoolean getCanAlwaysEat() {
         return this.canAlwaysEat;
     }

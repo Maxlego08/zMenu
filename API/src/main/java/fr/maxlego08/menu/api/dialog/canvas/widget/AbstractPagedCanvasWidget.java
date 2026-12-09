@@ -14,14 +14,25 @@ import java.util.Map;
  */
 public abstract class AbstractPagedCanvasWidget extends AbstractCanvasWidget {
 
+    /**
+     * The previous and next buttons.
+     */
     protected final PageNavigation navigation;
 
+    /**
+     * Creates a paged widget.
+     *
+     * @param settings   The common settings.
+     * @param navigation The previous and next buttons.
+     */
     protected AbstractPagedCanvasWidget(@NotNull CanvasWidgetSettings settings, @NotNull PageNavigation navigation) {
         super(settings);
         this.navigation = navigation;
     }
 
     /**
+     * Reads the page shown from the value.
+     *
      * @param value The value of the widget.
      * @param pages The number of pages.
      * @return The page shown, from 0.
@@ -73,6 +84,8 @@ public abstract class AbstractPagedCanvasWidget extends AbstractCanvasWidget {
     }
 
     /**
+     * Returns whether the next button takes clicks.
+     *
      * @param context The player, with the page placeholders.
      * @param page    The page shown, from 0.
      * @return True if the next button takes clicks on this page.

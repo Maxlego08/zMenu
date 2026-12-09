@@ -28,6 +28,11 @@ import java.util.function.UnaryOperator;
 @ApiStatus.NonExtendable
 public interface WritableRegistry<T extends Keyed> {
 
+    /**
+     * Returns the type of this registry.
+     *
+     * @return the type of this registry
+     */
     @NotNull RegistryType<T> type();
 
     /**
@@ -35,11 +40,21 @@ public interface WritableRegistry<T extends Keyed> {
      *
      * @param owner the name of what registers it, shown when two entries clash
      * @param value the entry
+     * @param <V>   the type of the entry
      * @return the entry
      * @throws RegistrationException if the registry is frozen, the key is taken, or the value has the wrong type
      */
     <V extends T> @NotNull V register(@NotNull String owner, @NotNull V value);
 
+    /**
+     * Registers an entry under its own key, owned by a plugin, as {@link #register(String, Keyed)} with its name.
+     *
+     * @param owner the plugin that registers it
+     * @param value the entry
+     * @param <V>   the type of the entry
+     * @return the entry
+     * @throws RegistrationException if the registry is frozen, the key is taken, or the value has the wrong type
+     */
     default <V extends T> @NotNull V register(@NotNull Plugin owner, @NotNull V value) {
         return this.register(owner.getName(), value);
     }
@@ -51,6 +66,7 @@ public interface WritableRegistry<T extends Keyed> {
      * @param owner   the name of what registers it, shown when two entries clash
      * @param value   the entry
      * @param aliases the other names of the entry
+     * @param <V>     the type of the entry
      * @return the entry
      * @throws RegistrationException if the registry is frozen, a name is taken, or the value has the wrong type
      */
@@ -65,6 +81,16 @@ public interface WritableRegistry<T extends Keyed> {
         return value;
     }
 
+    /**
+     * Registers an entry and its other names, owned by a plugin, as {@link #register(String, Keyed, Collection)} with its name.
+     *
+     * @param owner   the plugin that registers it
+     * @param value   the entry
+     * @param aliases the other names of the entry
+     * @param <V>     the type of the entry
+     * @return the entry
+     * @throws RegistrationException if the registry is frozen, a name is taken, or the value has the wrong type
+     */
     default <V extends T> @NotNull V register(@NotNull Plugin owner, @NotNull V value, @NotNull Collection<Key> aliases) {
         return this.register(owner.getName(), value, aliases);
     }
@@ -82,6 +108,14 @@ public interface WritableRegistry<T extends Keyed> {
      */
     @NotNull T replace(@NotNull String owner, @NotNull T value);
 
+    /**
+     * Replaces an entry on behalf of a plugin, as {@link #replace(String, Keyed)} with its name.
+     *
+     * @param owner the plugin that replaces it
+     * @param value the new entry
+     * @return the entry that was replaced
+     * @throws RegistrationException if the registry is frozen, no entry has this key, or the value has the wrong type
+     */
     default @NotNull T replace(@NotNull Plugin owner, @NotNull T value) {
         return this.replace(owner.getName(), value);
     }
@@ -91,6 +125,7 @@ public interface WritableRegistry<T extends Keyed> {
      *
      * @param owner the name of what registers it
      * @param value the entry
+     * @param <V>   the type of the entry
      * @return the entry
      * @throws RegistrationException if the registry is frozen, the key is an alias, or the value has the wrong type
      */
@@ -102,6 +137,15 @@ public interface WritableRegistry<T extends Keyed> {
         return this.register(owner, value);
     }
 
+    /**
+     * Registers or replaces an entry on behalf of a plugin, as {@link #registerOrReplace(String, Keyed)} with its name.
+     *
+     * @param owner the plugin that registers it
+     * @param value the entry
+     * @param <V>   the type of the entry
+     * @return the entry
+     * @throws RegistrationException if the registry is frozen, the key is an alias, or the value has the wrong type
+     */
     default <V extends T> @NotNull V registerOrReplace(@NotNull Plugin owner, @NotNull V value) {
         return this.registerOrReplace(owner.getName(), value);
     }
@@ -114,6 +158,7 @@ public interface WritableRegistry<T extends Keyed> {
      * @param owner   the name of what registers it
      * @param value   the entry
      * @param aliases the other names of the entry
+     * @param <V>     the type of the entry
      * @return the entry
      * @throws RegistrationException if the registry is frozen, the key or a name is taken by something
      *                               else, or the value has the wrong type
@@ -135,6 +180,18 @@ public interface WritableRegistry<T extends Keyed> {
         return value;
     }
 
+    /**
+     * Registers or replaces an entry and adds its other names on behalf of a plugin, as
+     * {@link #registerOrReplace(String, Keyed, Collection)} with its name.
+     *
+     * @param owner   the plugin that registers it
+     * @param value   the entry
+     * @param aliases the other names of the entry
+     * @param <V>     the type of the entry
+     * @return the entry
+     * @throws RegistrationException if the registry is frozen, the key or a name is taken by something
+     *                               else, or the value has the wrong type
+     */
     default <V extends T> @NotNull V registerOrReplace(@NotNull Plugin owner, @NotNull V value, @NotNull Collection<Key> aliases) {
         return this.registerOrReplace(owner.getName(), value, aliases);
     }
@@ -154,11 +211,25 @@ public interface WritableRegistry<T extends Keyed> {
      */
     @NotNull T compose(@NotNull String owner, @NotNull Key key, @NotNull UnaryOperator<T> wrapper);
 
+    /**
+     * Wraps an entry on behalf of a plugin, as {@link #compose(String, Key, UnaryOperator)} with its name.
+     *
+     * @param owner   the plugin that wraps it
+     * @param key     the key of the entry, or one of its aliases
+     * @param wrapper builds the new entry from the current one
+     * @return the new entry
+     * @throws RegistrationException if the registry is frozen, no entry has this key, or the new entry
+     *                               has another key or the wrong type
+     */
     default @NotNull T compose(@NotNull Plugin owner, @NotNull Key key, @NotNull UnaryOperator<T> wrapper) {
         return this.compose(owner.getName(), key, wrapper);
     }
 
     /**
+     * Tells whether a key is an alias of an entry.
+     *
+     * @param alias the possible alias
+     * @param key   the key of the entry
      * @return whether {@code alias} is an alias pointing to the entry {@code key}
      */
     boolean isAliasOf(@NotNull Key alias, @NotNull Key key);
@@ -166,10 +237,19 @@ public interface WritableRegistry<T extends Keyed> {
     /**
      * Makes {@code from} another name of the entry {@code to}.
      *
+     * @param owner the name of what adds the alias; the alias is removed with its other entries
+     * @param from  the new name
+     * @param to    the key of the entry it points to
      * @throws RegistrationException if the registry is frozen, {@code from} is taken, or {@code to} does not exist
      */
     void alias(@NotNull String owner, @NotNull Key from, @NotNull Key to);
 
+    /**
+     * Tells whether a key or an alias is registered.
+     *
+     * @param id the key or alias
+     * @return whether an entry or an alias has this key
+     */
     boolean contains(@NotNull Key id);
 
     /**
@@ -190,6 +270,13 @@ public interface WritableRegistry<T extends Keyed> {
      */
     int unregisterAll(@NotNull String owner);
 
+    /**
+     * Removes every entry and alias registered by a plugin, as {@link #unregisterAll(String)} with its name.
+     *
+     * @param owner the plugin the entries were registered by
+     * @return how many entries and aliases were removed
+     * @throws RegistrationException if the registry is frozen
+     */
     default int unregisterAll(@NotNull Plugin owner) {
         return this.unregisterAll(owner.getName());
     }

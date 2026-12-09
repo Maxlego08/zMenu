@@ -12,10 +12,18 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * {@link ProfileComponent} for servers without the Paper data component API: sets the profile through {@code SkullMeta}.
+ */
 public class LegacyProfileComponent extends ProfileComponent {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
 
+    /**
+     * Creates the component.
+     *
+     * @param resolvable the head profile, or {@code null} to leave the item unchanged
+     */
     public LegacyProfileComponent(@Nullable ResolvableProfileResolvable resolvable) {
         super(resolvable);
     }

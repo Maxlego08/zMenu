@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code horse/variant} data component: the color of the horse spawned from the item.
+ */
 public final class HorseVariantComponent extends ItemComponent {
     private final ResolvableEnum<Horse.Color> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the horse color, resolved when the item is built
+     */
     public HorseVariantComponent(ResolvableEnum<Horse.Color> variant) {
         this.variant = variant;
     }

@@ -16,6 +16,13 @@ public final class SingleOption {
     private final Template display;
     private final boolean initialValue;
 
+    /**
+     * Creates an option, compiling its texts.
+     *
+     * @param id           the id sent back when the option is chosen
+     * @param display      the text shown for the option
+     * @param initialValue whether the option is selected when the dialog opens
+     */
     public SingleOption(@NotNull String id, @NotNull String display, boolean initialValue) {
         Objects.requireNonNull(id, "id cannot be null");
         Objects.requireNonNull(display, "display cannot be null");
@@ -25,6 +32,8 @@ public final class SingleOption {
     }
 
     /**
+     * Returns the compiled id.
+     *
      * @return the id sent back when the option is chosen, its placeholders only read
      */
     public @NotNull TextTemplate idTemplate() {
@@ -32,12 +41,19 @@ public final class SingleOption {
     }
 
     /**
+     * Returns the compiled display.
+     *
      * @return the text shown for the option
      */
     public @NotNull Template displayTemplate() {
         return this.display;
     }
 
+    /**
+     * Returns whether the option is selected when the dialog opens.
+     *
+     * @return true if the option is selected first
+     */
     public boolean initialValue() {
         return this.initialValue;
     }

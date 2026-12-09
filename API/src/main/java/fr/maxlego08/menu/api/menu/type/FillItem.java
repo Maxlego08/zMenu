@@ -15,6 +15,13 @@ import java.util.Objects;
  */
 public record FillItem(@NotNull MenuItem item, boolean useCache) {
 
+    /**
+     * Checks the item.
+     *
+     * @param item     the item
+     * @param useCache whether the built item may come from its cache
+     * @throws NullPointerException when the item is null
+     */
     public FillItem {
         Objects.requireNonNull(item, "item");
     }

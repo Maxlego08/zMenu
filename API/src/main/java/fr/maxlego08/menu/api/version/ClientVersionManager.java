@@ -30,6 +30,8 @@ public interface ClientVersionManager {
     void registerProvider(@NotNull ClientVersionProvider provider);
 
     /**
+     * Returns the registered providers.
+     *
      * @return the registered providers, in registration order.
      */
     @NotNull
@@ -46,6 +48,8 @@ public interface ClientVersionManager {
     MinecraftVersion getClientVersion(@NotNull Player player);
 
     /**
+     * Tells whether a player's client can display dialogs.
+     *
      * @param player the player to inspect
      * @return true if the player's client can display dialogs (Minecraft 1.21.6 or above).
      */

@@ -32,14 +32,32 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      */
     public static final long DEFAULT_INTERVAL = 200;
 
+    /**
+     * Creates an animation written in place, not read from files.
+     *
+     * @param frames   the frames to cycle through, in order
+     * @param interval the delay between two frames, in milliseconds
+     * @param loop     whether the cycle restarts once it reaches the end
+     * @param random   whether the next frame is picked at random rather than taken in order
+     */
     public ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval, boolean loop, boolean random) {
         this(frames, interval, loop, random, List.of());
     }
 
+    /**
+     * Creates an animation written in place that takes its frames in order.
+     *
+     * @param frames   the frames to cycle through, in order
+     * @param interval the delay between two frames, in milliseconds
+     * @param loop     whether the cycle restarts once it reaches the end
+     */
     public ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval, boolean loop) {
         this(frames, interval, loop, false);
     }
 
+    /**
+     * Copies the lists, so the animation stays immutable, and raises the interval to at least 1.
+     */
     public ButtonIdleAnimation {
         frames = List.copyOf(frames);
         interval = Math.max(1, interval);

@@ -2,6 +2,9 @@ package fr.maxlego08.menu.api.button.type;
 
 import fr.maxlego08.menu.api.button.Button;
 
+/**
+ * A button whose slots accept items the player drags into them.
+ */
 public abstract class ItemDragButton extends Button {
 
     /**

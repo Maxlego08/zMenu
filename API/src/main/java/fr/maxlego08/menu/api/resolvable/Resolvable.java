@@ -10,8 +10,19 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+/**
+ * A configured value that may hold placeholders, resolved for a player each time an item or menu element is built.
+ *
+ * @param <T> the type of the resolved value
+ */
 public interface Resolvable<T> {
 
+    /**
+     * Resolves this value for the build's player and placeholders.
+     *
+     * @param context the build context
+     * @return the resolved value, or null when it cannot be resolved (for example an expression that does not parse)
+     */
     @Nullable T resolve(@NotNull BuildContext context);
 
     /**
@@ -38,6 +49,9 @@ public interface Resolvable<T> {
 
     /**
      * Serializes a list of resolvables, in order; a null entry stays null.
+     *
+     * @param resolvables the resolvables to serialize
+     * @return the serialized values, see {@link #serialize()}
      */
     static @NotNull List<Object> serializeList(@NotNull List<? extends @Nullable Resolvable<?>> resolvables) {
         List<Object> values = new ArrayList<>(resolvables.size());
@@ -47,11 +61,25 @@ public interface Resolvable<T> {
         return values;
     }
 
+    /**
+     * Whether a configured string is a placeholder expression: it contains at least two {@code %}.
+     *
+     * @param toResolve the configured string
+     * @return true when the string must be resolved for each player
+     */
     static boolean isExpression(@NotNull String toResolve) {
         int first = toResolve.indexOf('%');
         return first != -1 && toResolve.indexOf('%', first + 1) != -1;
     }
 
+    /**
+     * Resolves a value and gives it to the consumer; does nothing when the resolvable is null or resolves to null.
+     *
+     * @param context    the build context
+     * @param resolvable the resolvable, may be null
+     * @param consumer   receives the resolved value
+     * @param <X>        the type of the value
+     */
     static <X> void applyResolvable(@NotNull BuildContext context, @Nullable Resolvable<X> resolvable, @NotNull Consumer<X> consumer) {
         if (resolvable == null) {
             return;
@@ -63,6 +91,15 @@ public interface Resolvable<T> {
         }
     }
 
+    /**
+     * Resolves a list of values into an {@link ArrayList} and gives it to the consumer. Null entries and null results are
+     * skipped; nothing is given when the list is null or no value resolves.
+     *
+     * @param context     the build context
+     * @param resolvables the resolvables, may be null
+     * @param consumer    receives the resolved values
+     * @param <X>         the type of the values
+     */
     static <X> void applyResolvable(
             @NotNull BuildContext context,
             @Nullable List<? extends @Nullable Resolvable<X>> resolvables,
@@ -70,6 +107,17 @@ public interface Resolvable<T> {
         applyResolvable(context, resolvables, ArrayList::new, consumer);
     }
 
+    /**
+     * Resolves a list of values into a collection made by the factory and gives it to the consumer. Null entries and null
+     * results are skipped; nothing is given when the list is null or no value resolves.
+     *
+     * @param context           the build context
+     * @param resolvables       the resolvables, may be null
+     * @param collectionFactory creates the collection to fill
+     * @param consumer          receives the resolved values
+     * @param <X>               the type of the values
+     * @param <C>               the type of the collection
+     */
     static <X, C extends Collection<X>> void applyResolvable(
             @NotNull BuildContext context,
             @Nullable List<? extends @Nullable Resolvable<X>> resolvables,
@@ -91,6 +139,16 @@ public interface Resolvable<T> {
         }
     }
 
+    /**
+     * Resolves the values of a map and gives the result to the consumer, see {@link #resolveMap}. Nothing is given when
+     * the map is null or no value resolves.
+     *
+     * @param context     the build context
+     * @param resolvables the resolvables by key, may be null
+     * @param consumer    receives the resolved values by key
+     * @param <K>         the type of the keys
+     * @param <V>         the type of the values
+     */
     static <K, V> void applyResolvable(
             @NotNull BuildContext context,
             @Nullable Map<K, ? extends @Nullable Resolvable<V>> resolvables,
@@ -107,6 +165,14 @@ public interface Resolvable<T> {
         }
     }
 
+    /**
+     * Resolves a value that may be absent.
+     *
+     * @param context    the build context
+     * @param resolvable the resolvable, may be null
+     * @param <X>        the type of the value
+     * @return the resolved value, or null when the resolvable is null or resolves to null
+     */
     static <X> @Nullable X resolve(@NotNull BuildContext context, @Nullable Resolvable<X> resolvable) {
         if (resolvable == null) {
             return null;
@@ -114,6 +180,15 @@ public interface Resolvable<T> {
         return resolvable.resolve(context);
     }
 
+    /**
+     * Resolves a value, falling back to a default.
+     *
+     * @param context      the build context
+     * @param resolvable   the resolvable, may be null
+     * @param defaultValue returned when the resolvable is null or resolves to null
+     * @param <X>          the type of the value
+     * @return the resolved value or the default
+     */
     static <X> @NotNull X resolveOrDefault(
             @NotNull BuildContext context,
             @Nullable Resolvable<X> resolvable,
@@ -128,6 +203,14 @@ public interface Resolvable<T> {
         return value != null ? value : defaultValue;
     }
 
+    /**
+     * Resolves a list of values, in order, skipping null entries and null results.
+     *
+     * @param context     the build context
+     * @param resolvables the resolvables, may be null
+     * @param <X>         the type of the values
+     * @return a new mutable list, empty when the list is null
+     */
     static <X> @NotNull List<X> resolveList(
             @NotNull BuildContext context,
             @Nullable List<? extends @Nullable Resolvable<X>> resolvables
@@ -151,6 +234,15 @@ public interface Resolvable<T> {
         return values;
     }
 
+    /**
+     * Resolves the values of a map, skipping null values and null results.
+     *
+     * @param context     the build context
+     * @param resolvables the resolvables by key, may be null
+     * @param <K>         the type of the keys
+     * @param <V>         the type of the values
+     * @return a new mutable {@link HashMap}, empty when the map is null
+     */
     static <K, V> @NotNull Map<K, V> resolveMap(
             @NotNull BuildContext context,
             @Nullable Map<K, ? extends @Nullable Resolvable<V>> resolvables

@@ -29,7 +29,10 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Creates a successful result.
+     *
      * @param value the value
+     * @param <T>   the type of the value
      * @return a result with this value and no problem
      */
     @NotNull
@@ -38,7 +41,10 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Creates a failed result.
+     *
      * @param problem why there is no value
+     * @param <T>     the type of the value
      * @return a result without value
      */
     @NotNull
@@ -47,8 +53,11 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Creates a result holding a value and its problems.
+     *
      * @param value    the value kept despite the problems
      * @param problems the problems, may be empty
+     * @param <T>      the type of the value
      * @return a result with this value and these problems
      */
     @NotNull
@@ -57,6 +66,8 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Returns whether there is a value.
+     *
      * @return whether there is a value, with or without problems
      */
     @Contract(pure = true)
@@ -65,6 +76,8 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Returns whether the result is a success.
+     *
      * @return whether there is a value and no problem
      */
     @Contract(pure = true)
@@ -73,6 +86,8 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Returns the value, problems or not.
+     *
      * @return the value
      * @throws NoSuchElementException when there is none
      */
@@ -85,6 +100,8 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Returns the value, or a fallback when there is none.
+     *
      * @param fallback the value to return when there is none
      * @return the value, or the fallback
      */
@@ -94,6 +111,8 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Returns the problems.
+     *
      * @return the problems, in the order they were found
      */
     @NotNull
@@ -102,6 +121,8 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Formats the problems in English.
+     *
      * @return the problems in English
      */
     @NotNull
@@ -110,7 +131,10 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Maps the value, keeping the problems.
+     *
      * @param mapper turns the value into another one
+     * @param <R>    the type of the mapped value
      * @return the mapped value with the same problems, or this result without value
      */
     @NotNull
@@ -122,6 +146,8 @@ public final class SettingResult<T> {
     }
 
     /**
+     * Adds problems to this result.
+     *
      * @param problems more problems about the same value
      * @return this result with the problems added
      */

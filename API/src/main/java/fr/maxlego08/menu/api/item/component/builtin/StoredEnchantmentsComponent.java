@@ -16,14 +16,27 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code stored_enchantments} data component: the enchantments stored in an enchanted book.
+ */
 @SuppressWarnings("unused")
 public class StoredEnchantmentsComponent extends ItemComponent {
     private final @NotNull List<ResolvableEnchantmentEntry> storedEnchantments;
 
+    /**
+     * Creates the component.
+     *
+     * @param storedEnchantments the enchantments and their levels
+     */
     public StoredEnchantmentsComponent(@NotNull List<ResolvableEnchantmentEntry> storedEnchantments) {
         this.storedEnchantments = storedEnchantments;
     }
 
+    /**
+     * Returns the stored enchantments and their levels.
+     *
+     * @return the enchantments
+     */
     public @NotNull List<ResolvableEnchantmentEntry> getStoredEnchantments() {
         return this.storedEnchantments;
     }

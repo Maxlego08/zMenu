@@ -47,6 +47,8 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     }
 
     /**
+     * Returns this builder.
+     *
      * @return this builder, typed as itself
      */
     @NotNull
@@ -59,7 +61,11 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     }
 
     /**
+     * Sets the path of the value in the file.
+     *
      * @param path where the value is in the file, with {@code .} between sections; the id by default
+     * @return this builder
+     * @throws IllegalArgumentException if the path is not made of letters, digits, {@code _} and {@code -} sections
      */
     @Contract("_ -> this")
     @NotNull
@@ -72,7 +78,10 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     }
 
     /**
+     * Sets the default value.
+     *
      * @param defaultValue the value used when the file has none; required
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull
@@ -81,6 +90,12 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
         return this.self();
     }
 
+    /**
+     * Sets the category the setting is grouped under.
+     *
+     * @param category the category, or null for none
+     * @return this builder
+     */
     @Contract("_ -> this")
     @NotNull
     public B category(@Nullable SettingCategory category) {
@@ -89,7 +104,10 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     }
 
     /**
+     * Sets the label shown by editors.
+     *
      * @param label the MiniMessage label; the last part of the id made readable by default
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull
@@ -99,7 +117,10 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     }
 
     /**
-     * @param description the MiniMessage description shown with the setting
+     * Sets the description shown by editors.
+     *
+     * @param description the MiniMessage description shown with the setting, or null for none
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull
@@ -109,7 +130,10 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     }
 
     /**
+     * Sets when a new value takes effect.
+     *
      * @param applyMode when a new value takes effect; {@link ApplyMode#LIVE} by default
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull
@@ -120,6 +144,8 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
 
     /**
      * Marks the setting as able to harm the server when changed.
+     *
+     * @return this builder
      */
     @Contract("-> this")
     @NotNull
@@ -131,6 +157,8 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     /**
      * Lets a menu file change the setting for itself, in its {@code settings} section. The code reading the setting for
      * an open menu reads it with {@code MenuView#setting(Setting)}.
+     *
+     * @return this builder
      */
     @Contract("-> this")
     @NotNull
@@ -139,6 +167,12 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
         return this.self();
     }
 
+    /**
+     * Sets the permission needed to edit the setting, in addition to its category's.
+     *
+     * @param permission the permission, or null for none
+     * @return this builder
+     */
     @Contract("_ -> this")
     @NotNull
     public B permission(@Nullable String permission) {
@@ -146,6 +180,12 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
         return this.self();
     }
 
+    /**
+     * Adds a validator, run after the ones already added.
+     *
+     * @param validator the validator
+     * @return this builder
+     */
     @Contract("_ -> this")
     @NotNull
     public B validate(@NotNull SettingValidator<? super T> validator) {
@@ -153,6 +193,14 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
         return this.self();
     }
 
+    /**
+     * Sets a presentation hint for editors.
+     *
+     * @param attribute the hint
+     * @param value     its value
+     * @param <V>       the type of the hint's value
+     * @return this builder
+     */
     @Contract("_, _ -> this")
     @NotNull
     public <V> B attribute(@NotNull SettingAttribute<V> attribute, @NotNull V value) {
@@ -161,7 +209,10 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     }
 
     /**
+     * Sets when editors show the setting.
+     *
      * @param condition when editors show the setting, from the values of the others (pending changes included)
+     * @return this builder
      */
     @Contract("_ -> this")
     @NotNull
@@ -171,6 +222,8 @@ public abstract class SettingBuilder<T, B extends SettingBuilder<T, B>> {
     }
 
     /**
+     * Builds the setting; a builder builds only once.
+     *
      * @return the setting
      * @throws IllegalStateException when there is no default value, the validators refuse it, or the builder was already
      *                               used

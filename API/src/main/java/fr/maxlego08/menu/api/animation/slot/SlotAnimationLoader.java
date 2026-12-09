@@ -38,6 +38,8 @@ public abstract class SlotAnimationLoader implements Keyed {
     private final List<Key> aliases;
 
     /**
+     * Creates the loader.
+     *
      * @param key     the name menus use as {@code type}
      * @param aliases other names for the same animation
      */
@@ -52,6 +54,8 @@ public abstract class SlotAnimationLoader implements Keyed {
     }
 
     /**
+     * Returns the aliases of this animation.
+     *
      * @return the other names of this animation
      */
     public @NotNull List<Key> aliases() {

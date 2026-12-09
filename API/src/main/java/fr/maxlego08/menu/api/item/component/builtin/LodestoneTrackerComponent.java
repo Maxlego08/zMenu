@@ -15,20 +15,39 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the {@code lodestone_tracker} data component: the location a compass points to.
+ */
 @SuppressWarnings("unused")
 public class LodestoneTrackerComponent extends ItemComponent {
     private final @NotNull ResolvableBoolean lodestoneTracked;
     private final @Nullable ResolvableLodestoneLocation lodestoneLocation;
 
+    /**
+     * Creates the component.
+     *
+     * @param lodestoneTracked  whether the target is a lodestone, so the compass stops working when the lodestone is removed
+     * @param lodestoneLocation the target location, or {@code null} for none (the compass spins)
+     */
     public LodestoneTrackerComponent(@NotNull ResolvableBoolean lodestoneTracked, @Nullable ResolvableLodestoneLocation lodestoneLocation) {
         this.lodestoneTracked = lodestoneTracked;
         this.lodestoneLocation = lodestoneLocation;
     }
 
+    /**
+     * Returns whether the target is a tracked lodestone.
+     *
+     * @return the flag
+     */
     public @NotNull ResolvableBoolean isLodestoneTracked() {
         return this.lodestoneTracked;
     }
 
+    /**
+     * Returns the target location.
+     *
+     * @return the location, or {@code null} for none
+     */
     public @Nullable ResolvableLodestoneLocation getLodestoneLocation() {
         return this.lodestoneLocation;
     }

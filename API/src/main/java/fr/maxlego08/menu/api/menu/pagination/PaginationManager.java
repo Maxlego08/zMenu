@@ -5,6 +5,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+/**
+ * Keeps page numbers per player and per context, for paginations that are not the page of a menu. Pages are 0-based.
+ */
 public interface PaginationManager {
 
     /**

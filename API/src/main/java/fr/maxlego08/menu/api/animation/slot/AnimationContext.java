@@ -36,10 +36,21 @@ public record AnimationContext(
         @NotNull Random random
 ) {
 
+    /**
+     * Copies the slots, so the context stays immutable.
+     */
     public AnimationContext {
         slots = List.copyOf(slots);
     }
 
+    /**
+     * Creates a context rolling from {@link ThreadLocalRandom}.
+     *
+     * @param inventorySize the number of slots the animation is laid out over
+     * @param slots         the slots to order
+     * @param player        the player the animation is played for, if there is one
+     * @param inventory     the menu being animated, if there is one
+     */
     public AnimationContext(int inventorySize, @NotNull List<Integer> slots, @Nullable Player player, @Nullable Menu inventory) {
         this(inventorySize, slots, player, inventory, ThreadLocalRandom.current());
     }
@@ -104,6 +115,12 @@ public record AnimationContext(
         return variants.getLast();
     }
 
+    /**
+     * Picks one of the items of a keyframe, respecting their weights.
+     *
+     * @param choices the items to pick from
+     * @return the item picked, or null if there is nothing to pick from
+     */
     @Nullable
     public MenuItem pick(@NotNull List<ItemChoice> choices) {
         if (choices.isEmpty()) return null;

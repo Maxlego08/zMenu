@@ -13,16 +13,37 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
+/**
+ * A slider of a custom Bedrock form. An initial value outside the bounds is replaced by the middle of the range.
+ */
 public class BedrockSliderInput extends VanillaBedrockInput {
     private final ResolvableFloat start;
     private final ResolvableFloat end;
     private final ResolvableFloat step;
     private final @Nullable ResolvableFloat initialValue;
 
+    /**
+     * Creates a slider with fixed bounds.
+     *
+     * @param text         the label, compiled once by the text engine
+     * @param start        the lowest value
+     * @param end          the highest value
+     * @param step         the step between two values
+     * @param initialValue the value selected first, a number or a placeholder expression
+     */
     public BedrockSliderInput(@NotNull String text, float start, float end, float step, @NotNull String initialValue) {
         this(text, ResolvableFloat.of(start), ResolvableFloat.of(end), ResolvableFloat.of(step), ResolvableFloat.auto(initialValue));
     }
 
+    /**
+     * Creates a slider whose values may be read from placeholders.
+     *
+     * @param text         the label, compiled once by the text engine
+     * @param start        the lowest value, 0 when it cannot be resolved
+     * @param end          the highest value, 100 when it cannot be resolved
+     * @param step         the step between two values, 1 when it cannot be resolved
+     * @param initialValue the value selected first, or null for the middle of the range
+     */
     public BedrockSliderInput(@NotNull String text, @NotNull ResolvableFloat start, @NotNull ResolvableFloat end, @NotNull ResolvableFloat step, @Nullable ResolvableFloat initialValue) {
         super(BedrockComponentType.SLIDER, text);
         this.start = Objects.requireNonNull(start, "start cannot be null");

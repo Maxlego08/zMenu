@@ -70,6 +70,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a boolean setting.
+     *
      * @param id the id, also the default path in the file
      * @return a builder of boolean setting
      */
@@ -79,6 +81,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts an {@code int} setting.
+     *
      * @param id the id, also the default path in the file
      * @return a builder of {@code int} setting
      */
@@ -88,6 +92,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a {@code long} setting.
+     *
      * @param id the id, also the default path in the file
      * @return a builder of {@code long} setting
      */
@@ -97,6 +103,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a {@code double} setting.
+     *
      * @param id the id, also the default path in the file
      * @return a builder of {@code double} setting
      */
@@ -106,6 +114,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a text setting.
+     *
      * @param id the id, also the default path in the file
      * @return a builder of text setting
      */
@@ -115,8 +125,11 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a setting holding one constant of an enum.
+     *
      * @param id       the id, also the default path in the file
      * @param enumType the enum
+     * @param <E>      the enum type
      * @return a builder of setting holding one constant of the enum
      */
     @NotNull
@@ -125,8 +138,11 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a setting holding a list of constants of an enum.
+     *
      * @param id       the id, also the default path in the file
      * @param enumType the enum
+     * @param <E>      the enum type
      * @return a builder of setting holding a list of constants of the enum
      */
     @NotNull
@@ -135,6 +151,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a setting holding a list of texts.
+     *
      * @param id the id, also the default path in the file
      * @return a builder of setting holding a list of texts
      */
@@ -144,8 +162,11 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a setting holding a list of elements of any type.
+     *
      * @param id          the id, also the default path in the file
      * @param elementType the type of the elements
+     * @param <E>         the element type
      * @return a builder of setting holding a list
      */
     @NotNull
@@ -154,6 +175,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a duration setting.
+     *
      * @param id   the id, also the default path in the file
      * @param unit the unit of a bare number in the file
      * @return a builder of {@link Duration} setting
@@ -164,8 +187,11 @@ public final class Setting<T> {
     }
 
     /**
+     * Starts a setting of any type.
+     *
      * @param id   the id, also the default path in the file
      * @param type the type of the value, built-in or an addon's
+     * @param <T>  the type of the value
      * @return a builder of setting of this type
      */
     @NotNull
@@ -188,6 +214,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the id.
+     *
      * @return the id, unique in its schema
      */
     @NotNull
@@ -196,6 +224,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the path.
+     *
      * @return the path of the value in the file, with {@code .} between sections
      */
     @NotNull
@@ -204,6 +234,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the type.
+     *
      * @return the type of the value
      */
     @NotNull
@@ -212,6 +244,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the default value.
+     *
      * @return the value used when the file does not have one, or has one that cannot be read
      */
     @NotNull
@@ -220,6 +254,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the category.
+     *
      * @return the category, or null when the setting has none
      */
     @Nullable
@@ -228,6 +264,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the label shown by editors.
+     *
      * @return the MiniMessage label; the last part of the id made readable when none was given
      */
     @NotNull
@@ -236,6 +274,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the description shown by editors.
+     *
      * @return the MiniMessage description, or null
      */
     @Nullable
@@ -244,6 +284,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the apply mode.
+     *
      * @return when a new value takes effect
      */
     @NotNull
@@ -252,6 +294,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns whether the setting is sensitive.
+     *
      * @return whether a change can harm the server (commands run as operator, downloads…), so editors lock it unless
      * the server allows it
      */
@@ -260,6 +304,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns whether the setting can be overridden by a menu.
+     *
      * @return whether a menu file may change the setting for itself, in its {@code settings} section
      */
     public boolean isMenuOverridable() {
@@ -267,6 +313,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the permission of the setting.
+     *
      * @return the permission needed to edit the setting, in addition to its category's, or null for none
      */
     @Nullable
@@ -275,6 +323,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the validators.
+     *
      * @return the validators, in order
      */
     @NotNull
@@ -283,7 +333,10 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the value of a presentation hint.
+     *
      * @param attribute the hint
+     * @param <V>       the type of the hint's value
      * @return the value of the hint, if the setting has it
      */
     @NotNull
@@ -293,6 +346,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns the presentation hints.
+     *
      * @return every presentation hint of the setting
      */
     @NotNull
@@ -301,6 +356,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Returns whether the setting is shown, given the values of the others.
+     *
      * @param values the values of the other settings, pending changes included
      * @return whether editors show the setting
      */
@@ -348,6 +405,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Writes a value of the setting in a file.
+     *
      * @param section the root of the file
      * @param value   the value to write at {@link #path()}
      */
@@ -371,6 +430,8 @@ public final class Setting<T> {
     }
 
     /**
+     * Formats a value as text.
+     *
      * @param value the value
      * @return the value as text, as {@link #parse} reads it
      */

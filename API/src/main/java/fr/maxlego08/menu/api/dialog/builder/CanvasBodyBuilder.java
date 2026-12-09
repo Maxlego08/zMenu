@@ -19,6 +19,8 @@ public final class CanvasBodyBuilder extends SectionBuilder<CanvasBodyBuilder> {
     }
 
     /**
+     * Starts a {@code dialog-canvas} body.
+     *
      * @param width  the width in pixels, from 1 to 1014
      * @param height the height in pixels
      * @return a new canvas
@@ -28,6 +30,8 @@ public final class CanvasBodyBuilder extends SectionBuilder<CanvasBodyBuilder> {
     }
 
     /**
+     * Sets the fallback lines.
+     *
      * @param lines the text shown instead of the canvas to a player without the resource pack, MiniMessage
      * @return this builder
      */

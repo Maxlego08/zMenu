@@ -18,12 +18,20 @@ import java.util.Map;
  */
 public record AutoRegistration(@NotNull Map<String, Integer> registered, @NotNull List<String> failures) {
 
+    /**
+     * Creates the result, copying both collections.
+     *
+     * @param registered the number of classes registered, by annotation
+     * @param failures   the classes that could not be registered
+     */
     public AutoRegistration {
         registered = Map.copyOf(registered);
         failures = List.copyOf(failures);
     }
 
     /**
+     * Returns the total number of classes registered.
+     *
      * @return the number of classes registered, all annotations together
      */
     public int total() {
@@ -33,6 +41,8 @@ public record AutoRegistration(@NotNull Map<String, Integer> registered, @NotNul
     }
 
     /**
+     * Tells whether the registration had no failure.
+     *
      * @return true when every class of the index that passed its filters was registered
      */
     public boolean isSuccessful() {

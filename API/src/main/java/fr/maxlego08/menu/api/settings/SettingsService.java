@@ -40,6 +40,8 @@ public interface SettingsService {
     Settings register(@NotNull Plugin plugin, @NotNull SettingsSchema schema);
 
     /**
+     * Finds registered settings by key.
+     *
      * @param key {@code <plugin>:<schema id>}
      * @return the settings, if registered
      */
@@ -47,6 +49,8 @@ public interface SettingsService {
     Optional<Settings> get(@NotNull Key key);
 
     /**
+     * Finds registered settings by plugin and schema id.
+     *
      * @param plugin   the owner
      * @param schemaId the id of the schema
      * @return the settings, if registered
@@ -55,12 +59,16 @@ public interface SettingsService {
     Optional<Settings> get(@NotNull Plugin plugin, @NotNull String schemaId);
 
     /**
+     * Returns the registered settings.
+     *
      * @return every registered settings
      */
     @NotNull
     List<Settings> all();
 
     /**
+     * Returns the permission needed to see and edit settings, before category and setting permissions.
+     *
      * @param settings registered settings
      * @return the base permission of these settings
      */
@@ -68,6 +76,8 @@ public interface SettingsService {
     String permission(@NotNull Settings settings);
 
     /**
+     * Checks whether a sender may see part of the settings.
+     *
      * @param sender   who wants to see the settings
      * @param settings the settings
      * @param category a category of the schema, or null for the settings without one
@@ -76,6 +86,8 @@ public interface SettingsService {
     boolean canView(@NotNull CommandSender sender, @NotNull Settings settings, @Nullable SettingCategory category);
 
     /**
+     * Checks whether a sender may change a setting.
+     *
      * @param sender   who wants to change the setting
      * @param settings the settings
      * @param setting  a setting of the schema
@@ -84,11 +96,15 @@ public interface SettingsService {
     boolean canEdit(@NotNull CommandSender sender, @NotNull Settings settings, @NotNull Setting<?> setting);
 
     /**
+     * Returns whether sensitive settings can be changed in game.
+     *
      * @return whether players with the permission may change sensitive settings; the console always may
      */
     boolean allowsSensitiveInGame();
 
     /**
+     * Returns the texts of the settings.
+     *
      * @return the texts of the settings, with the server's translations
      */
     @NotNull

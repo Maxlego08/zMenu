@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code llama/variant} data component: the color of the llama spawned from the item.
+ */
 public final class LlamaVariantComponent extends ItemComponent {
     private final ResolvableEnum<Llama.Color> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the llama color, resolved when the item is built
+     */
     public LlamaVariantComponent(ResolvableEnum<Llama.Color> variant) {
         this.variant = variant;
     }

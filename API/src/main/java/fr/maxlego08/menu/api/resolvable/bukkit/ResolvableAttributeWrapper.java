@@ -18,6 +18,10 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * An attribute modifier; resolves to null when the attribute key, operation, amount or slot group does not resolve to
+ * a known value.
+ */
 public final class ResolvableAttributeWrapper implements Resolvable<AttributeWrapper> {
 
     private final ResolvableString attributeKey;
@@ -26,6 +30,15 @@ public final class ResolvableAttributeWrapper implements Resolvable<AttributeWra
     private final ResolvableString slotKey;
     private final @Nullable ResolvableNamespacedKey namespacedKey;
 
+    /**
+     * Creates an attribute modifier.
+     *
+     * @param attributeKey  the attribute registry key, such as {@code minecraft:max_health}
+     * @param operation     the modifier operation
+     * @param amount        the modifier amount
+     * @param slotKey       the {@link EquipmentSlotGroup} name, such as {@code any} or {@code hand}
+     * @param namespacedKey the modifier key, or null to let zMenu pick one
+     */
     public ResolvableAttributeWrapper(
             @NotNull ResolvableString attributeKey,
             @NotNull ResolvableEnum<AttributeModifier.Operation> operation,
@@ -40,6 +53,13 @@ public final class ResolvableAttributeWrapper implements Resolvable<AttributeWra
         this.namespacedKey = namespacedKey;
     }
 
+    /**
+     * Reads a modifier map: {@code type} (required), {@code operation} (default {@code ADD_NUMBER}), {@code amount}
+     * (default 0), {@code slot} (default {@code any}) and an optional {@code name} key.
+     *
+     * @param map the configuration map
+     * @return the modifier, or null when {@code type} is missing
+     */
     @Nullable
     public static ResolvableAttributeWrapper fromMap(@NotNull Map<String, Object> map) {
         Object typeObj = map.get("type");

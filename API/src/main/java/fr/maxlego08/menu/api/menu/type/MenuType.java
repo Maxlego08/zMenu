@@ -19,6 +19,8 @@ import org.jetbrains.annotations.NotNull;
 public interface MenuType extends Keyed {
 
     /**
+     * Returns the Bukkit inventory type of the menus of this type.
+     *
      * @return the Bukkit inventory the menu is shown in
      */
     @NotNull InventoryType inventoryType();

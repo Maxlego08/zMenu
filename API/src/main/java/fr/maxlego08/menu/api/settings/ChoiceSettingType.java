@@ -12,6 +12,8 @@ import java.util.List;
 public interface ChoiceSettingType<T> extends SettingType<T> {
 
     /**
+     * Returns the possible values.
+     *
      * @return every value, in display order
      */
     @NotNull

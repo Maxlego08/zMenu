@@ -10,11 +10,22 @@ import org.jspecify.annotations.NonNull;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The durability damage a blocking item takes, of the {@code blocks_attacks} item component; parts that are null or do
+ * not resolve keep Paper's defaults.
+ */
 public final class ResolvableItemDamageFunction implements Resolvable<ItemDamageFunction> {
     private final ResolvableFloat threshold;
     private final ResolvableFloat base;
     private final ResolvableFloat factor;
 
+    /**
+     * Creates a damage function.
+     *
+     * @param threshold the minimum blocked damage for the item to take damage
+     * @param base      the constant durability damage
+     * @param factor    the fraction of the blocked damage added to the durability damage
+     */
     public ResolvableItemDamageFunction(ResolvableFloat threshold, ResolvableFloat base, ResolvableFloat factor) {
         this.threshold = threshold;
         this.base = base;

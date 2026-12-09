@@ -139,14 +139,31 @@ public interface Menu extends Keyed, SectionSerializable {
         return TextService.text(this.getTargetPlayerNamePlaceholder());
     }
 
+    /**
+     * Returns the actions run when the menu opens.
+     *
+     * @return the open actions
+     */
     List<Action> getOpenActions();
 
+    /**
+     * Returns the actions run when the menu closes.
+     *
+     * @return the close actions
+     */
     List<Action> getCloseActions();
 
+    /**
+     * Returns the menu opened instead of this one for Bedrock players.
+     *
+     * @return the replacement, null for none
+     */
     @Nullable
     InventoryReplacement getInventoryReplacement();
 
     /**
+     * Returns the menu's own settings.
+     *
      * @return the settings written in the {@code settings} section of this menu, {@link MenuSettings#EMPTY} to keep
      * the server's
      */
@@ -155,6 +172,8 @@ public interface Menu extends Keyed, SectionSerializable {
     }
 
     /**
+     * Returns the settings that apply to this menu.
+     *
      * @return the settings that apply to this menu: those of what it is built from (its patterns), then its own, which
      * win
      */

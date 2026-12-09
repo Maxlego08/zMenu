@@ -11,10 +11,19 @@ import org.jspecify.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * The {@code swing_animation} item component; parts that are null or do not resolve keep Paper's defaults.
+ */
 public final class ResolvableSwingAnimation implements Resolvable<SwingAnimation> {
     private final ResolvableEnum<SwingAnimation.Animation> animation;
     private final ResolvableInt duration;
 
+    /**
+     * Creates the component.
+     *
+     * @param animation the animation type
+     * @param duration  the animation duration, in ticks
+     */
     public ResolvableSwingAnimation(ResolvableEnum<SwingAnimation.Animation> animation, ResolvableInt duration) {
         this.animation = animation;
         this.duration = duration;

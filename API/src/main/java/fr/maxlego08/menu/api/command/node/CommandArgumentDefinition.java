@@ -28,6 +28,18 @@ public record CommandArgumentDefinition(@NotNull String name, @NotNull CommandAr
                                         boolean optional, @Nullable String defaultValue, @NotNull Map<String, String> suggestions,
                                         @Nullable CommandExecution executes, boolean mainExecutes) {
 
+    /**
+     * Creates an argument; the suggestions are copied.
+     *
+     * @param name         the argument name, also its placeholder
+     * @param type         the argument type
+     * @param options      the argument's section, holding the type's own options
+     * @param optional     whether the argument may be left out
+     * @param defaultValue the placeholder value when an optional argument is left out, or {@code null}
+     * @param suggestions  suggested values with their hover tooltip, in order
+     * @param executes     what runs when this argument is the last one given, or {@code null}
+     * @param mainExecutes whether the node's own {@code executes} also runs when this argument is the last one given
+     */
     public CommandArgumentDefinition {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(type, "type");
@@ -37,6 +49,13 @@ public record CommandArgumentDefinition(@NotNull String name, @NotNull CommandAr
 
     /**
      * An argument without its own {@code executes}.
+     *
+     * @param name         the argument name, also its placeholder
+     * @param type         the argument type
+     * @param options      the argument's section, holding the type's own options
+     * @param optional     whether the argument may be left out
+     * @param defaultValue the placeholder value when an optional argument is left out, or {@code null}
+     * @param suggestions  suggested values with their hover tooltip, in order
      */
     public CommandArgumentDefinition(@NotNull String name, @NotNull CommandArgumentType type, @NotNull ConfigurationSection options,
                                      boolean optional, @Nullable String defaultValue, @NotNull Map<String, String> suggestions) {

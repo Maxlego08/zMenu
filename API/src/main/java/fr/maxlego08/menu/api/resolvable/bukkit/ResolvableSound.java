@@ -8,20 +8,41 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * A sound, given by its registry key or a placeholder expression; an unknown key resolves to null.
+ */
 public final class ResolvableSound extends ParsableResolvable<Sound> {
 
     private ResolvableSound(@Nullable Sound resolvedValue, @Nullable String expression) {
         super(resolvedValue, expression);
     }
 
+    /**
+     * Creates a resolvable holding a fixed sound.
+     *
+     * @param value the sound
+     * @return the resolvable
+     */
     public static @NotNull ResolvableSound of(@NotNull Sound value) {
         return new ResolvableSound(value, null);
     }
 
+    /**
+     * Creates a resolvable holding a placeholder expression, looked up in the registry at each build.
+     *
+     * @param expression the expression
+     * @return the resolvable
+     */
     public static @NotNull ResolvableSound of(@NotNull String expression) {
         return new ResolvableSound(null, expression);
     }
 
+    /**
+     * Reads a configured string: an expression when it contains {@code %} or is not a known key, a fixed sound otherwise.
+     *
+     * @param value the configured string
+     * @return the resolvable
+     */
     public static @NotNull ResolvableSound auto(@NotNull String value) {
         if (value.contains("%")) {
             return new ResolvableSound(null, value);
@@ -32,6 +53,12 @@ public final class ResolvableSound extends ParsableResolvable<Sound> {
         }, ResolvableSound::new);
     }
 
+    /**
+     * Like {@link #auto(String)}, but returns null for a null string.
+     *
+     * @param value the configured string, may be null
+     * @return the resolvable, or null
+     */
     @Nullable
     @Contract("null -> null; !null -> !null")
     public static ResolvableSound autoOrNull(@Nullable String value) {

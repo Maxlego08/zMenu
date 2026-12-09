@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code axolotl/variant} data component: the variant of the axolotl spawned from the item (bucket or spawn egg).
+ */
 public final class AxolotlVariantComponent extends ItemComponent {
     private final ResolvableEnum<Axolotl.Variant> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the axolotl variant, resolved when the item is built
+     */
     public AxolotlVariantComponent(ResolvableEnum<Axolotl.Variant> variant) {
         this.variant = variant;
     }

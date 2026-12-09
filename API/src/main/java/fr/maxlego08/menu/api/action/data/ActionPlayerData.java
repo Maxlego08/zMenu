@@ -46,6 +46,8 @@ public interface ActionPlayerData extends SectionSerializable {
     String getSeconds();
 
     /**
+     * Tells whether the value is a math expression.
+     *
      * @return true when the value is a math expression evaluated before it is stored
      */
     default boolean isMathExpression() {
@@ -53,6 +55,8 @@ public interface ActionPlayerData extends SectionSerializable {
     }
 
     /**
+     * Gets the scope of the variable.
+     *
      * @return who the value belongs to: the player (default), this server, or every server
      */
     @NotNull

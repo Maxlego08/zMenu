@@ -24,6 +24,8 @@ public final class SettingsSnapshot implements SettingsView {
     }
 
     /**
+     * Returns the schema.
+     *
      * @return the schema of the settings
      */
     @NotNull
@@ -42,8 +44,11 @@ public final class SettingsSnapshot implements SettingsView {
     }
 
     /**
+     * Copies this snapshot with one value changed.
+     *
      * @param setting a setting of the schema
      * @param value   its new value
+     * @param <T>     the type of the value
      * @return a snapshot with this value, or this one when the value is the same
      */
     @NotNull
@@ -58,6 +63,8 @@ public final class SettingsSnapshot implements SettingsView {
     }
 
     /**
+     * Compares this snapshot with an earlier one.
+     *
      * @param before an earlier snapshot of the same schema
      * @return the settings whose value differs, in the order of the schema
      */
@@ -83,6 +90,8 @@ public final class SettingsSnapshot implements SettingsView {
     }
 
     /**
+     * Returns the values.
+     *
      * @return every value, in the order of the schema
      */
     @NotNull

@@ -9,7 +9,10 @@ import org.jetbrains.annotations.NotNull;
 public interface SettingsView {
 
     /**
+     * Returns the value of a setting.
+     *
      * @param setting a setting of the schema
+     * @param <T>     the type of the value
      * @return its value
      * @throws IllegalArgumentException when the setting is not in the schema
      */

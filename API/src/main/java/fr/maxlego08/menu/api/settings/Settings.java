@@ -17,24 +17,32 @@ import java.util.List;
 public interface Settings extends Keyed, SettingsView {
 
     /**
+     * Returns the key of the settings.
+     *
      * @return {@code <plugin>:<schema id>}, both lower case, such as {@code zmenu:zmenu}
      */
     @Override
     @NotNull Key key();
 
     /**
+     * Returns the owner.
+     *
      * @return the plugin that registered the settings
      */
     @NotNull
     Plugin plugin();
 
     /**
+     * Returns the schema.
+     *
      * @return the declaration of the settings
      */
     @NotNull
     SettingsSchema schema();
 
     /**
+     * Returns the current values.
+     *
      * @return the current values
      */
     @NotNull
@@ -46,6 +54,8 @@ public interface Settings extends Keyed, SettingsView {
     }
 
     /**
+     * Returns the problems of the last read.
+     *
      * @return what was wrong in the file when it was last read
      */
     @NotNull
@@ -69,14 +79,19 @@ public interface Settings extends Keyed, SettingsView {
     SettingsLoad reload();
 
     /**
+     * Listens to the changes of one setting.
+     *
      * @param setting  a setting of the schema
      * @param listener told on the global region thread after the setting changed, by a commit or a reload
+     * @param <T>      the type of the value
      * @return removes the listener
      */
     @NotNull
     <T> Runnable listen(@NotNull Setting<T> setting, @NotNull SettingListener<? super T> listener);
 
     /**
+     * Listens to every change of the settings.
+     *
      * @param listener told on the global region thread after any commit or reload that changed at least one setting
      * @return removes the listener
      */

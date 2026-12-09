@@ -11,6 +11,8 @@ import org.jetbrains.annotations.NotNull;
 public interface SettingListener<T> {
 
     /**
+     * Called after the value changed.
+     *
      * @param oldValue the value before
      * @param newValue the value now in use
      */

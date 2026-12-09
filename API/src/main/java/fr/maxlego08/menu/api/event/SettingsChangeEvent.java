@@ -31,6 +31,15 @@ public class SettingsChangeEvent extends CancelledMenuEvent {
     private final List<SettingChange<?>> changes;
     private String cancelMessage;
 
+    /**
+     * Creates the event.
+     *
+     * @param settings the settings being changed
+     * @param actor    who makes the change, or {@code null} for plugin code
+     * @param before   the values in use
+     * @param after    the values once applied
+     * @param changes  the changes, in the order of the schema; copied
+     */
     public SettingsChangeEvent(@NotNull Settings settings, @Nullable CommandSender actor, @NotNull SettingsSnapshot before,
                                @NotNull SettingsSnapshot after, @NotNull List<SettingChange<?>> changes) {
         this.settings = settings;
@@ -40,6 +49,11 @@ public class SettingsChangeEvent extends CancelledMenuEvent {
         this.changes = List.copyOf(changes);
     }
 
+    /**
+     * Returns the handler list of this event, as required by Bukkit.
+     *
+     * @return the handler list
+     */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }
@@ -49,12 +63,19 @@ public class SettingsChangeEvent extends CancelledMenuEvent {
         return HANDLERS;
     }
 
+    /**
+     * Returns the settings being changed.
+     *
+     * @return the settings
+     */
     @Contract(pure = true)
     public @NotNull Settings getSettings() {
         return this.settings;
     }
 
     /**
+     * Returns who makes the change.
+     *
      * @return who makes the change, or null for plugin code
      */
     @Contract(pure = true)
@@ -63,6 +84,8 @@ public class SettingsChangeEvent extends CancelledMenuEvent {
     }
 
     /**
+     * Returns the values before the change.
+     *
      * @return the values in use
      */
     @Contract(pure = true)
@@ -71,6 +94,8 @@ public class SettingsChangeEvent extends CancelledMenuEvent {
     }
 
     /**
+     * Returns the values after the change.
+     *
      * @return the values once applied
      */
     @Contract(pure = true)
@@ -79,6 +104,8 @@ public class SettingsChangeEvent extends CancelledMenuEvent {
     }
 
     /**
+     * Returns the individual changes.
+     *
      * @return the changes, in the order of the schema
      */
     @Contract(pure = true)
@@ -87,6 +114,8 @@ public class SettingsChangeEvent extends CancelledMenuEvent {
     }
 
     /**
+     * Returns the message given to the actor on cancellation.
+     *
      * @return the reason given to the actor when the event is cancelled, or null for a generic one
      */
     @Contract(pure = true)

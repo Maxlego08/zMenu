@@ -13,14 +13,27 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code jukebox_playable} data component: the song played when the item is put in a jukebox.
+ */
 @SuppressWarnings("unused")
 public class JukeboxPlayableComponent extends ItemComponent {
     private final @NotNull ResolvableNamespacedKey songKey;
 
+    /**
+     * Creates the component.
+     *
+     * @param songKey the key of the jukebox song
+     */
     public JukeboxPlayableComponent(@NotNull ResolvableNamespacedKey songKey) {
         this.songKey = songKey;
     }
 
+    /**
+     * Returns the key of the jukebox song.
+     *
+     * @return the song key
+     */
     public @NotNull ResolvableNamespacedKey getSongKey() {
         return this.songKey;
     }

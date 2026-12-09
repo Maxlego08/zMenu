@@ -12,12 +12,24 @@ import org.jspecify.annotations.NonNull;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * A damage reduction of the {@code blocks_attacks} item component; parts that are null or do not resolve keep Paper's
+ * defaults.
+ */
 public final class ResolvableDamageReduction implements Resolvable<DamageReduction> {
     private final Resolvable<RegistryKeySet<DamageType>> type;
     private final ResolvableFloat horizontalBlockingAngle;
     private final ResolvableFloat base;
     private final ResolvableFloat factor;
 
+    /**
+     * Creates a damage reduction.
+     *
+     * @param type                    the damage types it applies to, or null for all
+     * @param horizontalBlockingAngle the maximum angle between the attack and the facing direction, in degrees
+     * @param base                    the constant amount of damage blocked
+     * @param factor                  the fraction of the damage blocked
+     */
     public ResolvableDamageReduction(Resolvable<RegistryKeySet<DamageType>> type, ResolvableFloat horizontalBlockingAngle, ResolvableFloat base, ResolvableFloat factor) {
         this.type = type;
         this.horizontalBlockingAngle = horizontalBlockingAngle;

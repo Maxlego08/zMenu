@@ -11,9 +11,17 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code fox/variant} data component: the type of the fox spawned from the item.
+ */
 public final class FoxVariantComponent extends ItemComponent {
     private final ResolvableEnum<Fox.Type> variant;
 
+    /**
+     * Creates the component.
+     *
+     * @param variant the fox type, resolved when the item is built
+     */
     public FoxVariantComponent(ResolvableEnum<Fox.Type> variant) {
         this.variant = variant;
     }

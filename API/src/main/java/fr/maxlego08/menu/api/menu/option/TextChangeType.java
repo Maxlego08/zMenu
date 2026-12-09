@@ -1,5 +1,8 @@
 package fr.maxlego08.menu.api.menu.option;
 
+/**
+ * The kind of a {@link TextChange}.
+ */
 public enum TextChangeType {
     /**
      * One char added

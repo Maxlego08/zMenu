@@ -18,8 +18,11 @@ public final class BooleanSettingBuilder extends SettingBuilder<Boolean, Boolean
     }
 
     /**
+     * Sets the texts editors show for each value.
+     *
      * @param trueLabel  the MiniMessage text shown for {@code true} ({@link SettingAttribute#TRUE_LABEL})
      * @param falseLabel the MiniMessage text shown for {@code false} ({@link SettingAttribute#FALSE_LABEL})
+     * @return this builder
      */
     @Contract("_, _ -> this")
     @NotNull

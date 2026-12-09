@@ -15,14 +15,28 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code container} data component: the items stored in a container item (shulker box, chest...). Each slot overwrites
+ * the item already at that index; negative slots are ignored.
+ */
 @SuppressWarnings("unused")
 public class ContainerComponent extends ItemComponent {
     private final List<@NotNull ResolvableContainerSlot> contents;
 
+    /**
+     * Creates the component.
+     *
+     * @param contents the items and the container slot of each
+     */
     public ContainerComponent(List<@NotNull ResolvableContainerSlot> contents) {
         this.contents = contents;
     }
 
+    /**
+     * Returns the items and the container slot of each.
+     *
+     * @return the slots
+     */
     public List<@NotNull ResolvableContainerSlot> getContents() {
         return this.contents;
     }

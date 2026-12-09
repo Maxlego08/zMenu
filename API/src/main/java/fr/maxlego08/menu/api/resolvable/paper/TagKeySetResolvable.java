@@ -11,13 +11,25 @@ import org.bukkit.Registry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * A tag of a registry, written {@code #namespace:key}; resolves to null when the tag does not exist.
+ *
+ * @param registryKey the registry
+ * @param tag         the tag key
+ * @param <T>         the registry entry type
+ */
 public record TagKeySetResolvable<T extends Keyed>(
         @NotNull RegistryKey<T> registryKey,
         @NotNull TagKeyResolvable<T> tag
 ) implements Resolvable<RegistryKeySet<T>> {
 
     /**
-     * @param value The tag, with or without its leading {@code #}.
+     * Reads a tag.
+     *
+     * @param registryKey the registry
+     * @param value       The tag, with or without its leading {@code #}.
+     * @param <T>         the registry entry type
+     * @return the resolvable
      */
     public static <T extends Keyed> @NotNull TagKeySetResolvable<T> of(@NotNull RegistryKey<T> registryKey, @NotNull String value) {
         String key = value.startsWith("#") ? value.substring(1) : value;

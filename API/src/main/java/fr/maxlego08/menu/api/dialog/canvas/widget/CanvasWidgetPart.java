@@ -53,11 +53,26 @@ public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @N
 
     private static final Set<String> KEYS = Set.of("text", "glyph", "glyph-disabled", "x", "y", "width", "align", "font", "hover");
 
+    /**
+     * Copies the tooltip lines.
+     *
+     * @param text          The text, or null for the widget's.
+     * @param glyph         The glyph, or null for the widget's.
+     * @param glyphDisabled The glyph when the part takes no click, or null for the widget's.
+     * @param x             The x relative to the widget, or null for the widget's.
+     * @param y             The y relative to the widget, or null for the widget's.
+     * @param width         The width of the text box, or null for the widget's.
+     * @param align         The alignment in the width, or null for the widget's.
+     * @param font          The font, or null for the widget's.
+     * @param hover         The tooltip lines, empty for the widget's.
+     */
     public CanvasWidgetPart {
         hover = List.copyOf(hover);
     }
 
     /**
+     * Creates a part with a text.
+     *
      * @param text A text.
      * @return A part with only this text, or {@link #NONE} for null.
      */
@@ -66,6 +81,8 @@ public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @N
     }
 
     /**
+     * Creates a part with a glyph.
+     *
      * @param glyph A glyph reference.
      * @return A part with only this glyph, or {@link #NONE} for null.
      */
@@ -109,6 +126,8 @@ public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @N
     }
 
     /**
+     * Returns the text of this part.
+     *
      * @param fallback The widget's text.
      * @return The text of this part, else the fallback.
      */
@@ -117,6 +136,8 @@ public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @N
     }
 
     /**
+     * Returns the glyph of this part.
+     *
      * @param fallback The widget's glyph.
      * @return The glyph of this part, else the fallback.
      */
@@ -125,6 +146,8 @@ public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @N
     }
 
     /**
+     * Returns the disabled glyph of this part.
+     *
      * @param fallback The widget's glyph when the part takes no click.
      * @return The disabled glyph of this part, else the fallback.
      */
@@ -132,27 +155,59 @@ public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @N
         return this.glyphDisabled == null ? fallback : this.glyphDisabled;
     }
 
+    /**
+     * Returns the x of this part.
+     *
+     * @param fallback The widget's x.
+     * @return The x of this part, else the fallback.
+     */
     public int x(int fallback) {
         return this.x == null ? fallback : this.x;
     }
 
+    /**
+     * Returns the y of this part.
+     *
+     * @param fallback The widget's y.
+     * @return The y of this part, else the fallback.
+     */
     public int y(int fallback) {
         return this.y == null ? fallback : this.y;
     }
 
+    /**
+     * Returns the width of the text box of this part.
+     *
+     * @param fallback The widget's width.
+     * @return The width of this part, else the fallback.
+     */
     public int width(int fallback) {
         return this.width == null ? fallback : this.width;
     }
 
+    /**
+     * Returns the alignment of this part.
+     *
+     * @param fallback The widget's alignment.
+     * @return The alignment of this part, else the fallback.
+     */
     public @NotNull HAlign align(@NotNull HAlign fallback) {
         return this.align == null ? fallback : this.align;
     }
 
+    /**
+     * Returns the font of this part.
+     *
+     * @param fallback The widget's font.
+     * @return The font of this part, else the fallback.
+     */
     public @NotNull String font(@NotNull String fallback) {
         return this.font == null ? fallback : this.font;
     }
 
     /**
+     * Copies this part with another text.
+     *
      * @param text A text.
      * @return This part with that text, for the placement of a label whose text comes from its option.
      */
@@ -161,6 +216,8 @@ public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @N
     }
 
     /**
+     * Returns whether this part sets anything.
+     *
      * @return True if a key of this part is set.
      */
     public boolean isSet() {
@@ -169,6 +226,8 @@ public record CanvasWidgetPart(@Nullable String text, @Nullable String glyph, @N
     }
 
     /**
+     * Fills the missing keys of this part from another.
+     *
      * @param other A part to take the missing keys from, such as {@code label} for {@code label-on}.
      * @return This part, its missing keys taken from the other.
      */

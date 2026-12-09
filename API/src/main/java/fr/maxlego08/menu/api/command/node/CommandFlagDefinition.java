@@ -26,6 +26,17 @@ public record CommandFlagDefinition(@NotNull String name, @NotNull List<String> 
                                     @NotNull ConfigurationSection options, @Nullable String defaultValue,
                                     @NotNull Map<String, String> suggestions) {
 
+    /**
+     * Creates a flag; the aliases and suggestions are copied.
+     *
+     * @param name         the flag name, also its placeholder
+     * @param aliases      other names of the flag
+     * @param type         the type of its value, or {@code null} for a switch
+     * @param options      the flag's section, holding the type's own options
+     * @param defaultValue the placeholder value when the flag is not given, or {@code null}
+     * @param suggestions  suggested values with their hover tooltip, in order
+     * @throws IllegalArgumentException when a switch has suggestions
+     */
     public CommandFlagDefinition {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(options, "options");
@@ -38,6 +49,12 @@ public record CommandFlagDefinition(@NotNull String name, @NotNull List<String> 
 
     /**
      * A flag without suggestions of its own.
+     *
+     * @param name         the flag name, also its placeholder
+     * @param aliases      other names of the flag
+     * @param type         the type of its value, or {@code null} for a switch
+     * @param options      the flag's section, holding the type's own options
+     * @param defaultValue the placeholder value when the flag is not given, or {@code null}
      */
     public CommandFlagDefinition(@NotNull String name, @NotNull List<String> aliases, @Nullable CommandArgumentType type,
                                  @NotNull ConfigurationSection options, @Nullable String defaultValue) {
@@ -45,6 +62,8 @@ public record CommandFlagDefinition(@NotNull String name, @NotNull List<String> 
     }
 
     /**
+     * Whether this flag takes no value.
+     *
      * @return whether this flag is a switch without value
      */
     public boolean isSwitch() {

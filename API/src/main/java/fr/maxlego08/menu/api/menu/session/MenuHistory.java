@@ -30,6 +30,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Returns the empty history.
+     *
      * @return a history without any menu
      */
     @Contract(pure = true)
@@ -38,6 +40,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Creates a history.
+     *
      * @param entries the entries, oldest first
      * @return a history holding these entries
      */
@@ -46,6 +50,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Adds a menu, without data.
+     *
      * @param menu the menu the player leaves
      * @param page the page they were on
      * @return this history with the menu added as the most recent entry
@@ -56,6 +62,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Adds a menu with the values it was opened with.
+     *
      * @param menu the menu the player leaves
      * @param page the page they were on
      * @param data the values it was opened with
@@ -70,6 +78,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Removes the most recent entry.
+     *
      * @return this history without its most recent entry, or this history when it is empty
      */
     @Contract(pure = true)
@@ -79,6 +89,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Returns the most recent entry.
+     *
      * @return the most recent entry: where "back" goes
      */
     @Contract(pure = true)
@@ -87,6 +99,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Returns the oldest entry.
+     *
      * @return the oldest entry: where "home" goes
      */
     @Contract(pure = true)
@@ -112,6 +126,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Tells whether the history holds a menu, compared by identity.
+     *
      * @param menu a menu
      * @return true when the history holds this menu instance
      */
@@ -124,6 +140,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Returns the entries.
+     *
      * @return the entries, oldest first, unmodifiable
      */
     @Contract(pure = true)
@@ -132,6 +150,8 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
     }
 
     /**
+     * Returns the menus of the entries.
+     *
      * @return the menus, oldest first, unmodifiable
      */
     @Contract(pure = true)
@@ -139,11 +159,21 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
         return this.entries.stream().map(Entry::menu).toList();
     }
 
+    /**
+     * Returns the number of entries.
+     *
+     * @return the number of entries
+     */
     @Contract(pure = true)
     public int size() {
         return this.entries.size();
     }
 
+    /**
+     * Tells whether the history holds no menu.
+     *
+     * @return true when there is no entry
+     */
     @Contract(pure = true)
     public boolean isEmpty() {
         return this.entries.isEmpty();
@@ -178,6 +208,14 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
      */
     public record Entry(@NotNull Menu menu, int page, @NotNull OpenData data) {
 
+        /**
+         * Checks the components; a page below 1 becomes 1.
+         *
+         * @param menu the menu
+         * @param page the page, from 1
+         * @param data the values of its opening
+         * @throws NullPointerException when the menu or the data is null
+         */
         public Entry {
             Objects.requireNonNull(menu, "menu");
             Objects.requireNonNull(data, "data");
@@ -186,6 +224,9 @@ public final class MenuHistory implements Iterable<MenuHistory.Entry> {
 
         /**
          * An entry without data.
+         *
+         * @param menu the menu
+         * @param page the page, from 1
          */
         public Entry(@NotNull Menu menu, int page) {
             this(menu, page, OpenData.empty());

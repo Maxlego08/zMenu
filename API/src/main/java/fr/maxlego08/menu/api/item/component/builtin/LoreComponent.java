@@ -13,14 +13,27 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * Sets the {@code lore} data component: the description lines shown under the item name.
+ */
 public class LoreComponent extends ItemComponent {
     private final List<ResolvableComponent> lore;
 
 
+    /**
+     * Creates the component.
+     *
+     * @param lore the lines, rendered for the viewing player
+     */
     public LoreComponent(@NotNull List<@NotNull ResolvableComponent> lore) {
         this.lore = lore;
     }
 
+    /**
+     * Returns the lore lines.
+     *
+     * @return the lines
+     */
     public List<ResolvableComponent> getLore() {
         return this.lore;
     }

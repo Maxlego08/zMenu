@@ -7,6 +7,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * A name shown in place of the default one when its requirements are met; the one with the highest priority wins.
+ *
+ * @param name         the name to show
+ * @param permissibles the requirements the player must meet
+ * @param priority     the priority, the highest wins among the names whose requirements are met
+ */
 public record ConditionalName(@NotNull String name,@NotNull List<Permissible> permissibles, int priority) {
 
     /**

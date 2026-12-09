@@ -13,14 +13,27 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the {@code enchantable} data component: makes the item enchantable in an enchanting table with the given enchantability.
+ */
 @SuppressWarnings("unused")
 public class EnchantableComponent extends ItemComponent {
     private final @NotNull ResolvableInt value;
 
+    /**
+     * Creates the component.
+     *
+     * @param value the enchantability; higher values give better enchantments
+     */
     public EnchantableComponent(@NotNull ResolvableInt value) {
         this.value = value;
     }
 
+    /**
+     * Returns the enchantability.
+     *
+     * @return the enchantability
+     */
     public @NotNull ResolvableInt getValue() {
         return this.value;
     }

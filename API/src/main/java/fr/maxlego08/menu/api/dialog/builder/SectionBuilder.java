@@ -24,6 +24,11 @@ public abstract class SectionBuilder<B extends SectionBuilder<B>> {
 
     private final Map<String, Object> values = new LinkedHashMap<>();
 
+    /**
+     * Returns this builder as its own type, for chained calls.
+     *
+     * @return this builder
+     */
     @SuppressWarnings("unchecked")
     protected final @NotNull B self() {
         return (B) this;
@@ -43,6 +48,8 @@ public abstract class SectionBuilder<B extends SectionBuilder<B>> {
     }
 
     /**
+     * Reads a key.
+     *
      * @param path a key
      * @return the value set for it, or null
      */
@@ -87,6 +94,8 @@ public abstract class SectionBuilder<B extends SectionBuilder<B>> {
     }
 
     /**
+     * Converts the keys to maps.
+     *
      * @return the keys as nested maps, for a builder inside a list
      */
     public @NotNull Map<String, Object> toMap() {
@@ -104,6 +113,8 @@ public abstract class SectionBuilder<B extends SectionBuilder<B>> {
     }
 
     /**
+     * Writes the keys into a new YAML document.
+     *
      * @return a new YAML document holding the keys
      */
     public @NotNull YamlConfiguration toSection() {
@@ -113,6 +124,8 @@ public abstract class SectionBuilder<B extends SectionBuilder<B>> {
     }
 
     /**
+     * Converts the keys to YAML text.
+     *
      * @return the keys as YAML text, as a file would hold them
      */
     public @NotNull String toYaml() {

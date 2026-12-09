@@ -19,6 +19,12 @@ import java.util.Objects;
  */
 public record TextTag(@NotNull Key key, @NotNull TagResolver resolver) implements Keyed {
 
+    /**
+     * Creates an entry.
+     *
+     * @param key      the entry key
+     * @param resolver the tags
+     */
     public TextTag {
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(resolver, "resolver");

@@ -24,6 +24,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/**
+ * A button that runs commands on click, as the player or as the console, by click side and permission.
+ */
 public abstract class PerformButton extends SlotButton {
 
     private static final ComponentLogger LOGGER = ComponentLogger.logger("zMenu");
@@ -42,6 +45,11 @@ public abstract class PerformButton extends SlotButton {
      */
     private final transient Map<List<String>, CompiledCommands> compiledCommands = Collections.synchronizedMap(new IdentityHashMap<>());
 
+    /**
+     * Returns the commands the player runs on any click.
+     *
+     * @return the commands
+     */
     @Contract(pure = true)
     @NotNull
     public List<String> getCommands() {
@@ -49,6 +57,8 @@ public abstract class PerformButton extends SlotButton {
     }
 
     /**
+     * Sets the commands the player runs on any click.
+     *
      * @param commands the commands to set
      */
     public void setCommands(@NotNull List<String> commands) {
@@ -56,6 +66,11 @@ public abstract class PerformButton extends SlotButton {
         this.commands = commands;
     }
 
+    /**
+     * Returns the commands the player runs on a left click.
+     *
+     * @return the left click commands
+     */
     @Contract(pure = true)
     @NotNull
     public List<String> getLeftCommands() {
@@ -63,6 +78,8 @@ public abstract class PerformButton extends SlotButton {
     }
 
     /**
+     * Sets the commands the player runs on a left click.
+     *
      * @param leftCommands the left click commands to set
      */
     public void setLeftCommands(@NotNull List<String> leftCommands) {
@@ -70,6 +87,11 @@ public abstract class PerformButton extends SlotButton {
         this.leftCommands = leftCommands;
     }
 
+    /**
+     * Returns the commands the player runs on a right click.
+     *
+     * @return the right click commands
+     */
     @Contract(pure = true)
     @NotNull
     public List<String> getRightCommands() {
@@ -77,6 +99,8 @@ public abstract class PerformButton extends SlotButton {
     }
 
     /**
+     * Sets the commands the player runs on a right click.
+     *
      * @param rightCommands the right click commands to set
      */
     public void setRightCommands(@NotNull List<String> rightCommands) {
@@ -84,6 +108,11 @@ public abstract class PerformButton extends SlotButton {
         this.rightCommands = rightCommands;
     }
 
+    /**
+     * Returns the commands the console runs on any click.
+     *
+     * @return the console commands
+     */
     @Contract(pure = true)
     @NotNull
     public List<String> getConsoleCommands() {
@@ -91,6 +120,8 @@ public abstract class PerformButton extends SlotButton {
     }
 
     /**
+     * Sets the commands the console runs on any click.
+     *
      * @param consoleCommands the consoleCommands to set
      */
     public void setConsoleCommands(@NotNull List<String> consoleCommands) {
@@ -98,6 +129,11 @@ public abstract class PerformButton extends SlotButton {
         this.consoleCommands = consoleCommands;
     }
 
+    /**
+     * Returns the commands the console runs on click when the player has the console permission.
+     *
+     * @return the console permission commands
+     */
     @Contract(pure = true)
     @NotNull
     public List<String> getConsolePermissionCommands() {
@@ -105,6 +141,8 @@ public abstract class PerformButton extends SlotButton {
     }
 
     /**
+     * Sets the commands the console runs on click when the player has the console permission.
+     *
      * @param consolePermissionCommands the consolePermissionCommands to set
      */
     public void setConsolePermissionCommands(@NotNull List<String> consolePermissionCommands) {
@@ -112,6 +150,11 @@ public abstract class PerformButton extends SlotButton {
         this.consolePermissionCommands = consolePermissionCommands;
     }
 
+    /**
+     * Returns the permission required for the console permission commands.
+     *
+     * @return the permission, or null to run them for everyone
+     */
     @Contract(pure = true)
     @Nullable
     public String getConsolePermission() {
@@ -119,12 +162,19 @@ public abstract class PerformButton extends SlotButton {
     }
 
     /**
+     * Sets the permission required for the console permission commands.
+     *
      * @param consolePermission the consolePermission to set
      */
     public void setConsolePermission(@Nullable String consolePermission) {
         this.consolePermission = consolePermission;
     }
 
+    /**
+     * Returns the commands the console runs on a right click.
+     *
+     * @return the console right click commands
+     */
     @Contract(pure = true)
     @NotNull
     public List<String> getConsoleRightCommands() {
@@ -132,6 +182,8 @@ public abstract class PerformButton extends SlotButton {
     }
 
     /**
+     * Sets the commands the console runs on a right click.
+     *
      * @param consoleRightCommands the consoleRightCommands to set
      */
     public void setConsoleRightCommands(@NotNull List<String> consoleRightCommands) {
@@ -139,6 +191,11 @@ public abstract class PerformButton extends SlotButton {
         this.consoleRightCommands = consoleRightCommands;
     }
 
+    /**
+     * Returns the commands the console runs on a left click.
+     *
+     * @return the console left click commands
+     */
     @Contract(pure = true)
     @NotNull
     public List<String> getConsoleLeftCommands() {
@@ -146,6 +203,8 @@ public abstract class PerformButton extends SlotButton {
     }
 
     /**
+     * Sets the commands the console runs on a left click.
+     *
      * @param consoleLeftCommands the consoleLeftCommands to set
      */
     public void setConsoleLeftCommands(@NotNull List<String> consoleLeftCommands) {
@@ -153,6 +212,15 @@ public abstract class PerformButton extends SlotButton {
         this.consoleLeftCommands = consoleLeftCommands;
     }
 
+    /**
+     * Runs the commands matching a click: the right or left click lists by side, then the lists for any click, then
+     * the console permission commands if the player has the console permission.
+     *
+     * @param plugin       the plugin whose scheduler runs the commands
+     * @param type         the click type
+     * @param placeholders the placeholders rendered into the commands
+     * @param player       the player who clicked
+     */
     @Contract(pure = true)
     public void execute(@NotNull MenuPlugin plugin, @NotNull ClickType type, @NotNull Placeholders placeholders, @NotNull Player player) {
         var scheduler = plugin.getScheduler();

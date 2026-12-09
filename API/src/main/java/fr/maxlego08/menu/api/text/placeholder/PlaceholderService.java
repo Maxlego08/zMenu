@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 public interface PlaceholderService {
 
     /**
+     * Returns the installed service.
+     *
      * @return zMenu's service, or null before zMenu is enabled
      */
     static @Nullable PlaceholderService installed() {
@@ -28,6 +30,8 @@ public interface PlaceholderService {
     }
 
     /**
+     * Finds the placeholder answering a key.
+     *
      * @param key the key, without {@code %} and without {@code zmenu_} ({@code pagination_page_shop})
      * @return the placeholder answering it: the exact one of that name, else the longest prefix it starts with; null
      * when none does

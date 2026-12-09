@@ -14,15 +14,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Sets the {@code bundle_contents} data component: the items stored in a bundle, each built for the viewing player.
+ */
 @SuppressWarnings("unused")
 public class BundleContentsComponent extends ItemComponent {
 
     private final @NotNull List<@NotNull MenuItem> contents;
 
+    /**
+     * Creates the component.
+     *
+     * @param contents the items stored in the bundle
+     */
     public BundleContentsComponent(@NotNull List<@NotNull MenuItem> contents) {
         this.contents = contents;
     }
 
+    /**
+     * Returns the items stored in the bundle.
+     *
+     * @return the items
+     */
     public @NotNull List<@NotNull MenuItem> getContents() {
         return this.contents;
     }

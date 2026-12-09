@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 public record CommandArgumentValue(@Nullable Object value, @NotNull String text) {
 
     /**
+     * Creates a value for a text argument.
+     *
      * @param text a text value
      * @return a value whose typed value is the text itself
      */

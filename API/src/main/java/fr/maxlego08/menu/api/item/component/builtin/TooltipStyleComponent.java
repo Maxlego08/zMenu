@@ -9,14 +9,27 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Sets the {@code tooltip_style} data component: the resource pack sprites used for the tooltip background and frame.
+ */
 @SuppressWarnings("unused")
 public class TooltipStyleComponent extends ItemComponent {
     private final @Nullable ResolvableNamespacedKey tooltipStyle;
 
+    /**
+     * Creates the component.
+     *
+     * @param tooltipStyle the style key, or {@code null} to leave the item unchanged
+     */
     public TooltipStyleComponent(@Nullable ResolvableNamespacedKey tooltipStyle) {
         this.tooltipStyle = tooltipStyle;
     }
 
+    /**
+     * Returns the style key.
+     *
+     * @return the style key, or {@code null}
+     */
     public @Nullable ResolvableNamespacedKey getTooltipStyle() {
         return this.tooltipStyle;
     }

@@ -31,6 +31,8 @@ public final class SettingCategory {
     }
 
     /**
+     * Creates a category with an id and a label.
+     *
      * @param id    the id, lower case letters, digits, {@code _} and {@code -}
      * @param label the MiniMessage label
      * @return a category with only an id and a label
@@ -41,6 +43,8 @@ public final class SettingCategory {
     }
 
     /**
+     * Starts a category.
+     *
      * @param id the id, lower case letters, digits, {@code _} and {@code -}
      * @return a builder of category
      */
@@ -50,6 +54,8 @@ public final class SettingCategory {
     }
 
     /**
+     * Returns the id.
+     *
      * @return the id, unique in its schema
      */
     @NotNull
@@ -58,6 +64,8 @@ public final class SettingCategory {
     }
 
     /**
+     * Returns the label.
+     *
      * @return the MiniMessage label; the id made readable when none was given
      */
     @NotNull
@@ -66,6 +74,8 @@ public final class SettingCategory {
     }
 
     /**
+     * Returns the description.
+     *
      * @return the MiniMessage description, or null
      */
     @Nullable
@@ -74,6 +84,8 @@ public final class SettingCategory {
     }
 
     /**
+     * Returns the icon.
+     *
      * @return the icon shown next to the category, or null
      */
     @Nullable
@@ -82,6 +94,8 @@ public final class SettingCategory {
     }
 
     /**
+     * Returns the permission.
+     *
      * @return the permission needed to see and edit the category, in addition to the schema's, or null for none
      */
     @Nullable
@@ -112,6 +126,12 @@ public final class SettingCategory {
             this.id = id;
         }
 
+        /**
+         * Sets the label.
+         *
+         * @param label the MiniMessage label; the id made readable by default
+         * @return this builder
+         */
         @Contract("_ -> this")
         @NotNull
         public Builder label(@NotNull String label) {
@@ -119,6 +139,12 @@ public final class SettingCategory {
             return this;
         }
 
+        /**
+         * Sets the description.
+         *
+         * @param description the MiniMessage description, or null for none
+         * @return this builder
+         */
         @Contract("_ -> this")
         @NotNull
         public Builder description(@Nullable String description) {
@@ -126,6 +152,12 @@ public final class SettingCategory {
             return this;
         }
 
+        /**
+         * Sets the icon shown next to the category.
+         *
+         * @param icon the icon, or null for none
+         * @return this builder
+         */
         @Contract("_ -> this")
         @NotNull
         public Builder icon(@Nullable Material icon) {
@@ -133,6 +165,12 @@ public final class SettingCategory {
             return this;
         }
 
+        /**
+         * Sets the permission needed to see and edit the category, in addition to the schema's.
+         *
+         * @param permission the permission, or null for none
+         * @return this builder
+         */
         @Contract("_ -> this")
         @NotNull
         public Builder permission(@Nullable String permission) {
@@ -140,6 +178,11 @@ public final class SettingCategory {
             return this;
         }
 
+        /**
+         * Builds the category.
+         *
+         * @return the category
+         */
         @NotNull
         public SettingCategory build() {
             return new SettingCategory(this);

@@ -8,35 +8,47 @@ package fr.maxlego08.menu.api.exception;
  */
 public class ItemEnchantException extends Exception {
     /**
-     * {@inheritDoc}
+     * Creates the exception with no message.
      */
     public ItemEnchantException() {
         super();
     }
 
     /**
-     * {@inheritDoc}
+     * Creates the exception.
+     *
+     * @param message the detail message
      */
     public ItemEnchantException(String message) {
         super(message);
     }
 
     /**
-     * {@inheritDoc}
+     * Creates the exception.
+     *
+     * @param cause the cause, or {@code null}
      */
     public ItemEnchantException(Throwable cause) {
         super(cause);
     }
 
     /**
-     * {@inheritDoc}
+     * Creates the exception.
+     *
+     * @param message the detail message
+     * @param cause   the cause, or {@code null}
      */
     public ItemEnchantException(String message, Throwable cause) {
         super(message, cause);
     }
 
     /**
-     * {@inheritDoc}
+     * Creates the exception.
+     *
+     * @param message            the detail message
+     * @param cause              the cause, or {@code null}
+     * @param enableSuppression  whether suppression is enabled
+     * @param writableStackTrace whether the stack trace is writable
      */
     public ItemEnchantException(String message, Throwable cause, boolean enableSuppression,
                                 boolean writableStackTrace) {

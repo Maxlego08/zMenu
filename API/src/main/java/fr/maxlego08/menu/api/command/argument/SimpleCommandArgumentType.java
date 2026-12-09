@@ -19,6 +19,13 @@ public final class SimpleCommandArgumentType implements CommandArgumentType {
     private final Function<ConfigurationSection, ArgumentType<?>> factory;
     private final Reader reader;
 
+    /**
+     * Creates a type; prefer {@link CommandArgumentType#of(String, Function, Reader)}.
+     *
+     * @param type    the name written as {@code type} in a command file
+     * @param factory builds the Brigadier type from the argument's options
+     * @param reader  reads the parsed value
+     */
     public SimpleCommandArgumentType(@NotNull String type, @NotNull Function<ConfigurationSection, ArgumentType<?>> factory, @NotNull Reader reader) {
         this.type = type;
         this.factory = factory;
@@ -45,9 +52,20 @@ public final class SimpleCommandArgumentType implements CommandArgumentType {
         return "CommandArgumentType[" + this.type + "]";
     }
 
+    /**
+     * Reads the value of a parsed argument, see {@link CommandArgumentType#read}.
+     */
     @FunctionalInterface
     public interface Reader {
 
+        /**
+         * Reads the value of an argument once the command is parsed.
+         *
+         * @param context the command context
+         * @param name    the argument name
+         * @return the value
+         * @throws CommandSyntaxException if the value cannot be resolved for this source
+         */
         @NotNull
         CommandArgumentValue read(@NotNull CommandContext<CommandSourceStack> context, @NotNull String name) throws CommandSyntaxException;
     }

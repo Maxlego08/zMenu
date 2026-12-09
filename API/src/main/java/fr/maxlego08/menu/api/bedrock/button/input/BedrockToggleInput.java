@@ -10,13 +10,28 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
+/**
+ * An on/off switch of a custom Bedrock form.
+ */
 public class BedrockToggleInput extends VanillaBedrockInput {
     private final ResolvableBoolean defaultValue;
 
+    /**
+     * Creates a toggle.
+     *
+     * @param text         the label, compiled once by the text engine
+     * @param defaultValue the initial state, a boolean or a placeholder expression
+     */
     public BedrockToggleInput(@NotNull String text, @NotNull String defaultValue) {
         this(text, ResolvableBoolean.auto(defaultValue));
     }
 
+    /**
+     * Creates a toggle.
+     *
+     * @param text         the label, compiled once by the text engine
+     * @param defaultValue the initial state, off when it cannot be resolved
+     */
     public BedrockToggleInput(@NotNull String text, @NotNull ResolvableBoolean defaultValue) {
         super(BedrockComponentType.TOGGLE, text);
         this.defaultValue = Objects.requireNonNull(defaultValue, "defaultValue cannot be null");

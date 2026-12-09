@@ -36,6 +36,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Starts a dialog of any type.
+     *
      * @param type a dialog type, as {@code type} in YAML ({@code notice}, {@code confirmation},
      *             {@code multi_action}, {@code server_links}, {@code dialog_list})
      * @param name the title, MiniMessage
@@ -46,6 +48,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Starts a {@code notice} dialog.
+     *
      * @param name the title, MiniMessage
      * @return a dialog with one button, see {@link #notice(UnaryOperator)}
      */
@@ -54,6 +58,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Starts a {@code confirmation} dialog.
+     *
      * @param name the title, MiniMessage
      * @return a dialog with two buttons, see {@link #yes(UnaryOperator)} and {@link #no(UnaryOperator)}
      */
@@ -62,6 +68,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Starts a {@code multi_action} dialog.
+     *
      * @param name the title, MiniMessage
      * @return a dialog with a list of buttons, see {@link #action(String, UnaryOperator)}
      */
@@ -74,6 +82,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets the external title.
+     *
      * @param externalTitle the text of the button opening this dialog from a {@code dialog_list}
      * @return this builder
      */
@@ -82,6 +92,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets whether the escape key closes the dialog.
+     *
      * @param canClose false so the escape key does not close the dialog
      * @return this builder
      */
@@ -90,6 +102,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets the after action.
+     *
      * @param afterAction what a click on a button does to the dialog: {@code CLOSE}, {@code NONE} or
      *                    {@code WAIT_FOR_RESPONSE}
      * @return this builder
@@ -99,6 +113,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets the open actions.
+     *
      * @param actions zMenu actions run when the dialog opens, each a map as written in YAML
      * @return this builder
      */
@@ -107,6 +123,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets the close actions.
+     *
      * @param actions zMenu actions run when the dialog closes, each a map as written in YAML
      * @return this builder
      */
@@ -147,6 +165,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets the button of a notice.
+     *
      * @param button the button of a {@code notice} dialog
      * @return this builder
      */
@@ -155,6 +175,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets the yes button of a confirmation.
+     *
      * @param button the yes button of a {@code confirmation} dialog
      * @return this builder
      */
@@ -163,6 +185,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets the no button of a confirmation.
+     *
      * @param button the no button of a {@code confirmation} dialog
      * @return this builder
      */
@@ -171,6 +195,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Adds a button to a multi action dialog.
+     *
      * @param key    the key of the button, given to the response handlers
      * @param button a button of a {@code multi_action} dialog
      * @return this builder
@@ -180,6 +206,8 @@ public final class DialogBuilder extends SectionBuilder<DialogBuilder> {
     }
 
     /**
+     * Sets the exit button.
+     *
      * @param button the button closing a {@code multi_action} or {@code dialog_list} dialog
      * @return this builder
      */

@@ -21,15 +21,38 @@ public abstract class TitleAnimationLoader implements Loader<TitleAnimation>, Ke
 
     private final Key key;
 
+    /**
+     * The frames last read by {@link #loadSettings(YamlConfiguration, String)}.
+     */
     protected List<String> titles = new ArrayList<>();
+    /**
+     * The unit of the delay and interval last read; {@link TimeUnit#SECONDS} by default.
+     */
     protected TimeUnit timeUnit = TimeUnit.SECONDS;
+    /**
+     * The delay before the first frame last read, in {@link #timeUnit}.
+     */
     protected int initialDelay = 20;
+    /**
+     * The time between two frames last read, in {@link #timeUnit}.
+     */
     protected int interval = 20;
+    /**
+     * How many times the animation runs, as last read; -1 for no end.
+     */
     protected int cycles = -1;
+    /**
+     * Whether the items are shown only once the animation ends, as last read.
+     */
     protected boolean showItemsAfterAnimation = false;
+    /**
+     * Every how many frames the items are sent again, as last read.
+     */
     protected int itemUpdateInterval = 1;
 
     /**
+     * Creates the loader.
+     *
      * @param key the key menus name this loader by, such as {@code zmenu:packet_events} for {@code packet-events}
      */
     protected TitleAnimationLoader(@NotNull Key key) {
@@ -41,6 +64,15 @@ public abstract class TitleAnimationLoader implements Loader<TitleAnimation>, Ke
         return this.key;
     }
 
+    /**
+     * Reads the common keys of a {@code title-animation} section ({@code titles}, {@code cycles}, {@code initial-delay},
+     * {@code interval}, {@code time-unit}, {@code show-items-after-animation}, {@code item-update-interval}) and stores
+     * them in the fields too. An unknown {@code time-unit} falls back to seconds.
+     *
+     * @param configuration the menu file
+     * @param path          the path of the section, ending with a dot
+     * @return the settings read
+     */
     @NotNull
     protected TitleAnimationSettings loadSettings(@NotNull YamlConfiguration configuration, @NotNull String path) {
         this.titles = configuration.getStringList(path + "titles");

@@ -33,15 +33,27 @@ import java.util.Map;
  */
 public interface MenuView extends InventoryHolder {
 
+    /**
+     * Returns the plugin that shows this view.
+     *
+     * @return the plugin
+     */
     @Contract(pure = true)
     @NotNull
     MenuPlugin getPlugin();
 
+    /**
+     * Returns the player this view is shown to.
+     *
+     * @return the player, null before the view is opened
+     */
     @Contract(pure = true)
     @Nullable
     Player getPlayer();
 
     /**
+     * Returns the state of this view.
+     *
      * @return where this view is in its life
      */
     @Contract(pure = true)
@@ -49,6 +61,8 @@ public interface MenuView extends InventoryHolder {
     ViewState state();
 
     /**
+     * Tells whether this view is closed.
+     *
      * @return true once the view is closed: its tasks are stopped and its close actions ran
      */
     @Contract(pure = true)
@@ -67,6 +81,8 @@ public interface MenuView extends InventoryHolder {
     }
 
     /**
+     * Returns the request this view was opened with.
+     *
      * @return the request this view was opened with, null before it is opened
      */
     @Contract(pure = true)
@@ -74,6 +90,8 @@ public interface MenuView extends InventoryHolder {
     MenuOpenRequest getOpenRequest();
 
     /**
+     * Returns the history of this view.
+     *
      * @return the menus the player came through before this one, as they were when this view was opened; the
      * player's {@link fr.maxlego08.menu.api.menu.session.MenuSession} holds the live history
      */
@@ -82,33 +100,62 @@ public interface MenuView extends InventoryHolder {
     MenuHistory getHistory();
 
     /**
+     * Returns why this view was opened.
+     *
      * @return why this view was opened
      */
     @Contract(pure = true)
     @NotNull
     OpenCause getOpenCause();
 
+    /**
+     * Returns the menu shown by this view.
+     *
+     * @return the menu, null before the view is opened
+     */
     @Contract(pure = true)
     @Nullable
     Menu getMenuInventory();
 
+    /**
+     * Returns the page shown.
+     *
+     * @return the current page, from 1
+     */
     @Contract(pure = true)
     int getPage();
 
+    /**
+     * Returns the number of pages of the menu for this view's player.
+     *
+     * @return the number of pages, at least 1
+     */
     @Contract(pure = true)
     int getMaxPage();
 
+    /**
+     * Returns the title of the window, rendered for the player.
+     *
+     * @return the title
+     */
     @Contract(pure = true)
     @NotNull
     Component getTitle();
 
+    /**
+     * Returns the Bukkit inventory of this view.
+     *
+     * @return the inventory
+     */
     @Contract(pure = true)
     @NotNull
     Inventory getInventory();
 
     /**
-     * Places an item in a slot of this view.
+     * Places an item in a slot of the menu, with the anti-dupe mark when anti-dupe is enabled.
      *
+     * @param slot      the slot of the menu
+     * @param itemStack the item, copied before it is shown
      * @return the placed item, or {@code null} when the item is {@code null} or this view is already closed
      */
     @Contract("_, null -> null")
@@ -116,8 +163,11 @@ public interface MenuView extends InventoryHolder {
     PlacedItem addItem(int slot, @Nullable ItemStack itemStack);
 
     /**
-     * Places an item in a slot of this view.
+     * Places an item in a slot of the menu.
      *
+     * @param slot           the slot of the menu
+     * @param itemStack      the item, copied before it is shown
+     * @param enableAntiDupe whether the item gets the anti-dupe mark, when anti-dupe is enabled in the configuration
      * @return the placed item, or {@code null} when the item is {@code null} or this view is already closed
      */
     @Contract("_, null, _ -> null")
@@ -125,8 +175,12 @@ public interface MenuView extends InventoryHolder {
     PlacedItem addItem(int slot, @Nullable ItemStack itemStack, boolean enableAntiDupe);
 
     /**
-     * Places an item in a slot of this view.
+     * Places an item in a slot of the menu or of the player inventory, with the anti-dupe mark when anti-dupe is
+     * enabled.
      *
+     * @param inPlayerInventory true for a slot of the player inventory
+     * @param slot              the slot
+     * @param itemStack         the item, copied before it is shown
      * @return the placed item, or {@code null} when the item is {@code null} or this view is already closed
      */
     @Contract("_, _, null -> null")
@@ -134,46 +188,119 @@ public interface MenuView extends InventoryHolder {
     PlacedItem addItem(boolean inPlayerInventory, int slot, @Nullable ItemStack itemStack);
 
     /**
-     * Places an item in a slot of this view.
+     * Places an item in a slot of the menu or of the player inventory. Items of the player inventory are always marked.
      *
+     * @param inPlayerInventory true for a slot of the player inventory
+     * @param slot              the slot
+     * @param itemStack         the item, copied before it is shown
+     * @param enableAntiDupe    whether a menu item gets the anti-dupe mark, when anti-dupe is enabled in the configuration
      * @return the placed item, or {@code null} when the item is {@code null} or this view is already closed
      */
     @Contract("_, _, null, _ -> null")
     @Nullable
     PlacedItem addItem(boolean inPlayerInventory, int slot, @Nullable ItemStack itemStack, boolean enableAntiDupe);
 
+    /**
+     * Forgets the item placed in a slot of the menu. The item stays shown in the inventory.
+     *
+     * @param slot the slot of the menu
+     */
     void removeItem(int slot);
 
+    /**
+     * Forgets the item placed in a slot of the player inventory. The item stays shown.
+     *
+     * @param slot the slot of the player inventory
+     */
     void removePlayerItem(int slot);
 
+    /**
+     * Forgets every placed item, of the menu and of the player inventory.
+     */
     void clearItem();
 
+    /**
+     * Returns the items placed in the menu.
+     *
+     * @return the placed items, by slot
+     */
     @Contract(pure = true)
     @NotNull
     Map<Integer, PlacedItem> getItems();
 
+    /**
+     * Returns the items placed in the player inventory.
+     *
+     * @return the placed items, by slot of the player inventory
+     */
     @Contract(pure = true)
     @NotNull
     Map<Integer, PlacedItem> getPlayerInventoryItems();
 
+    /**
+     * Tells whether clicks in the menu are cancelled.
+     *
+     * @return true when clicks in the menu are cancelled
+     */
     @Contract(pure = true)
     boolean isDisableClick();
 
+    /**
+     * Sets whether clicks in the menu are cancelled.
+     *
+     * @param disableClick true to cancel them
+     */
     void setDisableClick(boolean disableClick);
 
+    /**
+     * Tells whether clicks in the player inventory are cancelled while this view is open.
+     *
+     * @return true when clicks in the player inventory are cancelled
+     */
     @Contract(pure = true)
     boolean isDisablePlayerInventoryClick();
 
+    /**
+     * Sets whether clicks in the player inventory are cancelled while this view is open.
+     *
+     * @param disablePlayerInventoryClick true to cancel them
+     */
     void setDisablePlayerInventoryClick(boolean disablePlayerInventoryClick);
 
+    /**
+     * Returns the buttons of this view.
+     *
+     * @return the buttons
+     */
     @Contract(pure = true)
     @NotNull
     List<Button> getButtons();
 
+    /**
+     * Builds a button: resolves its display button, checks its permission (falling back to its else button) and shows
+     * it.
+     *
+     * @param button       the button, null to do nothing
+     * @param placeholders the placeholders of the render
+     */
     void buildButton(@Nullable Button button, @NotNull Placeholders placeholders);
 
+    /**
+     * Shows a button in its slot for the current page, or lets it render itself when it has a special render. No
+     * permission is checked.
+     *
+     * @param button       the button
+     * @param placeholders the placeholders of the render
+     */
     void displayButton(@NotNull Button button, @NotNull Placeholders placeholders);
 
+    /**
+     * Builds the item of a button and places it in the given slots at once.
+     *
+     * @param button       the button
+     * @param placeholders the placeholders of the render
+     * @param slots        the slots of the menu
+     */
     void displayFinalButton(@NotNull Button button, @NotNull Placeholders placeholders, int... slots);
 
     /**
@@ -185,6 +312,8 @@ public interface MenuView extends InventoryHolder {
     void cancel(@NotNull SlotRef slot);
 
     /**
+     * Stops what refreshes a slot of the menu.
+     *
      * @param slot a slot of the menu
      * @see #cancel(SlotRef)
      */
@@ -193,6 +322,8 @@ public interface MenuView extends InventoryHolder {
     }
 
     /**
+     * Returns the title animation of the menu.
+     *
      * @return the title animation of the menu, null for none
      */
     @Contract(pure = true)
@@ -200,13 +331,25 @@ public interface MenuView extends InventoryHolder {
     TitleAnimation getTitleAnimation();
 
     /**
+     * Returns the title animation running for this view.
+     *
      * @return the running title animation of this view, set by the plugin that plays it
      */
     @Nullable
     PlayerTitleAnimation getPlayerTitleAnimation();
 
+    /**
+     * Sets the title animation running for this view.
+     *
+     * @param playerTitleAnimation the running animation, null when none runs
+     */
     void setPlayerTitleAnimation(@Nullable PlayerTitleAnimation playerTitleAnimation);
 
+    /**
+     * Returns how the player inventory is emptied while this view is open.
+     *
+     * @return the clear inventory mode
+     */
     @Contract(pure = true)
     @NotNull
     ClearInventoryMode getClearInventoryMode();
@@ -217,6 +360,7 @@ public interface MenuView extends InventoryHolder {
      *
      * @param setting a setting declared {@code menuOverridable()}: one of {@code ZMenuSettings}, or of a schema an addon
      *                registered with {@code SettingsService#register}
+     * @param <T>     the type of the value
      * @return the value that applies to this view
      */
     @Contract(pure = true)

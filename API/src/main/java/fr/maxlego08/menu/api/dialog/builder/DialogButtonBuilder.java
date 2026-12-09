@@ -23,6 +23,8 @@ public final class DialogButtonBuilder extends SectionBuilder<DialogButtonBuilde
     }
 
     /**
+     * Starts a button.
+     *
      * @return a new button
      */
     public static @NotNull DialogButtonBuilder builder() {
@@ -30,6 +32,8 @@ public final class DialogButtonBuilder extends SectionBuilder<DialogButtonBuilde
     }
 
     /**
+     * Sets the label.
+     *
      * @param label the text of the button, MiniMessage
      * @return this builder
      */
@@ -38,6 +42,8 @@ public final class DialogButtonBuilder extends SectionBuilder<DialogButtonBuilde
     }
 
     /**
+     * Sets the tooltip.
+     *
      * @param tooltip the tooltip, MiniMessage
      * @return this builder
      */
@@ -46,6 +52,8 @@ public final class DialogButtonBuilder extends SectionBuilder<DialogButtonBuilde
     }
 
     /**
+     * Sets the width.
+     *
      * @param width the width in pixels, from 1 to 1024
      * @return this builder
      */
@@ -54,6 +62,8 @@ public final class DialogButtonBuilder extends SectionBuilder<DialogButtonBuilde
     }
 
     /**
+     * Sets the actions of a click.
+     *
      * @param actions zMenu actions, each a map as written in YAML ({@code type}, then its keys), run on a click
      * @return this builder
      */

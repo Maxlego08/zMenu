@@ -58,5 +58,12 @@ public enum OpGrantMethod {
     }
     ;
 
+    /**
+     * Runs an action with operator permissions, then takes them back, even when the action throws.
+     *
+     * @param player the player who gets the permissions
+     * @param plugin the plugin that owns the permission attachment
+     * @param action the action to run
+     */
     public abstract void execute(@NotNull Player player,@NotNull Plugin plugin,@NotNull Runnable action);
 }

@@ -14,14 +14,27 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Sets the {@code recipes} data component: the recipes a knowledge book unlocks when used.
+ */
 @SuppressWarnings("unused")
 public class RecipesComponent extends ItemComponent {
     private final @NotNull List<@Nullable ResolvableNamespacedKey> recipes;
 
+    /**
+     * Creates the component.
+     *
+     * @param recipes the recipe keys
+     */
     public RecipesComponent(@NotNull List<@Nullable ResolvableNamespacedKey> recipes) {
         this.recipes = recipes;
     }
 
+    /**
+     * Returns the recipe keys.
+     *
+     * @return the recipe keys
+     */
     public @NotNull List<@Nullable ResolvableNamespacedKey> getRecipes() {
         return this.recipes;
     }

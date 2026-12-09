@@ -271,6 +271,8 @@ public interface MenuService extends Listener {
     void reopen(@NotNull Player player, @NotNull Plugin plugin);
 
     /**
+     * Returns the session of a player.
+     *
      * @param player the player
      * @return the session of the player, created when they have none; for a player who is no longer online and has
      * none, an empty session that is not kept
@@ -278,6 +280,8 @@ public interface MenuService extends Listener {
     @NotNull MenuSession session(@NotNull Player player);
 
     /**
+     * Finds the session of a player without creating one.
+     *
      * @param playerId the player
      * @return the session of the player, when they have one
      */
@@ -320,10 +324,25 @@ public interface MenuService extends Listener {
     @ApiStatus.Internal
     @NotNull MenuView detachedView();
 
+    /**
+     * Registers a listener that follows the views of chest-like menus.
+     *
+     * @param inventoryListener the listener
+     */
     void registerInventoryListener(MenuListener inventoryListener);
 
+    /**
+     * Unregisters a listener.
+     *
+     * @param inventoryListener the listener
+     */
     void unregisterInventoryListener(MenuListener inventoryListener);
 
+    /**
+     * Returns the registered listeners.
+     *
+     * @return the listeners, in their registration order
+     */
     List<MenuListener> getInventoryListeners();
 
     /**

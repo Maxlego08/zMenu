@@ -15,6 +15,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
+/**
+ * A player profile, as used by player heads and mannequins: name, UUID, properties and skin patch, each optional.
+ */
 public class ResolvableProfileResolvable implements Resolvable<ResolvableProfile> {
 
     private final @Nullable ResolvableString name;
@@ -25,6 +28,17 @@ public class ResolvableProfileResolvable implements Resolvable<ResolvableProfile
     private final @Nullable ResolvableNamespacedKey elytra;
     private final @Nullable ResolvableEnum<PlayerTextures.SkinModel> model;
 
+    /**
+     * Creates a profile.
+     *
+     * @param name       the player name, or null
+     * @param uuid       the player UUID, or null
+     * @param properties the profile properties (such as {@code textures}), or null
+     * @param texture    the body texture asset of the skin patch, or null
+     * @param cape       the cape texture asset of the skin patch, or null
+     * @param elytra     the elytra texture asset of the skin patch, or null
+     * @param model      the skin model of the skin patch, or null
+     */
     public ResolvableProfileResolvable(
             @Nullable ResolvableString name,
             @Nullable ResolvableUUID uuid,
@@ -43,6 +57,11 @@ public class ResolvableProfileResolvable implements Resolvable<ResolvableProfile
         this.model = model;
     }
 
+    /**
+     * Creates a profile with only a name.
+     *
+     * @param name the player name
+     */
     public ResolvableProfileResolvable(@NotNull ResolvableString name) {
         this(name, null, null, null, null, null, null);
     }
@@ -76,6 +95,12 @@ public class ResolvableProfileResolvable implements Resolvable<ResolvableProfile
         return builder.build();
     }
 
+    /**
+     * Resolves a Bukkit player profile from the name, UUID and properties; the skin patch is not used.
+     *
+     * @param context the build context
+     * @return the profile, or null when neither the name nor the UUID resolves
+     */
     public @Nullable PlayerProfile resolvePlayerProfile(@NotNull BuildContext context) {
         String resolvedName = Resolvable.resolve(context, this.name);
         UUID resolvedUuid = Resolvable.resolve(context, this.uuid);
@@ -128,17 +153,33 @@ public class ResolvableProfileResolvable implements Resolvable<ResolvableProfile
         return map;
     }
 
+    /**
+     * A profile property, such as {@code textures}.
+     */
     public static final class ProfilePropertyEntry {
         private final @NotNull ResolvableString name;
         private final @NotNull ResolvableString value;
         private final @Nullable ResolvableString signature;
 
+        /**
+         * Creates a property.
+         *
+         * @param name      the property name
+         * @param value     the property value, base64 for {@code textures}
+         * @param signature the Mojang signature, or null
+         */
         public ProfilePropertyEntry(@NotNull ResolvableString name, @NotNull ResolvableString value, @Nullable ResolvableString signature) {
             this.name = name;
             this.value = value;
             this.signature = signature;
         }
 
+        /**
+         * Resolves the property.
+         *
+         * @param context the build context
+         * @return the property, or null when the name or the value does not resolve
+         */
         public @Nullable ProfileProperty resolve(@NotNull BuildContext context) {
             String resolvedName = this.name.resolve(context);
             String resolvedValue = this.value.resolve(context);
@@ -148,6 +189,8 @@ public class ResolvableProfileResolvable implements Resolvable<ResolvableProfile
 
         /**
          * Writes the property map the profile loader reads: {@code name}, {@code value} and, when set, {@code signature}.
+         *
+         * @return the property map
          */
         public @NotNull Map<String, Object> serialize() {
             Map<String, Object> map = new LinkedHashMap<>();

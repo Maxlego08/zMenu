@@ -16,20 +16,39 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Sets the {@code use_cooldown} data component: the cooldown applied after the item is used.
+ */
 @SuppressWarnings("unused")
 public class UseCooldownComponent extends ItemComponent {
     private final ResolvableFloat cooldownSeconds;
     private final @Nullable ResolvableNamespacedKey cooldownGroup;
 
+    /**
+     * Creates the component.
+     *
+     * @param cooldownSeconds the cooldown, in seconds
+     * @param cooldownGroup   the group sharing the cooldown, or {@code null} for the item type
+     */
     public UseCooldownComponent(ResolvableFloat cooldownSeconds, @Nullable ResolvableNamespacedKey cooldownGroup) {
         this.cooldownSeconds = cooldownSeconds;
         this.cooldownGroup = cooldownGroup;
     }
 
+    /**
+     * Returns the cooldown.
+     *
+     * @return the cooldown, in seconds
+     */
     public ResolvableFloat getCooldownSeconds() {
         return this.cooldownSeconds;
     }
 
+    /**
+     * Returns the group sharing the cooldown.
+     *
+     * @return the group key, or {@code null} for the item type
+     */
     public @Nullable ResolvableNamespacedKey getCooldownGroup() {
         return this.cooldownGroup;
     }

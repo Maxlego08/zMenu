@@ -54,12 +54,28 @@ public record CanvasWidgetSettings(@NotNull String name, @NotNull String key, @N
      */
     public static final Set<String> KEYS = Set.of("type", "key", "default", "keep", "x", "y", "enabled", "hover", "escape-placeholders", "on-change");
 
+    /**
+     * Copies the lists, so the settings cannot change.
+     *
+     * @param name               The element name.
+     * @param key                The state key.
+     * @param defaultValue       The value before the first change, as written.
+     * @param keep               How long a change is kept.
+     * @param x                  The x of the widget.
+     * @param y                  The y of the widget.
+     * @param enabled            The condition to take clicks, or null.
+     * @param hover              The tooltip lines.
+     * @param escapePlaceholders True to show the tags placeholders give as text.
+     * @param onChange           The actions run after a change.
+     */
     public CanvasWidgetSettings {
         hover = List.copyOf(hover);
         onChange = List.copyOf(onChange);
     }
 
     /**
+     * Adds the common keys to the keys of a widget type.
+     *
      * @param keys The keys of a widget type.
      * @return Those keys and {@link #KEYS}, for {@link CanvasSections#rejectUnknownKeys}.
      */
@@ -70,6 +86,8 @@ public record CanvasWidgetSettings(@NotNull String name, @NotNull String key, @N
     }
 
     /**
+     * Reads the common settings of a widget.
+     *
      * @param plugin       The plugin, to load the actions.
      * @param name         The element name.
      * @param section      The section of the widget.
@@ -109,6 +127,8 @@ public record CanvasWidgetSettings(@NotNull String name, @NotNull String key, @N
     }
 
     /**
+     * Writes the common settings into a section.
+     *
      * @param section       The section to write to.
      * @param type          The widget type.
      * @param defaultValue  The default value of the widget type, left out when unchanged.

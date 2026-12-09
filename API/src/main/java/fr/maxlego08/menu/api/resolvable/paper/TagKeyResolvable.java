@@ -11,6 +11,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+/**
+ * A tag key of a registry, or a placeholder expression parsed as one; built by {@link ResolvableRegistryKey#tagKey}.
+ *
+ * @param <T> the registry entry type
+ */
 public final class TagKeyResolvable<T extends Keyed> extends ParsableResolvable<TagKey<T>> {
 
     private final RegistryKey<T> registryKey;

@@ -14,14 +14,27 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Sets the {@code trim} data component: the armor trim (material and pattern) of an armor piece.
+ */
 @SuppressWarnings("unused")
 public class TrimComponent extends ItemComponent {
     private final @Nullable ResolvableArmorTrim resolvableArmorTrim;
 
+    /**
+     * Creates the component.
+     *
+     * @param resolvableArmorTrim the trim, or {@code null} to leave the item unchanged
+     */
     public TrimComponent(@Nullable ResolvableArmorTrim resolvableArmorTrim) {
         this.resolvableArmorTrim = resolvableArmorTrim;
     }
 
+    /**
+     * Returns the trim.
+     *
+     * @return the trim, or {@code null}
+     */
     public @Nullable ResolvableArmorTrim getResolvableArmorTrim() {
         return this.resolvableArmorTrim;
     }

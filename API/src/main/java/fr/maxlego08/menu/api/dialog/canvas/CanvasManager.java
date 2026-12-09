@@ -83,6 +83,8 @@ public interface CanvasManager {
     ClickEvent click(@NotNull CanvasRenderContext context, @NotNull String element, @NotNull Predicate<Player> actions);
 
     /**
+     * Returns whether a plugin handles the clicks of an element.
+     *
      * @param context The context the element is drawn in.
      * @param element The name of the element.
      * @return True when a plugin registered a click handler for the element of this dialog.
@@ -116,6 +118,8 @@ public interface CanvasManager {
     void resetClicks(@NotNull Player viewer);
 
     /**
+     * Finds the loader of an element type.
+     *
      * @param type The {@code type} of an element.
      * @return Its loader, or an empty result for an unknown type.
      */
@@ -141,12 +145,16 @@ public interface CanvasManager {
     Optional<GeneratedPack> generateForPackBuild(@NotNull String reason);
 
     /**
+     * Returns the last generated resource pack.
+     *
      * @return The files of the last generation, or an empty result before the first one.
      */
     @NotNull
     Optional<GeneratedPack> getGeneratedPack();
 
     /**
+     * Returns the target the resource pack is delivered with.
+     *
      * @return The target the pack is delivered with, or an empty result when the server owner adds it by
      * hand.
      */
@@ -206,6 +214,8 @@ public interface CanvasManager {
     Map<String, List<String>> getProblems();
 
     /**
+     * Returns the service holding the canvas state.
+     *
      * @return The state of canvas widgets, kept in memory only.
      */
     @NotNull
@@ -232,6 +242,8 @@ public interface CanvasManager {
     CanvasCondition condition(@NotNull String raw);
 
     /**
+     * Returns the folder of the resource pack sources.
+     *
      * @return The {@code resource-pack} folder of zMenu, holding the source textures and fonts.
      */
     @NotNull
