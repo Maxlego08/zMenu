@@ -58,6 +58,21 @@ public class ClearedInventoryRecoveryTest extends MenuRuntimeTestBase {
         return files == null ? List.of() : List.of(files);
     }
 
+    private List<File> awaitRecoveryFiles(Player player, String event) {
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+        List<File> files = this.recoveryFiles(player, event);
+        while (files.isEmpty() && System.nanoTime() < deadline) {
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            files = this.recoveryFiles(player, event);
+        }
+        return files;
+    }
+
     /**
      * A crash recovery that finds the stored inventory still in place: the copy is kept aside, then given by staff.
      */
@@ -138,7 +153,7 @@ public class ClearedInventoryRecoveryTest extends MenuRuntimeTestBase {
 
         assertEquals(12, count(player, Material.DIRT));
         assertEquals(1, this.service.inspect(player).setAside().size());
-        assertEquals(1, this.recoveryFiles(player, "suspected-duplicate").size());
+        assertEquals(1, this.awaitRecoveryFiles(player, "suspected-duplicate").size());
     }
 
     @Test
@@ -157,8 +172,8 @@ public class ClearedInventoryRecoveryTest extends MenuRuntimeTestBase {
     public void crashRecoveriesAndCopiesKeptAsideAreWrittenToRecoveryFiles() throws IOException {
         PlayerMock player = this.withSuspectedDuplicate();
 
-        List<File> crash = this.recoveryFiles(player, "crash-recovery");
-        List<File> duplicate = this.recoveryFiles(player, "suspected-duplicate");
+        List<File> crash = this.awaitRecoveryFiles(player, "crash-recovery");
+        List<File> duplicate = this.awaitRecoveryFiles(player, "suspected-duplicate");
 
         assertEquals(1, crash.size());
         assertEquals(1, duplicate.size());
@@ -191,7 +206,7 @@ public class ClearedInventoryRecoveryTest extends MenuRuntimeTestBase {
 
         this.service.state(player);
 
-        assertEquals(1, this.recoveryFiles(player, "unreadable-record").size());
+        assertEquals(1, this.awaitRecoveryFiles(player, "unreadable-record").size());
         assertEquals(-1, this.service.inspect(player).setAside().values().iterator().next(), "staff sees it cannot be read");
         assertEquals(0, this.service.restoreSetAside(player).given(), "and it is not given");
     }

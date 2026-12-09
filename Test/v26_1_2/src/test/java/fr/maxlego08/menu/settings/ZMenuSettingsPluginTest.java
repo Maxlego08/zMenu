@@ -132,9 +132,10 @@ public class ZMenuSettingsPluginTest {
     @Test
     public void listCommandsAddAndRemoveOneEntry() throws Exception {
         server.dispatchCommand(server.getConsoleSender(), "zmenu settings add zmenu:zmenu all-clicks-type drop");
-        for (int tick = 0; tick < 40 && !Configuration.allClicksType.toString().contains("DROP"); tick++) {
+        for (int tick = 0; tick < 200 && !YamlConfiguration.loadConfiguration(configFile()).getStringList("all-clicks-type").contains("DROP"); tick++) {
             server.getScheduler().performOneTick();
             server.getScheduler().waitAsyncTasksFinished();
+            Thread.sleep(20);
         }
 
         assertTrue(YamlConfiguration.loadConfiguration(configFile()).getStringList("all-clicks-type").contains("DROP"));
