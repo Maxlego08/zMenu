@@ -320,6 +320,13 @@ public interface ContainerMenu extends Menu {
         @NotNull Builder buttons(@NotNull List<Button> buttons);
 
         /**
+         * Returns the buttons set so far, which a {@link fr.maxlego08.menu.api.menu.MenuOption} can read to check what it loads.
+         *
+         * @return the buttons of the menu, unmodifiable
+         */
+        @NotNull List<Button> buttons();
+
+        /**
          * Sets the patterns applied to the menu, in their order.
          *
          * @param patterns the patterns
