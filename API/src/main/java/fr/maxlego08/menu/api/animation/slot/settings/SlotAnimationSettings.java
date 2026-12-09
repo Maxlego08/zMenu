@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.api.animation.slot.settings;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayMode;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.SectionSerializable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -58,47 +58,157 @@ public record SlotAnimationSettings(
         @NotNull List<String> files
 ) implements SectionSerializable {
 
+    /**
+     * Creates settings written in place, not read from files.
+     *
+     * @param defaults       the configuration used by the groups that do not declare one
+     * @param groups         the per group overrides, keyed by group number
+     * @param freeze         whether the inventory ignores clicks while the animation plays
+     * @param play           when the animation is allowed to play
+     * @param temporaryItems the items that exist only while the animation plays
+     * @param requirement    what the player must satisfy for the animation to play, null for no condition
+     * @param chance         the chance of the animation playing at all, in percent
+     * @param variants       the alternatives to pick one from when the animation plays
+     * @param seed           where the randomness of the animation comes from
+     * @param startActions   what runs when the animation starts
+     * @param endActions     what runs when it is over
+     * @param cooldown       the minimum time between two plays for one player, in milliseconds; 0 for none
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups, boolean freeze, @NotNull AnimationPlayMode play, @NotNull List<TemporaryItem> temporaryItems, @Nullable Requirement requirement, float chance, @NotNull List<AnimationVariant> variants, @NotNull AnimationSeed seed, @NotNull List<Action> startActions, @NotNull List<Action> endActions, long cooldown) {
         this(defaults, groups, freeze, play, temporaryItems, requirement, chance, variants, seed, startActions, endActions, cooldown, List.of());
     }
 
+    /**
+     * Creates settings without a cooldown.
+     *
+     * @param defaults       the configuration used by the groups that do not declare one
+     * @param groups         the per group overrides, keyed by group number
+     * @param freeze         whether the inventory ignores clicks while the animation plays
+     * @param play           when the animation is allowed to play
+     * @param temporaryItems the items that exist only while the animation plays
+     * @param requirement    what the player must satisfy for the animation to play, null for no condition
+     * @param chance         the chance of the animation playing at all, in percent
+     * @param variants       the alternatives to pick one from when the animation plays
+     * @param seed           where the randomness of the animation comes from
+     * @param startActions   what runs when the animation starts
+     * @param endActions     what runs when it is over
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups, boolean freeze, @NotNull AnimationPlayMode play, @NotNull List<TemporaryItem> temporaryItems, @Nullable Requirement requirement, float chance, @NotNull List<AnimationVariant> variants, @NotNull AnimationSeed seed, @NotNull List<Action> startActions, @NotNull List<Action> endActions) {
         this(defaults, groups, freeze, play, temporaryItems, requirement, chance, variants, seed, startActions, endActions, 0);
     }
 
+    /**
+     * Creates settings without actions or cooldown.
+     *
+     * @param defaults       the configuration used by the groups that do not declare one
+     * @param groups         the per group overrides, keyed by group number
+     * @param freeze         whether the inventory ignores clicks while the animation plays
+     * @param play           when the animation is allowed to play
+     * @param temporaryItems the items that exist only while the animation plays
+     * @param requirement    what the player must satisfy for the animation to play, null for no condition
+     * @param chance         the chance of the animation playing at all, in percent
+     * @param variants       the alternatives to pick one from when the animation plays
+     * @param seed           where the randomness of the animation comes from
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups, boolean freeze, @NotNull AnimationPlayMode play, @NotNull List<TemporaryItem> temporaryItems, @Nullable Requirement requirement, float chance, @NotNull List<AnimationVariant> variants, @NotNull AnimationSeed seed) {
         this(defaults, groups, freeze, play, temporaryItems, requirement, chance, variants, seed, List.of(), List.of(), 0);
     }
 
+    /**
+     * Creates settings with a fresh roll on every play, without actions or cooldown.
+     *
+     * @param defaults       the configuration used by the groups that do not declare one
+     * @param groups         the per group overrides, keyed by group number
+     * @param freeze         whether the inventory ignores clicks while the animation plays
+     * @param play           when the animation is allowed to play
+     * @param temporaryItems the items that exist only while the animation plays
+     * @param requirement    what the player must satisfy for the animation to play, null for no condition
+     * @param chance         the chance of the animation playing at all, in percent
+     * @param variants       the alternatives to pick one from when the animation plays
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups, boolean freeze, @NotNull AnimationPlayMode play, @NotNull List<TemporaryItem> temporaryItems, @Nullable Requirement requirement, float chance, @NotNull List<AnimationVariant> variants) {
         this(defaults, groups, freeze, play, temporaryItems, requirement, chance, variants, AnimationSeed.RANDOM, List.of(), List.of());
     }
 
+    /**
+     * Creates settings without variants, actions or cooldown, with a fresh roll on every play.
+     *
+     * @param defaults       the configuration used by the groups that do not declare one
+     * @param groups         the per group overrides, keyed by group number
+     * @param freeze         whether the inventory ignores clicks while the animation plays
+     * @param play           when the animation is allowed to play
+     * @param temporaryItems the items that exist only while the animation plays
+     * @param requirement    what the player must satisfy for the animation to play, null for no condition
+     * @param chance         the chance of the animation playing at all, in percent
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups, boolean freeze, @NotNull AnimationPlayMode play, @NotNull List<TemporaryItem> temporaryItems, @Nullable Requirement requirement, float chance) {
         this(defaults, groups, freeze, play, temporaryItems, requirement, chance, List.of(), AnimationSeed.RANDOM);
     }
 
+    /**
+     * Creates settings that always play when allowed, without variants, actions or cooldown.
+     *
+     * @param defaults       the configuration used by the groups that do not declare one
+     * @param groups         the per group overrides, keyed by group number
+     * @param freeze         whether the inventory ignores clicks while the animation plays
+     * @param play           when the animation is allowed to play
+     * @param temporaryItems the items that exist only while the animation plays
+     * @param requirement    what the player must satisfy for the animation to play, null for no condition
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups, boolean freeze, @NotNull AnimationPlayMode play, @NotNull List<TemporaryItem> temporaryItems, @Nullable Requirement requirement) {
         this(defaults, groups, freeze, play, temporaryItems, requirement, 100, List.of(), AnimationSeed.RANDOM);
     }
 
+    /**
+     * Creates settings without requirement, variants, actions or cooldown.
+     *
+     * @param defaults       the configuration used by the groups that do not declare one
+     * @param groups         the per group overrides, keyed by group number
+     * @param freeze         whether the inventory ignores clicks while the animation plays
+     * @param play           when the animation is allowed to play
+     * @param temporaryItems the items that exist only while the animation plays
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups,
                                  boolean freeze, @NotNull AnimationPlayMode play, @NotNull List<TemporaryItem> temporaryItems) {
         this(defaults, groups, freeze, play, temporaryItems, null, 100, List.of(), AnimationSeed.RANDOM);
     }
 
+    /**
+     * Creates settings without temporary items, requirement, variants, actions or cooldown.
+     *
+     * @param defaults the configuration used by the groups that do not declare one
+     * @param groups   the per group overrides, keyed by group number
+     * @param freeze   whether the inventory ignores clicks while the animation plays
+     * @param play     when the animation is allowed to play
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups, boolean freeze, @NotNull AnimationPlayMode play) {
         this(defaults, groups, freeze, play, List.of(), null, 100, List.of(), AnimationSeed.RANDOM);
     }
 
+    /**
+     * Creates settings that play every time, without temporary items, requirement, variants, actions or cooldown.
+     *
+     * @param defaults the configuration used by the groups that do not declare one
+     * @param groups   the per group overrides, keyed by group number
+     * @param freeze   whether the inventory ignores clicks while the animation plays
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, @NotNull Map<Integer, SlotAnimationGroup> groups, boolean freeze) {
         this(defaults, groups, freeze, AnimationPlayMode.ALWAYS, List.of(), null, 100, List.of(), AnimationSeed.RANDOM);
     }
 
+    /**
+     * Creates settings with a single group configuration that play every time.
+     *
+     * @param defaults the configuration used by every group
+     * @param freeze   whether the inventory ignores clicks while the animation plays
+     */
     public SlotAnimationSettings(@NotNull SlotAnimationGroup defaults, boolean freeze) {
         this(defaults, Map.of(), freeze, AnimationPlayMode.ALWAYS, List.of(), null, 100, List.of(), AnimationSeed.RANDOM);
     }
 
+    /**
+     * Copies the collections, so the settings stay immutable, and raises a negative cooldown to 0.
+     */
     public SlotAnimationSettings {
         groups = Map.copyOf(groups);
         temporaryItems = List.copyOf(temporaryItems);

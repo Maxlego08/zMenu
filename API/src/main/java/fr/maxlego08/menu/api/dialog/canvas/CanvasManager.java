@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.dialog.canvas;
 
+import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Draws dialog canvases: images, text and click areas placed at pixel positions inside a dialog
@@ -66,6 +68,48 @@ public interface CanvasManager {
     ClickEvent callback(@NotNull Player viewer, @NotNull Consumer<Player> action);
 
     /**
+     * Creates the click event of an element of a canvas, on the one click path: on a click,
+     * {@link fr.maxlego08.menu.api.event.CanvasClickEvent}, then the click handlers of the element, then its actions,
+     * then a redraw when they or a handler ask for one. Outside a dialog, only the actions run.
+     *
+     * @param context The context the element is drawn in, which gives the dialog and the list entry.
+     * @param element The name of the element.
+     * @param actions The element's own requirements and actions, run unless a handler cancelled the click; true draws
+     *                the dialog again.
+     * @return The click event.
+     * @since 1.2.0.0
+     */
+    @NotNull
+    ClickEvent click(@NotNull CanvasRenderContext context, @NotNull String element, @NotNull Predicate<Player> actions);
+
+    /**
+     * Returns whether a plugin handles the clicks of an element.
+     *
+     * @param context The context the element is drawn in.
+     * @param element The name of the element.
+     * @return True when a plugin registered a click handler for the element of this dialog.
+     * @since 1.2.0.0
+     */
+    boolean hasClickHandlers(@NotNull CanvasRenderContext context, @NotNull String element);
+
+    /**
+     * Announces a change of a value of the canvas state, made by a widget or an action, before it is written:
+     * {@link fr.maxlego08.menu.api.event.CanvasStateChangeEvent}, then the change handlers of the key. The value is
+     * not written here.
+     *
+     * @param player   The player.
+     * @param dialog   The dialog.
+     * @param element  The widget making the change, or null for an action.
+     * @param key      The key.
+     * @param previous The value before the change, or null when it is not set.
+     * @param value    The new value, or null to remove it.
+     * @return True when the change may be written, false when a listener or a handler refused it.
+     * @since 1.2.0.0
+     */
+    boolean change(@NotNull Player player, @NotNull DialogInventory dialog, @Nullable String element, @NotNull String key, @Nullable String previous,
+                   @Nullable String value);
+
+    /**
      * Forgets the click areas of the canvases drawn for a player before: their clicks stop working. Called
      * each time a dialog is opened for the player, before its canvases are drawn.
      *
@@ -74,6 +118,8 @@ public interface CanvasManager {
     void resetClicks(@NotNull Player viewer);
 
     /**
+     * Finds the loader of an element type.
+     *
      * @param type The {@code type} of an element.
      * @return Its loader, or an empty result for an unknown type.
      */
@@ -99,12 +145,16 @@ public interface CanvasManager {
     Optional<GeneratedPack> generateForPackBuild(@NotNull String reason);
 
     /**
+     * Returns the last generated resource pack.
+     *
      * @return The files of the last generation, or an empty result before the first one.
      */
     @NotNull
     Optional<GeneratedPack> getGeneratedPack();
 
     /**
+     * Returns the target the resource pack is delivered with.
+     *
      * @return The target the pack is delivered with, or an empty result when the server owner adds it by
      * hand.
      */
@@ -164,6 +214,8 @@ public interface CanvasManager {
     Map<String, List<String>> getProblems();
 
     /**
+     * Returns the service holding the canvas state.
+     *
      * @return The state of canvas widgets, kept in memory only.
      */
     @NotNull
@@ -179,6 +231,19 @@ public interface CanvasManager {
     void reopen(@NotNull Player player, @NotNull String dialog);
 
     /**
+     * Reads a condition written like the {@code visible} key of a canvas element: a value that gives
+     * {@code true}, {@code yes} or {@code 1}, or a comparison ({@code ==}, {@code !=}, {@code >=}, {@code <=},
+     * {@code >}, {@code <}, {@code has}, {@code !has}, {@code contains}, {@code !contains}).
+     *
+     * @param raw The condition as written.
+     * @return The condition.
+     */
+    @NotNull
+    CanvasCondition condition(@NotNull String raw);
+
+    /**
+     * Returns the folder of the resource pack sources.
+     *
      * @return The {@code resource-pack} folder of zMenu, holding the source textures and fonts.
      */
     @NotNull

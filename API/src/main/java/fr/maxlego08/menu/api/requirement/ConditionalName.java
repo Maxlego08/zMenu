@@ -1,15 +1,19 @@
 package fr.maxlego08.menu.api.requirement;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import org.bukkit.entity.Player;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * A name shown in place of the default one when its requirements are met; the one with the highest priority wins.
+ *
+ * @param name         the name to show
+ * @param permissibles the requirements the player must meet
+ * @param priority     the priority, the highest wins among the names whose requirements are met
+ */
 public record ConditionalName(@NotNull String name,@NotNull List<Permissible> permissibles, int priority) {
 
     /**
@@ -62,17 +66,13 @@ public record ConditionalName(@NotNull String name,@NotNull List<Permissible> pe
      * has a conditional name. The method should return true if the player has
      * permission to access the menu, and false otherwise.</p>
      *
-     * @param player          the player who is trying to access the menu.
-     * @param button          the button that the player clicked to access the menu.
-     * @param inventoryEngine the inventory that the button is located in.
-     * @param placeholders    the placeholders to use when evaluating the conditional
-     *                        name.
+     * @param context where the name is resolved
      * @return true if the player has permission to access the menu, and false
      * otherwise.
      */
-    public boolean hasPermission(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine,@NotNull Placeholders placeholders) {
+    public boolean hasPermission(@NotNull MenuContext context) {
         for (Permissible permissible : this.permissibles) {
-            if (!permissible.hasPermission(player, button, inventoryEngine, placeholders)) {
+            if (!permissible.hasPermission(context)) {
                 return false;
             }
         }

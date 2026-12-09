@@ -28,6 +28,9 @@ public enum VariableScope {
     GLOBAL;
 
     /**
+     * Reads a scope, case ignored.
+     *
+     * @param name the text, may be null
      * @return the scope named by a text such as {@code global}, or null
      */
     public static @Nullable VariableScope parse(@Nullable String name) {
@@ -39,6 +42,11 @@ public enum VariableScope {
         }
     }
 
+    /**
+     * Returns the scope as written in the configuration.
+     *
+     * @return the lowercase name, such as {@code player}
+     */
     public @NotNull String id() {
         return this.name().toLowerCase(Locale.ROOT);
     }

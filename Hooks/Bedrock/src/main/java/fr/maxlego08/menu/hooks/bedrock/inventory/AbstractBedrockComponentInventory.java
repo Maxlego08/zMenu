@@ -1,8 +1,8 @@
 package fr.maxlego08.menu.hooks.bedrock.inventory;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.button.buttons.bedrock.components.BedrockComponentButton;
-import fr.maxlego08.menu.api.enums.bedrock.BedrockType;
+import fr.maxlego08.menu.api.bedrock.button.component.BedrockComponentButton;
+import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.hooks.bedrock.AbstractBedrockInventory;
 import fr.robie.minimessageflow.Template;

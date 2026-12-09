@@ -2,8 +2,8 @@ package fr.maxlego08.menu.hooks.itemsadder.canvas;
 
 import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
 import fr.maxlego08.menu.api.ZMenuKeys;
-import fr.maxlego08.menu.api.annotations.AutoGlyphProvider;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
+import fr.maxlego08.menu.api.annotation.AutoGlyphProvider;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;

@@ -29,6 +29,8 @@ public record GlyphCell(@NotNull Key texture, int gridColumns, int gridRows, int
                         int height, int inkWidth, @Nullable Key nativeFont, @Nullable String nativeChar, int nativeAscent) {
 
     /**
+     * Returns the advance of this cell.
+     *
      * @return The distance in pixels the client moves the cursor after drawing this cell at its height.
      */
     public int advance() {
@@ -36,6 +38,8 @@ public record GlyphCell(@NotNull Key texture, int gridColumns, int gridRows, int
     }
 
     /**
+     * Returns whether this cell has a native glyph.
+     *
      * @return True if the owning plugin already draws this cell in a font a canvas can reuse.
      */
     public boolean hasNativeGlyph() {
@@ -43,6 +47,8 @@ public record GlyphCell(@NotNull Key texture, int gridColumns, int gridRows, int
     }
 
     /**
+     * Returns where the native glyph is drawn.
+     *
      * @return The canvas y at which the native glyph is drawn, measured from the top of the first line.
      */
     public int nativeY() {
@@ -63,6 +69,9 @@ public record GlyphCell(@NotNull Key texture, int gridColumns, int gridRows, int
     }
 
     /**
+     * Copies this cell at another height.
+     *
+     * @param height The height to draw the cell at, in pixels.
      * @return A copy of this cell drawn at another height, without its native glyph.
      */
     public @NotNull GlyphCell withHeight(int height) {

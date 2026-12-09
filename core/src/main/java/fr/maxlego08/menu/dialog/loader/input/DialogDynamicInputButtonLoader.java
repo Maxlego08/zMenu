@@ -1,0 +1,35 @@
+package fr.maxlego08.menu.dialog.loader.input;
+
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
+import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.dialog.button.input.VanillaDialogInput;
+import fr.maxlego08.menu.dialog.loader.DialogDynamicAbstractLoader;
+import fr.maxlego08.menu.dialog.loader.DialogDynamicButton;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+@AutoButtonLoader
+@RequireSupport(RequireSupport.SupportType.DIALOG)
+public class DialogDynamicInputButtonLoader extends DialogDynamicAbstractLoader {
+
+    public DialogDynamicInputButtonLoader(@NotNull MenuPlugin plugin) {
+        super(plugin, "dialog-dynamic-input-button");
+    }
+
+
+    @Override
+    protected String getChildPath() {
+        return "input.";
+    }
+
+    @Override
+    protected @Nullable Button wrap(Button button, String buttonName, String start, String end) {
+        if (button instanceof VanillaDialogInput inputButton && !button.hasCustomRender()) {
+            inputButton.setKey(buttonName);
+            return new DialogDynamicButton(buttonName, start, end, inputButton);
+        }
+        return null;
+    }
+}

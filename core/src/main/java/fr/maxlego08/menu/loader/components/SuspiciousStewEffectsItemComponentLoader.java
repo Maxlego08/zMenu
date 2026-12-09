@@ -1,0 +1,61 @@
+package fr.maxlego08.menu.loader.components;
+
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.builtin.SuspiciousStewEffectsComponent;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvablePotionEffect;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableBoolean;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableByte;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableString;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.SuspiciousStewEffects;
+import io.papermc.paper.potion.SuspiciousEffectEntry;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@AutoComponentLoader
+public class SuspiciousStewEffectsItemComponentLoader extends AbstractEffectItemComponentLoader {
+
+    public SuspiciousStewEffectsItemComponentLoader() {
+        super("suspicious-stew-effects");
+    }
+
+    @Override
+    public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
+        path = this.normalizePath(path);
+        List<Map<?, ?>> effects = configuration.getMapList(path);
+        List<ResolvablePotionEffect> resolvablePotionEffects = this.parseResolvablePotionEffects(effects);
+        if (resolvablePotionEffects.isEmpty()) return null;
+        return new SuspiciousStewEffectsComponent(resolvablePotionEffects);
+    }
+
+    @Override
+    public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
+        SuspiciousStewEffects stewEffects = itemStack.getData(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS);
+        if (stewEffects == null) return null;
+        if (stewEffects.effects().isEmpty()) return null;
+
+        List<ResolvablePotionEffect> effects = new ArrayList<>(stewEffects.effects().size());
+        for (SuspiciousEffectEntry entry : stewEffects.effects()) {
+            effects.add(new ResolvablePotionEffect(
+                    ResolvableString.of(entry.effect().getKey().toString()),
+                    ResolvableInt.of(entry.duration()),
+                    ResolvableByte.of((byte) 0),
+                    ResolvableBoolean.of(false),
+                    ResolvableBoolean.of(true),
+                    ResolvableBoolean.of(true)
+            ));
+        }
+        return new SuspiciousStewEffectsComponent(effects);
+    }
+}

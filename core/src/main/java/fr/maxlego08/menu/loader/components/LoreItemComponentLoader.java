@@ -1,0 +1,94 @@
+package fr.maxlego08.menu.loader.components;
+
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.builtin.LoreComponent;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableComponent;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemLore;
+import net.kyori.adventure.text.Component;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
+@AutoComponentLoader
+public class LoreItemComponentLoader extends ItemComponentLoader {
+    private final MetaUpdater metaUpdater;
+
+    public LoreItemComponentLoader(MenuPlugin menuPlugin){
+        super("lore");
+        this.metaUpdater = menuPlugin.getMetaUpdater();
+    }
+
+    @Override
+    public @Nullable ItemComponent load(
+            @NotNull MenuItemStackContext context,
+            @NotNull File file,
+            @NotNull YamlConfiguration configuration,
+            @NotNull String path,
+            @Nullable ConfigurationSection componentSection
+    ) {
+
+        List<String> lines = this.readLore(configuration, this.normalizePath(path));
+
+        if (lines.isEmpty()) {
+            return null;
+        }
+
+        return this.loadPaperComponent(lines, this.metaUpdater);
+    }
+
+    private @NotNull List<String> readLore(
+            @NotNull YamlConfiguration configuration,
+            @NotNull String path
+    ) {
+
+        Object value = configuration.get(path);
+
+        if (value instanceof String str) {
+            return List.of(str);
+        }
+
+        if (value instanceof List<?> list) {
+            return list.stream()
+                    .filter(String.class::isInstance)
+                    .map(String.class::cast)
+                    .toList();
+        }
+
+        return List.of();
+    }
+
+    private @NotNull LoreComponent loadPaperComponent(@NotNull List<String> lines, MetaUpdater paperMetaUpdater) {
+        return new LoreComponent(this.mapLore(lines, (s -> ResolvableComponent.auto(s, paperMetaUpdater))));
+    }
+
+    @Override
+    public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
+        ItemLore lore = itemStack.getData(DataComponentTypes.LORE);
+        if (lore == null) return null;
+
+        List<ResolvableComponent> lines = new ArrayList<>(lore.lines().size());
+        for (Component line : lore.lines()) {
+            ResolvableComponent resolvableLine = toResolvableComponent(line, this.metaUpdater);
+            if (resolvableLine == null) return null;
+            lines.add(resolvableLine);
+        }
+        return new LoreComponent(lines);
+    }
+
+    private <T> List<T> mapLore(List<String> lines, Function<String, T> mapper) {
+        return lines.stream().map(mapper).toList();
+    }
+}

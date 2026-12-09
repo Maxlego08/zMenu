@@ -22,12 +22,22 @@ import java.util.TreeMap;
  */
 public record ResolvedGlyph(@NotNull String reference, @NotNull List<GlyphCell> cells, boolean animated) {
 
+    /**
+     * Checks the glyph and copies its cells.
+     *
+     * @param reference The reference the glyph was resolved from.
+     * @param cells     The cells to draw, at least one.
+     * @param animated  True if the owning plugin animates the glyph.
+     * @throws IllegalArgumentException If there is no cell.
+     */
     public ResolvedGlyph {
         if (cells.isEmpty()) throw new IllegalArgumentException("A glyph needs at least one cell: " + reference);
         cells = List.copyOf(cells);
     }
 
     /**
+     * Groups the cells by row.
+     *
      * @return The cells grouped by row, from the top, each row in drawing order.
      */
     public @NotNull List<List<GlyphCell>> rows() {
@@ -41,6 +51,8 @@ public record ResolvedGlyph(@NotNull String reference, @NotNull List<GlyphCell> 
     }
 
     /**
+     * Returns the height of a row.
+     *
      * @return The height of one row, which is the height its cells are drawn at.
      */
     public int rowHeight() {
@@ -70,6 +82,8 @@ public record ResolvedGlyph(@NotNull String reference, @NotNull List<GlyphCell> 
     }
 
     /**
+     * Returns whether the owning plugin's own glyph can be drawn instead.
+     *
      * @return True if every cell has a native glyph drawn at the same height, on a single row.
      */
     public boolean hasNativeGlyph() {
@@ -82,6 +96,8 @@ public record ResolvedGlyph(@NotNull String reference, @NotNull List<GlyphCell> 
     }
 
     /**
+     * Returns where the native glyph is drawn.
+     *
      * @return The canvas y at which the owning plugin draws this glyph.
      */
     public int nativeY() {
@@ -89,6 +105,8 @@ public record ResolvedGlyph(@NotNull String reference, @NotNull List<GlyphCell> 
     }
 
     /**
+     * Returns the advance of the glyph.
+     *
      * @return How far the widest row moves the cursor, including the extra pixel the client adds after
      * every bitmap glyph.
      */
@@ -104,6 +122,8 @@ public record ResolvedGlyph(@NotNull String reference, @NotNull List<GlyphCell> 
     }
 
     /**
+     * Returns the visible width of the glyph.
+     *
      * @return The width of the drawn image, without the extra pixel the client adds after every glyph.
      */
     public int visualWidth() {
@@ -118,6 +138,8 @@ public record ResolvedGlyph(@NotNull String reference, @NotNull List<GlyphCell> 
     }
 
     /**
+     * Returns the height of the glyph.
+     *
      * @return The height of the glyph in GUI pixels.
      */
     public int height() {
@@ -125,6 +147,8 @@ public record ResolvedGlyph(@NotNull String reference, @NotNull List<GlyphCell> 
     }
 
     /**
+     * Copies this glyph at another height.
+     *
      * @param height The height of the whole glyph; a glyph of several rows shares it between its rows.
      * @return A copy of this glyph drawn at another height, without its native glyphs.
      */

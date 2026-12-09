@@ -5,10 +5,10 @@ import com.github.retrooper.packetevents.PacketEventsAPI;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.PacketManager;
-import fr.maxlego08.menu.api.utils.PaperMetaUpdater;
+import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.hooks.packetevents.feature.ClickLimiterFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.HiddenInventoryFeature;
+import fr.maxlego08.menu.hooks.packetevents.feature.PacketClearInventoryMode;
 import fr.maxlego08.menu.hooks.packetevents.feature.TitleAnimationFeature;
 import fr.maxlego08.menu.hooks.packetevents.feature.TitleFeature;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSessionStore;
@@ -74,11 +74,11 @@ public class PacketUtils implements PacketManager {
 
         this.titleFeature = new TitleFeature(this.sessions);
         TitleAnimationFeature titleAnimationFeature = new TitleAnimationFeature(this.plugin);
-        HiddenInventoryFeature hiddenInventoryFeature = new HiddenInventoryFeature(this.plugin, this.sessions);
+        HiddenInventoryFeature hiddenInventoryFeature = new HiddenInventoryFeature(this.plugin);
         ClickLimiterFeature clickLimiterFeature = new ClickLimiterFeature(this.plugin);
 
-        hiddenInventoryFeature.installClearCallbacks();
-        this.inventoryBridge = new PacketInventoryBridge(this.sessions, hiddenInventoryFeature, clickLimiterFeature, titleAnimationFeature);
+        PacketClearInventoryMode mode = hiddenInventoryFeature.registerClearInventoryMode();
+        this.inventoryBridge = new PacketInventoryBridge(this.sessions, hiddenInventoryFeature, mode, clickLimiterFeature, titleAnimationFeature);
 
         PacketRouter router = new PacketRouter(this.sessions, this.titleFeature, titleAnimationFeature, hiddenInventoryFeature, clickLimiterFeature);
         this.registeredListener = this.api().getEventManager().registerListener(router, PacketListenerPriority.HIGHEST);
@@ -126,6 +126,6 @@ public class PacketUtils implements PacketManager {
 
     @Override
     public void editInventoryTitleName(@NotNull Player player, @NotNull String title) {
-        this.editInventoryTitleName(player, ((PaperMetaUpdater) this.plugin.getMetaUpdater()).getComponent(title));
+        this.editInventoryTitleName(player, this.plugin.getMetaUpdater().getComponent(title));
     }
 }

@@ -13,13 +13,28 @@ import java.util.concurrent.CompletableFuture;
 @ApiStatus.Experimental
 public interface WorldVisitStore {
 
+    /**
+     * Reads the worlds a player has entered.
+     *
+     * @param playerId the player
+     * @return the names of the worlds visited
+     */
     @NotNull
     CompletableFuture<Set<String>> load(@NotNull UUID playerId);
 
+    /**
+     * Records that a player has entered a world.
+     *
+     * @param playerId  the player
+     * @param worldName the name of the world
+     * @return a future completed once written
+     */
     @NotNull
     CompletableFuture<Void> markVisited(@NotNull UUID playerId, @NotNull String worldName);
 
     /**
+     * Lists the players this store knows; fails with {@link UnsupportedOperationException} by default.
+     *
      * @return every player who visited a world, for {@link StorageCapability#EXPORT}
      */
     @NotNull

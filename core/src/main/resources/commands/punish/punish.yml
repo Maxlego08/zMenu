@@ -1,0 +1,62 @@
+#
+# Documentation: https://docs.groupez.dev/zmenu/getting-started
+# Online editor: https://minecraft-inventory-builder.com/
+#
+# Get 23.5% off at MineStrator with: https://cashback.groupez.dev/
+#
+# Argument types: word, string, greedy, message, integer, long, double, float (min, max), bool, choice (values),
+# player, players, offline-player, bedrock-player, entity, entities, world, location, block-position, item,
+# resource (registry: enchantment, entity-type, effect, sound, biome, item, block, attribute), component, time, uuid.
+#
+# Every argument and flag is a placeholder with its name: %target%, %reason%, %silent%, %days%.
+#
+# Flags are optional --name options typed after the arguments, in any order:
+#   /punish Steve                    -> %reason% = other, %silent% = false, %days% = 7
+#   /punish Steve cheat --silent     -> %silent% = true
+#   /punish Steve chat -s --days 30  -> %silent% = true, %days% = 30
+# A flag without type is a switch (true when typed, false otherwise); a flag with a type takes a value.
+# When the last argument is greedy or message (it takes the rest of the line), flags are typed before the arguments.
+
+commands:
+  punish:
+    permission: "admin.punish"
+    aliases:
+      - sanction
+    sender: player
+    arguments:
+      - name: target
+        type: player
+      - name: reason
+        type: word
+        optional: true
+        default: other
+        suggestions:
+          cheat: "Hacked client"
+          chat: "Chat abuse"
+          skin: "Inappropriate skin"
+          other: ""
+    flags:
+      - name: silent
+        aliases: [s]
+      - name: days
+        type: integer
+        min: 1
+        default: "7"
+    executes:
+      inventory: example_punish
+      requirements:
+        # Announce the punishment to everyone, unless --silent was typed.
+        announce:
+          requirements:
+            - type: placeholder
+              placeholder: "%silent%"
+              value: "false"
+              action: EQUALS_STRING
+          success:
+            - type: broadcast
+              messages:
+                - "&c%target% &7is being punished for &f%reason% &7(%days% days)."
+      actions:
+        - type: message
+          messages:
+            - "&7You will put a punishment to the player &f&n%target%&r &7with the reason&8: &f%reason% &7for &f%days% &7days."

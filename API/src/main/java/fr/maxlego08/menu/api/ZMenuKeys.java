@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.api;
 
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.menu.Menu;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -14,7 +15,13 @@ import java.util.Locale;
  * This class cannot be instantiated.
  */
 public final class ZMenuKeys {
+    /**
+     * The name of the zMenu plugin, as registered with Bukkit.
+     */
     public static final String PLUGIN_NAME = "zMenu";
+    /**
+     * The namespace of zMenu's keys.
+     */
     public static final String NAMESPACE = "zmenu";
 
     /**
@@ -98,7 +105,7 @@ public final class ZMenuKeys {
      * @param folderName the folder of zMenu it is loaded from, {@code dialogs} or {@code bedrock}
      * @return the reference
      */
-    public static @NotNull String inventoryReference(@NotNull Inventory inventory, @NotNull String folderName) {
+    public static @NotNull String inventoryReference(@NotNull Menu inventory, @NotNull String folderName) {
         File file = inventory.getFile();
         String path = Configuration.enableInventoryPaths && file != null && PLUGIN_NAME.equals(inventory.getPlugin().getName())
                 ? inventoryPath(new File(inventory.getPlugin().getDataFolder(), folderName), file) : null;

@@ -1,9 +1,10 @@
 package fr.maxlego08.menu.hooks.bedrock.loader;
 
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.exceptions.InventoryButtonException;
-import fr.maxlego08.menu.api.utils.Loader;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.exception.InventoryButtonException;
 import fr.maxlego08.menu.hooks.bedrock.AbstractBedrockInventory;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.configuration.ConfigurationSection;
@@ -44,7 +45,7 @@ public interface BedrockInventoryTypeLoader<T extends AbstractBedrockInventory<?
         for (String key : section.getKeys(false)) {
             String path = sectionKey + "." + key + ".";
             try {
-                Button button = loader.load(configuration, path, key);
+                Button button = loader.load(ZLoadContext.of(menuPlugin, menuPlugin, file, configuration).at(path));
                 U typedButton = getButtonType(button, buttonClass, path, file);
 
                 if (postProcess != null) {

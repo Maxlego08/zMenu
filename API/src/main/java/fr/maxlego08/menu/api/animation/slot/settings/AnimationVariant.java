@@ -16,6 +16,9 @@ import org.jetbrains.annotations.NotNull;
  */
 public record AnimationVariant(@NotNull String name, @NotNull SlotAnimationSettings settings, int weight) {
 
+    /**
+     * Raises a weight below 1 to 1.
+     */
     public AnimationVariant {
         weight = Math.max(1, weight);
     }

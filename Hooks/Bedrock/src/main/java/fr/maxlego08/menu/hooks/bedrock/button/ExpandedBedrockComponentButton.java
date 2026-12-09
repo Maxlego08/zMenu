@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.bedrock.button;
 
-import fr.maxlego08.menu.api.button.buttons.bedrock.components.BedrockComponentButton;
-import fr.maxlego08.menu.api.context.BedrockRenderContext;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
+import fr.maxlego08.menu.api.bedrock.button.component.BedrockComponentButton;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.component.ButtonComponent;
 import org.jetbrains.annotations.Nullable;
@@ -18,7 +18,7 @@ public class ExpandedBedrockComponentButton extends BedrockComponentButton {
     }
 
     @Override
-    public void onClick(Player player, InventoryEngine inventoryEngine, int slot, Placeholders placeholders) {
+    public void onClick(Player player, MenuView inventoryEngine, int slot, Placeholders placeholders) {
         placeholders.register("index", String.valueOf(this.index));
         this.original.onClick(player, inventoryEngine, slot, placeholders);
     }

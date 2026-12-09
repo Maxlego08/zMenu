@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.animation.slot.settings.idle;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.item.MenuItem;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,14 +32,32 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      */
     public static final long DEFAULT_INTERVAL = 200;
 
+    /**
+     * Creates an animation written in place, not read from files.
+     *
+     * @param frames   the frames to cycle through, in order
+     * @param interval the delay between two frames, in milliseconds
+     * @param loop     whether the cycle restarts once it reaches the end
+     * @param random   whether the next frame is picked at random rather than taken in order
+     */
     public ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval, boolean loop, boolean random) {
         this(frames, interval, loop, random, List.of());
     }
 
+    /**
+     * Creates an animation written in place that takes its frames in order.
+     *
+     * @param frames   the frames to cycle through, in order
+     * @param interval the delay between two frames, in milliseconds
+     * @param loop     whether the cycle restarts once it reaches the end
+     */
     public ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval, boolean loop) {
         this(frames, interval, loop, false);
     }
 
+    /**
+     * Copies the lists, so the animation stays immutable, and raises the interval to at least 1.
+     */
     public ButtonIdleAnimation {
         frames = List.copyOf(frames);
         interval = Math.max(1, interval);
@@ -90,7 +108,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the animation
      */
     @NotNull
-    public static ButtonIdleAnimation of(@NotNull List<MenuItemStack> items, long interval, boolean loop, boolean random) {
+    public static ButtonIdleAnimation of(@NotNull List<MenuItem> items, long interval, boolean loop, boolean random) {
         return new ButtonIdleAnimation(items.stream().map(IdleFrame::new).toList(), interval, loop, random);
     }
 
@@ -103,7 +121,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the animation
      */
     @NotNull
-    public static ButtonIdleAnimation of(@NotNull List<MenuItemStack> items, long interval, boolean loop) {
+    public static ButtonIdleAnimation of(@NotNull List<MenuItem> items, long interval, boolean loop) {
         return of(items, interval, loop, false);
     }
 
@@ -113,7 +131,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the items
      */
     @NotNull
-    public List<MenuItemStack> items() {
+    public List<MenuItem> items() {
         return this.frames.stream().map(IdleFrame::item).toList();
     }
 
@@ -147,7 +165,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the item
      */
     @NotNull
-    public MenuItemStack item(int index) {
+    public MenuItem item(int index) {
         return this.frame(index).item();
     }
 
@@ -159,7 +177,7 @@ public record ButtonIdleAnimation(@NotNull List<IdleFrame> frames, long interval
      * @return the item
      */
     @NotNull
-    public MenuItemStack item(int index, @NotNull java.util.Random random) {
+    public MenuItem item(int index, @NotNull java.util.Random random) {
         return this.frame(index, random).item();
     }
 

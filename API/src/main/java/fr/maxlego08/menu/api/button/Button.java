@@ -1,25 +1,29 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionResult;
+import fr.maxlego08.menu.api.action.data.ActionPlayerData;
 import fr.maxlego08.menu.api.animation.slot.settings.ButtonAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.engine.AnvilInventoryEngine;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.engine.Pagination;
-import fr.maxlego08.menu.api.players.DataManager;
-import fr.maxlego08.menu.api.requirement.*;
-import fr.maxlego08.menu.api.requirement.data.ActionPlayerData;
-import fr.maxlego08.menu.api.requirement.permissible.PermissionPermissible;
-import fr.maxlego08.menu.api.requirement.permissible.PlaceholderPermissible;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.maxlego08.menu.api.menu.option.OpenLink;
+import fr.maxlego08.menu.api.menu.option.TextChange;
+import fr.maxlego08.menu.api.menu.view.AnvilMenuView;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.menu.view.Pagination;
+import fr.maxlego08.menu.api.requirement.Permissible;
+import fr.maxlego08.menu.api.requirement.RefreshRequirement;
+import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.requirement.type.PermissionPermissible;
+import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
 import fr.maxlego08.menu.api.sound.SoundOption;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.OpenLink;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import fr.maxlego08.menu.api.utils.TextChange;
-import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
+import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TemplateList;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.text.Component;
@@ -40,26 +44,22 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 
+/**
+ * Base class of every menu button: the item it shows, its slots, and what happens when a player clicks it
+ * (messages, sound, requirements, actions, options).
+ */
 @SuppressWarnings("unused")
 public abstract class Button extends PlaceholderButton {
 
     private MenuPlugin plugin;
     private String buttonName;
-    private MenuItemStack itemStack;
+    private MenuItem itemStack;
     private boolean isPermanent = false;
     private boolean closeInventory = false;
     private boolean useCache = true;
-    private List<String> messages = new ArrayList<>();
-    /**
-     * {@link #messages} compiled once, or null while there are none.
-     */
-    private transient @Nullable TemplateList messageTemplates;
+    private @Nullable TemplateList messageTemplates;
     private SoundOption soundOption;
-    private String playerHead;
-    /**
-     * {@link #playerHead} compiled once, or null without one.
-     */
-    private transient @Nullable TextTemplate playerHeadTemplate;
+    private @Nullable TextTemplate playerHeadTemplate;
     private OpenLink openLink;
     private boolean isUpdated = false;
     private boolean isMasterButtonUpdated = false;
@@ -78,39 +78,68 @@ public abstract class Button extends PlaceholderButton {
     private ButtonAnimationSettings animationSettings = ButtonAnimationSettings.DEFAULT;
     private ButtonIdleAnimation idleAnimation;
 
+    /**
+     * Returns the name of this button, its key in the menu configuration.
+     *
+     * @return the button name, or null if none was set
+     */
     @Contract(pure = true)
     @Nullable
     public String getName() {
         return this.buttonName;
     }
 
+    /**
+     * Returns the item this button displays.
+     *
+     * @return the item, or null if none was set
+     */
     @Contract(pure = true)
     @Nullable
-    public MenuItemStack getItemStack() {
+    public MenuItem getItemStack() {
         return this.itemStack;
     }
 
     /**
-     * @param itemStack the itemStack to set
+     * Sets the item this button displays.
+     *
+     * @param itemStack the item, or null for none
+     * @return this button
      */
     @Contract("_ -> this")
-    public Button setItemStack(@Nullable MenuItemStack itemStack) {
+    public Button setItemStack(@Nullable MenuItem itemStack) {
         this.itemStack = itemStack;
         return this;
     }
 
+    /**
+     * Builds the item shown to a player.
+     *
+     * @param player       the viewer
+     * @param useCache     whether a cached build of the item may be reused
+     * @param placeholders the placeholders rendered into the item
+     * @return the built item, a stone block if this button has no item
+     */
     @Contract(pure = true)
     @NotNull
     public ItemStack getCustomItemStack(@NotNull Player player, boolean useCache, @NotNull Placeholders placeholders) {
         return this.itemStack == null ? new ItemStack(Material.STONE) : this.itemStack.build(player, useCache, placeholders);
     }
 
+    /**
+     * Returns the first slot of this button.
+     *
+     * @return the first slot
+     */
     public int getSlot() {
         return this.slots.getFirst();
     }
 
     /**
-     * @param slot the slot to set
+     * Replaces the slots of this button with a single slot.
+     *
+     * @param slot the slot
+     * @return this button
      */
     @Contract("_ -> this")
     public Button setSlot(int slot) {
@@ -119,17 +148,30 @@ public abstract class Button extends PlaceholderButton {
         return this;
     }
 
+    /**
+     * Returns whether clicks on this button are handled.
+     *
+     * @return true by default
+     */
     public boolean isClickable() {
         return true;
     }
 
+    /**
+     * Returns whether this button is shown on every page instead of only its own.
+     *
+     * @return true if the button is permanent
+     */
     @Contract(pure = true)
     public boolean isPermanent() {
         return this.isPermanent;
     }
 
     /**
-     * @param isPermanent the isPermanent to set
+     * Sets whether this button is shown on every page instead of only its own.
+     *
+     * @param isPermanent true to show it on every page
+     * @return this button
      */
     @Contract("_ -> this")
     @NotNull
@@ -138,73 +180,98 @@ public abstract class Button extends PlaceholderButton {
         return this;
     }
 
-    @Contract(pure = true)
-    @NotNull
-    public List<String> getMessages() {
-        return this.messages;
-    }
-
+    /**
+     * Sets the messages sent to the player on click; they are compiled once here.
+     *
+     * @param messages the messages, empty for none
+     * @return this button
+     */
     @Contract("_ -> this")
     @NotNull
     public Button setMessages(@NotNull List<String> messages) {
-        this.messages = messages;
         this.messageTemplates = messages.isEmpty() ? null : TextService.get().flow().compileList(messages);
         return this;
     }
 
+    /**
+     * Returns the slot of this button within the current page: a non-permanent button's configured slot
+     * counts across pages and is shifted back by {@code (page - 1) * inventorySize}.
+     *
+     * @param inventorySize the size of the inventory, in slots
+     * @param page          the current page, starting at 1
+     * @return the slot within the inventory
+     */
     @Contract(pure = true)
     public int getRealSlot(int inventorySize, int page) {
         int slot = this.getSlot();
         return this.isPermanent() ? slot : slot - ((page - 1) * inventorySize);
     }
 
+    /**
+     * Returns the sound played on click.
+     *
+     * @return the sound, or null for none
+     */
     @Contract(pure = true)
     @Nullable
     public SoundOption getSound() {
         return this.soundOption;
     }
 
+    /**
+     * Returns whether this button covers more than one slot.
+     *
+     * @return true if the button has several slots
+     */
     @Contract(pure = true)
     public boolean hasSpecialRender() {
         return this.getSlots().size() > 1;
     }
 
+    /**
+     * Returns the source of the head's owner, as configured.
+     *
+     * @return the player head source, or null without one
+     */
     @Contract(pure = true)
     @Nullable
     public String getPlayerHead() {
-        return this.playerHead;
+        return this.playerHeadTemplate == null ? null : this.playerHeadTemplate.source();
     }
 
     /**
-     * @param playerHead the playerHead to set
+     * Sets the head's owner; placeholders are allowed and the text is compiled once here.
+     *
+     * @param playerHead the head's owner, or null for none
+     * @return this button
      */
     @Contract("_ -> this")
     public Button setPlayerHead(@Nullable String playerHead) {
-        this.playerHead = playerHead;
         this.playerHeadTemplate = playerHead == null ? null : TextService.get().flow().compileText(playerHead);
         return this;
     }
 
     /**
+     * Returns the compiled head's owner.
+     *
      * @return the head's owner compiled once, its placeholders read for the viewer, or null without one
      */
     @Contract(pure = true)
     public @Nullable TextTemplate getPlayerHeadTemplate() {
-        TextTemplate template = this.playerHeadTemplate;
-        if (template == null && this.playerHead != null) {
-            template = this.playerHeadTemplate = TextService.get().flow().compileText(this.playerHead);
-        }
-        return template;
+        return this.playerHeadTemplate;
     }
 
+    /**
+     * Draws this button in the view when it is on the current page or permanent.
+     *
+     * @param player          the viewer
+     * @param inventoryEngine the view to draw into
+     */
     @Contract(pure = true)
-    public void onRender(Player player, InventoryEngine inventoryEngine) {
+    public void onRender(Player player, MenuView inventoryEngine) {
         if (inventoryEngine.getPage() == this.getPage() || this.isPermanent()) {
 
-            PerformanceDebug perfDebug = inventoryEngine.getPerformanceDebug();
-
-            perfDebug.start("onRender.slotCalc." + this.getName());
-            int inventorySize = this.isPlayerInventory() ? 36 : inventoryEngine.getInventory().getSize();
+            int inventorySize = inventoryEngine.getInventory().getSize();
 
             List<Integer> slotList = new ArrayList<>(this.getSlots());
             int[] slots = new int[slotList.size()];
@@ -215,11 +282,8 @@ public abstract class Button extends PlaceholderButton {
                 }
                 slots[i] = slot;
             }
-            perfDebug.end();
 
-            perfDebug.start("onRender.displayFinalButton." + this.getName());
             inventoryEngine.displayFinalButton(this, new Placeholders(), slots);
-            perfDebug.end();
         }
     }
 
@@ -231,7 +295,7 @@ public abstract class Button extends PlaceholderButton {
      * @param inventory the inventory
      * @param slot      the slot
      */
-    public void onLeftClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onLeftClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
     }
 
     /**
@@ -242,10 +306,18 @@ public abstract class Button extends PlaceholderButton {
      * @param inventory the inventory
      * @param slot      the slot
      */
-    public void onRightClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onRightClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
     }
 
-    public void onAnvilTextChange(@NotNull Player player, AnvilInventoryEngine inventoryEngine, TextChange textChange, Placeholders placeholders) {}
+    /**
+     * Called when the player changes the text of an anvil menu; does nothing by default.
+     *
+     * @param player          the player
+     * @param inventoryEngine the anvil view
+     * @param textChange      the text change
+     * @param placeholders    the placeholders
+     */
+    public void onAnvilTextChange(@NotNull Player player, AnvilMenuView inventoryEngine, TextChange textChange, Placeholders placeholders) {}
 
     /**
      * Called when the middle mouse button is clicked
@@ -255,7 +327,7 @@ public abstract class Button extends PlaceholderButton {
      * @param inventory the inventory
      * @param slot      the slot
      */
-    public void onMiddleClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot) {
+    public void onMiddleClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot) {
     }
 
     /**
@@ -264,11 +336,22 @@ public abstract class Button extends PlaceholderButton {
      * @param player    the player
      * @param inventory the inventory
      */
-    public void onInventoryClose(@NotNull Player player, @NotNull InventoryEngine inventory) {
+    public void onInventoryClose(@NotNull Player player, @NotNull MenuView inventory) {
     }
 
+    /**
+     * Handles a click: closes the inventory if set, runs the data, sends the messages and sound, checks the click
+     * requirements matching the click type, runs the actions and options, then the button's own behaviour if the
+     * requirements passed.
+     *
+     * @param player       the player
+     * @param event        the inventory click event
+     * @param inventory    the view
+     * @param slot         the clicked slot
+     * @param placeholders the placeholders
+     */
     @Contract(pure = true)
-    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, int slot, @NotNull Placeholders placeholders) {
+    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot, @NotNull Placeholders placeholders) {
         AtomicBoolean isSuccess = this.handleClickCommon(player, inventory, event.getClick(), placeholders, true);
         this.options.forEach(option -> option.onClick(this, player, event, inventory, slot, isSuccess.get()));
 
@@ -284,7 +367,7 @@ public abstract class Button extends PlaceholderButton {
      * @param slot the slot
      * @param placeholders the placeholders
      */
-    public void onClick(@NotNull Player player, @NotNull InventoryEngine inventory, int slot, @NotNull Placeholders placeholders) {
+    public void onClick(@NotNull Player player, @NotNull MenuView inventory, int slot, @NotNull Placeholders placeholders) {
         ClickType clickType = ClickType.LEFT; // Default to left click for this method
         AtomicBoolean isSuccess = this.handleClickCommon(player, inventory, clickType, placeholders, false);
 
@@ -293,27 +376,21 @@ public abstract class Button extends PlaceholderButton {
         }
     }
 
-    private AtomicBoolean handleClickCommon(@NotNull Player player, @NotNull InventoryEngine inventory, @NotNull ClickType clickType, @NotNull Placeholders placeholders, boolean clickRequirementsCheck) {
+    private AtomicBoolean handleClickCommon(@NotNull Player player, @NotNull MenuView inventory, @NotNull ClickType clickType, @NotNull Placeholders placeholders, boolean clickRequirementsCheck) {
         if (this.closeInventory()) {
             player.closeInventory();
         }
 
-        if (!this.datas.isEmpty()) {
-            DataManager dataManager = this.plugin.getDataManager();
-            for (ActionPlayerData actionPlayerData : this.datas) {
-                actionPlayerData.execute(player, dataManager, placeholders);
-            }
+        for (ActionPlayerData actionPlayerData : this.datas) {
+            actionPlayerData.execute(player, placeholders);
         }
 
-        if (!this.messages.isEmpty()) {
+        TemplateList messageTemplates = this.messageTemplates;
+        if (messageTemplates != null) {
             if (this.openLink != null) {
-                this.openLink.send(player, this.messages, placeholders);
+                this.openLink.send(player, TextService.sources(messageTemplates), placeholders);
             } else {
-                TemplateList templates = this.messageTemplates;
-                if (templates == null || !TextService.sources(templates).equals(this.messages)) {
-                    templates = this.messageTemplates = TextService.get().flow().compileList(this.messages);
-                }
-                for (Component message : templates.render(placeholders.values(), player)) {
+                for (Component message : messageTemplates.render(placeholders.values(), player)) {
                     player.sendMessage(message);
                 }
             }
@@ -328,18 +405,18 @@ public abstract class Button extends PlaceholderButton {
         if (clickRequirementsCheck) {
             this.clickRequirements.forEach(requirement -> {
                 if (requirement.getClickTypes().contains(clickType)) {
-                    isSuccess.set(isSuccess.get() & requirement.execute(player, this, inventory, placeholders));
+                    isSuccess.set(isSuccess.get() & requirement.execute(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.CLICK)));
                 }
             });
         } else {
             this.clickRequirements.forEach(requirement -> {
-                isSuccess.set(isSuccess.get() & requirement.execute(player, this, inventory, placeholders));
+                isSuccess.set(isSuccess.get() & requirement.execute(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.CLICK)));
             });
         }
 
         if (isSuccess.get()) {
             for (Action action : this.actions) {
-                if (action.preExecuteChain(player, this, inventory, placeholders) == ActionResult.STOP) {
+                if (action.preExecuteChain(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.CLICK)) == ActionResult.STOP) {
                     break;
                 }
             }
@@ -355,15 +432,26 @@ public abstract class Button extends PlaceholderButton {
      * @param inventory    the inventory
      * @param placeholders the placeholders
      */
-    public void onInventoryOpen(@NotNull Player player, @NotNull InventoryEngine inventory, @NotNull Placeholders placeholders) {
+    public void onInventoryOpen(@NotNull Player player, @NotNull MenuView inventory, @NotNull Placeholders placeholders) {
 
     }
 
+    /**
+     * Returns whether the inventory is closed when this button is clicked.
+     *
+     * @return true to close the inventory on click
+     */
     @Contract(pure = true)
     public boolean closeInventory() {
         return this.closeInventory;
     }
 
+    /**
+     * Sets the name of this button.
+     *
+     * @param buttonName the button name
+     * @return this button
+     */
     @Contract("_ -> this")
     @NotNull
     public Button setButtonName(String buttonName) {
@@ -371,6 +459,12 @@ public abstract class Button extends PlaceholderButton {
         return this;
     }
 
+    /**
+     * Sets whether the inventory is closed when this button is clicked.
+     *
+     * @param closeInventory true to close the inventory on click
+     * @return this button
+     */
     @Contract("_ -> this")
     @NotNull
     public Button setCloseInventory(boolean closeInventory) {
@@ -378,6 +472,12 @@ public abstract class Button extends PlaceholderButton {
         return this;
     }
 
+    /**
+     * Sets the sound played on click.
+     *
+     * @param soundOption the sound, or null for none
+     * @return this button
+     */
     @Contract("_ -> this")
     @NotNull
     public Button setSoundOption(SoundOption soundOption) {
@@ -385,107 +485,191 @@ public abstract class Button extends PlaceholderButton {
         return this;
     }
 
+    /**
+     * Returns the link sent with the click messages.
+     *
+     * @return the link, or null to send the messages as they are
+     */
     @Contract(pure = true)
     public OpenLink getOpenLink() {
         return this.openLink;
     }
 
+    /**
+     * Sets the link sent with the click messages.
+     *
+     * @param openLink the link, or null for none
+     */
     public void setOpenLink(OpenLink openLink) {
         this.openLink = openLink;
     }
 
+    /**
+     * Returns whether this button is redrawn on each update tick of the menu.
+     *
+     * @return true if the button is updated
+     */
     @Contract(pure = true)
     public boolean isUpdated() {
         return this.isUpdated;
     }
 
+    /**
+     * Sets whether this button is redrawn on each update tick of the menu.
+     *
+     * @param isUpdated true to update the button
+     */
     public void setUpdated(boolean isUpdated) {
         this.isUpdated = isUpdated;
     }
 
+    /**
+     * Returns whether the button is redrawn after a click.
+     *
+     * @return true to refresh on click
+     */
     @Contract(pure = true)
     public boolean isRefreshOnClick() {
         return this.refreshOnClick;
     }
 
+    /**
+     * Sets whether the button is redrawn after a click.
+     *
+     * @param refreshOnClick true to refresh on click
+     */
     public void setRefreshOnClick(boolean refreshOnClick) {
         this.refreshOnClick = refreshOnClick;
     }
 
+    /**
+     * Returns whether the button is redrawn after a drag.
+     *
+     * @return true to refresh on drag
+     */
     @Contract(pure = true)
     @Nullable
     public boolean isRefreshOnDrag() {
         return this.refreshOnDrag;
     }
 
+    /**
+     * Sets whether the button is redrawn after a drag.
+     *
+     * @param refreshOnDrag true to refresh on drag
+     */
     public void setRefreshOnDrag(boolean refreshOnDrag) {
         this.refreshOnDrag = refreshOnDrag;
     }
 
+    /**
+     * Returns the player data changes applied on click.
+     *
+     * @return the data actions
+     */
     @Contract(pure = true)
 
     public List<ActionPlayerData> getData() {
         return this.datas;
     }
 
+    /**
+     * Sets the player data changes applied on click.
+     *
+     * @param datas the data actions
+     */
     public void setDatas(@Nullable List<ActionPlayerData> datas) {
         this.datas = datas;
     }
 
+    /**
+     * Sets the plugin passed to the button's own behaviour on click.
+     *
+     * @param plugin the plugin
+     */
     public void setPlugin(@Nullable MenuPlugin plugin) {
         this.plugin = plugin;
     }
 
+    /**
+     * Returns whether the whole menu is updated after a click on this button.
+     *
+     * @return true to update on click
+     */
     @Contract(pure = true)
     public boolean updateOnClick() {
         return this.updateOnClick;
     }
 
+    /**
+     * Sets whether the whole menu is updated after a click on this button.
+     *
+     * @param updateOnClick true to update on click
+     */
     public void setUpdateOnClick(boolean updateOnClick) {
         this.updateOnClick = updateOnClick;
     }
 
+    /**
+     * Returns the lore of the item as configured, placeholders not rendered.
+     *
+     * @param player the viewer, unused by default
+     * @return the lore sources
+     */
     @Contract(pure = true)
-    @SuppressWarnings("deprecation")
     public List<String> buildLore(Player player) {
-        return this.itemStack.getLore();
-    }
-
-    @Contract(pure = true)
-    @SuppressWarnings("deprecation")
-    public String buildDisplayName(Player player) {
-        return this.itemStack.getDisplayName();
+        return TextService.sources(this.itemStack.getLoreTemplate(null));
     }
 
     /**
-     * Called when the back button is clicked
+     * Returns the display name of the item as configured, placeholders not rendered.
      *
-     * @param player         the player
-     * @param event          the inventory click event
-     * @param inventory      the inventory
-     * @param oldInventories the old inventories
-     * @param toInventory    the to inventory
-     * @param slot           the slot
+     * @param player the viewer, unused by default
+     * @return the display name source, or null without one
      */
-    public void onBackClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull InventoryEngine inventory, @NotNull List<Inventory> oldInventories, @NotNull Inventory toInventory, int slot) {
+    @Contract(pure = true)
+    public String buildDisplayName(Player player) {
+        Template name = this.itemStack.getDisplayNameTemplate(null);
+        return name == null ? null : name.source();
     }
 
+
+    /**
+     * Returns the requirements checked on click; the button's behaviour runs only if they all pass.
+     *
+     * @return the click requirements
+     */
     @Contract(pure = true)
     @Nullable
     public List<Requirement> getClickRequirements() {
         return this.clickRequirements;
     }
 
+    /**
+     * Sets the requirements checked on click.
+     *
+     * @param clickRequirements the click requirements
+     */
     public void setClickRequirements(@Nullable List<Requirement> clickRequirements) {
         this.clickRequirements = clickRequirements;
     }
 
+    /**
+     * Returns the requirement a player must meet to see this button.
+     *
+     * @return the view requirement, or null for none
+     */
     @Contract(pure = true)
     @Nullable
     public Requirement getViewRequirement() {
         return this.viewRequirement;
     }
 
+    /**
+     * Sets the requirement a player must meet to see this button.
+     *
+     * @param viewRequirement the view requirement, or null for none
+     */
     public void setViewRequirement(@Nullable Requirement viewRequirement) {
         this.viewRequirement = viewRequirement;
     }
@@ -496,31 +680,34 @@ public abstract class Button extends PlaceholderButton {
         return this.viewRequirement != null || super.hasPermission();
     }
 
-    public boolean checkPermission(@NotNull Player player, @NotNull InventoryEngine inventory, @NotNull Placeholders placeholders) {
-        PerformanceDebug perfDebug = inventory.getPerformanceDebug();
-
-        perfDebug.start("checkPermission.permissions." + this.getName());
+    public boolean checkPermission(@NotNull Player player, @NotNull MenuView inventory, @NotNull Placeholders placeholders) {
         boolean permissionResult = super.checkPermission(player, inventory, placeholders);
-        perfDebug.end();
 
         if (!permissionResult) return false;
 
         if (this.viewRequirement != null) {
-            perfDebug.start("checkPermission.viewRequirement." + this.getName());
-            boolean viewResult = this.viewRequirement.execute(player, this, inventory, placeholders);
-            perfDebug.end();
-            return viewResult;
+            return this.viewRequirement.execute(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.RENDER));
         }
 
         return true;
     }
 
+    /**
+     * Returns the actions run on click when the click requirements pass.
+     *
+     * @return the actions
+     */
     @Contract(pure = true)
     @NotNull
     public List<Action> getActions() {
         return this.actions;
     }
 
+    /**
+     * Sets the actions run on click when the click requirements pass.
+     *
+     * @param actions the actions
+     */
     public void setActions(@NotNull List<Action> actions) {
         this.actions = actions;
     }
@@ -532,7 +719,7 @@ public abstract class Button extends PlaceholderButton {
      * @param player           the player
      * @param inventoryDefault the inventory engine
      */
-    public void onDrag(@NotNull InventoryDragEvent event, @NotNull Player player, @NotNull InventoryEngine inventoryDefault) {
+    public void onDrag(@NotNull InventoryDragEvent event, @NotNull Player player, @NotNull MenuView inventoryDefault) {
     }
 
     /**
@@ -542,24 +729,44 @@ public abstract class Button extends PlaceholderButton {
      * @param player           the player
      * @param inventoryDefault the inventory engine
      */
-    public void onInventoryClick(@NotNull InventoryClickEvent event, @NotNull Player player, @NotNull InventoryEngine inventoryDefault) {
+    public void onInventoryClick(@NotNull InventoryClickEvent event, @NotNull Player player, @NotNull MenuView inventoryDefault) {
     }
 
+    /**
+     * Returns whether a cached build of the item may be reused.
+     *
+     * @return true to use the item cache
+     */
     @Contract(pure = true)
     public boolean isUseCache() {
         return this.useCache;
     }
 
+    /**
+     * Sets whether a cached build of the item may be reused.
+     *
+     * @param useCache true to use the item cache
+     */
     public void setUseCache(boolean useCache) {
         this.useCache = useCache;
     }
 
+    /**
+     * Returns the options attached to this button.
+     *
+     * @return the options, never null
+     */
     @Contract(pure = true)
     @NotNull
     public List<ButtonOption> getOptions() {
         return this.options;
     }
 
+    /**
+     * Sets the options attached to this button.
+     *
+     * @param options the options, null for none
+     */
     public void setOptions(@Nullable List<ButtonOption> options) {
         if (options == null) {
             options = new ArrayList<>();
@@ -567,39 +774,79 @@ public abstract class Button extends PlaceholderButton {
         this.options = options;
     }
 
+    /**
+     * Returns whether this button draws itself instead of using the default rendering.
+     *
+     * @return false by default
+     */
     @Contract(pure = true)
     public boolean hasCustomRender() {
         return false;
     }
 
+    /**
+     * Returns whether the master button of this button (the one it is an else of) is updated.
+     *
+     * @return true if the master button is updated
+     */
     @Contract(pure = true)
     public boolean isUpdatedMasterButton() {
         return this.isMasterButtonUpdated;
     }
 
+    /**
+     * Sets whether the master button of this button is updated.
+     *
+     * @param masterButtonUpdated true if the master button is updated
+     */
     public void setMasterButtonUpdated(boolean masterButtonUpdated) {
         this.isMasterButtonUpdated = masterButtonUpdated;
     }
 
+    /**
+     * Returns whether the inventory opened by this button is opened asynchronously.
+     *
+     * @return true to open asynchronously
+     */
     @Contract(pure = true)
     public boolean isOpenAsync() {
         return this.isOpenAsync;
     }
 
+    /**
+     * Sets whether the inventory opened by this button is opened asynchronously.
+     *
+     * @param openAsync true to open asynchronously
+     */
     public void setOpenAsync(boolean openAsync) {
         this.isOpenAsync = openAsync;
     }
 
+    /**
+     * Returns whether this button has a refresh requirement.
+     *
+     * @return true if a refresh requirement is set
+     */
     public boolean hasRefreshRequirement() {
         return this.refreshRequirement != null;
     }
 
+    /**
+     * Returns the requirement deciding when this button is refreshed.
+     *
+     * @return the refresh requirement, or null for none
+     */
     @Contract(pure = true)
     @Nullable
     public RefreshRequirement getRefreshRequirement() {
         return this.refreshRequirement;
     }
 
+    /**
+     * Sets the requirement deciding when this button is refreshed.
+     *
+     * @param refreshRequirement the refresh requirement, or null for none
+     */
     public void setRefreshRequirement(@Nullable RefreshRequirement refreshRequirement) {
         this.refreshRequirement = refreshRequirement;
     }
@@ -664,11 +911,21 @@ public abstract class Button extends PlaceholderButton {
         this.animationSettings = animationSettings == null ? ButtonAnimationSettings.DEFAULT : animationSettings;
     }
 
+    /**
+     * Returns the priority of this button, only used when converting DeluxeMenus configurations.
+     *
+     * @return the priority
+     */
     @Contract(pure = true)
     public int getPriority() {
         return this.priority;
     }
 
+    /**
+     * Sets the priority of this button, only used when converting DeluxeMenus configurations.
+     *
+     * @param priority the priority
+     */
     public void setPriority(int priority) {
         this.priority = priority;
     }
@@ -684,7 +941,7 @@ public abstract class Button extends PlaceholderButton {
      *                  itself
      * @param <T>       the type of the elements
      */
-    protected <T> void paginate(@NotNull List<T> elements, @NotNull InventoryEngine inventory, @NotNull BiConsumer<Integer, T> consumer) {
+    protected <T> void paginate(@NotNull List<T> elements, @NotNull MenuView inventory, @NotNull BiConsumer<Integer, T> consumer) {
         Pagination<T> pagination = new Pagination<>();
         elements = pagination.paginate(elements, this.slots.size(), inventory.getPage());
 
@@ -732,7 +989,7 @@ public abstract class Button extends PlaceholderButton {
      * @param player          the player to display the button for
      * @return the button to display
      */
-    public Button getDisplayButton(InventoryEngine inventoryEngine, Player player) {
+    public Button getDisplayButton(MenuView inventoryEngine, Player player) {
         return this;
     }
 
@@ -788,8 +1045,8 @@ public abstract class Button extends PlaceholderButton {
         setIfDifferent(section, "open-async", this.isOpenAsync, false);
 
         if (this.itemStack != null) this.itemStack.serialize(section.createSection("item"));
-        if (this.playerHead != null) section.set("player-head", this.playerHead);
-        setIfNotEmpty(section, "messages", this.getMessages());
+        if (this.playerHeadTemplate != null) section.set("player-head", this.playerHeadTemplate.source());
+        if (this.messageTemplates != null) section.set("messages", TextService.sources(this.messageTemplates));
         if (this.openLink != null) this.openLink.serialize(section.createSection("open-link"));
 
         if (this.soundOption != null) {

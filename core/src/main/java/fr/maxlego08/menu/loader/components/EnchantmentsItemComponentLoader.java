@@ -1,0 +1,70 @@
+package fr.maxlego08.menu.loader.components;
+
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.builtin.EnchantementsComponent;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableEnchantment;
+import fr.maxlego08.menu.api.resolvable.bukkit.ResolvableEnchantmentEntry;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemEnchantments;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@AutoComponentLoader
+public class EnchantmentsItemComponentLoader extends ItemComponentLoader {
+
+    public EnchantmentsItemComponentLoader(){
+        super("enchantments");
+    }
+
+    @Override
+    public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
+        if (componentSection == null) return null;
+        Map<String, Object> values = componentSection.getValues(false);
+        List<ResolvableEnchantmentEntry> enchantments = new ArrayList<>();
+
+        for (var entry : values.entrySet()) {
+            String enchantmentName = entry.getKey();
+
+            ResolvableEnchantment resolvableEnchantment = ResolvableEnchantment.autoOrNull(enchantmentName);
+            if (resolvableEnchantment == null) continue;
+
+            int levelValue = componentSection.getInt(enchantmentName, -1);
+            if (levelValue < 1 && !(entry.getValue() instanceof String)) continue;
+
+            ResolvableInt resolvableLevel;
+            if (entry.getValue() instanceof String levelString && levelString.contains("%")) {
+                resolvableLevel = ResolvableInt.of(levelString);
+            } else if (levelValue >= 1) {
+                resolvableLevel = ResolvableInt.of(levelValue);
+            } else {
+                continue;
+            }
+
+            enchantments.add(new ResolvableEnchantmentEntry(resolvableEnchantment, resolvableLevel));
+        }
+
+        if (enchantments.isEmpty()) return null;
+        return new EnchantementsComponent(enchantments);
+    }
+
+    @Override
+    public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
+        ItemEnchantments enchantments = itemStack.getData(DataComponentTypes.ENCHANTMENTS);
+        if (enchantments == null) return null;
+        List<ResolvableEnchantmentEntry> entries = new ArrayList<>();
+        enchantments.enchantments().forEach((enchantment, level) -> entries.add(new ResolvableEnchantmentEntry(ResolvableEnchantment.of(enchantment), ResolvableInt.of(level))));
+        return new EnchantementsComponent(entries);
+    }
+}

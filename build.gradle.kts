@@ -33,7 +33,6 @@ allprojects {
             name = "groupezReleases"
             url = uri("https://repo.groupez.dev/releases")
         }
-        maven(url = "https://repo.tcoded.com/releases")
         maven(url = "https://repo.codemc.io/repository/maven-releases/")
         maven(url = "https://repo.codemc.io/repository/maven-snapshots/")
         maven(url = "https://repo.papermc.io/repository/maven-public/")
@@ -122,21 +121,19 @@ allprojects {
     }
 
     dependencies {
-        compileOnly(rootLibs.placeholderapi)
-        compileOnly(rootLibs.reflections)
-        compileOnly(rootLibs.floodgate)
+        if (project.name != "processor") {
+            compileOnly(rootLibs.placeholderapi)
+            compileOnly(rootLibs.floodgate)
+            compileOnly(rootLibs.boostedyaml)
+            testImplementation(rootLibs.boostedyaml)
 
-        implementation(rootLibs.sarah)
-        implementation(rootLibs.currenciesapi)
-        implementation(rootLibs.folialib)
-        implementation(rootLibs.paperdispatch)
-        implementation(rootLibs.minimessageflow) {
-            exclude(group = "org.jetbrains")
+            implementation(rootLibs.minimessageflow) {
+                exclude(group = "org.jetbrains")
+            }
         }
-
-        implementation(rootLibs.xseries)
-        implementation(rootLibs.fastStatsBukkit)
-        implementation(rootLibs.exp4j)
+        if (project.name != "processor" && project.name != "API") {
+            annotationProcessor(project(":processor"))
+        }
 
         testImplementation(platform(rootLibs.junit.bom))
         testImplementation(rootLibs.junit.jupiter)
@@ -145,7 +142,7 @@ allprojects {
     }
 
     afterEvaluate {
-        if (!plugins.hasPlugin("io.papermc.paperweight.userdev")) {
+        if (project.name != "processor" && !plugins.hasPlugin("io.papermc.paperweight.userdev")) {
             val hasAlreadyPaperDependency = configurations.matching { it.name == "compileOnly" || it.name == "implementation" || it.name == "api" }.flatMap { it.dependencies }.any {
                 dep -> dep.group == "io.papermc.paper"
             }
@@ -171,8 +168,9 @@ runPaper {
  * Configures a test server: its own folder in run/, PlaceholderAPI, and what the runServer.* Gradle properties
  * set, usually in ~/.gradle/gradle.properties:
  *
- * - runServer.versions: the Minecraft versions to create a task for, as a comma list (26.2,1.21.11 by default).
- *   The first one is runServer, the others runServer<version> with _ for the dots, such as runServer1_21_11.
+ * - runServer.versions: the Minecraft versions to create a task for, as a comma list (26.3,26.2,26.1.2,26.1,1.21.11,1.21.4 by default).
+ *   The first one is runServer, the others runServer<version> with _ for the dots, such as runServer1_21_4 for the
+ *   oldest version zMenu supports.
  * - runServer.plugins: a comma list of packetevents, viaversion, luckperms, modrinth:<slug>:<version>,
  *   hangar:<project>:<version> or url:<address>, downloaded next to PlaceholderAPI.
  * - runServer.javaVersion and runServer.javaVendor: the Java toolchain the server runs on (25 and any vendor by
@@ -180,9 +178,9 @@ runPaper {
  * - runServer.jvmArgsExtra: JVM arguments separated by spaces, such as -XX:+AllowEnhancedClassRedefinition.
  * - runServer.javaAgent and runServer.javaAgentArgs: a Java agent jar and its arguments, such as HotswapAgent.
  */
-fun RunServer.testServer(version: String) {
+fun RunServer.testServer(version: String, folder: String = version) {
     minecraftVersion(version)
-    runDirectory.set(layout.projectDirectory.dir("run/$version"))
+    runDirectory.set(layout.projectDirectory.dir("run/$folder"))
     systemProperty("terminal.jline", false)
     systemProperty("terminal.ansi", true)
     val plugins = providers.gradleProperty("runServer.plugins").getOrElse("").split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -223,44 +221,15 @@ fun RunServer.testServer(version: String) {
 }
 
 dependencies {
-    api(projects.api)
-    api(projects.common)
+    api(projects.core)
     api(projects.hooks)
-    implementation(projects.nms.v121R1)
-    // Java-WebSocket pulls slf4j, which the server already provides - exclude it from the shaded jar to
-    // avoid duplicate classes (Paper plugin-remap fails otherwise).
-    implementation(libs.java.websocket) {
-        exclude(group = "org.slf4j")
-    }
-
-    compileOnly(libs.jedis)
-    compileOnly(libs.mongodb.driver.sync)
-
-    testImplementation(libs.paper.api)
-    testRuntimeOnly(libs.sqlite.jdbc)
-    testImplementation(libs.jedis)
-    testImplementation(libs.jedis.mock)
-    testImplementation(libs.mongodb.driver.sync)
-    testImplementation(libs.mongo.java.server)
-    testRuntimeOnly("com.mysql:mysql-connector-j:8.4.0")
-    testRuntimeOnly("org.mariadb.jdbc:mariadb-java-client:3.5.6")
-    testRuntimeOnly("org.postgresql:postgresql:42.7.4")
-}
-
-dependencies {
+    implementation(projects.nms.v121R3)
     compileOnly(project(":Hooks:Paper-26"))
     compileOnly(project(":Hooks:Paper-26-3"))
 }
 
 
 tasks {
-    // -Dzmenu.it.<backend>=host:port runs the storage tests against a real server, see RealDatabases
-    test {
-        System.getProperties().stringPropertyNames()
-            .filter { it.startsWith("zmenu.it.") }
-            .forEach { systemProperty(it, System.getProperty(it)) }
-    }
-
     shadowJar {
         val paper26 = project(":Hooks:Paper-26")
         dependsOn(paper26.tasks.jar)
@@ -269,8 +238,9 @@ tasks {
         val paper263 = project(":Hooks:Paper-26-3")
         dependsOn(paper263.tasks.jar)
         from(zipTree(paper263.tasks.jar.get().archiveFile.get().asFile))
+        filesMatching("META-INF/zmenu/**") { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+        append("META-INF/zmenu/auto.idx")
 
-        relocate("com.tcoded.folialib", "fr.maxlego08.menu.hooks.folialib")
         relocate("fr.traqueur.currencies", "fr.maxlego08.menu.hooks.currencies")
         relocate("com.cryptomorin.xseries", "fr.maxlego08.menu.hooks.xseries")
         relocate("fr.maxlego08.sarah", "fr.maxlego08.menu.hooks.sarah")
@@ -305,12 +275,14 @@ tasks {
         val paper263 = project(":Hooks:Paper-26-3")
         dependsOn(paper263.tasks.jar)
         from(zipTree(paper263.tasks.jar.get().archiveFile.get().asFile))
+        filesMatching("META-INF/zmenu/**") { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+        append("META-INF/zmenu/auto.idx")
         archiveBaseName.set("zMenu")
         archiveClassifier.set("dev")
         destinationDirectory.set(layout.buildDirectory.dir("dev-jar"))
     }
 
-    val testServerVersions = providers.gradleProperty("runServer.versions").getOrElse("26.3,26.2,26.1.2,26.1,1.21.11")
+    val testServerVersions = providers.gradleProperty("runServer.versions").getOrElse("26.3,26.2,26.1.2,26.1,1.21.11,1.21.4")
         .split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
     if (testServerVersions.isEmpty()) throw GradleException("runServer.versions must list at least one Minecraft version")
     testServerVersions.forEachIndexed { index, version ->
@@ -323,12 +295,11 @@ tasks {
         if (index == 0) runServer(configure) else register<RunServer>("runServer" + version.replace('.', '_'), configure)
     }
 
-
-    processResources {
-        from("resources")
-        inputs.property("version", project.version)
-        filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
-            expand("version" to project.version)
-        }
+    val foliaVersion = providers.gradleProperty("runServer.foliaVersion").getOrElse("26.2").trim()
+    runPaper.folia.registerTask {
+        group = "run paper"
+        description = "Run a Folia $foliaVersion server for plugin testing."
+        pluginJars.from(devShadowJar.flatMap { it.archiveFile })
+        testServer(foliaVersion, "folia-$foliaVersion")
     }
 }

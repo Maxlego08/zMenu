@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.animation.slot;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.animation.slot.order.SequentialSlotAnimation;
 import fr.maxlego08.menu.api.animation.slot.settings.AnimationAnchor;
 import fr.maxlego08.menu.api.animation.slot.settings.AnimationSeed;
@@ -8,7 +8,7 @@ import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationGroup;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.item.AnimationKeyframe;
 import fr.maxlego08.menu.api.animation.slot.settings.item.TemporaryItem;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.sound.SoundOption;
 import net.kyori.adventure.key.Key;
@@ -60,6 +60,8 @@ public abstract class CustomAnimation {
     private final Key key;
 
     /**
+     * Creates the animation.
+     *
      * @param key the key the animation is registered under, in the namespace of the plugin, such as
      *            {@code myplugin:glow}; the {@code animation} action plays it with {@code file: myplugin:glow}
      */
@@ -286,7 +288,7 @@ public abstract class CustomAnimation {
      */
     @Contract(pure = true)
     @NotNull
-    protected final TemporaryItem temporaryItem(@NotNull String name, @NotNull List<Integer> slots, @NotNull MenuItemStack item, @NotNull AnimationAnchor show, @NotNull AnimationAnchor hide) {
+    protected final TemporaryItem temporaryItem(@NotNull String name, @NotNull List<Integer> slots, @NotNull MenuItem item, @NotNull AnimationAnchor show, @NotNull AnimationAnchor hide) {
         return new TemporaryItem(name, slots, List.of(
                 new AnimationKeyframe(show, item, null),
                 new AnimationKeyframe(hide, null, null)));
@@ -316,7 +318,7 @@ public abstract class CustomAnimation {
      */
     @Contract(pure = true)
     @NotNull
-    protected final AnimationKeyframe frame(@NotNull AnimationAnchor at, @NotNull MenuItemStack item, @Nullable SoundOption sound) {
+    protected final AnimationKeyframe frame(@NotNull AnimationAnchor at, @NotNull MenuItem item, @Nullable SoundOption sound) {
         return new AnimationKeyframe(at, item, sound);
     }
 

@@ -4,6 +4,6 @@ repositories {
 }
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(files("libs/NextGens-1.3.0.jar"))
 }

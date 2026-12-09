@@ -6,9 +6,18 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Root of the button hierarchy: the slots a button occupies and the page it is shown on.
+ */
 public abstract class SlotButton {
 
+    /**
+     * The slots of this button; for a non-permanent button they count across pages.
+     */
     protected List<Integer> slots;
+    /**
+     * The page this button is shown on, starting at 1.
+     */
     protected int page;
 
     /**
@@ -31,6 +40,11 @@ public abstract class SlotButton {
         this.slots = slots;
     }
 
+    /**
+     * Returns the page this button is shown on.
+     *
+     * @return the page, starting at 1
+     */
     @Contract(pure = true)
     public int getPage() {
         return this.page;

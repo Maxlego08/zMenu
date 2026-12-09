@@ -1,6 +1,6 @@
 group = "Hooks:HeadDataBase"
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(libs.headdatabase)
 }

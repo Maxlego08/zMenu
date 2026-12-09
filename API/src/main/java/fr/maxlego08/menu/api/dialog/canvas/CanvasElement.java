@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.dialog.canvas;
 
-import fr.maxlego08.menu.api.utils.SectionSerializable;
+import fr.maxlego08.menu.api.config.SectionSerializable;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -12,6 +12,8 @@ import org.jetbrains.annotations.NotNull;
 public interface CanvasElement extends SectionSerializable {
 
     /**
+     * Returns the name of the element.
+     *
      * @return The name of the element, which is its key in the {@code elements} section.
      */
     @NotNull
@@ -26,6 +28,8 @@ public interface CanvasElement extends SectionSerializable {
     void collectVariants(@NotNull CanvasVariants variants);
 
     /**
+     * Returns whether the element reacts to clicks; false by default.
+     *
      * @return True if the element reacts to clicks. A dialog whose canvas has such an element stays open
      * after a click unless its file sets {@code after-action}.
      */

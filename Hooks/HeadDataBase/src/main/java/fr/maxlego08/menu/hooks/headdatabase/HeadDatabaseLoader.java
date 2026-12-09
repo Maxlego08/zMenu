@@ -1,10 +1,9 @@
 package fr.maxlego08.menu.hooks.headdatabase;
-
+import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.zcore.logger.Logger;
 
-import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
+import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import me.arcaniax.hdb.api.HeadDatabaseAPI;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -15,6 +14,8 @@ import org.jspecify.annotations.NonNull;
 @RequiresPlugin("HeadDatabase")
 public class HeadDatabaseLoader extends MaterialLoader {
 
+    private final HeadDatabaseAPI api = new HeadDatabaseAPI();
+
     public HeadDatabaseLoader() {
         super("hdb");
     }
@@ -24,14 +25,18 @@ public class HeadDatabaseLoader extends MaterialLoader {
 
         try {
 
-            HeadDatabaseAPI api = new HeadDatabaseAPI();
-            return api.getItemHead(materialString);
+            return this.api.getItemHead(materialString);
 
         } catch (Exception exception) {
             Logger.error(exception);
         }
 
         return null;
+    }
+
+    @Override
+    public boolean isCacheable() {
+        return true;
     }
 
 }

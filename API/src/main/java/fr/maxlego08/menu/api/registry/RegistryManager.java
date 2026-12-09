@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.registry;
 
+import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
 import fr.maxlego08.menu.api.registry.reload.ReloadValidator;
 import fr.maxlego08.menu.api.registry.reload.ReloadableProvider;
@@ -13,12 +14,35 @@ import java.util.List;
  * Every registry of zMenu. Read them as a {@link RegistryAccess}, and register your own entries
  * with {@link #writable(RegistryType)}.
  *
- * <p>Get it with {@link fr.maxlego08.menu.api.InventoryManager#getRegistries()}. Static registries
- * stop accepting entries once the server has finished loading, so register from your
- * {@code onEnable}.</p>
+ * <p>Get it with {@link fr.maxlego08.menu.api.menu.MenuService#getRegistries()}. zMenu's registries
+ * accept entries at any time; only a {@link RegistryType.Kind#STATIC static} registry stops
+ * accepting them once the server has finished loading.</p>
  */
 @ApiStatus.NonExtendable
 public interface RegistryManager extends RegistryAccess {
+
+    /**
+     * Creates an empty registry, for an addon's own extension point. It works like zMenu's: an
+     * open one forgets the entries of a plugin when it disables, a reloadable one is filled by its
+     * {@link #provider providers} on {@link #reload} and {@link #reloadAll}, a static one is frozen
+     * once the server has finished loading.
+     *
+     * @param type the registry; use a key in your own namespace
+     * @param <T>  the type of its entries
+     * @throws RegistrationException if a registry with this key exists
+     */
+    <T extends Keyed> void create(@NotNull RegistryType<T> type);
+
+    /**
+     * Listens to the changes of a registry.
+     *
+     * @param type     the registry
+     * @param listener the listener
+     * @param <T>      the type of its entries
+     * @return runs once to stop listening; running it again does nothing
+     * @throws IllegalArgumentException if no such registry exists
+     */
+    <T extends Keyed> @NotNull Runnable listen(@NotNull RegistryType<T> type, @NotNull RegistryListener<T> listener);
 
     /**
      * Gets the write side of a registry.
@@ -36,6 +60,7 @@ public interface RegistryManager extends RegistryAccess {
      * @param type     the reloadable registry
      * @param owner    the name of what provides, shown in reports
      * @param provider the provider
+     * @param <T>      the type of its entries
      * @throws IllegalArgumentException if no such reloadable registry exists
      */
     <T extends Keyed> void provider(@NotNull RegistryType<T> type, @NotNull String owner, @NotNull ReloadableProvider<T> provider);
@@ -43,6 +68,10 @@ public interface RegistryManager extends RegistryAccess {
     /**
      * Adds a check run on every new snapshot, before it is published.
      *
+     * @param type      the reloadable registry
+     * @param owner     the name of what validates, shown in reports
+     * @param validator the check
+     * @param <T>       the type of its entries
      * @throws IllegalArgumentException if no such reloadable registry exists
      */
     <T extends Keyed> void validator(@NotNull RegistryType<T> type, @NotNull String owner, @NotNull ReloadValidator<T> validator);

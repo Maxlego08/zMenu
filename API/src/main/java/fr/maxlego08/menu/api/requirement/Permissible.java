@@ -1,9 +1,7 @@
 package fr.maxlego08.menu.api.requirement;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
-import org.bukkit.entity.Player;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.action.Action;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -20,6 +18,12 @@ public abstract class Permissible {
     private final List<Action> denyActions;
     private final List<Action> successActions;
 
+    /**
+     * Creates a permissible.
+     *
+     * @param denyActions    the actions run when the check fails
+     * @param successActions the actions run when the check passes
+     */
     public Permissible(@NotNull List<Action> denyActions,@NotNull List<Action> successActions) {
         this.denyActions = denyActions;
         this.successActions = successActions;
@@ -32,13 +36,10 @@ public abstract class Permissible {
      * <p>
      * If this method returns false, the button will not be interactable by the player and the deny actions will be performed.
      *
-     * @param player          The player who is attempting to interact with the button.
-     * @param button          The button that the player is attempting to interact with.
-     * @param inventoryEngine The inventory that the button is in.
-     * @param placeholders    The placeholders that are currently active in the inventory.
+     * @param context where the check runs: the player, the menu, the view when there is one, the button, the placeholders
      * @return True if the player has permission; otherwise, false.
      */
-    public abstract boolean hasPermission(@NotNull Player player, @Nullable Button button,@NotNull InventoryEngine inventoryEngine,@NotNull Placeholders placeholders);
+    public abstract boolean hasPermission(@NotNull MenuContext context);
 
     /**
      * Checks if the permissible is valid.

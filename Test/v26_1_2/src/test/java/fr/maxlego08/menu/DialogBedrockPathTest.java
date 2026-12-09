@@ -2,11 +2,11 @@ package fr.maxlego08.menu;
 
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.configuration.Configuration;
+import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.command.NameSuggestions;
 import fr.maxlego08.menu.hooks.bedrock.ZBedrockManager;
-import fr.maxlego08.menu.hooks.dialogs.ZDialogManager;
+import fr.maxlego08.menu.dialog.ZDialogManager;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -101,7 +101,7 @@ public class DialogBedrockPathTest {
         bedrock.loadInventory(addon, this.write(addon, "bedrock", name, "type: simple\nname: \"Addon form\"\n"));
     }
 
-    private static String fileOf(Optional<? extends Inventory> inventory) {
+    private static String fileOf(Optional<? extends Menu> inventory) {
         return inventory.map(found -> found.getFile().getParentFile().getName() + "/" + found.getFileName()).orElse(null);
     }
 

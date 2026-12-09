@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.hooks.bedrock.button.loader;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
-import fr.maxlego08.menu.api.annotations.RequireSupport;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.button.buttons.bedrock.inputs.BedrockTextInput;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
+import fr.maxlego08.menu.api.bedrock.button.input.BedrockTextInput;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jspecify.annotations.NonNull;
 
@@ -21,7 +21,8 @@ public class BedrockTextInputLoader extends ButtonLoader {
     @Override
     public Button load(@NonNull YamlConfiguration configuration, @NonNull String path, @NonNull DefaultButtonValue defaultButtonValue) {
         String text = configuration.getString(path + ".text", "");
+        String placeholder = configuration.getString(path + ".placeholder", "");
         String defaultValue = configuration.getString(path + ".default-value", "");
-        return new BedrockTextInput(text, defaultValue);
+        return new BedrockTextInput(text, placeholder, defaultValue);
     }
 }

@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.api.animation.slot.settings.idle;
 
-import fr.maxlego08.menu.api.MenuItemStack;
+import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.sound.SoundOption;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -17,17 +17,20 @@ import org.jetbrains.annotations.Nullable;
  * @param duration how long the frame stays, in milliseconds; 0 uses the interval of the animation
  * @param sound    the sound played when the frame is displayed, or null for a silent frame
  */
-public record IdleFrame(@NotNull MenuItemStack item, long duration, @Nullable SoundOption sound) {
+public record IdleFrame(@NotNull MenuItem item, long duration, @Nullable SoundOption sound) {
 
     /**
      * A frame lasting the interval of its animation, with no sound of its own.
      *
      * @param item the item to display
      */
-    public IdleFrame(@NotNull MenuItemStack item) {
+    public IdleFrame(@NotNull MenuItem item) {
         this(item, 0, null);
     }
 
+    /**
+     * Raises a negative duration to 0.
+     */
     public IdleFrame {
         duration = Math.max(0, duration);
     }

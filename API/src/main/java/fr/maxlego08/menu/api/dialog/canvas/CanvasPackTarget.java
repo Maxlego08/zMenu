@@ -15,6 +15,8 @@ import java.util.Optional;
 public interface CanvasPackTarget extends Keyed {
 
     /**
+     * Returns whether this target can be used.
+     *
      * @return True if the plugin this target writes to is installed and enabled.
      */
     boolean isAvailable();
@@ -35,6 +37,8 @@ public interface CanvasPackTarget extends Keyed {
     void requestRebuild();
 
     /**
+     * Returns the hint shown after a generation.
+     *
      * @return What the server owner has to do for players to get the new files, such as
      * {@code run /iazip}.
      */

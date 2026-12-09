@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.hooks.mmoitems.rules;
 
-import fr.maxlego08.menu.api.rules.AbstractPluginItemRule;
+import fr.maxlego08.menu.api.rule.AbstractPluginItemRule;
 import io.lumine.mythic.lib.api.item.NBTItem;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

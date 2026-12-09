@@ -2,14 +2,17 @@ package fr.maxlego08.menu;
 
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.InventoryButton;
+import fr.maxlego08.menu.api.button.type.InventoryButton;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.event.events.PlayerOpenInventoryEvent;
-import fr.maxlego08.menu.api.exceptions.InventoryException;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
+import fr.maxlego08.menu.api.event.MenuOpenEvent;
+import fr.maxlego08.menu.api.exception.InventoryException;
+import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.maxlego08.menu.api.menu.type.ContainerMenu;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.animation.slot.AnimationHistory;
 import fr.maxlego08.menu.command.NameSuggestions;
 import fr.maxlego08.menu.command.commands.CommandMenuAnimationReset;
@@ -63,10 +66,11 @@ public class InventoryPathTest {
     private static ZMenuPlugin plugin;
     private static Plugin addon;
     private static final List<String> logs = new ArrayList<>();
-    private static PlayerOpenInventoryEvent opened;
+    private static MenuOpenEvent opened;
 
     private ZInventoryManager inventoryManager;
     private final List<File> created = new ArrayList<>();
+    private int addonWrites;
 
     @BeforeAll
     public static void init() {
@@ -76,7 +80,7 @@ public class InventoryPathTest {
         // MockBukkit cannot show a menu: the opening is recorded then cancelled
         plugin.getServer().getPluginManager().registerEvents(new Listener() {
             @EventHandler
-            public void onOpen(PlayerOpenInventoryEvent event) {
+            public void onOpen(MenuOpenEvent event) {
                 opened = event;
                 event.setCancelled(true);
             }
@@ -141,16 +145,22 @@ public class InventoryPathTest {
         this.inventoryManager.loadInventories();
     }
 
+    /**
+     * Writes and loads an addon menu. Each write gets a later modification time, since the YAML
+     * cache keeps a file whose modification time did not change and two writes can share one.
+     */
     private void loadAddon(String name, String title) throws IOException, InventoryException {
-        this.inventoryManager.loadInventory(addon, this.write(addon, name, menu(title)));
+        File file = this.write(addon, name, menu(title));
+        assertTrue(file.setLastModified(System.currentTimeMillis() + 1000L * ++this.addonWrites));
+        this.inventoryManager.loadInventory(addon, file);
     }
 
-    private Optional<Inventory> find(String reference) {
+    private Optional<Menu> find(String reference) {
         return this.inventoryManager.findInventory(reference);
     }
 
     private String title(String reference) {
-        return this.find(reference).map(Inventory::getName).orElse(null);
+        return this.find(reference).map(Menu::getName).orElse(null);
     }
 
     private static boolean logged(String text) {
@@ -166,7 +176,7 @@ public class InventoryPathTest {
     private void runInventoryAction(PlayerMock viewer, String reference, String page, List<String> arguments) {
         InventoryAction action = new InventoryAction(this.inventoryManager, plugin.getCommandManager(), reference, null, page, arguments);
         action.setChance(100);
-        action.preExecute(viewer, null, this.inventoryManager.getFakeInventory(), new Placeholders());
+        action.preExecute(this.inventoryManager.context(viewer, null, new Placeholders(), MenuTrigger.OTHER));
     }
 
     @Test
@@ -181,14 +191,14 @@ public class InventoryPathTest {
         configuration.loadFromString(plugin.getConfig().saveToString());
         try {
             configuration.set("enable-inventory-paths", true);
-            Configuration.getInstance().load(configuration);
+            Configuration.apply(ZMenuSettings.SCHEMA.read(configuration).snapshot());
             assertTrue(Configuration.enableInventoryPaths);
 
             configuration.set("enable-inventory-paths", null);
-            Configuration.getInstance().load(configuration);
+            Configuration.apply(ZMenuSettings.SCHEMA.read(configuration).snapshot());
             assertFalse(Configuration.enableInventoryPaths, "a config.yml written before the option keeps it off");
         } finally {
-            Configuration.getInstance().load(plugin.getConfig());
+            Configuration.apply(ZMenuSettings.SCHEMA.read(plugin.getConfig()).snapshot());
         }
     }
 
@@ -222,6 +232,38 @@ public class InventoryPathTest {
         assertEquals("zEssentials only", this.title("paths_addon_only"), "a plain name still reaches another plugin");
         assertTrue(logged(SHARED_NAME));
         assertTrue(logged("always open the one from zMenu"));
+    }
+
+    @Test
+    public void aCreatedMenuStaysInsideTheInventoriesFolder() {
+        this.reload(false);
+        File inventories = new File(plugin.getDataFolder(), "inventories");
+        File outside = new File(plugin.getDataFolder().getParentFile(), "paths_escape.yml");
+        File nested = new File(inventories, "paths_created/paths_new.yml");
+        this.created.add(0, nested.getParentFile());
+        this.created.add(nested);
+        this.created.add(outside);
+
+        this.inventoryManager.createNewInventory(server.getConsoleSender(), "../../paths_escape", 9, "Escape");
+        this.inventoryManager.createNewInventory(server.getConsoleSender(), "paths_created/paths_new", 9, "Nested");
+
+        assertFalse(outside.exists(), "no file outside the inventories folder");
+        assertTrue(nested.exists());
+        assertEquals("Nested", this.title("paths_new"));
+    }
+
+    @Test
+    public void loadingAnAddonFileAgainReplacesItsMenu() throws IOException, InventoryException {
+        this.reload(false);
+        this.loadAddon("paths_addon_only", "First");
+        this.loadAddon("paths_addon_only", "Second");
+
+        assertEquals(1, this.inventoryManager.getInventories(addon).size());
+        assertEquals("Second", this.title("zEssentials:paths_addon_only"));
+
+        this.inventoryManager.deleteInventory(this.find("zEssentials:paths_addon_only").orElseThrow());
+        assertTrue(this.inventoryManager.getInventories(addon).isEmpty());
+        assertFalse(this.find("zEssentials:paths_addon_only").isPresent());
     }
 
     @Test
@@ -355,7 +397,6 @@ public class InventoryPathTest {
     }
 
     @Test
-    @SuppressWarnings("removal")
     public void onThePluginOfZMenuCanBeWrittenBeforeAPath() throws IOException {
         this.write("paths_shop", menu("Root"));
         this.write("paths_admin/paths_shop", menu("Admin"));
@@ -364,8 +405,8 @@ public class InventoryPathTest {
         assertEquals("Admin", this.title("zMenu:paths_admin/paths_shop"));
         assertEquals("Admin", this.title("ZMENU:Paths_Admin/paths_shop"));
         assertEquals("Root", this.title("zmenu:paths_shop"), "the file name is the inventory of the folder itself, never a fallback");
-        assertEquals("Admin", this.inventoryManager.getInventory("zMenu", "paths_admin/paths_shop").map(Inventory::getName).orElse(null));
-        assertEquals("Admin", this.inventoryManager.getInventory(plugin, "paths_admin/paths_shop").map(Inventory::getName).orElse(null));
+        assertEquals("Admin", this.inventoryManager.findInventory("zMenu:paths_admin/paths_shop").map(Menu::getName).orElse(null));
+        assertEquals("Admin", this.inventoryManager.findInventory(plugin.getName() + ":paths_admin/paths_shop").map(Menu::getName).orElse(null));
         assertEquals("paths_admin/paths_shop", ZMenuKeys.inventoryReference(this.find("paths_admin/paths_shop").orElseThrow(), "inventories"));
         assertEquals("paths_shop", ZMenuKeys.inventoryReference(this.find("paths_shop").orElseThrow(), "inventories"));
 
@@ -375,16 +416,16 @@ public class InventoryPathTest {
         PlayerMock viewer = server.addPlayer();
         InventoryAction action = new InventoryAction(this.inventoryManager, plugin.getCommandManager(), "paths_admin/paths_shop", "zMenu", "1", List.of());
         action.setChance(100);
-        action.preExecute(viewer, null, this.inventoryManager.getFakeInventory(), new Placeholders());
+        action.preExecute(this.inventoryManager.context(viewer, null, new Placeholders(), MenuTrigger.OTHER));
         server.getScheduler().performTicks(2L);
-        assertEquals("Admin", opened.getInventory().getName());
+        assertEquals("Admin", opened.getMenu().getName());
 
         opened = null;
-        Button button = this.find("paths_menu").orElseThrow().getButtons(InventoryButton.class).getFirst();
+        Button button = ((ContainerMenu) this.find("paths_menu").orElseThrow()).getButtons(InventoryButton.class).getFirst();
         InventoryClickEvent event = new InventoryClickEvent(viewer.openInventory(server.createInventory(null, 9)), InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL);
-        button.onClick(viewer, event, this.inventoryManager.getFakeInventory(), 0, new Placeholders());
+        button.onClick(viewer, event, this.inventoryManager.detachedView(), 0, new Placeholders());
         server.getScheduler().performTicks(2L);
-        assertEquals("Admin", opened.getInventory().getName());
+        assertEquals("Admin", opened.getMenu().getName());
 
         this.reload(false);
         assertFalse(this.find("zMenu:paths_admin/paths_shop").isPresent(), "no path while the option is off");
@@ -421,46 +462,45 @@ public class InventoryPathTest {
         this.write("paths_player/paths_shop", menu("Player"));
         this.write("paths_menu", "size: 9\nname: \"Menu\"\nitems:\n  open:\n    type: INVENTORY\n    inventory: \"paths_player/paths_shop\"\n    to-page: 2\n    slot: 0\n    item:\n      material: STONE\n");
         this.reload(true);
-        Inventory admin = this.find("paths_admin/paths_shop").orElseThrow();
-        Inventory player = this.find("paths_player/paths_shop").orElseThrow();
+        Menu admin = this.find("paths_admin/paths_shop").orElseThrow();
+        Menu player = this.find("paths_player/paths_shop").orElseThrow();
         PlayerMock viewer = server.addPlayer();
 
         this.runInventoryAction(viewer, "paths_admin/paths_shop", "3", List.of("target:steve"));
         server.getScheduler().performTicks(2L);
-        assertSame(admin, opened.getInventory());
+        assertSame(admin, opened.getMenu());
         assertSame(viewer, opened.getPlayer());
         assertEquals(3, opened.getPage());
         assertEquals("steve", plugin.getCommandManager().getPlayerArgument(viewer, "target").orElse(null));
 
-        Button button = this.find("paths_menu").orElseThrow().getButtons(InventoryButton.class).getFirst();
+        Button button = ((ContainerMenu) this.find("paths_menu").orElseThrow()).getButtons(InventoryButton.class).getFirst();
         InventoryClickEvent event = new InventoryClickEvent(viewer.openInventory(server.createInventory(null, 9)), InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, org.bukkit.event.inventory.InventoryAction.PICKUP_ALL);
-        button.onClick(viewer, event, this.inventoryManager.getFakeInventory(), 0, new Placeholders());
+        button.onClick(viewer, event, this.inventoryManager.detachedView(), 0, new Placeholders());
         server.getScheduler().performTicks(2L);
-        assertSame(player, opened.getInventory());
+        assertSame(player, opened.getMenu());
         assertEquals(2, opened.getPage());
     }
 
     @Test
-    @SuppressWarnings("removal")
-    public void onOpeningByNameKeepsThePlayerThePageAndTheMessage() throws IOException {
+    public void onOpeningByKeyKeepsThePlayerThePageAndTheMessage() throws IOException {
         this.write("paths_admin/paths_shop", menu("Admin"));
         this.reload(true);
-        Inventory admin = this.find("paths_admin/paths_shop").orElseThrow();
+        Menu admin = this.find("paths_admin/paths_shop").orElseThrow();
         PlayerMock viewer = server.addPlayer();
 
-        assertSame(admin, this.inventoryManager.getInventory("paths_admin/paths_shop").orElseThrow());
-        this.inventoryManager.openInventory(viewer, "paths_admin/paths_shop", 2);
-        assertSame(admin, opened.getInventory());
+        assertSame(admin, this.inventoryManager.findInventory("paths_admin/paths_shop").orElseThrow());
+        this.inventoryManager.open(viewer, admin.key(), 2);
+        assertSame(admin, opened.getMenu());
         assertSame(viewer, opened.getPlayer());
         assertEquals(2, opened.getPage());
 
         opened = null;
-        this.inventoryManager.openInventory(viewer, admin.key());
-        assertSame(admin, opened.getInventory());
+        this.inventoryManager.open(viewer, admin.key());
+        assertSame(admin, opened.getMenu());
 
         opened = null;
         while (viewer.nextMessage() != null) ;
-        this.inventoryManager.openInventory(viewer, "paths_shop", 1);
+        this.inventoryManager.open(viewer, ZMenuKeys.inventoryKey("paths_shop"), 1);
         assertNull(opened);
         assertTrue(String.valueOf(viewer.nextMessage()).contains("paths_shop"), "the usual inventory not found message");
     }
@@ -471,10 +511,10 @@ public class InventoryPathTest {
         this.write("paths_admin/paths_shop", openItem.replace("%title%", "Admin 1"));
         this.write("paths_player/paths_shop", menu("Player"));
         this.reload(true);
-        Inventory admin = this.find("paths_admin/paths_shop").orElseThrow();
-        Inventory player = this.find("paths_player/paths_shop").orElseThrow();
+        Menu admin = this.find("paths_admin/paths_shop").orElseThrow();
+        Menu player = this.find("paths_player/paths_shop").orElseThrow();
 
-        assertTrue(admin.getOpenWithItem() != null, "what /zmenu giveopenitem paths_admin/paths_shop gives");
+        assertTrue(((ContainerMenu) admin).getOpenWithItem() != null, "what /zmenu giveopenitem paths_admin/paths_shop gives");
         assertTrue(this.inventoryManager.matches(admin, "paths_admin/paths_shop"));
         assertFalse(this.inventoryManager.matches(admin, "paths_shop"));
         assertFalse(this.inventoryManager.matches(admin, "paths_player/paths_shop"));
@@ -551,7 +591,7 @@ public class InventoryPathTest {
     public void onABrokenFileKeepsItsPreviousVersionUnderItsPath() throws IOException {
         this.write("paths_admin/paths_shop", menu("Admin"));
         this.reload(true);
-        Inventory first = this.find("paths_admin/paths_shop").orElseThrow();
+        Menu first = this.find("paths_admin/paths_shop").orElseThrow();
 
         this.write("paths_admin/paths_shop", "size: [\n");
         this.reload(true);

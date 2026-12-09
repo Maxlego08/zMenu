@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.packetevents.loader;
 
-import fr.maxlego08.menu.api.PacketManager;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.requirement.Action;
-import fr.maxlego08.menu.api.utils.TypedMapAccessor;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.config.TypedMapAccessor;
+import fr.maxlego08.menu.api.packet.PacketManager;
 import fr.maxlego08.menu.hooks.packetevents.action.PacketEventChangeTitleName;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

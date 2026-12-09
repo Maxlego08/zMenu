@@ -1,8 +1,10 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.permissible.PlaceholderPermissible;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.requirement.type.PlaceholderPermissible;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -10,6 +12,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A button shown only when its placeholder conditions are met, on top of its permissions.
+ */
 public abstract class PlaceholderButton extends PermissibleButton {
 
     private List<PlaceholderPermissible> placeholders = new ArrayList<>();
@@ -77,7 +82,7 @@ public abstract class PlaceholderButton extends PermissibleButton {
      */
     @Override
     @Contract(pure = true)
-    public boolean checkPermission(@NotNull Player player, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public boolean checkPermission(@NotNull Player player, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
         // First check if player has permission
         if (!super.checkPermission(player, inventoryEngine, placeholders)) {
             return false;
@@ -87,7 +92,7 @@ public abstract class PlaceholderButton extends PermissibleButton {
 
         // Then we will check if the player to all valid placeholders
         for (PlaceholderPermissible placeholder : this.placeholders) {
-            if (!placeholder.hasPermission(player, null, inventoryEngine, placeholders)) {
+            if (!placeholder.hasPermission(MenuContext.of(inventoryEngine, player, null, placeholders, MenuTrigger.RENDER))) {
                 return false;
             }
         }

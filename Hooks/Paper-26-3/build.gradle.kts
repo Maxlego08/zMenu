@@ -1,7 +1,7 @@
 group = "fr.maxlego08.menu"
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(libs.paperApi263)
 }
 

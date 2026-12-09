@@ -19,11 +19,15 @@ import java.util.List;
 public interface CanvasBuilder {
 
     /**
+     * Returns the width of the canvas, in pixels.
+     *
      * @return The width of the canvas.
      */
     int width();
 
     /**
+     * Returns the height of the canvas, in pixels.
+     *
      * @return The height of the canvas.
      */
     int height();
@@ -51,6 +55,19 @@ public interface CanvasBuilder {
      */
     @NotNull
     CanvasBuilder glyph(@NotNull ResolvedGlyph glyph, int x, int y);
+
+    /**
+     * Whether the generated pack holds a glyph at a vertical position, so an element can draw another glyph instead of
+     * nothing, such as the default icon of an item the pack has no copy of.
+     *
+     * @param glyph The glyph.
+     * @param y     The y of its top edge.
+     * @return True when {@link #glyph} draws it there.
+     * @since 1.2.0.0
+     */
+    default boolean hasGlyph(@NotNull ResolvedGlyph glyph, int y) {
+        return true;
+    }
 
     /**
      * Draws a text on one line.
@@ -133,12 +150,16 @@ public interface CanvasBuilder {
     double measure(@NotNull Component text, @NotNull String font);
 
     /**
+     * Builds the drawn canvas.
+     *
      * @return The component to put in a {@code plain_message} body of width {@link #bodyWidth()}.
      */
     @NotNull
     Component build();
 
     /**
+     * Returns the width of the body holding the canvas.
+     *
      * @return The width to give the {@code plain_message} body holding this canvas.
      */
     int bodyWidth();

@@ -21,6 +21,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public record AnimationSeed(@NotNull Type type, long value) {
 
+    /**
+     * The kinds of seed.
+     */
     public enum Type {
 
         /**

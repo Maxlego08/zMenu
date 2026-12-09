@@ -2,6 +2,9 @@ package fr.maxlego08.menu.api.dialog.canvas;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
+import java.util.List;
+
 /**
  * Collects what the resource pack must contain for a canvas to be drawn.
  * <p>
@@ -46,6 +49,8 @@ public interface CanvasVariants {
     ResolvedGlyph resolve(@NotNull String reference);
 
     /**
+     * Returns the width of the canvas.
+     *
      * @return The width of the canvas whose variants are collected, or 0 when it is not known. A canvas whose
      * width is a placeholder gives its default width.
      */
@@ -54,10 +59,36 @@ public interface CanvasVariants {
     }
 
     /**
+     * Returns the height of the canvas.
+     *
      * @return The height of the canvas whose variants are collected, or 0 when it is not known.
      */
     default int canvasHeight() {
         return 0;
+    }
+
+    /**
+     * The icons the items of the entries can show, for an element drawn in a list fed by a
+     * {@link fr.maxlego08.menu.api.dialog.canvas.source.CanvasSource}: its
+     * {@link fr.maxlego08.menu.api.dialog.canvas.source.CanvasSource#icons()}, resolved. Empty elsewhere.
+     *
+     * @return the icons
+     * @since 1.2.0.0
+     */
+    default @NotNull Collection<ResolvedGlyph> entryIcons() {
+        return List.of();
+    }
+
+    /**
+     * Declares that one of the {@link #entryIcons()} can be drawn at a vertical position. The pack holds them like
+     * any glyph; the checker counts them as one set per position inside a text line instead of one by one.
+     *
+     * @param glyph The icon.
+     * @param y     The canvas y of its top edge, from 0.
+     * @since 1.2.0.0
+     */
+    default void entryIcon(@NotNull ResolvedGlyph glyph, int y) {
+        this.glyph(glyph, y);
     }
 
     /**

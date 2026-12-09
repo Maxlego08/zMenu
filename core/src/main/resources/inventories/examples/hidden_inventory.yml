@@ -1,0 +1,42 @@
+#
+# Documentation: https://docs.groupez.dev/zmenu/getting-started
+# Online editor: https://minecraft-inventory-builder.com/
+#
+# Get 23.5% off at MineStrator with: https://cashback.groupez.dev/
+
+# ╔════════════════════════════════════════════════════════════════╗
+# ║              HIDDEN PLAYER INVENTORY CONFIGURATION             ║
+# ╚════════════════════════════════════════════════════════════════╝
+#
+# While this menu is open, the player sees an empty inventory. Open it with /zm open hidden_inventory
+#
+# clear-inventory-type chooses how the inventory is emptied:
+#  - nms (recommended): the items never leave the player inventory, the player is only shown an empty one.
+#    Nothing has to be given back when the menu closes, even after a crash. No other plugin needed. On a server where
+#    it cannot work, a warning is shown at startup and menus using it work like default.
+#  - default (when clear-inventory-type is not set): the items are taken out while the menu is open and given back
+#    when it closes.
+#  - packet_event: like nms, through PacketEvents (needs the PacketEvents plugin).
+
+name: "&8Hidden inventory"
+size: 27
+clear-inventory: true
+clear-inventory-type: nms
+
+items:
+  info:
+    slot: 13
+    item:
+      material: ENDER_EYE
+      name: "&bYour inventory is hidden"
+      lore:
+        - ""
+        - "&7Your items are still yours: they come"
+        - "&7back in view as soon as you close the menu."
+  close:
+    slot: 22
+    item:
+      material: BARRIER
+      name: "&cClose"
+    actions:
+      - type: close

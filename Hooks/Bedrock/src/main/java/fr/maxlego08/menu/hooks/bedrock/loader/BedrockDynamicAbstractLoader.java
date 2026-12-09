@@ -1,11 +1,14 @@
 package fr.maxlego08.menu.hooks.bedrock.loader;
 
+import fr.maxlego08.menu.api.config.load.ButtonDefaults;
+import fr.maxlego08.menu.loader.ZButtonLoader;
+import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.button.Button;
+import fr.maxlego08.menu.api.button.ButtonLoader;
 import fr.maxlego08.menu.api.button.DefaultButtonValue;
-import fr.maxlego08.menu.api.loader.ButtonLoader;
-import fr.maxlego08.menu.api.utils.Loader;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.robie.minimessageflow.TextTemplate;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -35,7 +38,7 @@ public abstract class BedrockDynamicAbstractLoader extends ButtonLoader {
             String buttonName = cleanPath.contains(".")
                     ? cleanPath.substring(cleanPath.lastIndexOf('.') + 1)
                     : cleanPath;
-            Button button = loaderButton.load(configuration, path + this.getChildPath(), buttonName, defaultButtonValue);
+            Button button = ((ZButtonLoader) loaderButton).load(ZLoadContext.of(this.plugin, this.plugin, defaultButtonValue.getFile(), configuration).at(path + this.getChildPath()).withButtonDefaults(ButtonDefaults.from(defaultButtonValue)), buttonName);
             return this.wrap(button, buttonName, start, end);
         } catch (Exception e) {
             return null;
