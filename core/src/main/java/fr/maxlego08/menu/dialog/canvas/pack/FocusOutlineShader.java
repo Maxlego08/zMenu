@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -110,13 +112,20 @@ public final class FocusOutlineShader {
             down.addAll(down(canvas[1]));
         }
 
+        boolean locations = vertex.contains("layout(location") || fragment.contains("layout(location");
+        int first = Math.max(lastLocation(vertex, "out"), lastLocation(fragment, "in")) + 1;
+        String position = location(locations, first);
+        String square = location(locations, first + 1);
+        String corner = location(locations, first + 2);
+
         String patchedVertex = vertex
-                .replace(VERTEX_OUT, VERTEX_OUT + "\nnoperspective out vec2 zmenuPosition;\nnoperspective out vec2 zmenuSquare;\nflat out vec2 zmenuCorner;")
+                .replace(VERTEX_OUT, VERTEX_OUT + "\n" + position + "noperspective out vec2 zmenuPosition;\n" + square + "noperspective out vec2 zmenuSquare;\n"
+                        + corner + "flat out vec2 zmenuCorner;")
                 .replace(VERTEX_SET, VERTEX_SET + "\n    zmenuPosition = Position.xy - vec2(" + CENTER + ");"
                         + "\n    zmenuSquare = zmenuPosition * zmenuPosition;"
                         + "\n    zmenuCorner = zmenuPosition;");
 
-        String function = "\nnoperspective in vec2 zmenuPosition;\nnoperspective in vec2 zmenuSquare;\nflat in vec2 zmenuCorner;\n\n"
+        String function = "\n" + position + "noperspective in vec2 zmenuPosition;\n" + square + "noperspective in vec2 zmenuSquare;\n" + corner + "flat in vec2 zmenuCorner;\n\n"
                 + "const float ZMENU_ACROSS[" + across.size() + "] = float[](" + list(across) + ");\n"
                 + "const float ZMENU_DOWN[" + down.size() + "] = float[](" + list(down) + ");\n\n"
                 + "float zmenuExtent(float position, float square, float corner) {\n"
@@ -149,6 +158,17 @@ public final class FocusOutlineShader {
         shaders.put(VERTEX_PATH, patchedVertex);
         shaders.put(FRAGMENT_PATH, patchedFragment);
         return Optional.of(shaders);
+    }
+
+    private static @NotNull String location(boolean locations, int location) {
+        return locations ? "layout(location = " + location + ") " : "";
+    }
+
+    private static int lastLocation(@NotNull String source, @NotNull String storage) {
+        Matcher matcher = Pattern.compile("layout\\s*\\(\\s*location\\s*=\\s*(\\d+)\\s*\\)\\s*(?:\\w+\\s+)*?" + storage + "\\s").matcher(source);
+        int last = -1;
+        while (matcher.find()) last = Math.max(last, Integer.parseInt(matcher.group(1)));
+        return last;
     }
 
     private static boolean once(@NotNull String source, @NotNull String anchor) {

@@ -61,6 +61,11 @@ public final class StandaloneCanvasPackTarget implements CanvasPackTarget, Liste
     }
 
     @Override
+    public boolean supportsOverlays() {
+        return true;
+    }
+
+    @Override
     public boolean install(@NotNull GeneratedPack pack) {
         if (this.state == null) this.state = new BuiltPackState(this.canvasManager.getResourcePackFolder(), NAME);
         if (pack.isEmpty() || !this.state.isOutdated(pack)) return false;

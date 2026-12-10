@@ -13,6 +13,31 @@ public class CanvasSettingsTest {
         return CanvasSettings.read(configuration).requirePack();
     }
 
+    private static CanvasSettings settings(String yaml) throws Exception {
+        YamlConfiguration configuration = new YamlConfiguration();
+        configuration.loadFromString(yaml);
+        return CanvasSettings.read(configuration);
+    }
+
+    @Test
+    public void vanillaTexturesIsAutoByDefault() throws Exception {
+        assertEquals(CanvasSettings.VanillaTextures.AUTO, settings("").vanillaTextures());
+        assertEquals(CanvasSettings.VanillaTextures.AUTO, settings("dialog-canvas:\n  resource-pack:\n    vanilla-textures: maybe\n").vanillaTextures());
+        assertEquals(CanvasSettings.VanillaTextures.REFERENCE, settings("dialog-canvas:\n  resource-pack:\n    vanilla-textures: Reference\n").vanillaTextures());
+    }
+
+    @Test
+    public void texturePathsReplaceReferencesExceptInCopyMode() throws Exception {
+        String paths = "    texture-paths:\n      \"minecraft:item/light\": \"zmenu:canvas/light\"\n      \"item/old\": \"minecraft:item/new\"\n";
+        CanvasSettings auto = settings("dialog-canvas:\n  resource-pack:\n" + paths);
+        assertEquals("zmenu:canvas/light", auto.texturePath("minecraft:item/light"));
+        assertEquals("minecraft:item/new", auto.texturePath("minecraft:item/old"));
+        assertEquals("minecraft:item/diamond", auto.texturePath("minecraft:item/diamond"));
+
+        CanvasSettings copy = settings("dialog-canvas:\n  resource-pack:\n    vanilla-textures: copy\n" + paths);
+        assertEquals("minecraft:item/light", copy.texturePath("minecraft:item/light"));
+    }
+
     @Test
     public void requirePackIsAutoByDefault() throws Exception {
         assertEquals(CanvasSettings.RequirePack.AUTO, requirePack(""));

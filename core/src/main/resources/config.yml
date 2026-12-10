@@ -640,6 +640,33 @@ dialog-canvas:
     # When false, zMenu only tells you which command to run.
     auto-rebuild: false
 
+    # The client versions the pack is made for, when players join with other versions than the
+    # server's (ViaVersion). Each client loads the files of its own version.
+    #
+    #   min - server (the server's version) or a version such as 1.21.11
+    #   max - newest (the newest version zMenu knows) or a version such as 26.3
+    versions:
+      min: server
+      max: newest
+
+    # How canvases draw the textures of the client (glyph: minecraft:item/diamond).
+    # Textures differ between versions (26.3 removed item/light), so a texture the player's client
+    # does not have would break the whole pack.
+    #
+    #   auto      - The texture-paths entry of the texture when there is one, otherwise a copy of the
+    #               texture in the pack, from the server's version.
+    #   reference - The texture-paths entry when there is one, otherwise the client's own texture when
+    #               every version of versions has it (zMenu downloads these clients to check),
+    #               otherwise a copy.
+    #   copy      - Always a copy, texture-paths is ignored.
+    vanilla-textures: auto
+
+    # Draw a texture of your own, or another vanilla one, wherever a canvas uses a texture.
+    # Quote the keys. A value without namespace is a texture of plugins/zMenu/resource-pack.
+    texture-paths: {}
+    #  "minecraft:item/light": "zmenu:canvas/light"
+    #  "minecraft:item/old_name": "minecraft:item/new_name"
+
     standalone:
 
       # Where you upload zmenu-pack.zip. zMenu does not host it, and sends it with its SHA-1,
@@ -669,8 +696,8 @@ dialog-canvas:
   # to measure text in the default font and to draw vanilla textures (glyph: minecraft:item/diamond).
   #
   # zMenu only downloads them once a loaded dialog has a canvas that needs them.
-  # They are kept in plugins/zMenu/cache/vanilla and are never added to the resource pack
-  # (except the shader of hide-focus-outline).
+  # They are kept in plugins/zMenu/cache/vanilla. Only the textures canvases draw are copied into the
+  # resource pack (see vanilla-textures), and the shader of hide-focus-outline.
   download-vanilla-assets: true
 
   # Experimental: a click on a canvas makes the client draw a white outline around the dialog body.
@@ -679,6 +706,12 @@ dialog-canvas:
   # of your canvases. Other white of the client's screens stays.
   #
   # It replaces the gui shaders of any other pack and needs download-vanilla-assets.
+  # Each client version of resource-pack.versions gets the shaders of its own version, in a pack overlay
+  # (zMenu downloads these clients). Pack plugins:
+  #   Nexo        - merges the overlays.
+  #   ItemsAdder  - 4.0.18 or later. Before, only the server's version is supported.
+  #   CraftEngine - needs a merge_pack_mcmeta conflict resolution for pack.mcmeta in its config.yml,
+  #                 otherwise the outline stays.
   #
   # debug paints instead of hiding: red = hidden, green = another white 1 pixel line, blue = other white.
   hide-focus-outline: false

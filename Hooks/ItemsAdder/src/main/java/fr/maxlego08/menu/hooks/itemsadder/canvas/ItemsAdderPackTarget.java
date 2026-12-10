@@ -47,6 +47,7 @@ public final class ItemsAdderPackTarget implements CanvasPackTarget, Listener {
     private final MenuPlugin plugin;
     private BuiltPackState state;
     private volatile String writtenHash;
+    private volatile GeneratedPack writtenPack;
     private boolean reportedForeignFolder;
 
     public ItemsAdderPackTarget(MenuPlugin plugin) {
@@ -91,6 +92,7 @@ public final class ItemsAdderPackTarget implements CanvasPackTarget, Listener {
         try {
             this.copy(pack.assets(), folder.resolve("resourcepack"), manifest);
             this.writtenHash = pack.contentHash();
+            this.writtenPack = pack;
         } catch (IOException exception) {
             Logger.info("Could not copy the dialog canvas files into ItemsAdder/contents/zmenu: " + exception.getMessage(), Logger.LogType.ERROR);
             return false;
@@ -138,7 +140,18 @@ public final class ItemsAdderPackTarget implements CanvasPackTarget, Listener {
     @EventHandler
     public void onPackCompressed(ItemsAdderPackCompressedEvent event) {
         CanvasManager canvasManager = this.plugin.getCanvasManager();
+        GeneratedPack pack = this.writtenPack;
+        if (pack != null && this.supportsOverlays()) ItemsAdderZipEntries.addOverlays(event, pack);
         if (canvasManager != null && this.writtenHash != null) this.state(canvasManager).built(this.writtenHash);
+    }
+
+    /**
+     * True from ItemsAdder 4.0.18, which lets zMenu add the overlay files and their {@code pack.mcmeta}
+     * entries to its zip.
+     */
+    @Override
+    public boolean supportsOverlays() {
+        return ItemsAdderZipEntries.supported();
     }
 
     @Override

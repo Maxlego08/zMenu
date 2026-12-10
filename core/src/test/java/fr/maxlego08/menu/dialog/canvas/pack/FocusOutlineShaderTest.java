@@ -103,6 +103,61 @@ class FocusOutlineShaderTest {
         assertFalse(fragment.contains("zmenuOutline(zmenuSize)) {\n        discard;"), fragment);
     }
 
+    private static final String VERTEX_26_3 = """
+            #version 330
+            #extension GL_ARB_separate_shader_objects : require
+
+            layout(location = 0) in vec3 Position;
+            layout(location = 1) in vec4 Color;
+
+            layout(location = 0) out vec4 vertexColor;
+
+            void main() {
+                gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+
+                vertexColor = Color;
+            }
+            """;
+
+    private static final String GUI_26_3 = """
+            #version 330
+            #extension GL_ARB_separate_shader_objects : require
+
+            #include <minecraft:dynamictransforms.glsl>
+
+            layout(location = 0) in vec4 vertexColor;
+
+            layout(location = 0) out vec4 fragColor;
+
+            void main() {
+                vec4 color = vertexColor;
+                if (color.a == 0.0) {
+                    discard;
+                }
+                fragColor = color * ColorModulator;
+            }
+            """;
+
+    @Test
+    public void shadersWithLocationsGetLocationsForTheAddedVaryings() {
+        Map<String, String> shaders = FocusOutlineShader.patch(VERTEX_26_3, GUI_26_3, List.<int[]>of(new int[]{260, 140}), false).orElseThrow();
+        String vertex = shaders.get(FocusOutlineShader.VERTEX_PATH);
+        String fragment = shaders.get(FocusOutlineShader.FRAGMENT_PATH);
+        assertTrue(vertex.contains("layout(location = 1) noperspective out vec2 zmenuPosition;"), vertex);
+        assertTrue(vertex.contains("layout(location = 2) noperspective out vec2 zmenuSquare;"), vertex);
+        assertTrue(vertex.contains("layout(location = 3) flat out vec2 zmenuCorner;"), vertex);
+        assertTrue(fragment.contains("layout(location = 1) noperspective in vec2 zmenuPosition;"), fragment);
+        assertTrue(fragment.contains("layout(location = 3) flat in vec2 zmenuCorner;"), fragment);
+        assertTrue(fragment.contains("if (color == vec4(1.0) && zmenuOutline(zmenuSize))"), fragment);
+    }
+
+    @Test
+    public void shadersWithoutLocationsStayWithout() {
+        String vertex = FocusOutlineShader.patch(VERTEX_26_2, GUI_26_2, List.<int[]>of(new int[]{260, 140}), false).orElseThrow()
+                .get(FocusOutlineShader.VERTEX_PATH);
+        assertFalse(vertex.contains("layout(location"), vertex);
+    }
+
     @Test
     public void otherShadersOrNoCanvasLeaveTheClientAlone() {
         assertTrue(FocusOutlineShader.patch(VERTEX_26_2, "void main() { fragColor = vec4(1.0); }", List.<int[]>of(new int[]{1, 1}), false).isEmpty());

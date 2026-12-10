@@ -46,6 +46,17 @@ public interface CanvasPackTarget extends Keyed {
     String rebuildHint();
 
     /**
+     * Returns whether the pack players get holds the overlays of {@link GeneratedPack#overlays()}.
+     *
+     * @return True if this target adds the overlays to the pack, so each client version loads its own files.
+     * When false, zMenu puts the files of the server's version in the base of the pack, and declares the
+     * pack for that version only when these files only work there.
+     */
+    default boolean supportsOverlays() {
+        return false;
+    }
+
+    /**
      * Reads a file the pack of the plugin this target writes to puts over the client's own, so canvases
      * measure the vanilla fonts and textures players actually see. zMenu's own files are never returned.
      *

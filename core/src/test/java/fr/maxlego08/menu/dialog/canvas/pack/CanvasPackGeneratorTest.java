@@ -126,4 +126,54 @@ public class CanvasPackGeneratorTest {
         String second = PackOutput.contentHash(this.generate(provider(8), "zmenu:icon", 5).files());
         assertEquals(first, second);
     }
+
+    private static GlyphProvider vanillaProvider() {
+        BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(3, 3, 0xFFFFFFFF);
+        return new GlyphProvider() {
+            @Override
+            public @NotNull Key key() {
+                return Key.key("zmenu", "minecraft");
+            }
+
+            @Override
+            public boolean isAvailable() {
+                return true;
+            }
+
+            @Override
+            public @NotNull Optional<ResolvedGlyph> resolve(@NotNull String path) {
+                GlyphCell cell = new GlyphCell(Key.key("minecraft", path + ".png"), 1, 1, 0, 0, 16, 16, 16, 16, null, null, 0);
+                return Optional.of(new ResolvedGlyph("minecraft:" + path, List.of(cell), false));
+            }
+
+            @Override
+            public @NotNull Optional<BufferedImage> readTexture(@NotNull Key texture) {
+                return Optional.of(image);
+            }
+        };
+    }
+
+    private CanvasPackGenerator.Result generateVanilla(boolean copied) throws IOException {
+        GlyphProvider provider = vanillaProvider();
+        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider));
+        request.glyph(request.resolve("item/light"), 0);
+        TextFonts fonts = new TextFonts(new VanillaTextFont(new VanillaAssets(this.folder, "test")));
+        return new CanvasPackGenerator(fonts).generate(request, CodepointLock.load(this.folder.resolve("codepoints.lock")), texture -> copied);
+    }
+
+    @Test
+    public void aVanillaTextureIsPointedAtUnlessCopied() throws IOException {
+        CanvasPackGenerator.Result pointed = this.generateVanilla(false);
+        JsonObject bitmap = json(pointed, "assets/zmenu/font/canvas/y0.json").getAsJsonArray("providers").get(1).getAsJsonObject();
+        assertEquals("minecraft:item/light.png", bitmap.get("file").getAsString());
+        assertTrue(pointed.files().keySet().stream().noneMatch(path -> path.startsWith("assets/zmenu/textures/font/canvas/vanilla/")));
+
+        CanvasPackGenerator.Result copied = this.generateVanilla(true);
+        String file = json(copied, "assets/zmenu/font/canvas/y0.json").getAsJsonArray("providers").get(1).getAsJsonObject().get("file").getAsString();
+        assertTrue(file.startsWith("zmenu:font/canvas/vanilla/") && file.endsWith(".png"), file);
+        byte[] png = copied.files().get("assets/zmenu/textures/" + file.substring("zmenu:".length()));
+        assertNotNull(png);
+        assertEquals(0xFFFFFFFF, TextureMetrics.read(png).getRGB(3, 3));
+    }
 }

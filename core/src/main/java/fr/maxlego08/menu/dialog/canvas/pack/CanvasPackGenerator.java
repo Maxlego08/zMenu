@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 
 /**
  * Turns what the canvases need into the files of the {@code zmenu} namespace of a resource pack.
@@ -57,6 +58,19 @@ public final class CanvasPackGenerator {
      * @return The files, by path inside the pack, and what they contain.
      */
     public @NotNull Result generate(@NotNull CanvasRequest request, @NotNull CodepointLock lock) {
+        return this.generate(request, lock, texture -> false);
+    }
+
+    /**
+     * Generates the files.
+     *
+     * @param request       What the canvases need.
+     * @param lock          The characters given to cells.
+     * @param copiedTexture True for a texture outside the {@code zmenu} namespace that is copied into the pack
+     *                      ({@code zmenu:font/canvas/vanilla/<hash>.png}) instead of pointed at.
+     * @return The files, by path inside the pack, and what they contain.
+     */
+    public @NotNull Result generate(@NotNull CanvasRequest request, @NotNull CodepointLock lock, @NotNull Predicate<Key> copiedTexture) {
         SortedMap<String, byte[]> files = new TreeMap<>();
         Map<GlyphVariant, String> glyphs = new HashMap<>();
         List<String> texts = new ArrayList<>();
@@ -69,6 +83,7 @@ public final class CanvasPackGenerator {
 
         Map<Integer, List<JsonObject>> canvasFonts = new TreeMap<>();
         Map<Key, Optional<BufferedImage>> images = new HashMap<>();
+        Map<Key, Key> copies = new HashMap<>();
         for (GlyphVariant variant : request.glyphs()) {
             GlyphCell cell = variant.cell();
             if (cell.cellWidth() > MAX_CELL_SIZE || cell.cellHeight() > MAX_CELL_SIZE || cell.cellWidth() <= 0 || cell.cellHeight() <= 0) {
@@ -98,7 +113,15 @@ public final class CanvasPackGenerator {
                     }
                     files.putIfAbsent("assets/zmenu/textures/" + cell.texture().value(), TextureMetrics.png(image.get()));
                 }
-                provider = bitmap(cell.texture(), cell.height(), ascent, grid(cell, character));
+                Key file = cell.texture();
+                if (!file.namespace().equals("zmenu") && copiedTexture.test(file)) {
+                    if (image.isEmpty()) {
+                        Logger.info("The texture " + file.asString() + " cannot be read, so it cannot be copied into the pack", Logger.LogType.WARNING);
+                        continue;
+                    }
+                    file = copies.computeIfAbsent(file, texture -> copy(files, texture, image.get()));
+                }
+                provider = bitmap(file, cell.height(), ascent, grid(cell, character));
             }
 
             canvasFonts.computeIfAbsent(variant.y(), y -> new ArrayList<>()).add(provider);
@@ -140,6 +163,13 @@ public final class CanvasPackGenerator {
         JsonArray chars = new JsonArray();
         chars.add(character);
         return bitmap(Key.key("zmenu", path), paddedHeight, ascent, chars);
+    }
+
+    private static @NotNull Key copy(@NotNull SortedMap<String, byte[]> files, @NotNull Key texture, @NotNull BufferedImage image) {
+        byte[] bytes = TextureMetrics.png(image);
+        String path = "font/canvas/vanilla/" + PackOutput.contentHash(new TreeMap<>(Map.of(texture.asString(), bytes))).substring(0, 16) + ".png";
+        files.put("assets/zmenu/textures/" + path, bytes);
+        return Key.key("zmenu", path);
     }
 
     private static @NotNull JsonArray grid(@NotNull GlyphCell cell, @NotNull String character) {

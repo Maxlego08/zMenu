@@ -17,6 +17,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -45,6 +46,18 @@ public final class PackOutput {
             digest.update(bytes);
         });
         return HexFormat.of().formatHex(digest.digest());
+    }
+
+    /**
+     * @param base     The files of the base of the pack, by path inside it.
+     * @param overlays The files of each overlay, by path inside the overlay.
+     * @return Every file by path inside the pack, the files of an overlay under its directory.
+     */
+    public static @NotNull SortedMap<String, byte[]> withOverlays(@NotNull SortedMap<String, byte[]> base,
+                                                                  @NotNull Map<PackFormat.Overlay, SortedMap<String, byte[]>> overlays) {
+        SortedMap<String, byte[]> all = new TreeMap<>(base);
+        overlays.forEach((overlay, files) -> files.forEach((path, bytes) -> all.put(overlay.directory() + "/" + path, bytes)));
+        return all;
     }
 
     /**

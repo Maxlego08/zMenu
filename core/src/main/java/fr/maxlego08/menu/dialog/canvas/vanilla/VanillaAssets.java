@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.maxlego08.menu.common.canvas.TextureMetrics;
+import fr.maxlego08.menu.dialog.canvas.pack.PackFormat;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
@@ -54,7 +55,8 @@ public final class VanillaAssets {
             "assets/minecraft/textures/mob_effect/",
             "assets/minecraft/shaders/core/"
     );
-    private static final String COMPLETE_MARKER = ".complete-2";
+    private static final String VERSION_FILE = "version.json";
+    private static final String COMPLETE_MARKER = ".complete-3";
     private static final Gson GSON = new Gson();
 
     private final Path folder;
@@ -128,7 +130,7 @@ public final class VanillaAssets {
                 ZipEntry entry;
                 while ((entry = zip.getNextEntry()) != null) {
                     String name = entry.getName();
-                    if (entry.isDirectory() || name.contains("..") || KEPT_FOLDERS.stream().noneMatch(name::startsWith)) continue;
+                    if (entry.isDirectory() || name.contains("..") || !name.equals(VERSION_FILE) && KEPT_FOLDERS.stream().noneMatch(name::startsWith)) continue;
                     Path target = temporary.resolve(name);
                     Files.createDirectories(target.getParent());
                     Files.copy(zip, target, StandardCopyOption.REPLACE_EXISTING);
@@ -220,6 +222,28 @@ public final class VanillaAssets {
     }
 
     /**
+     * @return The resource pack format of the client, from its {@code version.json}, or an empty result
+     * when the files are not downloaded.
+     */
+    public @NotNull Optional<PackFormat.Format> packFormat() {
+        return this.text(VERSION_FILE).flatMap(VanillaAssets::parse).flatMap(VanillaAssets::packFormat);
+    }
+
+    static @NotNull Optional<PackFormat.Format> packFormat(@NotNull JsonObject version) {
+        try {
+            JsonElement pack = version.get("pack_version");
+            if (pack == null) return Optional.empty();
+            if (pack.isJsonPrimitive()) return Optional.of(new PackFormat.Format(pack.getAsInt(), 0));
+            JsonObject object = pack.getAsJsonObject();
+            if (!object.has("resource_major")) return Optional.empty();
+            int minor = object.has("resource_minor") ? object.get("resource_minor").getAsInt() : 0;
+            return Optional.of(new PackFormat.Format(object.get("resource_major").getAsInt(), minor));
+        } catch (RuntimeException exception) {
+            return Optional.empty();
+        }
+    }
+
+    /**
      * Reads a text file of the client, such as a shader.
      *
      * @param path The path inside the jar, such as {@code assets/minecraft/shaders/core/gui.fsh}.
@@ -255,6 +279,15 @@ public final class VanillaAssets {
                 return Optional.empty();
             }
         });
+    }
+
+    /**
+     * @param texture The texture as a font names it, such as {@code minecraft:item/light.png}.
+     * @return True if the server's pack replaces it, or the downloaded client has it.
+     */
+    public boolean hasTexture(@NotNull Key texture) {
+        if (this.override(texturePath(texture)).isPresent()) return true;
+        return this.ready && Files.isRegularFile(this.folder.resolve(texturePath(texture)));
     }
 
     /**

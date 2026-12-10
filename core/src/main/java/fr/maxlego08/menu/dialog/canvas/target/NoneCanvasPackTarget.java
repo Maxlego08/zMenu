@@ -25,6 +25,11 @@ public final class NoneCanvasPackTarget implements CanvasPackTarget {
     }
 
     @Override
+    public boolean supportsOverlays() {
+        return true;
+    }
+
+    @Override
     public boolean install(@NotNull GeneratedPack pack) {
         if (pack.changed() && !pack.isEmpty()) {
             Logger.info("The dialog canvas files are in " + pack.zip() + " (and " + pack.assets() + "): add them to the resource pack of your server");

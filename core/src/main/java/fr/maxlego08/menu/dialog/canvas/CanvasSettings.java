@@ -1,10 +1,13 @@
 package fr.maxlego08.menu.dialog.canvas;
 
+import fr.maxlego08.menu.dialog.canvas.pack.PackVersions;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * The {@code dialog-canvas} section of {@code config.yml}.
@@ -18,12 +21,80 @@ import java.util.Locale;
  * @param standaloneRequired    True to kick players who decline the standalone pack.
  * @param standalonePrompt      The MiniMessage text shown when the standalone pack is offered.
  * @param focusOutline          Whether a shader in the pack hides the white outline a click draws.
+ * @param versionMin            {@code resource-pack.versions.min}: the oldest client version, {@code server} by default.
+ * @param versionMax            {@code resource-pack.versions.max}: the newest client version, {@code newest} by default.
+ * @param vanillaTextures       {@code resource-pack.vanilla-textures}: how the pack draws textures of the client.
+ * @param texturePaths          {@code resource-pack.texture-paths}: glyph references drawn with another texture, such as
+ *                              {@code minecraft:item/light} to {@code zmenu:canvas/light}.
  */
 public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNull RequirePack requirePack, boolean downloadVanillaAssets,
                              long clickLifetimeSeconds, @NotNull String standaloneUrl, boolean standaloneRequired, @NotNull String standalonePrompt,
-                             @NotNull FocusOutline focusOutline) {
+                             @NotNull FocusOutline focusOutline, @NotNull String versionMin, @NotNull String versionMax,
+                             @NotNull VanillaTextures vanillaTextures, @NotNull Map<String, String> texturePaths) {
+
+    /**
+     * {@code dialog-canvas.resource-pack.vanilla-textures}.
+     */
+    public enum VanillaTextures {
+        /**
+         * The {@code texture-paths} entry of a texture when there is one, otherwise a copy in the pack.
+         */
+        AUTO,
+        /**
+         * The {@code texture-paths} entry when there is one, otherwise the client's own copy, if every client
+         * version of the pack has it. A texture missing in a version is copied, and reported.
+         */
+        REFERENCE,
+        /**
+         * Always a copy of the server version's texture, {@code texture-paths} ignored.
+         */
+        COPY;
+
+        static @NotNull VanillaTextures read(@NotNull ConfigurationSection configuration) {
+            String text = configuration.getString("dialog-canvas.resource-pack.vanilla-textures", "auto").trim().toUpperCase(Locale.ROOT);
+            try {
+                return valueOf(text);
+            } catch (IllegalArgumentException exception) {
+                return AUTO;
+            }
+        }
+    }
+
+    /**
+     * @param reference A glyph reference.
+     * @return The reference to draw instead, from {@code texture-paths}, or {@code reference} itself.
+     */
+    public @NotNull String texturePath(@NotNull String reference) {
+        if (this.vanillaTextures == VanillaTextures.COPY) return reference;
+        return this.texturePaths.getOrDefault(normalize(reference), reference);
+    }
+
+    private static @NotNull String normalize(@NotNull String reference) {
+        String trimmed = reference.trim();
+        return trimmed.indexOf(':') < 0 ? "minecraft:" + trimmed : trimmed;
+    }
+
+    static @NotNull Map<String, String> readTexturePaths(@NotNull ConfigurationSection configuration) {
+        ConfigurationSection section = configuration.getConfigurationSection("dialog-canvas.resource-pack.texture-paths");
+        if (section == null) return Map.of();
+        Map<String, String> paths = new LinkedHashMap<>();
+        for (String key : section.getKeys(false)) {
+            String value = section.getString(key);
+            if (value == null || value.isBlank() || key.isBlank()) continue;
+            paths.put(normalize(key), value.trim());
+        }
+        return Map.copyOf(paths);
+    }
 
     public static final String AUTO = "auto";
+
+    /**
+     * @param serverVersion The server's Minecraft version.
+     * @return The client versions the pack supports.
+     */
+    public @NotNull PackVersions versions(@NotNull String serverVersion) {
+        return PackVersions.resolve(this.versionMin, this.versionMax, serverVersion);
+    }
 
     /**
      * {@code dialog-canvas.hide-focus-outline}.
@@ -110,7 +181,11 @@ public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNu
                 configuration.getString("dialog-canvas.resource-pack.standalone.url", ""),
                 configuration.getBoolean("dialog-canvas.resource-pack.standalone.required", false),
                 configuration.getString("dialog-canvas.resource-pack.standalone.prompt", ""),
-                FocusOutline.read(configuration)
+                FocusOutline.read(configuration),
+                configuration.getString("dialog-canvas.resource-pack.versions.min", PackVersions.SERVER),
+                configuration.getString("dialog-canvas.resource-pack.versions.max", PackVersions.NEWEST),
+                VanillaTextures.read(configuration),
+                readTexturePaths(configuration)
         );
     }
 }

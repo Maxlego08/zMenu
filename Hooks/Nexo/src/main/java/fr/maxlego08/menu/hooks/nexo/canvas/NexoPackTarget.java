@@ -68,12 +68,21 @@ public final class NexoPackTarget implements CanvasPackTarget, Listener {
                 this.state(canvasManager).built(pack);
                 return;
             }
-            if (NexoPackAccess.addFolder(event, pack.assets().toFile())) {
+            if (NexoPackAccess.addFolder(event, pack.packFolder().toFile())) {
                 this.state(canvasManager).built(pack);
             } else {
-                Logger.info("Nexo refused the dialog canvas files of " + pack.assets(), Logger.LogType.WARNING);
+                Logger.info("Nexo refused the dialog canvas files of " + pack.packFolder(), Logger.LogType.WARNING);
             }
         });
+    }
+
+    /**
+     * Nexo reads the folder as a whole pack and merges its overlays and their {@code pack.mcmeta} entries
+     * into its own.
+     */
+    @Override
+    public boolean supportsOverlays() {
+        return true;
     }
 
     @Override

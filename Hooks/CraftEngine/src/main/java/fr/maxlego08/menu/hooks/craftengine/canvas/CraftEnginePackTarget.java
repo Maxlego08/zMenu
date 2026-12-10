@@ -68,7 +68,7 @@ public final class CraftEnginePackTarget implements CanvasPackTarget, Listener {
         if (canvasManager == null || !canvasManager.getActiveTarget().map(target -> target.key().equals(this.key())).orElse(false)) return;
 
         canvasManager.generateForPackBuild("CraftEngine is building its resource pack").ifPresent(pack -> {
-            if (!pack.isEmpty()) event.registerExternalResourcePack(pack.assets());
+            if (!pack.isEmpty()) event.registerExternalResourcePack(pack.packFolder());
             this.state(canvasManager).built(pack);
         });
     }
@@ -79,6 +79,16 @@ public final class CraftEnginePackTarget implements CanvasPackTarget, Listener {
             CanvasManager canvasManager = this.plugin.getCanvasManager();
             if (canvasManager != null) canvasManager.regenerate("CraftEngine loaded its images");
         });
+    }
+
+    /**
+     * CraftEngine copies the whole folder, overlay folders included. Their {@code pack.mcmeta} entries are
+     * only merged with a {@code merge_pack_mcmeta} conflict resolution in CraftEngine's {@code config.yml};
+     * without it, CraftEngine keeps its own {@code pack.mcmeta} and clients ignore the overlays.
+     */
+    @Override
+    public boolean supportsOverlays() {
+        return true;
     }
 
     @Override

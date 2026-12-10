@@ -35,6 +35,7 @@ import fr.maxlego08.menu.dialog.canvas.target.StandaloneCanvasPackTarget;
 import fr.maxlego08.menu.dialog.canvas.text.TextFonts;
 import fr.maxlego08.menu.dialog.canvas.text.VanillaTextFont;
 import fr.maxlego08.menu.dialog.canvas.vanilla.VanillaAssets;
+import fr.maxlego08.menu.dialog.canvas.vanilla.VanillaAssetsSet;
 import fr.maxlego08.menu.dialog.canvas.widget.WidgetLoaders;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
 import fr.maxlego08.menu.api.event.CanvasClickEvent;
@@ -79,6 +80,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     private final MenuPlugin plugin;
     private final Path resourcePackFolder;
+    private final VanillaAssetsSet vanillaAssetsSet;
     private final VanillaAssets vanillaAssets;
     private final TextFonts textFonts;
     private final CanvasPackGenerator generator;
@@ -101,7 +103,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         this.plugin = plugin;
         this.clicks = clicks;
         this.resourcePackFolder = plugin.getDataFolder().toPath().resolve("resource-pack").toAbsolutePath().normalize();
-        this.vanillaAssets = new VanillaAssets(plugin.getDataFolder().toPath().resolve("cache"), Bukkit.getMinecraftVersion());
+        this.vanillaAssetsSet = new VanillaAssetsSet(plugin.getDataFolder().toPath().resolve("cache"), Bukkit.getMinecraftVersion());
+        this.vanillaAssets = this.vanillaAssetsSet.server();
         this.textFonts = new TextFonts(new VanillaTextFont(this.vanillaAssets));
         this.generator = new CanvasPackGenerator(this.textFonts);
         this.settings = CanvasSettings.read(plugin.getConfig());
@@ -165,14 +168,19 @@ public final class ZCanvasManager implements CanvasManager, Listener {
      * Starts downloading the vanilla assets when the canvases need them (the default font, a {@code minecraft:}
      * image or the focus outline shader) and they are not on disk yet, then generates the pack again.
      *
-     * @param needed True if the canvases of the loaded dialogs use the vanilla assets.
+     * @param needed        True if the canvases of the loaded dialogs use the vanilla assets.
+     * @param otherVersions The other client versions whose files the pack needs.
      */
-    private void downloadVanillaAssets(boolean needed) {
-        if (!needed || !this.settings.downloadVanillaAssets() || this.vanillaAssets.isReady()) return;
+    private void downloadVanillaAssets(boolean needed, @NotNull Collection<String> otherVersions) {
+        if (!needed || !this.settings.downloadVanillaAssets()) return;
+        List<String> versions = new ArrayList<>();
+        versions.add(this.vanillaAssets.getVersion());
+        otherVersions.stream().filter(version -> !versions.contains(version)).forEach(versions::add);
+        if (this.vanillaAssetsSet.missing(versions).isEmpty()) return;
         if (!this.downloadingVanillaAssets.compareAndSet(false, true)) return;
         this.plugin.getScheduler().runAsync(task -> {
             try {
-                if (this.vanillaAssets.download()) {
+                if (this.vanillaAssetsSet.download(versions)) {
                     this.plugin.getScheduler().runNextTick(next -> this.regenerate("the vanilla assets are ready"));
                 }
             } finally {
@@ -190,7 +198,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         return this.glyphs.computeIfAbsent(reference, this::resolveUncached);
     }
 
-    private @NotNull Optional<ResolvedGlyph> resolveUncached(@NotNull String reference) {
+    private @NotNull Optional<ResolvedGlyph> resolveUncached(@NotNull String configured) {
+        String reference = this.settings.texturePath(configured);
         Optional<GlyphProvider> provider = this.providerFor(reference);
         if (provider.isEmpty()) return Optional.empty();
         int separator = reference.indexOf(':');
@@ -309,31 +318,46 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                 }, this::providerFor);
                 CanvasChecker checker = new CanvasChecker(request, this.textFonts::get, this::formatForCheck);
                 this.canvasBodies().forEach((dialog, bodies) -> bodies.forEach(body -> checker.check(dialog, body)));
-                this.reportProblems(checker.problems());
+                this.reportProblems(this.withoutPendingVanilla(checker.problems()));
 
                 CodepointLock lock = CodepointLock.load(this.resourcePackFolder.resolve("codepoints.lock"));
-                CanvasPackGenerator.Result result = this.generator.generate(request, lock);
+                List<String> textureVersions = this.textureVersions();
+                CanvasPackGenerator.Result result = this.generator.generate(request, lock, this.copiedTextures(textureVersions));
                 lock.save();
 
                 SortedMap<String, byte[]> files = new TreeMap<>(result.files());
                 boolean vanillaFont = request.texts().stream().anyMatch(text -> text.startsWith(VanillaTextFont.NAME + "@"));
                 boolean focusOutline = this.settings.focusOutline() != CanvasSettings.FocusOutline.OFF && !files.isEmpty();
-                this.downloadVanillaAssets(vanillaGlyph.get() || vanillaFont || focusOutline);
-                this.addFocusOutlineShader(files);
-                String contentHash = PackOutput.contentHash(files);
+                boolean shaderOverlays = this.usesOverlays(target);
+                Set<String> otherVersions = new LinkedHashSet<>(vanillaGlyph.get() ? textureVersions : List.of());
+                if (focusOutline && shaderOverlays) otherVersions.addAll(this.settings.versions(Bukkit.getMinecraftVersion()).known());
+                this.downloadVanillaAssets(vanillaGlyph.get() || vanillaFont || focusOutline, otherVersions);
+                Map<PackFormat.Overlay, SortedMap<String, byte[]>> overlayFiles = new LinkedHashMap<>();
+                if (shaderOverlays) overlayFiles.putAll(this.focusOutlineOverlays(files));
+                else this.addFocusOutlineShader(files);
+                SortedMap<String, byte[]> allFiles = PackOutput.withOverlays(files, overlayFiles);
+                String contentHash = PackOutput.contentHash(allFiles);
                 ZGeneratedPack previous = this.pack;
                 boolean changed = previous == null || !previous.contentHash().equals(contentHash);
 
                 Path assets = this.resourcePackFolder.resolve("output");
                 PackOutput.writeFolder(assets, files);
+                Path overlaysFolder = this.resourcePackFolder.resolve("overlays");
+                PackOutput.writeFolder(overlaysFolder, PackOutput.withOverlays(new TreeMap<>(), overlayFiles));
+                List<PackOverlay> overlays = overlayFiles.keySet().stream().map(overlay -> new PackOverlay(overlay.directory(), overlay.range().min().major(),
+                        overlay.range().min().minor(), overlay.range().max().major(), overlay.range().max().minor(), overlaysFolder.resolve(overlay.directory()))).toList();
 
-                SortedMap<String, byte[]> zipFiles = new TreeMap<>(files);
-                int format = PackFormat.forVersion(Bukkit.getMinecraftVersion());
-                zipFiles.put("pack.mcmeta", PackFormat.mcmeta(format, "zMenu dialog canvases").toString().getBytes(StandardCharsets.UTF_8));
+                SortedMap<String, byte[]> zipFiles = new TreeMap<>(allFiles);
+                PackFormat.Range range = this.packRange(files.containsKey(FocusOutlineShader.VERTEX_PATH));
+                String mcmeta = PackFormat.mcmeta(range, List.copyOf(overlayFiles.keySet()), "zMenu dialog canvases").toString();
+                zipFiles.put("pack.mcmeta", mcmeta.getBytes(StandardCharsets.UTF_8));
                 Path zip = this.resourcePackFolder.resolve("zmenu-pack.zip");
                 String sha1 = PackOutput.writeZip(zip, zipFiles);
+                Path packFolder = this.resourcePackFolder.resolve("pack");
+                PackOutput.writeFolder(packFolder, zipFiles);
 
-                ZGeneratedPack generated = new ZGeneratedPack(assets, zip, sha1, contentHash, changed, files.isEmpty());
+                ZGeneratedPack generated = new ZGeneratedPack(assets, zip, sha1, contentHash, changed, files.isEmpty() && overlayFiles.isEmpty(), overlays, mcmeta,
+                        packFolder);
                 this.layout = result.layout();
                 checker.lines().forEach((body, lines) -> body.useLines(generated, lines.base(), lines.overlay()));
                 this.pack = generated;
@@ -357,16 +381,128 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         }
     }
 
-    private void addFocusOutlineShader(@NotNull SortedMap<String, byte[]> files) {
-        if (this.settings.focusOutline() == CanvasSettings.FocusOutline.OFF || files.isEmpty()) return;
+    /**
+     * @return The client versions whose textures are checked before pointing at them: the versions of the
+     * pack with {@code vanilla-textures: reference}, none otherwise.
+     */
+    private @NotNull List<String> textureVersions() {
+        if (this.settings.vanillaTextures() != CanvasSettings.VanillaTextures.REFERENCE) return List.of();
+        return this.settings.versions(Bukkit.getMinecraftVersion()).known();
+    }
+
+    /**
+     * @param versions The client versions to check, from {@link #textureVersions()}.
+     * @return Which textures the pack copies: every texture of the client, except with
+     * {@code vanilla-textures: reference} the ones every version has. A version not downloaded yet counts
+     * as missing the texture.
+     */
+    private @NotNull Predicate<Key> copiedTextures(@NotNull List<String> versions) {
+        if (this.settings.vanillaTextures() != CanvasSettings.VanillaTextures.REFERENCE) {
+            return texture -> texture.namespace().equals(Key.MINECRAFT_NAMESPACE);
+        }
+        Map<String, VanillaAssets> assets = this.vanillaAssetsSet.get(versions);
+        return texture -> {
+            if (!texture.namespace().equals(Key.MINECRAFT_NAMESPACE)) return false;
+            List<String> missing = assets.entrySet().stream()
+                    .filter(entry -> entry.getValue().isReady() && !entry.getValue().hasTexture(texture))
+                    .map(Map.Entry::getKey).toList();
+            if (!missing.isEmpty() && this.reportedMissing.add("texture:" + texture.asString())) {
+                Logger.info("The texture " + texture.asString() + " does not exist in the Minecraft " + String.join(", ", missing)
+                        + " client, so it is copied into the dialog canvas pack", Logger.LogType.WARNING);
+            }
+            return !missing.isEmpty() || assets.values().stream().anyMatch(value -> !value.isReady());
+        };
+    }
+
+    /**
+     * @param serverShader True when the base of the pack holds the shader of the server's version, which
+     *                     only that version can compile: the pack then declares that version only.
+     */
+    private @NotNull PackFormat.Range packRange(boolean serverShader) {
+        if (serverShader) {
+            PackFormat.Format format = this.vanillaAssets.packFormat().orElseGet(() -> PackFormat.forVersion(this.vanillaAssets.getVersion()));
+            return new PackFormat.Range(format, format);
+        }
+        PackVersions versions = this.settings.versions(Bukkit.getMinecraftVersion());
+        VanillaAssets oldest = this.vanillaAssetsSet.get(versions.min());
+        return versions.range(oldest.packFormat().orElse(null));
+    }
+
+    /**
+     * @param target The active target.
+     * @return True if the pack players get holds the overlays ({@link CanvasPackTarget#supportsOverlays()}),
+     * or there is no target and the zip is the pack. Otherwise the pack gets the shader of the server's
+     * version in the base instead.
+     */
+    private boolean usesOverlays(@NotNull Optional<CanvasPackTarget> target) {
+        return target.map(CanvasPackTarget::supportsOverlays).orElse(true);
+    }
+
+    private @NotNull List<int[]> canvasSizes() {
         List<int[]> canvases = new ArrayList<>();
         this.canvasBodies().values().forEach(bodies -> bodies.forEach(body ->
                 canvases.add(new int[]{body.getCanvasWidth().fixedOrFallback(), body.getCanvasHeight().fixedOrFallback()})));
-        Optional<String> vertex = this.vanillaAssets.text(FocusOutlineShader.VERTEX_PATH);
-        Optional<String> fragment = this.vanillaAssets.text(FocusOutlineShader.FRAGMENT_PATH);
-        Optional<Map<String, String>> shaders = vertex.isEmpty() || fragment.isEmpty()
-                ? Optional.empty()
-                : FocusOutlineShader.patch(vertex.get(), fragment.get(), canvases, this.settings.focusOutline() == CanvasSettings.FocusOutline.DEBUG);
+        return canvases;
+    }
+
+    private @NotNull Optional<Map<String, String>> patchedShaders(@NotNull VanillaAssets assets, @NotNull List<int[]> canvases) {
+        Optional<String> vertex = assets.text(FocusOutlineShader.VERTEX_PATH);
+        Optional<String> fragment = assets.text(FocusOutlineShader.FRAGMENT_PATH);
+        if (vertex.isEmpty() || fragment.isEmpty()) return Optional.empty();
+        return FocusOutlineShader.patch(vertex.get(), fragment.get(), canvases, this.settings.focusOutline() == CanvasSettings.FocusOutline.DEBUG);
+    }
+
+    /**
+     * Patches the gui shaders of every client version of the pack, each into an overlay for its formats.
+     * Consecutive versions with the same patched shaders share an overlay. A version not downloaded yet, or
+     * whose shaders the patch does not know, gets no overlay and keeps its outline.
+     *
+     * @param files The base files.
+     * @return The overlays, oldest first.
+     */
+    private @NotNull Map<PackFormat.Overlay, SortedMap<String, byte[]>> focusOutlineOverlays(@NotNull SortedMap<String, byte[]> files) {
+        Map<PackFormat.Overlay, SortedMap<String, byte[]>> overlays = new LinkedHashMap<>();
+        if (this.settings.focusOutline() == CanvasSettings.FocusOutline.OFF || files.isEmpty()) return overlays;
+        List<int[]> canvases = this.canvasSizes();
+        List<String> skipped = new ArrayList<>();
+
+        Map<String, String> bandShaders = null;
+        PackFormat.Format bandMin = null;
+        PackFormat.Format bandMax = null;
+        for (String version : this.settings.versions(Bukkit.getMinecraftVersion()).known()) {
+            VanillaAssets assets = this.vanillaAssetsSet.get(version);
+            Optional<Map<String, String>> shaders = assets.isReady() ? this.patchedShaders(assets, canvases) : Optional.empty();
+            PackFormat.Format format = assets.packFormat().orElseGet(() -> PackFormat.forVersion(version));
+            if (shaders.isPresent() && shaders.get().equals(bandShaders)) {
+                bandMax = format;
+                continue;
+            }
+            if (bandShaders != null) addShaderOverlay(overlays, bandShaders, bandMin, bandMax);
+            bandShaders = shaders.orElse(null);
+            bandMin = format;
+            bandMax = format;
+            if (shaders.isEmpty()) skipped.add(version);
+        }
+        if (bandShaders != null) addShaderOverlay(overlays, bandShaders, bandMin, bandMax);
+
+        if (!skipped.isEmpty()) {
+            this.reportTargetProblem("dialog-canvas.hide-focus-outline is on, but the gui shader of the Minecraft " + String.join(", ", skipped)
+                    + " client is not downloaded yet or has changed: the click outline stays for these versions");
+        }
+        return overlays;
+    }
+
+    private static void addShaderOverlay(@NotNull Map<PackFormat.Overlay, SortedMap<String, byte[]>> overlays, @NotNull Map<String, String> shaders,
+                                         @NotNull PackFormat.Format min, @NotNull PackFormat.Format max) {
+        String directory = "zmenu_gui_" + min.major() + (max.major() == min.major() ? "" : "_" + max.major());
+        SortedMap<String, byte[]> files = new TreeMap<>();
+        shaders.forEach((path, source) -> files.put(path, source.getBytes(StandardCharsets.UTF_8)));
+        overlays.put(new PackFormat.Overlay(directory, new PackFormat.Range(min, max)), files);
+    }
+
+    private void addFocusOutlineShader(@NotNull SortedMap<String, byte[]> files) {
+        if (this.settings.focusOutline() == CanvasSettings.FocusOutline.OFF || files.isEmpty()) return;
+        Optional<Map<String, String>> shaders = this.patchedShaders(this.vanillaAssets, this.canvasSizes());
         if (shaders.isPresent()) {
             shaders.get().forEach((path, source) -> files.put(path, source.getBytes(StandardCharsets.UTF_8)));
         } else {
@@ -403,6 +539,24 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     private @NotNull Component formatForCheck(@NotNull String text) {
         return this.plugin.getMetaUpdater().getComponent(text);
+    }
+
+    /**
+     * Leaves out the {@code minecraft:} glyphs reported missing while the server version's client is not
+     * downloaded yet but will be: the pack is generated again once it is, and they are checked then.
+     *
+     * @param found The problems by dialog.
+     * @return The problems to report now.
+     */
+    private @NotNull Map<String, List<String>> withoutPendingVanilla(@NotNull Map<String, List<String>> found) {
+        if (this.vanillaAssets.isReady() || !this.settings.downloadVanillaAssets()) return found;
+        String pending = "the glyph " + Key.MINECRAFT_NAMESPACE + ":";
+        Map<String, List<String>> kept = new LinkedHashMap<>();
+        found.forEach((dialog, list) -> {
+            List<String> rest = list.stream().filter(problem -> !problem.contains(pending)).toList();
+            if (!rest.isEmpty()) kept.put(dialog, rest);
+        });
+        return kept;
     }
 
     private void reportProblems(@NotNull Map<String, List<String>> found) {
