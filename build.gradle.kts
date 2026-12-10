@@ -168,7 +168,7 @@ runPaper {
  * Configures a test server: its own folder in run/, PlaceholderAPI, and what the runServer.* Gradle properties
  * set, usually in ~/.gradle/gradle.properties:
  *
- * - runServer.versions: the Minecraft versions to create a task for, as a comma list (26.3,26.2,26.1.2,26.1,1.21.11,1.21.4 by default).
+ * - runServer.versions: the Minecraft versions to create a task for, as a comma list (26.3,26.4,26.2,26.1.2,26.1,1.21.11,1.21.4 by default).
  *   The first one is runServer, the others runServer<version> with _ for the dots, such as runServer1_21_4 for the
  *   oldest version zMenu supports.
  * - runServer.plugins: a comma list of packetevents, viaversion, luckperms, modrinth:<slug>:<version>,
@@ -282,7 +282,7 @@ tasks {
         destinationDirectory.set(layout.buildDirectory.dir("dev-jar"))
     }
 
-    val testServerVersions = providers.gradleProperty("runServer.versions").getOrElse("26.3,26.2,26.1.2,26.1,1.21.11,1.21.4")
+    val testServerVersions = providers.gradleProperty("runServer.versions").getOrElse("26.3,26.4,26.2,26.1.2,26.1,1.21.11,1.21.4")
         .split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
     if (testServerVersions.isEmpty()) throw GradleException("runServer.versions must list at least one Minecraft version")
     testServerVersions.forEachIndexed { index, version ->
