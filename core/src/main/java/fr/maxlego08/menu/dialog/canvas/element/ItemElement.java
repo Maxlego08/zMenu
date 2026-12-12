@@ -41,17 +41,19 @@ import java.util.function.Function;
  *     material: DIAMOND_SWORD
  *     name: "&lt;aqua&gt;Sword of %player_name%"
  *     lore: ["&lt;gray&gt;Sharp"]
- *   glyph: minecraft:item/diamond_sword   # optional: minecraft:item/&lt;material&gt; by default
+ *   glyph: minecraft:item/diamond_sword   # optional: minecraft-item:&lt;material&gt; by default
  *   height: 16                     # optional, the height of the icon
  *   show-amount: true              # optional, the amount at the bottom right when above 1
  *   actions: [ ... ]               # optional, like a button: click-requirement, refresh
  *   click: { ... }                 # optional, like a button, instead of actions: see {@link ClickValue}
  * </pre>
- * A canvas cannot draw an item model, so the icon is a glyph: vanilla item textures by default, any glyph
- * otherwise (a block, a Nexo or ItemsAdder glyph...). The tooltip is the item's own.
+ * A canvas cannot draw an item model, so the icon is a glyph: by default {@code minecraft-item:<material>}, the
+ * icon zMenu bakes from the item's model as the inventory draws it (or its flat texture, see
+ * {@code dialog-canvas.item-icons}), any glyph otherwise (a Nexo or ItemsAdder glyph...). The tooltip is the
+ * item's own.
  * <p>
  * In the template of a list fed by a source, {@code item: entry} draws the item of each entry. Its icon is, in
- * order: the entry's icon, the element's {@code glyph}, {@code minecraft:item/<material>},
+ * order: the entry's icon, the element's {@code glyph}, {@code minecraft-item:<material>}, {@code minecraft:item/<material>},
  * {@code minecraft:block/<material>}, then a barrier; the pack holds the icons the source declares. An entry
  * without an item draws nothing.
  */

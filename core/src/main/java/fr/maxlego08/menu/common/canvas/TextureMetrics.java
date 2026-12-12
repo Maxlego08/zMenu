@@ -4,7 +4,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.imageio.ImageIO;
+import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
+import java.awt.image.Raster;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -78,14 +80,34 @@ public final class TextureMetrics {
 
     /**
      * @param bytes The bytes of a PNG.
-     * @return The image, or null if the bytes are not an image.
+     * @return The image, or null if the bytes are not an image. A grayscale PNG is turned into ARGB from its raw
+     * samples, as the client reads it: {@code ImageIO} treats gray as linear and would brighten it in
+     * {@code getRGB} (raw 125 read as 185).
      */
     public static @Nullable BufferedImage read(byte @NotNull [] bytes) {
         try {
-            return ImageIO.read(new ByteArrayInputStream(bytes));
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(bytes));
+            if (image == null || image.getColorModel().getColorSpace().getType() != ColorSpace.TYPE_GRAY) return image;
+            return fromGray(image);
         } catch (IOException exception) {
             return null;
         }
+    }
+
+    private static @NotNull BufferedImage fromGray(@NotNull BufferedImage image) {
+        Raster raster = image.getRaster();
+        boolean alpha = raster.getNumBands() > 1;
+        int grayMax = (1 << raster.getSampleModel().getSampleSize(0)) - 1;
+        int alphaMax = alpha ? (1 << raster.getSampleModel().getSampleSize(1)) - 1 : 1;
+        BufferedImage argb = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int gray = Math.round(raster.getSample(x, y, 0) * 255f / grayMax);
+                int a = alpha ? Math.round(raster.getSample(x, y, 1) * 255f / alphaMax) : 255;
+                argb.setRGB(x, y, a << 24 | gray << 16 | gray << 8 | gray);
+            }
+        }
+        return argb;
     }
 
     /**

@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.maxlego08.menu.common.canvas.TextureMetrics;
+import fr.maxlego08.menu.dialog.canvas.icon.IconAssets;
 import fr.maxlego08.menu.dialog.canvas.pack.PackFormat;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
@@ -43,7 +44,7 @@ import java.util.zip.ZipInputStream;
  * resource pack points at the client's own copies instead, except the {@code gui} shader, which
  * {@code dialog-canvas.hide-focus-outline} patches into the pack.
  */
-public final class VanillaAssets {
+public final class VanillaAssets implements IconAssets {
 
     private static final String MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
     private static final List<String> KEPT_FOLDERS = List.of(
@@ -53,10 +54,14 @@ public final class VanillaAssets {
             "assets/minecraft/textures/block/",
             "assets/minecraft/textures/gui/",
             "assets/minecraft/textures/mob_effect/",
+            "assets/minecraft/textures/colormap/",
+            "assets/minecraft/textures/entity/",
+            "assets/minecraft/models/",
+            "assets/minecraft/items/",
             "assets/minecraft/shaders/core/"
     );
     private static final String VERSION_FILE = "version.json";
-    private static final String COMPLETE_MARKER = ".complete-3";
+    private static final String COMPLETE_MARKER = ".complete-4";
     private static final Gson GSON = new Gson();
 
     private final Path folder;

@@ -26,11 +26,35 @@ import java.util.Map;
  * @param vanillaTextures       {@code resource-pack.vanilla-textures}: how the pack draws textures of the client.
  * @param texturePaths          {@code resource-pack.texture-paths}: glyph references drawn with another texture, such as
  *                              {@code minecraft:item/light} to {@code zmenu:canvas/light}.
+ * @param itemIcons             {@code dialog-canvas.item-icons}: how {@code minecraft-item:} icons are drawn.
  */
 public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNull RequirePack requirePack, boolean downloadVanillaAssets,
                              long clickLifetimeSeconds, @NotNull String standaloneUrl, boolean standaloneRequired, @NotNull String standalonePrompt,
                              @NotNull FocusOutline focusOutline, @NotNull String versionMin, @NotNull String versionMax,
-                             @NotNull VanillaTextures vanillaTextures, @NotNull Map<String, String> texturePaths) {
+                             @NotNull VanillaTextures vanillaTextures, @NotNull Map<String, String> texturePaths, @NotNull ItemIcons itemIcons) {
+
+    /**
+     * {@code dialog-canvas.item-icons}.
+     */
+    public enum ItemIcons {
+        /**
+         * Baked from the item's model, as the inventory draws it (blocks in 3D).
+         */
+        MODEL,
+        /**
+         * The item's flat texture, {@code minecraft:item/<id>} then {@code minecraft:block/<id>}.
+         */
+        TEXTURE;
+
+        static @NotNull ItemIcons read(@NotNull ConfigurationSection configuration) {
+            String text = configuration.getString("dialog-canvas.item-icons", "model").trim().toUpperCase(Locale.ROOT);
+            try {
+                return valueOf(text);
+            } catch (IllegalArgumentException exception) {
+                return MODEL;
+            }
+        }
+    }
 
     /**
      * {@code dialog-canvas.resource-pack.vanilla-textures}.
@@ -185,7 +209,8 @@ public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNu
                 configuration.getString("dialog-canvas.resource-pack.versions.min", PackVersions.SERVER),
                 configuration.getString("dialog-canvas.resource-pack.versions.max", PackVersions.NEWEST),
                 VanillaTextures.read(configuration),
-                readTexturePaths(configuration)
+                readTexturePaths(configuration),
+                ItemIcons.read(configuration)
         );
     }
 }

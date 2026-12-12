@@ -9,6 +9,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftItemGlyphProvider;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -74,7 +75,7 @@ public final class ItemElementLoader implements CanvasElementLoader {
         } else {
             String material = section.getString("item.material", "");
             String defaultGlyph = material.isBlank() || material.contains(":") || material.contains("%") ? null
-                    : "minecraft:item/" + material.toLowerCase(Locale.ROOT);
+                    : MinecraftItemGlyphProvider.reference(material.toLowerCase(Locale.ROOT));
             if (defaultGlyph == null && !section.contains("glyph")) {
                 throw ElementSections.error(name, source, "needs a glyph: its material " + material + " has no vanilla item texture zMenu can guess"
                         + " (a placeholder material needs glyph with glyph-values)");

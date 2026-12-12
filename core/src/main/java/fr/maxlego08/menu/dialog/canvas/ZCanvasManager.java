@@ -23,6 +23,7 @@ import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.dialog.canvas.check.CanvasChecker;
 import fr.maxlego08.menu.dialog.canvas.element.*;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftGlyphProvider;
+import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftItemGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.ProgressGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.ZMenuGlyphProvider;
@@ -121,6 +122,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
         glyphProviderWritableRegistry.register(this.plugin, new ZMenuGlyphProvider(this.resourcePackFolder));
         glyphProviderWritableRegistry.register(this.plugin, new MinecraftGlyphProvider(this.vanillaAssets));
+        glyphProviderWritableRegistry.register(this.plugin, new MinecraftItemGlyphProvider(this.vanillaAssets,
+                () -> this.settings.itemIcons() == CanvasSettings.ItemIcons.MODEL));
         glyphProviderWritableRegistry.register(this.plugin, new PanelGlyphProvider(this.resourcePackFolder));
         glyphProviderWritableRegistry.register(this.plugin, new ProgressGlyphProvider(this.resourcePackFolder));
 
@@ -313,7 +316,9 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
                 AtomicBoolean vanillaGlyph = new AtomicBoolean();
                 CanvasRequest request = new CanvasRequest(reference -> {
-                    if (reference.startsWith(Key.MINECRAFT_NAMESPACE + ":")) vanillaGlyph.set(true);
+                    if (reference.startsWith(Key.MINECRAFT_NAMESPACE + ":") || reference.startsWith(MinecraftItemGlyphProvider.PREFIX + ":")) {
+                        vanillaGlyph.set(true);
+                    }
                     return this.resolveGlyph(reference);
                 }, this::providerFor);
                 CanvasChecker checker = new CanvasChecker(request, this.textFonts::get, this::formatForCheck);
@@ -551,9 +556,10 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     private @NotNull Map<String, List<String>> withoutPendingVanilla(@NotNull Map<String, List<String>> found) {
         if (this.vanillaAssets.isReady() || !this.settings.downloadVanillaAssets()) return found;
         String pending = "the glyph " + Key.MINECRAFT_NAMESPACE + ":";
+        String pendingItem = "the glyph " + MinecraftItemGlyphProvider.PREFIX + ":";
         Map<String, List<String>> kept = new LinkedHashMap<>();
         found.forEach((dialog, list) -> {
-            List<String> rest = list.stream().filter(problem -> !problem.contains(pending)).toList();
+            List<String> rest = list.stream().filter(problem -> !problem.contains(pending) && !problem.contains(pendingItem)).toList();
             if (!rest.isEmpty()) kept.put(dialog, rest);
         });
         return kept;

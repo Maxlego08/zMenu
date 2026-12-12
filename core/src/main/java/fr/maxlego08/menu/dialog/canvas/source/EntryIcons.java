@@ -2,6 +2,7 @@ package fr.maxlego08.menu.dialog.canvas.source;
 
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasIcons;
+import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftItemGlyphProvider;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,12 +29,12 @@ public final class EntryIcons {
 
     /**
      * @param material An item material.
-     * @return The references its vanilla icon may have, in order: {@code minecraft:item/<key>}, then
-     * {@code minecraft:block/<key>}.
+     * @return The references its vanilla icon may have, in order: {@code minecraft-item:<key>} (the icon baked
+     * from its model, or its texture), then {@code minecraft:item/<key>} and {@code minecraft:block/<key>}.
      */
     public static @NotNull List<String> vanillaReferences(@NotNull Material material) {
         String key = material.getKey().getKey().toLowerCase(Locale.ROOT);
-        return List.of("minecraft:item/" + key, "minecraft:block/" + key);
+        return List.of(MinecraftItemGlyphProvider.reference(key), "minecraft:item/" + key, "minecraft:block/" + key);
     }
 
     /**

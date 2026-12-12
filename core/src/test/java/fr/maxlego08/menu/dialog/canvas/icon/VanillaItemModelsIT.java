@@ -1,0 +1,84 @@
+package fr.maxlego08.menu.dialog.canvas.icon;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.kyori.adventure.key.Key;
+import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Resolves every item of an extracted client jar: {@code -Dzmenu.it.vanilla=<folder holding assets/>}.
+ */
+@EnabledIfSystemProperty(named = "zmenu.it.vanilla", matches = ".+")
+class VanillaItemModelsIT {
+
+    @Test
+    void everyPlainItemResolves() throws IOException {
+        Path root = Path.of(System.getProperty("zmenu.it.vanilla"));
+        IconAssets assets = new IconAssets() {
+            @Override
+            public @NotNull Optional<JsonObject> json(@NotNull String path) {
+                try {
+                    Path file = root.resolve(path);
+                    return Files.isRegularFile(file) ? Optional.of(JsonParser.parseString(Files.readString(file)).getAsJsonObject()) : Optional.empty();
+                } catch (IOException exception) {
+                    return Optional.empty();
+                }
+            }
+
+            @Override
+            public @NotNull Optional<BufferedImage> texture(@NotNull Key texture) {
+                try {
+                    Path file = root.resolve("assets/" + texture.namespace() + "/textures/" + texture.value());
+                    return Files.isRegularFile(file) ? Optional.ofNullable(fr.maxlego08.menu.common.canvas.TextureMetrics.read(Files.readAllBytes(file))) : Optional.empty();
+                } catch (IOException exception) {
+                    return Optional.empty();
+                }
+            }
+        };
+        ItemModelResolver resolver = new ItemModelResolver(assets, new ModelLoader(assets));
+        Map<String, Integer> skipped = new TreeMap<>();
+        int complete = 0;
+        int total = 0;
+        int missingTextures = 0;
+        try (Stream<Path> items = Files.list(root.resolve("assets/minecraft/items"))) {
+            for (Path file : items.toList()) {
+                String id = file.getFileName().toString().replace(".json", "");
+                total++;
+                ItemModelResolver.ResolvedItem item = resolver.resolve(Key.key(id)).orElseThrow();
+                if (item.complete()) complete++;
+                for (String reason : item.skipped()) skipped.merge(reason.startsWith("model ") ? "model" : reason, 1, Integer::sum);
+                for (ItemModelResolver.Layer layer : item.layers()) {
+                    for (BlockModel.Element element : layer.model().elements()) {
+                        for (BlockModel.Face face : element.faces().values()) {
+                            String texture = layer.model().texture(face.texture());
+                            if (texture == null || assets.texture(Key.key(ModelLoader.key(texture).asString() + ".png")).isEmpty()) missingTextures++;
+                        }
+                    }
+                }
+            }
+        }
+        Path icons = Path.of("build", "item-icons");
+        Files.createDirectories(icons);
+        IconRasterizer rasterizer = new IconRasterizer(64, assets::texture);
+        for (String id : new String[]{"stone", "grass_block", "oak_stairs", "red_bed", "diamond", "oak_fence", "torch", "glass", "lever", "anvil", "chest", "trapped_chest", "ender_chest", "copper_chest", "shulker_box", "red_shulker_box", "shield"}) {
+            ItemModelResolver.ResolvedItem item = resolver.resolve(Key.key(id)).orElseThrow();
+            ImageIO.write(rasterizer.draw(item.layers(), missing -> System.out.println(id + ": no texture " + missing)), "png", icons.resolve(id + ".png").toFile());
+        }
+        System.out.println("items " + total + ", complete " + complete + ", faces without texture " + missingTextures + ", skipped " + skipped);
+        assertTrue(complete > total * 0.9, "most items resolve");
+    }
+}

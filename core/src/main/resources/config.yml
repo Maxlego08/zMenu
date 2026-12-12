@@ -700,6 +700,14 @@ dialog-canvas:
   # resource pack (see vanilla-textures), and the shader of hide-focus-outline.
   download-vanilla-assets: true
 
+  # How a canvas draws items (the item element, and list entries): the glyph minecraft-item:<id>.
+  #   model   - The icon is baked from the item's model, as the inventory draws it: blocks, stairs
+  #             and beds in 3D, flat items as their texture. Needs download-vanilla-assets.
+  #             Chests and shulker boxes and shields are drawn too. Banners, heads and the other items
+  #             drawn by code get their texture.
+  #   texture - The item's flat texture: minecraft:item/<id>, else minecraft:block/<id>.
+  item-icons: model
+
   # Experimental: a click on a canvas makes the client draw a white outline around the dialog body.
   # The client draws it in code, so no texture can change it. This adds the gui shaders of the
   # client to the pack, changed to skip white 1 pixel lines exactly as long as the outline of one
