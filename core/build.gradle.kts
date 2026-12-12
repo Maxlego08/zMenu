@@ -42,7 +42,7 @@ tasks {
     // -Dzmenu.it.<backend>=host:port runs the storage tests against a real server, see RealDatabases
     test {
         System.getProperties().stringPropertyNames()
-            .filter { it.startsWith("zmenu.it.") || it == "zmenu.generateLanguages" }
+            .filter { it.startsWith("zmenu.it.") || it == "zmenu.generateLanguages" || it == "zmenu.icons.update" }
             .forEach { systemProperty(it, System.getProperty(it)) }
     }
 
