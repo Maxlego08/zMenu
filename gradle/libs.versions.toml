@@ -7,7 +7,7 @@ run-paper = "3.1.0"
 
 # Plugins the test servers can download (runPlugins property)
 run-viaversion = "5.12.4-SNAPSHOT+1147"
-run-luckperms = "v5.5.71-bukkit"
+run-luckperms = "v5.5.95-bukkit"
 
 # Platforms (Paper / Spigot / NMS)
 paper-api = "1.21.11-R0.1-SNAPSHOT"
