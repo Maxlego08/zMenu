@@ -175,19 +175,11 @@ public final class CraftEnginePackTarget implements CanvasPackTarget, Listener {
     }
 
     /**
-     * CraftEngine asks for zMenu's files before it writes the models of its items, so the icons of new items
-     * are baked from its previous zip. Once the new zip is written, zMenu bakes again: if its files changed,
-     * the usual rebuild (or its hint) follows, and that next build changes nothing more.
+     * Remembers where CraftEngine writes its zip, the path of its {@code zip} workflow.
      */
     @EventHandler
     public void onPackGenerate(AsyncResourcePackGenerateEvent event) {
         this.zipPath = event.zipFilePath();
-        this.plugin.getScheduler().runNextTick(task -> {
-            CanvasManager canvasManager = this.plugin.getCanvasManager();
-            if (canvasManager != null && canvasManager.getActiveTarget().map(target -> target.key().equals(this.key())).orElse(false)) {
-                canvasManager.regenerate("CraftEngine wrote its resource pack");
-            }
-        });
     }
 
     /**

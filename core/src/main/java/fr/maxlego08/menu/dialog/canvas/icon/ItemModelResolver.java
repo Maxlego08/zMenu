@@ -103,9 +103,9 @@ public final class ItemModelResolver {
                     skipped.add("special " + kind);
                     return;
                 }
-                BlockModel drawn = new BlockModel(Map.of(SpecialModels.TEXTURE.substring(1), geometry.get().texture()), List.of(),
+                BlockModel drawn = new BlockModel(geometry.get().textures(), List.of(),
                         base.get().gui(), base.get().guiLight(), false, geometry.get().quads());
-                layers.add(new Layer(drawn, transform, List.of()));
+                layers.add(new Layer(drawn, transform, geometry.get().tints()));
             }
             default -> skipped.add("type " + type);
         }

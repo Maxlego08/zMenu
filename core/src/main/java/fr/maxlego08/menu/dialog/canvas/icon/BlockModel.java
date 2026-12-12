@@ -35,9 +35,15 @@ public record BlockModel(@NotNull Map<String, String> textures, @NotNull List<El
      * @param uvs       The texture coordinates of each corner, 0 to 16 across the whole texture.
      * @param direction The direction the face looks to, for its light.
      * @param texture   The texture variable or texture.
+     * @param tintIndex The tint of the layer it uses, -1 for none.
+     * @param overlay   True for a face drawn over another one at the same place, such as a banner's color.
      */
     public record Quad(double @NotNull [] @NotNull [] points, double @NotNull [] @NotNull [] uvs, @NotNull Direction direction,
-                       @NotNull String texture) {
+                       @NotNull String texture, int tintIndex, boolean overlay) {
+
+        public Quad(double @NotNull [] @NotNull [] points, double @NotNull [] @NotNull [] uvs, @NotNull Direction direction, @NotNull String texture) {
+            this(points, uvs, direction, texture, -1, false);
+        }
     }
 
     /**

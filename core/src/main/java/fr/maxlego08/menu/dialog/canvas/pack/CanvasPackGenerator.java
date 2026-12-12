@@ -17,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +25,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Turns what the canvases need into the files of the {@code zmenu} namespace of a resource pack.
@@ -45,6 +49,7 @@ public final class CanvasPackGenerator {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
     private final TextFonts textFonts;
+    private final Map<BufferedImage, Map<String, byte[]>> encoded = Collections.synchronizedMap(new WeakHashMap<>());
 
     public CanvasPackGenerator(@NotNull TextFonts textFonts) {
         this.textFonts = textFonts;
@@ -111,7 +116,7 @@ public final class CanvasPackGenerator {
                         Logger.info("The texture " + cell.texture().asString() + " cannot be read", Logger.LogType.WARNING);
                         continue;
                     }
-                    files.putIfAbsent("assets/zmenu/textures/" + cell.texture().value(), TextureMetrics.png(image.get()));
+                    files.putIfAbsent("assets/zmenu/textures/" + cell.texture().value(), this.png(image.get(), "whole", image::get));
                 }
                 Key file = cell.texture();
                 if (!file.namespace().equals("zmenu") && copiedTexture.test(file)) {
@@ -119,7 +124,7 @@ public final class CanvasPackGenerator {
                         Logger.info("The texture " + file.asString() + " cannot be read, so it cannot be copied into the pack", Logger.LogType.WARNING);
                         continue;
                     }
-                    file = copies.computeIfAbsent(file, texture -> copy(files, texture, image.get()));
+                    file = copies.computeIfAbsent(file, texture -> this.copy(files, texture, image.get()));
                 }
                 provider = bitmap(file, cell.height(), ascent, grid(cell, character));
             }
@@ -155,8 +160,10 @@ public final class CanvasPackGenerator {
         int paddedCellHeight = Math.max(cell.cellHeight(), (int) Math.ceil(ascent / scale));
         int paddedHeight = Math.max(ascent, (int) Math.round(paddedCellHeight * scale));
 
-        BufferedImage padded = TextureMetrics.copy(image, cell.column() * cell.cellWidth(), cell.row() * cell.cellHeight(), cell.cellWidth(), paddedCellHeight);
-        byte[] bytes = TextureMetrics.png(padded);
+        int left = cell.column() * cell.cellWidth();
+        int top = cell.row() * cell.cellHeight();
+        byte[] bytes = this.png(image, left + "," + top + "," + cell.cellWidth() + "," + paddedCellHeight,
+                () -> TextureMetrics.copy(image, left, top, cell.cellWidth(), paddedCellHeight));
         String path = "font/canvas/padded/" + PackOutput.contentHash(new TreeMap<>(Map.of(variant.lockKey() + "@" + paddedCellHeight, bytes))).substring(0, 16) + ".png";
         files.put("assets/zmenu/textures/" + path, bytes);
 
@@ -165,11 +172,24 @@ public final class CanvasPackGenerator {
         return bitmap(Key.key("zmenu", path), paddedHeight, ascent, chars);
     }
 
-    private static @NotNull Key copy(@NotNull SortedMap<String, byte[]> files, @NotNull Key texture, @NotNull BufferedImage image) {
-        byte[] bytes = TextureMetrics.png(image);
+    private @NotNull Key copy(@NotNull SortedMap<String, byte[]> files, @NotNull Key texture, @NotNull BufferedImage image) {
+        byte[] bytes = this.png(image, "whole", () -> image);
         String path = "font/canvas/vanilla/" + PackOutput.contentHash(new TreeMap<>(Map.of(texture.asString(), bytes))).substring(0, 16) + ".png";
         files.put("assets/zmenu/textures/" + path, bytes);
         return Key.key("zmenu", path);
+    }
+
+    /**
+     * Encodes an image, or a part of it, as PNG. The bytes are kept as long as the source image lives, so an
+     * image a provider keeps between generations (a baked item icon) is not encoded again.
+     *
+     * @param source The image the part comes from.
+     * @param part   Names the part of the source.
+     * @param image  Makes the part.
+     */
+    private byte @NotNull [] png(@NotNull BufferedImage source, @NotNull String part, @NotNull Supplier<BufferedImage> image) {
+        Map<String, byte[]> parts = this.encoded.computeIfAbsent(source, key -> new ConcurrentHashMap<>());
+        return parts.computeIfAbsent(part, key -> TextureMetrics.png(image.get()));
     }
 
     private static @NotNull JsonArray grid(@NotNull GlyphCell cell, @NotNull String character) {

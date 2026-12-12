@@ -306,6 +306,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     private @Nullable ZGeneratedPack generate(@NotNull String reason, boolean allowRebuild) {
         synchronized (this.generationLock) {
+            long start = System.nanoTime();
             try {
                 this.settings = CanvasSettings.read(this.plugin.getConfig());
                 this.glyphs.clear();
@@ -370,7 +371,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
                 if (Configuration.enableInformationMessage && changed) {
                     Logger.info("Generated the dialog canvas resource pack (" + files.size() + " files, " + request.glyphs().size() + " image positions and "
-                            + request.texts().size() + " text fonts) because " + reason);
+                            + request.texts().size() + " text fonts) in " + (System.nanoTime() - start) / 1_000_000 + " ms because " + reason);
                     if (!checker.variantCounts().isEmpty()) {
                         Logger.info("Pack variants by dialog: " + String.join(", ", checker.variantCounts().entrySet().stream()
                                 .map(entry -> entry.getKey() + " " + entry.getValue()).toList()));

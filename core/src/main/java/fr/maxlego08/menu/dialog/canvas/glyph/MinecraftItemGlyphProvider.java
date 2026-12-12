@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.common.canvas.TextureMetrics;
+import fr.maxlego08.menu.dialog.canvas.icon.IconFingerprint;
 import fr.maxlego08.menu.dialog.canvas.icon.IconRasterizer;
 import fr.maxlego08.menu.dialog.canvas.icon.ItemModelResolver;
 import fr.maxlego08.menu.dialog.canvas.icon.ModelLoader;
@@ -25,7 +26,7 @@ import java.util.function.BooleanSupplier;
  * <p>
  * An icon is drawn at 4 times its size, 64×64, and shown 16 pixels high. An item that is not baked gets its flat
  * texture, {@code minecraft:item/<id>} then {@code minecraft:block/<id>}: the items drawn by code that
- * {@code SpecialModels} does not draw (banners, heads...), and every item when {@code dialog-canvas.item-icons} is {@code texture}.
+ * {@code SpecialModels} does not draw (dragon and piglin heads, decorated pot...), and every item when {@code dialog-canvas.item-icons} is {@code texture}.
  */
 public final class MinecraftItemGlyphProvider implements GlyphProvider {
 
@@ -40,6 +41,7 @@ public final class MinecraftItemGlyphProvider implements GlyphProvider {
     private final MinecraftGlyphProvider textures;
     private final Map<String, Optional<ResolvedGlyph>> glyphs = new ConcurrentHashMap<>();
     private final Map<Key, BufferedImage> images = new ConcurrentHashMap<>();
+    private final Map<String, Baked> baked = new ConcurrentHashMap<>();
     private final BooleanSupplier bake;
     private volatile ItemModelResolver resolver;
 
@@ -87,16 +89,39 @@ public final class MinecraftItemGlyphProvider implements GlyphProvider {
         if (!this.bake.getAsBoolean()) return this.texture(path, item);
         Optional<ItemModelResolver.ResolvedItem> resolved = this.resolver().resolve(item);
         if (resolved.isEmpty() || !resolved.get().complete()) return this.texture(path, item);
+        String fingerprint = IconFingerprint.of(resolved.get().layers(), this.assets);
+        Baked cached = this.baked.get(path);
+        if (cached != null && cached.fingerprint().equals(fingerprint)) {
+            if (cached.glyph().isEmpty()) return this.texture(path, item);
+            this.images.put(cached.texture(), cached.image());
+            return cached.glyph();
+        }
         IconRasterizer rasterizer = new IconRasterizer(ICON_HEIGHT * SCALE, this.assets::texture);
         BufferedImage image = rasterizer.draw(resolved.get().layers(), missing -> {
         });
         int size = image.getWidth();
         int ink = TextureMetrics.inkWidth(image, 0, 0, size, size);
-        if (ink <= 0) return this.texture(path, item);
         Key texture = Key.key(ZMenuKeys.NAMESPACE, "font/canvas/item/" + item.namespace() + "/" + item.value() + ".png");
+        if (ink <= 0) {
+            this.baked.put(path, new Baked(fingerprint, Optional.empty(), texture, image));
+            return this.texture(path, item);
+        }
         this.images.put(texture, image);
         GlyphCell cell = new GlyphCell(texture, 1, 1, 0, 0, size, size, ICON_HEIGHT, ink, null, null, 0);
-        return Optional.of(new ResolvedGlyph(reference(path), List.of(cell), false));
+        Optional<ResolvedGlyph> glyph = Optional.of(new ResolvedGlyph(reference(path), List.of(cell), false));
+        this.baked.put(path, new Baked(fingerprint, glyph, texture, image));
+        return glyph;
+    }
+
+    /**
+     * An icon baked in an earlier generation, kept while the files it is drawn from do not change.
+     *
+     * @param fingerprint The {@link IconFingerprint} of its layers.
+     * @param glyph       Its glyph, or an empty result when it draws nothing.
+     * @param texture     The texture of the pack it is written to.
+     * @param image       The icon.
+     */
+    private record Baked(@NotNull String fingerprint, @NotNull Optional<ResolvedGlyph> glyph, @NotNull Key texture, @NotNull BufferedImage image) {
     }
 
     /**
@@ -130,6 +155,10 @@ public final class MinecraftItemGlyphProvider implements GlyphProvider {
         return image != null ? Optional.of(image) : this.assets.texture(texture);
     }
 
+    /**
+     * Forgets the glyphs and models of the last generation. The baked icons are kept: the next generation
+     * draws again only the items whose {@link IconFingerprint} changed.
+     */
     @Override
     public void reload() {
         this.glyphs.clear();

@@ -21,7 +21,7 @@ public final class IconRasterizer {
     private static final int ALPHA_CUTOFF = 26;
     private static final double[][] CORNERS = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
     private static final double[] FULL_UV = {0, 0, 16, 16};
-    private static final int WHITE = 0xFFFFFF;
+    private static final double OVERLAY_DEPTH = 1e-4;
 
     private final int size;
     private final Function<Key, Optional<BufferedImage>> textures;
@@ -72,7 +72,7 @@ public final class IconRasterizer {
                         double[] moved = place.point(point[0], point[1], point[2]);
                         screen[corner] = new double[]{this.size / 2.0 + moved[0] * this.size, this.size / 2.0 - moved[1] * this.size, moved[2]};
                     }
-                    Surface surface = new Surface(texture.get(), uv, face.rotation(), layer.tint(face.tintIndex()), light);
+                    Surface surface = new Surface(texture.get(), uv, face.rotation(), layer.tint(face.tintIndex()), light, false);
                     this.triangle(screen[0], screen[1], screen[2], CORNERS[0], CORNERS[1], CORNERS[2], surface, image, depth);
                     this.triangle(screen[0], screen[2], screen[3], CORNERS[0], CORNERS[2], CORNERS[3], surface, image, depth);
                 }
@@ -94,7 +94,7 @@ public final class IconRasterizer {
                     screen[corner] = new double[]{this.size / 2.0 + moved[0] * this.size, this.size / 2.0 - moved[1] * this.size, moved[2]};
                     corners[corner] = new double[]{quad.uvs()[corner][0] / 16, quad.uvs()[corner][1] / 16};
                 }
-                Surface surface = new Surface(texture.get(), FULL_UV, 0, WHITE, light);
+                Surface surface = new Surface(texture.get(), FULL_UV, 0, layer.tint(quad.tintIndex()), light, quad.overlay());
                 this.triangle(screen[0], screen[1], screen[2], corners[0], corners[1], corners[2], surface, image, depth);
                 this.triangle(screen[0], screen[2], screen[3], corners[0], corners[2], corners[3], surface, image, depth);
             }
@@ -108,7 +108,10 @@ public final class IconRasterizer {
         return image.map(value -> value.getHeight() > value.getWidth() ? value.getSubimage(0, 0, value.getWidth(), value.getWidth()) : value);
     }
 
-    private record Surface(@NotNull BufferedImage texture, double @NotNull [] uv, int rotation, int tint, double light) {
+    /**
+     * @param overlay True to draw over what is already at the same depth.
+     */
+    private record Surface(@NotNull BufferedImage texture, double @NotNull [] uv, int rotation, int tint, double light, boolean overlay) {
     }
 
     /**
@@ -161,7 +164,7 @@ public final class IconRasterizer {
                 if (w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6) continue;
                 double z = w0 * p0[2] + w1 * p1[2] + w2 * p2[2];
                 int index = y * this.size + x;
-                if (z <= depth[index]) continue;
+                if (surface.overlay() ? z < depth[index] - OVERLAY_DEPTH : z <= depth[index]) continue;
                 double a = w0 * a0[0] + w1 * a1[0] + w2 * a2[0];
                 double b = w0 * a0[1] + w1 * a1[1] + w2 * a2[1];
                 for (int turn = 0; turn < surface.rotation() / 90; turn++) {

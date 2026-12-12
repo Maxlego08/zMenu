@@ -286,6 +286,20 @@ public final class VanillaAssets implements IconAssets {
         });
     }
 
+    @Override
+    public @NotNull Optional<byte[]> textureBytes(@NotNull Key texture) {
+        Optional<byte[]> override = this.override(texturePath(texture));
+        if (override.isPresent()) return override;
+        if (!this.ready || !texture.namespace().equals(Key.MINECRAFT_NAMESPACE)) return Optional.empty();
+        Path file = this.folder.resolve(texturePath(texture));
+        if (!Files.isRegularFile(file)) return Optional.empty();
+        try {
+            return Optional.of(Files.readAllBytes(file));
+        } catch (IOException exception) {
+            return Optional.empty();
+        }
+    }
+
     /**
      * @param texture The texture as a font names it, such as {@code minecraft:item/light.png}.
      * @return True if the server's pack replaces it, or the downloaded client has it.
