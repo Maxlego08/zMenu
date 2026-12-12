@@ -159,6 +159,18 @@ class ItemIconModelsTest {
     }
 
     @Test
+    void anItemOfAPackNamespaceResolvesItsModelAndVanillaParents() {
+        Assets assets = blocks();
+        assets.files.put("assets/nexo/items/ruby.json", """
+                {"model":{"type":"minecraft:model","model":"nexo:item/ruby"}}""");
+        assets.files.put("assets/nexo/models/item/ruby.json", """
+                {"parent":"minecraft:item/generated","textures":{"layer0":"nexo:item/ruby"}}""");
+        ItemModelResolver.ResolvedItem ruby = new ItemModelResolver(assets, new ModelLoader(assets)).resolve(Key.key("nexo", "ruby")).orElseThrow();
+        assertTrue(ruby.complete());
+        assertEquals("nexo:item/ruby", ruby.layers().getFirst().model().texture("#layer0"));
+    }
+
+    @Test
     void aGrayscalePngKeepsItsRawLevels() throws Exception {
         java.awt.image.BufferedImage gray = new java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_BYTE_GRAY);
         gray.getRaster().setSample(0, 0, 0, 125);

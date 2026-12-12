@@ -705,6 +705,9 @@ dialog-canvas:
   #             and beds in 3D, flat items as their texture. Needs download-vanilla-assets.
   #             Chests and shulker boxes and shields are drawn too. Banners, heads and the other items
   #             drawn by code get their texture.
+  #             An item with an item-model (Nexo, ItemsAdder, CraftEngine items...) gets the icon of that
+  #             model, read from the target pack: minecraft-item:<namespace>:<id>. A list entry gets it
+  #             when its source declares that glyph.
   #   texture - The item's flat texture: minecraft:item/<id>, else minecraft:block/<id>.
   item-icons: model
 

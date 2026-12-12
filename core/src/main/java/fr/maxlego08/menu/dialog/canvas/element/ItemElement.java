@@ -229,7 +229,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         List<String> references = new ArrayList<>(4);
         if (entry.icon() != null) references.add(entry.icon());
         if (this.glyph != null) references.add(this.glyph.resolve(context));
-        references.addAll(EntryIcons.vanillaReferences(stack.getType()));
+        references.addAll(EntryIcons.references(stack));
         references.add(EntryIcons.DEFAULT_GLYPH);
         for (String reference : references) {
             Optional<ResolvedGlyph> icon = this.icon(context.canvasManager()::resolveGlyph, reference);

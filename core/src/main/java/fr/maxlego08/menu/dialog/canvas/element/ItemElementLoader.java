@@ -74,8 +74,14 @@ public final class ItemElementLoader implements CanvasElementLoader {
             glyph = section.contains("glyph") ? PackValue.read(section, "glyph", null, UnaryOperator.identity(), name, source) : null;
         } else {
             String material = section.getString("item.material", "");
-            String defaultGlyph = material.isBlank() || material.contains(":") || material.contains("%") ? null
-                    : MinecraftItemGlyphProvider.reference(material.toLowerCase(Locale.ROOT));
+            String itemModel = section.getString("item.item-model", "");
+            String defaultGlyph;
+            if (!itemModel.isBlank() && !itemModel.contains("%")) {
+                defaultGlyph = MinecraftItemGlyphProvider.reference(itemModel.toLowerCase(Locale.ROOT));
+            } else {
+                defaultGlyph = material.isBlank() || material.contains(":") || material.contains("%") ? null
+                        : MinecraftItemGlyphProvider.reference(material.toLowerCase(Locale.ROOT));
+            }
             if (defaultGlyph == null && !section.contains("glyph")) {
                 throw ElementSections.error(name, source, "needs a glyph: its material " + material + " has no vanilla item texture zMenu can guess"
                         + " (a placeholder material needs glyph with glyph-values)");

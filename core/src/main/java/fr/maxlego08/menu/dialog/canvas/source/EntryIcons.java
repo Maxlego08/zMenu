@@ -4,6 +4,8 @@ import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasIcons;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftItemGlyphProvider;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -35,6 +37,21 @@ public final class EntryIcons {
     public static @NotNull List<String> vanillaReferences(@NotNull Material material) {
         String key = material.getKey().getKey().toLowerCase(Locale.ROOT);
         return List.of(MinecraftItemGlyphProvider.reference(key), "minecraft:item/" + key, "minecraft:block/" + key);
+    }
+
+    /**
+     * @param stack An item.
+     * @return The references its icon may have, in order: {@code minecraft-item:<model>} when it has an
+     * {@code item_model} other than its material's, then {@link #vanillaReferences(Material)}.
+     */
+    public static @NotNull List<String> references(@NotNull ItemStack stack) {
+        List<String> references = new ArrayList<>(4);
+        if (stack.hasItemMeta() && stack.getItemMeta().hasItemModel()) {
+            NamespacedKey model = stack.getItemMeta().getItemModel();
+            if (model != null && !model.equals(stack.getType().getKey())) references.add(MinecraftItemGlyphProvider.reference(model.asString()));
+        }
+        references.addAll(vanillaReferences(stack.getType()));
+        return references;
     }
 
     /**
