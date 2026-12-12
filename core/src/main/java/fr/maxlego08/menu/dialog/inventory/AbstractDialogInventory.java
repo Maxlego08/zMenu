@@ -389,10 +389,7 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
             if (button.hasCustomRender()) {
                 button.onRender(context);
             } else {
-                T build = button.build(context);
-                if (build != null) {
-                    results.add(build);
-                }
+                button.buildAll(context, results::add);
             }
         }
         return results;

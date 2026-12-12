@@ -32,10 +32,7 @@ public class DialogDynamicBodyButton extends BodyButton {
 
         for (int i = startValue; i <= endValue; i++) {
             placeholders.register("index", String.valueOf(i));
-            DialogBody build = this.button.build(context);
-            if (build != null) {
-                context.getContent().add(build);
-            }
+            this.button.buildAll(context, context.getContent()::add);
         }
     }
 
