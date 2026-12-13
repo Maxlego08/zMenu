@@ -703,8 +703,8 @@ dialog-canvas:
   # How a canvas draws items (the item element, and list entries): the glyph minecraft-item:<id>.
   #   model   - The icon is baked from the item's model, as the inventory draws it: blocks, stairs
   #             and beds in 3D, flat items as their texture. Needs download-vanilla-assets.
-  #             Chests, shulker boxes, shields, heads and banners (base color) are drawn too. Dragon and
-  #             piglin heads, the decorated pot, the conduit and the copper golem statue get their texture.
+  #             Chests, shulker boxes, shields, heads (dragon and piglin too), banners (base color), the
+  #             conduit, the decorated pot (without sherds) and the copper golem statue are drawn too.
   #             An item with an item-model (Nexo, ItemsAdder, CraftEngine items...) gets the icon of that
   #             model, read from the target pack: minecraft-item:<namespace>:<id>. A list entry gets it
   #             when its source declares that glyph.

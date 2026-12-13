@@ -91,7 +91,7 @@ class VanillaItemModelsIT {
         Path icons = Path.of("build", "item-icons");
         Files.createDirectories(icons);
         IconRasterizer rasterizer = new IconRasterizer(64, assets::texture);
-        for (String id : new String[]{"stone", "grass_block", "oak_stairs", "red_bed", "diamond", "oak_fence", "torch", "glass", "lever", "anvil", "chest", "trapped_chest", "ender_chest", "copper_chest", "shulker_box", "red_shulker_box", "shield"}) {
+        for (String id : new String[]{"stone", "grass_block", "oak_stairs", "red_bed", "diamond", "oak_fence", "torch", "glass", "lever", "anvil", "chest", "trapped_chest", "ender_chest", "copper_chest", "shulker_box", "red_shulker_box", "shield", "skeleton_skull", "dragon_head", "piglin_head", "conduit", "decorated_pot", "copper_golem_statue", "oxidized_copper_golem_statue"}) {
             ItemModelResolver.ResolvedItem item = resolver.resolve(Key.key(id)).orElseThrow();
             ImageIO.write(rasterizer.draw(item.layers(), missing -> System.out.println(id + ": no texture " + missing)), "png", icons.resolve(id + ".png").toFile());
         }
