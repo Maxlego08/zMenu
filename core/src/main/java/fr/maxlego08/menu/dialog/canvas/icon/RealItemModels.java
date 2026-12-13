@@ -26,7 +26,9 @@ import java.util.TreeMap;
  * definition {@code zmenu:real/<namespace>/<item>/x<dx>_y<dy>}: a copy of the item's own definition where every
  * model and special model gets a {@code transformation} that moves it by the offset on screen, in a composite
  * with the anchor model, with {@code oversized_in_gui}. The anchor model, written once, has two invisible
- * elements at opposite corners, which make every bounding box larger than 16 px.
+ * elements at opposite corners, which make every bounding box larger than 16 px. Their faces set their {@code uv}:
+ * without it the client takes it from the element's position, outside the texture, and fails to bake the item
+ * (26.2: "Cannot compute translucency out of bounds").
  * <p>
  * A {@code transformation} is applied after the model's {@code gui} display, in its rotated and scaled space, so
  * the offset is turned back by that display. Unlike the display translation (clamped to ±80), it is not clamped.
@@ -251,7 +253,13 @@ public final class RealItemModels {
         toArray.add(to);
         toArray.add(to);
         toArray.add(8.1);
+        JsonArray uv = new JsonArray();
+        uv.add(0);
+        uv.add(0);
+        uv.add(1);
+        uv.add(1);
         JsonObject face = new JsonObject();
+        face.add("uv", uv);
         face.addProperty("texture", "#empty");
         JsonObject faces = new JsonObject();
         faces.add("north", face);

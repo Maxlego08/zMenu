@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.icon;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.kyori.adventure.key.Key;
@@ -136,6 +137,11 @@ class RealItemModelsTest {
         assertEquals(Key.key("zmenu:real/minecraft/stone/x160_y-12"), RealItemModels.itemModel(Key.key("minecraft:stone"), 160, -12));
         assertEquals(4, result.files().size(), () -> String.join(", ", result.files().keySet()));
         assertTrue(result.files().containsKey("assets/zmenu/models/item/real/anchor.json"));
+        JsonObject anchor = JsonParser.parseString(new String(result.files().get("assets/zmenu/models/item/real/anchor.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        for (JsonElement element : anchor.getAsJsonArray("elements")) {
+            JsonObject face = element.getAsJsonObject().getAsJsonObject("faces").getAsJsonObject("north");
+            assertEquals("[0,0,1,1]", face.get("uv").toString(), "a face without uv takes it from its position, outside the texture");
+        }
         assertTrue(result.files().containsKey("assets/zmenu/textures/item/real/empty.png"));
         assertEquals("{\"model\":{\"type\":\"minecraft:empty\"}}", new String(result.files().get("assets/zmenu/items/real/empty.json"), StandardCharsets.UTF_8));
     }
