@@ -171,7 +171,7 @@ runPaper {
  * - runServer.versions: the Minecraft versions to create a task for, as a comma list (26.3,26.4,26.2,26.1.2,26.1,1.21.11,1.21.4 by default).
  *   The first one is runServer, the others runServer<version> with _ for the dots, such as runServer1_21_4 for the
  *   oldest version zMenu supports.
- * - runServer.plugins: a comma list of packetevents, viaversion, luckperms, modrinth:<slug>:<version>,
+ * - runServer.plugins: a comma list of packetevents, viaversion, viabackwards, luckperms, modrinth:<slug>:<version>,
  *   hangar:<project>:<version> or url:<address>, downloaded next to PlaceholderAPI.
  * - runServer.javaVersion and runServer.javaVendor: the Java toolchain the server runs on (25 and any vendor by
  *   default), such as JetBrains for the JetBrains Runtime.
@@ -190,6 +190,7 @@ fun RunServer.testServer(version: String, folder: String = version) {
             when {
                 plugin.equals("packetevents", true) -> modrinth("packetevents", "${libs.versions.packetevents.get()}+spigot")
                 plugin.equals("viaversion", true) -> modrinth("viaversion", libs.versions.run.viaversion.get())
+                plugin.equals("viabackwards", true) -> modrinth("viabackwards", libs.versions.run.viabackwards.get())
                 plugin.equals("luckperms", true) -> modrinth("luckperms", libs.versions.run.luckperms.get())
                 plugin.startsWith("url:") -> url(plugin.removePrefix("url:"))
                 plugin.startsWith("modrinth:") || plugin.startsWith("hangar:") -> {
@@ -197,7 +198,7 @@ fun RunServer.testServer(version: String, folder: String = version) {
                     if (parts.size != 3) throw GradleException("runServer.plugins: $plugin must be written ${parts[0]}:<name>:<version>")
                     if (parts[0] == "modrinth") modrinth(parts[1], parts[2]) else hangar(parts[1], parts[2])
                 }
-                else -> throw GradleException("runServer.plugins: unknown plugin $plugin, use packetevents, viaversion, luckperms, modrinth:<slug>:<version>, hangar:<project>:<version> or url:<address>")
+                else -> throw GradleException("runServer.plugins: unknown plugin $plugin, use packetevents, viaversion, viabackwards, luckperms, modrinth:<slug>:<version>, hangar:<project>:<version> or url:<address>")
             }
         }
     }
