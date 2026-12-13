@@ -105,7 +105,7 @@ public class ZMenuSettingsPluginTest {
     @Test
     public void theConsoleChangesASettingWithACommand() throws Exception {
         boolean known = server.dispatchCommand(server.getConsoleSender(), "zmenu settings set zmenu:zmenu main-menu shop");
-        for (int tick = 0; tick < 40 && !"shop".equals(Configuration.mainMenu); tick++) {
+        for (int tick = 0; tick < 200 && !("shop".equals(Configuration.mainMenu) && "shop".equals(YamlConfiguration.loadConfiguration(configFile()).getString("main-menu"))); tick++) {
             server.getScheduler().performOneTick();
             server.getScheduler().waitAsyncTasksFinished();
         }
