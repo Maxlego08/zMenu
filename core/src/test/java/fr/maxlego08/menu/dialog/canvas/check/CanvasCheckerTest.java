@@ -26,6 +26,7 @@ import java.util.*;
 import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CanvasCheckerTest {
@@ -243,7 +244,16 @@ public class CanvasCheckerTest {
         assertTrue(problems.getFirst().startsWith("homes: its rows draw the item icons at 9 heights"));
     }
 
-    private record Real(String name, Key model, int x, int y) implements CanvasElement, RealItemElement {
+    private record Real(String name, Key model, int x, int y, boolean pending) implements CanvasElement, RealItemElement {
+
+        Real(String name, Key model, int x, int y) {
+            this(name, model, x, y, false);
+        }
+
+        @Override
+        public boolean isRealItem() {
+            return this.pending || this.model != null;
+        }
 
         @Override
         public void collectVariants(@NotNull CanvasVariants variants) {
@@ -287,7 +297,8 @@ public class CanvasCheckerTest {
 
         List<DialogCanvasBody.RealItem> items = body.getRealItems();
         assertEquals(2, items.size());
-        assertEquals(new DialogCanvasBody.RealItem("bottom", (RealItemElement) body.getElements().get(0), Key.key("minecraft:stone"), 0, 30), items.get(0));
+        assertEquals(new DialogCanvasBody.RealItem("bottom", (RealItemElement) body.getElements().get(0), 0, 30), items.get(0));
+        assertEquals(Key.key("minecraft:stone"), items.get(0).model());
         assertEquals("corner", items.get(1).name());
         assertEquals(-152, items.get(1).dx());
         assertEquals(12 * 9 + 4 + 10 + 26, items.get(1).dy());
@@ -295,5 +306,20 @@ public class CanvasCheckerTest {
         new CanvasChecker(this.request, name -> null, Component::text).check("shop", body);
         assertTrue(this.forwarded.contains("real minecraft:stone 0,30"), this.forwarded::toString);
         assertTrue(this.forwarded.contains("real shop:cap -152,148"), this.forwarded::toString);
+    }
+
+    @Test
+    void aRealItemWhoseModelIsNotKnownYetKeepsItsPlace() {
+        DialogCanvasBody body = new DialogCanvasBody(CanvasValue.of(320), CanvasValue.of(100), List.of(
+                new Real("plugin", null, 0, 0, true),
+                new Real("after", Key.key("minecraft:stone"), 152, 92)), List.of());
+
+        List<DialogCanvasBody.RealItem> items = body.getRealItems();
+        assertEquals(2, items.size());
+        assertNull(items.get(0).model());
+        assertEquals(12 * 9 + 4 + 10 + 26 - 92, items.get(1).dy());
+
+        new CanvasChecker(this.request, name -> null, Component::text).check("shop", body);
+        assertEquals(List.of("real minecraft:stone 0,56"), this.forwarded.stream().filter(line -> line.startsWith("real ")).toList());
     }
 }

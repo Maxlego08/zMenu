@@ -15,9 +15,10 @@ import java.util.Optional;
 
 /**
  * Evaluates an item model definition ({@code assets/<namespace>/items/<id>.json}) the way the client draws an
- * item that has no special components: {@code select} takes its fallback, {@code condition} its
- * {@code on_false}, {@code range_dispatch} the entry for a value of 0 (else its fallback), and every tint its
- * default. {@code special} models take their geometry from {@link SpecialModels} and their display from their
+ * item that has no special components but its {@code custom_model_data} ({@link ModelData}): {@code select},
+ * {@code condition}, {@code range_dispatch} and tints on {@code custom_model_data} read it; otherwise {@code select}
+ * takes its fallback, {@code condition} its {@code on_false}, {@code range_dispatch} the entry for a value of 0
+ * (else its fallback), and every tint its default. {@code special} models take their geometry from {@link SpecialModels} and their display from their
  * {@code base} model; the kinds it does not draw are left out and reported.
  */
 public final class ItemModelResolver {
@@ -42,15 +43,24 @@ public final class ItemModelResolver {
      * @return What the icon is drawn from, or an empty result if the item has no definition.
      */
     public @NotNull Optional<ResolvedItem> resolve(@NotNull Key item) {
+        return this.resolve(item, ModelData.NONE);
+    }
+
+    /**
+     * @param item The item model, such as {@code minecraft:stick}.
+     * @param data The item's {@code custom_model_data}.
+     * @return What the icon is drawn from, or an empty result if the item has no definition.
+     */
+    public @NotNull Optional<ResolvedItem> resolve(@NotNull Key item, @NotNull ModelData data) {
         Optional<JsonObject> definition = this.assets.json("assets/" + item.namespace() + "/items/" + item.value() + ".json");
         if (definition.isEmpty() || !definition.get().has("model")) return Optional.empty();
         List<Layer> layers = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
-        this.collect(definition.get().get("model"), Transform.IDENTITY, layers, skipped, 0);
+        this.collect(data, definition.get().get("model"), Transform.IDENTITY, layers, skipped, 0);
         return Optional.of(new ResolvedItem(List.copyOf(layers), List.copyOf(skipped)));
     }
 
-    private void collect(@Nullable JsonElement json, @NotNull Transform local, @NotNull List<Layer> layers, @NotNull List<String> skipped, int depth) {
+    private void collect(@NotNull ModelData data, @Nullable JsonElement json, @NotNull Transform local, @NotNull List<Layer> layers, @NotNull List<String> skipped, int depth) {
         if (json == null || !json.isJsonObject() || depth > MAX_DEPTH) return;
         JsonObject model = json.getAsJsonObject();
         if (!model.has("type")) return;
@@ -64,34 +74,39 @@ public final class ItemModelResolver {
                     skipped.add("model " + reference);
                     return;
                 }
-                layers.add(new Layer(loaded.get(), transform, this.tints(model.get("tints"))));
+                layers.add(new Layer(loaded.get(), transform, this.tints(model.get("tints"), data)));
             }
             case "composite" -> {
                 if (!model.has("models")) return;
-                for (JsonElement part : model.getAsJsonArray("models")) this.collect(part, transform, layers, skipped, depth + 1);
+                for (JsonElement part : model.getAsJsonArray("models")) this.collect(data, part, transform, layers, skipped, depth + 1);
             }
             case "select" -> {
                 JsonElement gui = guiCase(model);
-                if (gui != null) this.collect(gui, transform, layers, skipped, depth + 1);
-                else if (model.has("fallback")) this.collect(model.get("fallback"), transform, layers, skipped, depth + 1);
+                JsonElement chosen = gui != null ? gui : dataCase(model, data);
+                if (chosen != null) this.collect(data, chosen, transform, layers, skipped, depth + 1);
+                else if (model.has("fallback")) this.collect(data, model.get("fallback"), transform, layers, skipped, depth + 1);
                 else skipped.add("select without fallback");
             }
             case "range_dispatch" -> {
                 JsonElement chosen = model.get("fallback");
+                double value = isDataProperty(model) ? data.floatAt(index(model)) * (model.has("scale") ? model.get("scale").getAsDouble() : 1) : 0;
                 if (model.has("entries")) {
                     double best = Double.NEGATIVE_INFINITY;
                     for (JsonElement entry : model.getAsJsonArray("entries")) {
                         double threshold = entry.getAsJsonObject().get("threshold").getAsDouble();
-                        if (threshold <= 0 && threshold > best) {
+                        if (threshold <= value && threshold > best) {
                             best = threshold;
                             chosen = entry.getAsJsonObject().get("model");
                         }
                     }
                 }
-                if (chosen != null) this.collect(chosen, transform, layers, skipped, depth + 1);
+                if (chosen != null) this.collect(data, chosen, transform, layers, skipped, depth + 1);
                 else skipped.add("range_dispatch without fallback");
             }
-            case "condition" -> this.collect(model.get("on_false"), transform, layers, skipped, depth + 1);
+            case "condition" -> {
+                boolean flag = isDataProperty(model) && data.flagAt(index(model));
+                this.collect(data, model.get(flag ? "on_true" : "on_false"), transform, layers, skipped, depth + 1);
+            }
             case "empty", "bundle/selected_item" -> {
             }
             case "special" -> {
@@ -115,6 +130,35 @@ public final class ItemModelResolver {
      * @param json The {@code tints} of a model, or null.
      * @return The tint of each index, as {@code 0xRRGGBB}.
      */
+    private static boolean isDataProperty(@NotNull JsonObject model) {
+        return model.has("property") && ModelLoader.key(model.get("property").getAsString()).value().equals("custom_model_data");
+    }
+
+    private static int index(@NotNull JsonObject model) {
+        return model.has("index") ? model.get("index").getAsInt() : 0;
+    }
+
+    /**
+     * @return The model of the case of a {@code select} on {@code custom_model_data} matching the data's string, or
+     * null.
+     */
+    private static @Nullable JsonElement dataCase(@NotNull JsonObject select, @NotNull ModelData data) {
+        if (!isDataProperty(select) || !select.has("cases")) return null;
+        String value = data.stringAt(index(select));
+        if (value == null) return null;
+        for (JsonElement element : select.getAsJsonArray("cases")) {
+            JsonObject entry = element.getAsJsonObject();
+            JsonElement when = entry.get("when");
+            if (when == null) continue;
+            if (when.isJsonArray()) {
+                for (JsonElement candidate : when.getAsJsonArray()) if (candidate.getAsString().equals(value)) return entry.get("model");
+            } else if (when.getAsString().equals(value)) {
+                return entry.get("model");
+            }
+        }
+        return null;
+    }
+
     private static @Nullable JsonElement guiCase(@NotNull JsonObject select) {
         if (!select.has("property") || !select.has("cases")) return null;
         if (!select.get("property").getAsString().replace("minecraft:", "").equals("display_context")) return null;
@@ -131,15 +175,15 @@ public final class ItemModelResolver {
         return null;
     }
 
-    private @NotNull List<Integer> tints(@Nullable JsonElement json) {
+    private @NotNull List<Integer> tints(@Nullable JsonElement json, @NotNull ModelData data) {
         if (json == null || !json.isJsonArray()) return List.of();
         JsonArray array = json.getAsJsonArray();
         List<Integer> tints = new ArrayList<>(array.size());
-        for (JsonElement tint : array) tints.add(this.tint(tint));
+        for (JsonElement tint : array) tints.add(this.tint(tint, data));
         return List.copyOf(tints);
     }
 
-    private int tint(@NotNull JsonElement json) {
+    private int tint(@NotNull JsonElement json, @NotNull ModelData data) {
         if (!json.isJsonObject()) return WHITE;
         JsonObject tint = json.getAsJsonObject();
         try {
@@ -148,6 +192,10 @@ public final class ItemModelResolver {
                 case "constant" -> color(tint.get("value"));
                 case "grass" -> this.colormap("grass", tint);
                 case "foliage" -> this.colormap("foliage", tint);
+                case "custom_model_data" -> {
+                    Integer color = data.colorAt(index(tint));
+                    yield color != null ? color : tint.has("default") ? color(tint.get("default")) : WHITE;
+                }
                 default -> tint.has("default") ? color(tint.get("default")) : WHITE;
             };
         } catch (RuntimeException exception) {

@@ -2,10 +2,14 @@ package fr.maxlego08.menu.dialog.canvas.icon;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import fr.maxlego08.menu.dialog.canvas.pack.BuiltPackReader;
+import fr.maxlego08.menu.dialog.canvas.pack.PackFormat;
+import fr.maxlego08.menu.dialog.canvas.vanilla.VanillaAssets;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -97,5 +101,32 @@ class VanillaItemModelsIT {
         }
         System.out.println("items " + total + ", complete " + complete + ", faces without texture " + missingTextures + ", skipped " + skipped);
         assertTrue(complete > total * 0.9, "most items resolve");
+    }
+
+    /**
+     * Bakes items of a pack plugin's zip over the client's files, as a server with that plugin does:
+     * {@code -Dzmenu.it.pack=<zip>;<major>;<item>,<item>...}, each item written as a {@code minecraft-item} glyph
+     * path such as {@code stick[cmd=10000]}. The icons are written to {@code build/item-icons/pack}.
+     */
+    @Test
+    @EnabledIfSystemProperties({@EnabledIfSystemProperty(named = "zmenu.it.vanilla", matches = ".+"), @EnabledIfSystemProperty(named = "zmenu.it.pack", matches = ".+")})
+    void pluginItemsBakeFromTheirBuiltPack() throws IOException {
+        Path client = Path.of(System.getProperty("zmenu.it.vanilla"));
+        String[] parts = System.getProperty("zmenu.it.pack").split(";");
+        Path zip = Path.of(parts[0]);
+        BuiltPackReader reader = new BuiltPackReader(new PackFormat.Format(Integer.parseInt(parts[1]), 0));
+        VanillaAssets assets = new VanillaAssets(client.getParent().getParent(), client.getFileName().toString());
+        assets.useOverrides(path -> reader.read(zip, path));
+        ItemModelResolver resolver = new ItemModelResolver(assets, new ModelLoader(assets));
+        IconRasterizer rasterizer = new IconRasterizer(64, assets::texture);
+        Path icons = Path.of("build", "item-icons", "pack");
+        Files.createDirectories(icons);
+        for (String item : parts[2].split(",")) {
+            ModelData.Parsed parsed = ModelData.parse(item).orElseThrow();
+            ItemModelResolver.ResolvedItem resolved = resolver.resolve(ModelLoader.key(parsed.item()), parsed.data()).orElseThrow();
+            assertTrue(resolved.complete(), item + " skipped " + resolved.skipped());
+            String name = item.replaceAll("[^a-z0-9_]", "_");
+            ImageIO.write(rasterizer.draw(resolved.layers(), missing -> System.out.println(item + ": no texture " + missing)), "png", icons.resolve(name + ".png").toFile());
+        }
     }
 }

@@ -129,6 +129,11 @@ public final class ConditionalElement implements CanvasElement, CanvasLayoutable
     }
 
     @Override
+    public boolean isRealItem() {
+        return this.element instanceof RealItemElement real && real.isRealItem();
+    }
+
+    @Override
     public int realItemX() {
         return this.element instanceof RealItemElement real ? real.realItemX() : 0;
     }

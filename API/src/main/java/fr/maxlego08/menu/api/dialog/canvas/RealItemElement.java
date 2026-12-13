@@ -26,11 +26,23 @@ public interface RealItemElement {
     Key EMPTY_ITEM_MODEL = Key.key("zmenu", "real/empty");
 
     /**
-     * Returns the item model drawn as a real item.
+     * Returns the item model drawn as a real item. It can change each time the pack is generated, for an item of a
+     * plugin that loads its items after the canvas.
      *
-     * @return The item model, such as {@code minecraft:stone}, or null when the element is drawn as an icon.
+     * @return The item model, such as {@code minecraft:stone}, or null when the element is drawn as an icon or its
+     * model is not known yet.
      */
     @Nullable Key realItemModel();
+
+    /**
+     * Tells whether the element is drawn as a real item. It keeps the place of a real item, an item body after the
+     * canvas, even while its model is not known.
+     *
+     * @return True if the element is drawn as a real item; by default, when it has a {@link #realItemModel()}.
+     */
+    default boolean isRealItem() {
+        return this.realItemModel() != null;
+    }
 
     /**
      * Returns the x of the item on the canvas.

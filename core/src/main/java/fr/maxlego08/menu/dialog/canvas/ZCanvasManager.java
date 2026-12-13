@@ -23,6 +23,7 @@ import fr.maxlego08.menu.registry.AutoRegistrar;
 import fr.maxlego08.menu.dialog.canvas.check.CanvasChecker;
 import fr.maxlego08.menu.dialog.canvas.element.*;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftGlyphProvider;
+import fr.maxlego08.menu.dialog.canvas.glyph.MaterialGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftItemGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.icon.RealItemModels;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
@@ -126,6 +127,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         glyphProviderWritableRegistry.register(this.plugin, new MinecraftGlyphProvider(this.vanillaAssets));
         glyphProviderWritableRegistry.register(this.plugin, new MinecraftItemGlyphProvider(this.vanillaAssets,
                 () -> this.settings.itemIcons() == CanvasSettings.ItemIcons.MODEL));
+        glyphProviderWritableRegistry.register(this.plugin, new MaterialGlyphProvider(key -> this.registries().registry(Registries.MATERIAL_LOADER).get(key),
+                this::resolveGlyph));
         glyphProviderWritableRegistry.register(this.plugin, new PanelGlyphProvider(this.resourcePackFolder));
         glyphProviderWritableRegistry.register(this.plugin, new ProgressGlyphProvider(this.resourcePackFolder));
 
@@ -200,7 +203,11 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     @Override
     public @NotNull Optional<ResolvedGlyph> resolveGlyph(@NotNull String reference) {
-        return this.glyphs.computeIfAbsent(reference, this::resolveUncached);
+        Optional<ResolvedGlyph> cached = this.glyphs.get(reference);
+        if (cached != null) return cached;
+        Optional<ResolvedGlyph> resolved = this.resolveUncached(reference);
+        Optional<ResolvedGlyph> previous = this.glyphs.putIfAbsent(reference, resolved);
+        return previous != null ? previous : resolved;
     }
 
     private @NotNull Optional<ResolvedGlyph> resolveUncached(@NotNull String configured) {

@@ -10,6 +10,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GeneratedPack;
 import fr.maxlego08.menu.common.canvas.BuiltPackState;
+import fr.maxlego08.menu.dialog.canvas.pack.BuiltPackReader;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
@@ -49,6 +50,7 @@ public final class ItemsAdderPackTarget implements CanvasPackTarget, Listener {
     private volatile String writtenHash;
     private volatile GeneratedPack writtenPack;
     private boolean reportedForeignFolder;
+    private BuiltPackReader generated;
 
     public ItemsAdderPackTarget(MenuPlugin plugin) {
         this.plugin = plugin;
@@ -164,10 +166,22 @@ public final class ItemsAdderPackTarget implements CanvasPackTarget, Listener {
         return "run /iazip";
     }
 
+    /**
+     * Reads a file of the content folders first, then of the zip ItemsAdder last built
+     * ({@code output/generated.zip}): the item definitions and models it generates (vanilla definitions dispatching
+     * on {@code custom_model_data}, {@code ia_auto} models) only exist there, often in version overlays.
+     */
     @Override
     public @NotNull Optional<byte[]> readPackFile(@NotNull String path) {
         Plugin itemsAdder = Bukkit.getPluginManager().getPlugin("ItemsAdder");
         if (itemsAdder == null) return Optional.empty();
-        return new ItemsAdderFontIndex(itemsAdder.getDataFolder().toPath()).readPackFile(path, "zmenu");
+        Path folder = itemsAdder.getDataFolder().toPath();
+        Optional<byte[]> content = new ItemsAdderFontIndex(folder).readPackFile(path, "zmenu");
+        return content.isPresent() ? content : this.generated().read(folder.resolve("output").resolve("generated.zip"), path);
+    }
+
+    private synchronized @NotNull BuiltPackReader generated() {
+        if (this.generated == null) this.generated = BuiltPackReader.forServer();
+        return this.generated;
     }
 }

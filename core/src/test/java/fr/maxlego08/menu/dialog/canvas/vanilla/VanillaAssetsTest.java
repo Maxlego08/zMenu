@@ -6,7 +6,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
@@ -69,5 +71,27 @@ public class VanillaAssetsTest {
         String json = "{\"providers\":[{\"type\":\"bitmap\",\"file\":\"minecraft:font/ascii.png\",\"chars\":[\"A\"]}]}";
         assets.useOverrides(path -> path.equals("assets/minecraft/font/include/default.json") ? Optional.of(json.getBytes(StandardCharsets.UTF_8)) : Optional.empty());
         assertEquals(1, assets.providers(Key.key("minecraft", "include/default")).size());
+    }
+
+    @Test
+    public void aTextureRenamedByAnAtlasOfTheServerPackReadsItsResource() throws IOException {
+        Path client = this.cache.resolve("vanilla").resolve("test");
+        Files.createDirectories(client.resolve("assets/minecraft/textures/item"));
+        Files.write(client.resolve("assets/minecraft/textures/item/stick.png"), png(16, 16, 3));
+        Files.writeString(client.resolve(".complete-4"), "");
+        String atlas = "{\"sources\":[{\"type\":\"minecraft:single\",\"resource\":\"minecraft:item/stick\",\"sprite\":\"ia:504\"},"
+                + "{\"type\":\"single\",\"resource\":\"iasurvival:item/chili\",\"sprite\":\"ia:271\"},{\"type\":\"directory\",\"source\":\"item\",\"prefix\":\"item/\"}]}";
+        Map<String, byte[]> pack = Map.of(
+                "assets/minecraft/atlases/items.json", atlas.getBytes(StandardCharsets.UTF_8),
+                "assets/iasurvival/textures/item/chili.png", png(16, 16, 7));
+
+        VanillaAssets assets = new VanillaAssets(this.cache, "test");
+        assets.useOverrides(path -> Optional.ofNullable(pack.get(path)));
+        assertEquals(3, TextureMetrics.inkWidth(assets.texture(Key.key("ia", "504.png")).orElseThrow(), 0, 0, 16, 16));
+        assertEquals(7, TextureMetrics.inkWidth(assets.texture(Key.key("ia", "271.png")).orElseThrow(), 0, 0, 16, 16));
+        assertTrue(assets.texture(Key.key("ia", "272.png")).isEmpty());
+
+        assets.useOverrides(path -> Optional.empty());
+        assertTrue(assets.texture(Key.key("ia", "504.png")).isEmpty());
     }
 }

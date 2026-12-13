@@ -8,6 +8,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GeneratedPack;
 import fr.maxlego08.menu.common.canvas.BuiltPackState;
+import fr.maxlego08.menu.dialog.canvas.pack.BuiltPackReader;
 import net.kyori.adventure.key.Key;
 import net.momirealms.craftengine.bukkit.api.event.AsyncResourcePackCacheEvent;
 import net.momirealms.craftengine.bukkit.api.event.AsyncResourcePackGenerateEvent;
@@ -24,16 +25,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * Adds zMenu's canvas files to the resource pack CraftEngine builds and hosts.
@@ -49,9 +45,7 @@ public final class CraftEnginePackTarget implements CanvasPackTarget, Listener {
     private final MenuPlugin plugin;
     private BuiltPackState state;
     private volatile Path zipPath;
-    private Map<String, byte[]> generated = Map.of();
-    private Path generatedPath;
-    private long generatedModified;
+    private BuiltPackReader generated;
 
     public CraftEnginePackTarget(MenuPlugin plugin) {
         this.plugin = plugin;
@@ -185,41 +179,20 @@ public final class CraftEnginePackTarget implements CanvasPackTarget, Listener {
     /**
      * CraftEngine writes the item definitions and models of its items only into the pack it builds: the files
      * not found in its source folders are read there. The zip is the one of its last build
-     * ({@code generated/resource_pack.zip} until then), read into memory and closed at once, so CraftEngine can
-     * replace it.
+     * ({@code generated/resource_pack.zip} until then), with the overlays a client of the server's version applies.
      */
-    private synchronized @NotNull Optional<byte[]> readGenerated(@NotNull String path) {
+    private @NotNull Optional<byte[]> readGenerated(@NotNull String path) {
         Path zip = this.zipPath;
         if (zip == null) {
             org.bukkit.plugin.Plugin craftEngine = Bukkit.getPluginManager().getPlugin("CraftEngine");
             if (craftEngine == null) return Optional.empty();
             zip = craftEngine.getDataFolder().toPath().resolve("generated").resolve("resource_pack.zip");
         }
-        try {
-            if (!Files.isRegularFile(zip)) return Optional.empty();
-            long modified = Files.getLastModifiedTime(zip).toMillis();
-            if (!zip.equals(this.generatedPath) || modified != this.generatedModified) {
-                this.generated = readAssets(zip);
-                this.generatedPath = zip;
-                this.generatedModified = modified;
-            }
-        } catch (IOException exception) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(this.generated.get(path));
+        return this.generated().read(zip, path);
     }
 
-    private static @NotNull Map<String, byte[]> readAssets(@NotNull Path zip) throws IOException {
-        Map<String, byte[]> files = new HashMap<>();
-        try (ZipInputStream input = new ZipInputStream(new BufferedInputStream(Files.newInputStream(zip)))) {
-            ZipEntry entry;
-            while ((entry = input.getNextEntry()) != null) {
-                String name = entry.getName();
-                if (entry.isDirectory() || !name.startsWith("assets/") || name.startsWith("assets/zmenu/")) continue;
-                if (!name.contains("/items/") && !name.contains("/models/") && !name.contains("/textures/")) continue;
-                files.put(name, input.readAllBytes());
-            }
-        }
-        return files;
+    private synchronized @NotNull BuiltPackReader generated() {
+        if (this.generated == null) this.generated = BuiltPackReader.forServer();
+        return this.generated;
     }
 }

@@ -28,6 +28,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -60,6 +61,7 @@ public final class VanillaAssets implements IconAssets {
             "assets/minecraft/items/",
             "assets/minecraft/shaders/core/"
     );
+    private static final List<String> ATLASES = List.of("assets/minecraft/atlases/blocks.json", "assets/minecraft/atlases/items.json");
     private static final String VERSION_FILE = "version.json";
     private static final String COMPLETE_MARKER = ".complete-4";
     private static final Gson GSON = new Gson();
@@ -69,6 +71,7 @@ public final class VanillaAssets implements IconAssets {
     private final Map<Key, Optional<BufferedImage>> textures = new ConcurrentHashMap<>();
     private volatile boolean ready;
     private volatile Function<String, Optional<byte[]>> overrides = path -> Optional.empty();
+    private volatile Map<Key, Key> sprites;
 
     public VanillaAssets(@NotNull Path cacheFolder, @NotNull String version) {
         this.folder = cacheFolder.resolve("vanilla").resolve(version);
@@ -188,6 +191,7 @@ public final class VanillaAssets implements IconAssets {
      */
     public void useOverrides(@NotNull Function<String, Optional<byte[]>> overrides) {
         this.overrides = overrides;
+        this.sprites = null;
         this.textures.clear();
     }
 
@@ -272,22 +276,23 @@ public final class VanillaAssets implements IconAssets {
      * @return The image, or an empty result if it is not there.
      */
     public @NotNull Optional<BufferedImage> texture(@NotNull Key texture) {
-        return this.textures.computeIfAbsent(texture, key -> {
-            Optional<byte[]> override = this.override(texturePath(key));
-            if (override.isPresent()) return Optional.ofNullable(TextureMetrics.read(override.get()));
-            if (!this.ready || !key.namespace().equals(Key.MINECRAFT_NAMESPACE)) return Optional.empty();
-            Path file = this.folder.resolve(texturePath(key));
-            if (!Files.isRegularFile(file)) return Optional.empty();
-            try {
-                return Optional.ofNullable(TextureMetrics.read(Files.readAllBytes(file)));
-            } catch (IOException exception) {
-                return Optional.empty();
-            }
-        });
+        return this.textures.computeIfAbsent(texture, key -> this.textureBytes(key).map(TextureMetrics::read));
     }
 
+    /**
+     * Reads the bytes of a texture: the server's pack's copy, else the client's, else, when the server's pack has
+     * an atlas giving that name to another texture ({@code single} source with a {@code sprite}, as ItemsAdder
+     * renames every texture its models use), that texture.
+     */
     @Override
     public @NotNull Optional<byte[]> textureBytes(@NotNull Key texture) {
+        Optional<byte[]> found = this.ownTextureBytes(texture);
+        if (found.isPresent()) return found;
+        Key resource = this.sprites().get(texture);
+        return resource == null ? Optional.empty() : this.ownTextureBytes(resource);
+    }
+
+    private @NotNull Optional<byte[]> ownTextureBytes(@NotNull Key texture) {
         Optional<byte[]> override = this.override(texturePath(texture));
         if (override.isPresent()) return override;
         if (!this.ready || !texture.namespace().equals(Key.MINECRAFT_NAMESPACE)) return Optional.empty();
@@ -298,6 +303,34 @@ public final class VanillaAssets implements IconAssets {
         } catch (IOException exception) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * @return The textures the server's pack's block and item atlases rename, by their new name, both with their
+     * file extension.
+     */
+    private @NotNull Map<Key, Key> sprites() {
+        Map<Key, Key> sprites = this.sprites;
+        if (sprites != null) return sprites;
+        Map<Key, Key> found = new HashMap<>();
+        for (String atlas : ATLASES) {
+            Optional<JsonObject> json = this.override(atlas).flatMap(bytes -> parse(new String(bytes, StandardCharsets.UTF_8)));
+            if (json.isEmpty() || !json.get().has("sources") || !json.get().get("sources").isJsonArray()) continue;
+            for (JsonElement element : json.get().getAsJsonArray("sources")) {
+                if (!element.isJsonObject()) continue;
+                JsonObject source = element.getAsJsonObject();
+                try {
+                    if (!source.has("type") || !source.has("resource") || !source.has("sprite")) continue;
+                    if (!Key.key(source.get("type").getAsString()).value().equals("single")) continue;
+                    Key resource = Key.key(source.get("resource").getAsString());
+                    Key sprite = Key.key(source.get("sprite").getAsString());
+                    if (!resource.equals(sprite)) found.putIfAbsent(Key.key(sprite.namespace(), sprite.value() + ".png"), Key.key(resource.namespace(), resource.value() + ".png"));
+                } catch (RuntimeException ignored) {
+                }
+            }
+        }
+        this.sprites = Map.copyOf(found);
+        return this.sprites;
     }
 
     /**

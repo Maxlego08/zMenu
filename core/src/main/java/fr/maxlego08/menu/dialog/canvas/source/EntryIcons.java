@@ -3,6 +3,7 @@ package fr.maxlego08.menu.dialog.canvas.source;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasIcons;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftItemGlyphProvider;
+import fr.maxlego08.menu.dialog.canvas.icon.ModelData;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -41,15 +42,19 @@ public final class EntryIcons {
 
     /**
      * @param stack An item.
-     * @return The references its icon may have, in order: {@code minecraft-item:<model>} when it has an
-     * {@code item_model} other than its material's, then {@link #vanillaReferences(Material)}.
+     * @return The references its icon may have, in order: {@code minecraft-item:<model>[<data>]} when it has a
+     * {@code custom_model_data}, {@code minecraft-item:<model>} when it has an {@code item_model} other than its
+     * material's, then {@link #vanillaReferences(Material)}.
      */
     public static @NotNull List<String> references(@NotNull ItemStack stack) {
-        List<String> references = new ArrayList<>(4);
-        if (stack.hasItemMeta() && stack.getItemMeta().hasItemModel()) {
-            NamespacedKey model = stack.getItemMeta().getItemModel();
-            if (model != null && !model.equals(stack.getType().getKey())) references.add(MinecraftItemGlyphProvider.reference(model.asString()));
+        List<String> references = new ArrayList<>(5);
+        NamespacedKey model = stack.hasItemMeta() && stack.getItemMeta().hasItemModel() ? stack.getItemMeta().getItemModel() : null;
+        ModelData data = ModelData.of(stack);
+        if (!data.isEmpty()) {
+            String item = model != null ? model.asString() : stack.getType().getKey().getKey().toLowerCase(Locale.ROOT);
+            references.add(MinecraftItemGlyphProvider.reference(item + data.suffix()));
         }
+        if (model != null && !model.equals(stack.getType().getKey())) references.add(MinecraftItemGlyphProvider.reference(model.asString()));
         references.addAll(vanillaReferences(stack.getType()));
         return references;
     }

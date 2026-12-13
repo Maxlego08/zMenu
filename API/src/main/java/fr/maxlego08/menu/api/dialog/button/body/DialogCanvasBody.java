@@ -102,12 +102,11 @@ public class DialogCanvasBody extends VanillaDialogBody {
         List<RealItem> items = new ArrayList<>();
         for (CanvasElement element : this.elements) {
             if (!(element instanceof RealItemElement real)) continue;
-            Key model = real.realItemModel();
-            if (model == null) continue;
+            if (!real.isRealItem()) continue;
             int slotTop = lines * LINE_HEIGHT + TEXT_PADDING + BODY_SPACING + items.size() * (ITEM_SIZE + BODY_SPACING);
             int dx = real.realItemX() + ITEM_SIZE / 2 - lineEnd / 2;
             int dy = slotTop - real.realItemY();
-            items.add(new RealItem(element.name(), real, model, dx, dy));
+            items.add(new RealItem(element.name(), real, dx, dy));
         }
         return List.copyOf(items);
     }
@@ -126,11 +125,17 @@ public class DialogCanvasBody extends VanillaDialogBody {
      *
      * @param name    The name of the element.
      * @param element The element.
-     * @param model   The item model drawn.
      * @param dx      The offset from the slot of its item body to the right, in GUI pixels.
      * @param dy      The offset upwards.
      */
-    public record RealItem(@NotNull String name, @NotNull RealItemElement element, @NotNull Key model, int dx, int dy) {
+    public record RealItem(@NotNull String name, @NotNull RealItemElement element, int dx, int dy) {
+
+        /**
+         * @return The item model drawn, or null when it is not known yet.
+         */
+        public @Nullable Key model() {
+            return this.element.realItemModel();
+        }
     }
 
     /**
@@ -226,7 +231,8 @@ public class DialogCanvasBody extends VanillaDialogBody {
     private @NotNull Set<String> drawnRealItems(@NotNull CanvasManager canvasManager) {
         Set<String> drawn = new HashSet<>();
         for (RealItem item : this.realItems) {
-            if (canvasManager.realItemModel(item.model(), item.dx(), item.dy()).isPresent()) drawn.add(item.name());
+            Key model = item.model();
+            if (model != null && canvasManager.realItemModel(model, item.dx(), item.dy()).isPresent()) drawn.add(item.name());
         }
         return Set.copyOf(drawn);
     }
@@ -239,7 +245,8 @@ public class DialogCanvasBody extends VanillaDialogBody {
         CanvasManager canvasManager = context.canvasManager();
         for (RealItem item : this.realItems) {
             ItemStack stack = drawn.contains(item.name()) ? item.element().realItemStack(context) : null;
-            Key model = stack == null || stack.getType().isAir() ? null : canvasManager.realItemModel(item.model(), item.dx(), item.dy()).orElse(null);
+            Key source = item.model();
+            Key model = source == null || stack == null || stack.getType().isAir() ? null : canvasManager.realItemModel(source, item.dx(), item.dy()).orElse(null);
             if (model == null) {
                 stack = new ItemStack(Material.PAPER);
                 model = RealItemElement.EMPTY_ITEM_MODEL;

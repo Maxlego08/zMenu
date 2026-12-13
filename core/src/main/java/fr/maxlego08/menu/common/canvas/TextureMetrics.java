@@ -82,9 +82,17 @@ public final class TextureMetrics {
      * @param bytes The bytes of a PNG.
      * @return The image, or null if the bytes are not an image. A grayscale PNG is turned into ARGB from its raw
      * samples, as the client reads it: {@code ImageIO} treats gray as linear and would brighten it in
-     * {@code getRGB} (raw 125 read as 185).
+     * {@code getRGB} (raw 125 read as 185). A PNG whose checksums are wrong (ItemsAdder's protected pack) is read
+     * as the client reads it, ignoring them.
      */
     public static @Nullable BufferedImage read(byte @NotNull [] bytes) {
+        BufferedImage image = decode(bytes);
+        if (image != null) return image;
+        byte[] repaired = PngRepair.repair(bytes);
+        return repaired == null ? null : decode(repaired);
+    }
+
+    private static @Nullable BufferedImage decode(byte @NotNull [] bytes) {
         try {
             BufferedImage image = ImageIO.read(new ByteArrayInputStream(bytes));
             if (image == null || image.getColorModel().getColorSpace().getType() != ColorSpace.TYPE_GRAY) return image;

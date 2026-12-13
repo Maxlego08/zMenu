@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * An item: its icon, its amount, and its real tooltip on hover (name, lore, enchantments...), built with the
@@ -88,7 +89,8 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
     private final List<Requirement> clickRequirements;
     private final boolean refresh;
     private final ClickValue click;
-    private final Key realModel;
+    private final Supplier<Key> realModelSource;
+    private volatile Key realModel;
     private final String playerHead;
     private final TextTemplate playerHeadTemplate;
 
@@ -99,7 +101,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
     public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @Nullable MenuItem item, @Nullable PackValue glyph,
                        @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
                        @Nullable ClickValue click) {
-        this(name, x, y, item, glyph, height, showAmount, actions, clickRequirements, refresh, click, null, null);
+        this(name, x, y, item, glyph, height, showAmount, actions, clickRequirements, refresh, click, (Supplier<Key>) null, null);
     }
 
     /**
@@ -111,6 +113,19 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
     public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @Nullable MenuItem item, @Nullable PackValue glyph,
                        @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
                        @Nullable ClickValue click, @Nullable Key realModel, @Nullable String playerHead) {
+        this(name, x, y, item, glyph, height, showAmount, actions, clickRequirements, refresh, click, realModel == null ? null : () -> realModel, playerHead);
+    }
+
+    /**
+     * @param realModel  Gives the item model drawn as a real item, or null to draw the glyph. It is asked again
+     *                   each time the pack is generated, and can give null while the model is not known (the item of
+     *                   a plugin that has not loaded its items): the element then draws its glyph.
+     * @param playerHead The {@code playerHead} of the item: the name of the player whose skin a head gets, with
+     *                   placeholders, or null.
+     */
+    public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @Nullable MenuItem item, @Nullable PackValue glyph,
+                       @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
+                       @Nullable ClickValue click, @Nullable Supplier<Key> realModel, @Nullable String playerHead) {
         if (item != null && glyph == null) throw new IllegalArgumentException("an item element with an item needs a glyph");
         this.name = name;
         this.x = x;
@@ -123,7 +138,8 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
         this.clickRequirements = List.copyOf(clickRequirements);
         this.refresh = refresh;
         this.click = click;
-        this.realModel = item == null || x.fixed() == null || y.fixed() == null ? null : realModel;
+        this.realModelSource = item == null || x.fixed() == null || y.fixed() == null ? null : realModel;
+        this.realModel = this.realModelSource == null ? null : this.realModelSource.get();
         this.playerHead = item == null ? null : playerHead;
         this.playerHeadTemplate = this.playerHead == null ? null : TextService.get().flow().compileText(this.playerHead);
     }
@@ -131,6 +147,11 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
     @Override
     public @Nullable Key realItemModel() {
         return this.realModel;
+    }
+
+    @Override
+    public boolean isRealItem() {
+        return this.realModelSource != null;
     }
 
     @Override
@@ -190,7 +211,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
     @Override
     public @NotNull CanvasElement placed(int x, int y, int width, int height) {
         return new ItemElement(this.name, PositionValue.of(x), PositionValue.of(y), this.item, this.glyph, this.height, this.showAmount, this.actions,
-                this.clickRequirements, this.refresh, this.click, this.realModel, this.playerHead);
+                this.clickRequirements, this.refresh, this.click, this.realModelSource, this.playerHead);
     }
 
     @Override
@@ -200,6 +221,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
 
     @Override
     public void collectVariants(@NotNull CanvasVariants variants) {
+        if (this.realModelSource != null) this.realModel = this.realModelSource.get();
         List<ResolvedGlyph> icons = new ArrayList<>();
         if (this.glyph != null) {
             for (String reference : this.glyph.values()) {
@@ -321,7 +343,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
         }
         if (!this.actions.isEmpty()) section.set("actions", this.actions.stream().map(Action::serialize).toList());
         if (this.refresh) section.set("refresh", true);
-        if (this.realModel != null) section.set("render", "item");
+        if (this.realModelSource != null) section.set("render", "item");
         if (this.click != null) this.click.serialize(section);
     }
 }

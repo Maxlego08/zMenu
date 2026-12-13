@@ -8,6 +8,7 @@ import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import fr.maxlego08.menu.dialog.canvas.icon.IconFingerprint;
 import fr.maxlego08.menu.dialog.canvas.icon.IconRasterizer;
 import fr.maxlego08.menu.dialog.canvas.icon.ItemModelResolver;
+import fr.maxlego08.menu.dialog.canvas.icon.ModelData;
 import fr.maxlego08.menu.dialog.canvas.icon.ModelLoader;
 import fr.maxlego08.menu.dialog.canvas.vanilla.VanillaAssets;
 import net.kyori.adventure.key.Key;
@@ -22,11 +23,14 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Item icons as the inventory draws them, baked from the client's item models: {@code minecraft-item:<id>},
- * such as {@code minecraft-item:grass_block} or {@code minecraft-item:minecraft:red_bed}.
+ * such as {@code minecraft-item:grass_block} or {@code minecraft-item:minecraft:red_bed}. The item's
+ * {@code custom_model_data} can follow in brackets ({@link ModelData}): {@code minecraft-item:stick[cmd=10000]} is
+ * the stick of an ItemsAdder item.
  * <p>
  * An icon is drawn at 4 times its size, 64×64, and shown 16 pixels high. An item that is not baked gets its flat
  * texture, {@code minecraft:item/<id>} then {@code minecraft:block/<id>}: the items drawn by code that
- * {@code SpecialModels} does not draw (dragon and piglin heads, decorated pot...), and every item when {@code dialog-canvas.item-icons} is {@code texture}.
+ * {@code SpecialModels} does not draw (pots with sherds, statues in other poses), and every item when
+ * {@code dialog-canvas.item-icons} is {@code texture}.
  */
 public final class MinecraftItemGlyphProvider implements GlyphProvider {
 
@@ -80,14 +84,17 @@ public final class MinecraftItemGlyphProvider implements GlyphProvider {
     }
 
     private @NotNull Optional<ResolvedGlyph> bake(@NotNull String path) {
+        Optional<ModelData.Parsed> parsed = ModelData.parse(path);
+        if (parsed.isEmpty()) return Optional.empty();
+        ModelData data = parsed.get().data();
         Key item;
         try {
-            item = ModelLoader.key(path);
+            item = ModelLoader.key(parsed.get().item());
         } catch (RuntimeException exception) {
             return Optional.empty();
         }
         if (!this.bake.getAsBoolean()) return this.texture(path, item);
-        Optional<ItemModelResolver.ResolvedItem> resolved = this.resolver().resolve(item);
+        Optional<ItemModelResolver.ResolvedItem> resolved = this.resolver().resolve(item, data);
         if (resolved.isEmpty() || !resolved.get().complete()) return this.texture(path, item);
         String fingerprint = IconFingerprint.of(resolved.get().layers(), this.assets);
         Baked cached = this.baked.get(path);
@@ -101,7 +108,7 @@ public final class MinecraftItemGlyphProvider implements GlyphProvider {
         });
         int size = image.getWidth();
         int ink = TextureMetrics.inkWidth(image, 0, 0, size, size);
-        Key texture = Key.key(ZMenuKeys.NAMESPACE, "font/canvas/item/" + item.namespace() + "/" + item.value() + ".png");
+        Key texture = Key.key(ZMenuKeys.NAMESPACE, "font/canvas/item/" + item.namespace() + "/" + item.value() + dataFolder(data) + ".png");
         if (ink <= 0) {
             this.baked.put(path, new Baked(fingerprint, Optional.empty(), texture, image));
             return this.texture(path, item);
@@ -111,6 +118,17 @@ public final class MinecraftItemGlyphProvider implements GlyphProvider {
         Optional<ResolvedGlyph> glyph = Optional.of(new ResolvedGlyph(reference(path), List.of(cell), false));
         this.baked.put(path, new Baked(fingerprint, glyph, texture, image));
         return glyph;
+    }
+
+    /**
+     * @return Where the icons of an item with this data are kept apart: {@code /cmd_10000} for one whole float,
+     * else {@code /data_<hash>}.
+     */
+    static @NotNull String dataFolder(@NotNull ModelData data) {
+        if (data.isEmpty()) return "";
+        String suffix = data.suffix();
+        if (suffix.matches("\\[cmd=-?\\d+]")) return "/cmd_" + suffix.substring(5, suffix.length() - 1);
+        return "/data_" + Integer.toHexString(suffix.hashCode());
     }
 
     /**

@@ -121,11 +121,14 @@ public final class CanvasChecker implements CanvasVariants {
             }
             this.checkText(canvasElement);
             this.checkWidget(canvasElement);
-            if (canvasElement instanceof RealItemElement real && real.realItemModel() != null && body.getRealItems().isEmpty()) {
+            if (canvasElement instanceof RealItemElement real && real.isRealItem() && body.getRealItems().isEmpty()) {
                 this.report("has render: item, which needs a canvas whose width and height have no placeholder: it draws its glyph");
             }
         }
-        for (DialogCanvasBody.RealItem item : body.getRealItems()) this.request.realItem(item.model(), item.dx(), item.dy());
+        for (DialogCanvasBody.RealItem item : body.getRealItems()) {
+            Key model = item.model();
+            if (model != null) this.request.realItem(model, item.dx(), item.dy());
+        }
     }
 
     private void checkWidget(@NotNull CanvasElement wrapped) {

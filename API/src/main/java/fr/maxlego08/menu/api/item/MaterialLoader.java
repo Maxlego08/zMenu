@@ -75,4 +75,17 @@ public abstract class MaterialLoader implements Keyed {
         return false;
     }
 
+    /**
+     * Builds the item of a material without a player, to find what it looks like: dialog canvases draw a
+     * {@code material} of this loader with the icon of this item's {@code item_model} and {@code custom_model_data},
+     * read from the server's resource pack, and can draw it as the real item. Called when the canvas pack is
+     * generated, so a plugin that loads its items later is asked again at the next generation.
+     *
+     * @param material The material without the loader's key, as given to {@link #load}.
+     * @return The item, or null when it is unknown or this loader cannot build it without a player (the default).
+     */
+    public @Nullable ItemStack icon(@NotNull String material) {
+        return null;
+    }
+
 }

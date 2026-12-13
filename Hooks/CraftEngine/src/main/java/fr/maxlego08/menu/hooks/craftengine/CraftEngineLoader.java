@@ -8,6 +8,7 @@ import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 @AutoMaterialLoader
@@ -23,5 +24,11 @@ public class CraftEngineLoader extends MaterialLoader {
         BukkitItemDefinition custom = CraftEngineItems.byId(materialString);
         if (custom == null) return null;
         return custom.buildBukkitItem(player);
+    }
+
+    @Override
+    public @Nullable ItemStack icon(@NonNull String material) {
+        BukkitItemDefinition custom = CraftEngineItems.byId(material);
+        return custom == null ? null : custom.buildBukkitItem();
     }
 }
