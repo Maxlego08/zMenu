@@ -11,6 +11,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasPackTarget;
 import fr.maxlego08.menu.api.dialog.canvas.GeneratedPack;
 import fr.maxlego08.menu.common.canvas.BuiltPackState;
 import fr.maxlego08.menu.dialog.canvas.pack.BuiltPackReader;
+import fr.maxlego08.menu.dialog.canvas.pack.PackFormat;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
@@ -173,11 +174,25 @@ public final class ItemsAdderPackTarget implements CanvasPackTarget, Listener {
      */
     @Override
     public @NotNull Optional<byte[]> readPackFile(@NotNull String path) {
+        return this.readPackFile(path, null);
+    }
+
+    /**
+     * Reads the zip with the overlays ItemsAdder writes for the client's format ({@code ia_overlay_1_21_4_to_5}...).
+     */
+    @Override
+    public @NotNull Optional<byte[]> readPackFile(@NotNull String path, int formatMajor, int formatMinor) {
+        return this.readPackFile(path, new PackFormat.Format(formatMajor, formatMinor));
+    }
+
+    private @NotNull Optional<byte[]> readPackFile(@NotNull String path, @Nullable PackFormat.Format format) {
         Plugin itemsAdder = Bukkit.getPluginManager().getPlugin("ItemsAdder");
         if (itemsAdder == null) return Optional.empty();
         Path folder = itemsAdder.getDataFolder().toPath();
         Optional<byte[]> content = new ItemsAdderFontIndex(folder).readPackFile(path, "zmenu");
-        return content.isPresent() ? content : this.generated().read(folder.resolve("output").resolve("generated.zip"), path);
+        if (content.isPresent()) return content;
+        Path zip = folder.resolve("output").resolve("generated.zip");
+        return format == null ? this.generated().read(zip, path) : this.generated().read(zip, path, format);
     }
 
     private synchronized @NotNull BuiltPackReader generated() {

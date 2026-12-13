@@ -66,4 +66,18 @@ public interface CanvasPackTarget extends Keyed {
     default @NotNull Optional<byte[]> readPackFile(@NotNull String path) {
         return Optional.empty();
     }
+
+    /**
+     * Reads a file of the pack as a client of another resource pack format gets it, when the pack holds overlays
+     * for other versions. zMenu writes its real items for each version from these files.
+     *
+     * @param path        The path inside the pack, such as {@code assets/minecraft/items/stick.json}.
+     * @param formatMajor The major resource pack format of the client.
+     * @param formatMinor Its minor format, 0 before 1.21.9.
+     * @return The bytes of the file, or an empty result if the pack does not replace it. By default, the file
+     * {@link #readPackFile(String)} returns, the same for every version.
+     */
+    default @NotNull Optional<byte[]> readPackFile(@NotNull String path, int formatMajor, int formatMinor) {
+        return this.readPackFile(path);
+    }
 }

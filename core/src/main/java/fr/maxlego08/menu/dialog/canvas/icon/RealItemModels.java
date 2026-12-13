@@ -88,12 +88,8 @@ public final class RealItemModels {
             files.put(modelPath(ANCHOR_MODEL), json(anchor()));
             files.put("assets/" + EMPTY_TEXTURE.namespace() + "/textures/" + EMPTY_TEXTURE.value() + ".png",
                     TextureMetrics.png(new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)));
-            JsonObject empty = new JsonObject();
-            empty.addProperty("type", "minecraft:empty");
-            JsonObject definition = new JsonObject();
-            definition.add("model", empty);
             Key emptyItem = RealItemElement.EMPTY_ITEM_MODEL;
-            files.put("assets/" + emptyItem.namespace() + "/items/" + emptyItem.value() + ".json", json(definition));
+            files.put("assets/" + emptyItem.namespace() + "/items/" + emptyItem.value() + ".json", emptyDefinition());
         }
         return new Result(files, failures);
     }
@@ -120,9 +116,28 @@ public final class RealItemModels {
         JsonObject output = definition.get().deepCopy();
         output.add("model", composite);
         output.addProperty("oversized_in_gui", true);
-        Key key = itemModel(item, request.dx(), request.dy());
-        files.put("assets/" + key.namespace() + "/items/" + key.value() + ".json", json(output));
+        files.put(definitionPath(request), json(output));
         return Optional.empty();
+    }
+
+    /**
+     * @param request A real item.
+     * @return The path of its item definition, the only file written for it.
+     */
+    public static @NotNull String definitionPath(@NotNull RealItem request) {
+        Key key = itemModel(request.item(), request.dx(), request.dy());
+        return "assets/" + key.namespace() + "/items/" + key.value() + ".json";
+    }
+
+    /**
+     * @return The item definition of a real item that a version cannot draw: it draws nothing.
+     */
+    public static byte @NotNull [] emptyDefinition() {
+        JsonObject empty = new JsonObject();
+        empty.addProperty("type", "minecraft:empty");
+        JsonObject definition = new JsonObject();
+        definition.add("model", empty);
+        return json(definition);
     }
 
     private @NotNull JsonElement rewrite(@NotNull JsonElement json, @NotNull Transform ancestors, @NotNull RealItem request, int depth) {

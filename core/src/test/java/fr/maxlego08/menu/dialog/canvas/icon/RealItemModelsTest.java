@@ -228,6 +228,32 @@ class RealItemModelsTest {
     }
 
     @Test
+    void theFilesOfAVersionComeFromItsPackFirst() {
+        RealItemModels.RealItem stone = new RealItemModels.RealItem(Key.key("minecraft:stone"), 40, 0);
+        String path = RealItemModels.definitionPath(stone);
+        PackVersionAssets older = new PackVersionAssets(assets(), file -> file.equals("assets/minecraft/items/stone.json")
+                ? Optional.of("{\"model\":{\"type\":\"minecraft:model\",\"model\":\"minecraft:item/diamond\"}}".getBytes(StandardCharsets.UTF_8))
+                : Optional.empty());
+        RealItemModels.Result base = new RealItemModels(assets()).write(List.of(stone));
+        RealItemModels.Result version = new RealItemModels(older).write(List.of(stone));
+
+        assertEquals("assets/zmenu/items/real/minecraft/stone/x40_y0.json", path);
+        assertTrue(new String(base.files().get(path), StandardCharsets.UTF_8).contains("minecraft:block/stone"));
+        assertTrue(new String(version.files().get(path), StandardCharsets.UTF_8).contains("minecraft:item/diamond"));
+        assertEquals("{\"model\":{\"type\":\"minecraft:empty\"}}", new String(RealItemModels.emptyDefinition(), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void aBrokenFileOfTheVersionsPackReadsAsMissing() {
+        PackVersionAssets broken = new PackVersionAssets(assets(), file -> Optional.of("not json".getBytes(StandardCharsets.UTF_8)));
+        assertTrue(broken.json("assets/minecraft/items/stone.json").isEmpty());
+        PackVersionAssets failing = new PackVersionAssets(assets(), file -> {
+            throw new IllegalStateException();
+        });
+        assertTrue(failing.json("assets/minecraft/items/stone.json").isPresent());
+    }
+
+    @Test
     void anInverseUndoesTheTransform() {
         Transform transform = Transform.translation(1, -2, 3).then(Transform.rotation('y', 37)).then(Transform.scale(2, 0.5, 1));
         assertArrayEquals(new double[]{4, 5, 6}, transform.inverse().then(transform).point(4, 5, 6), EPSILON);

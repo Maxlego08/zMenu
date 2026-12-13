@@ -23,7 +23,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -62,7 +64,7 @@ public class DialogCanvasBody extends VanillaDialogBody {
     private final boolean[] overlays;
     private final List<String> fallback;
     private final boolean isStatic;
-    private volatile Rendered rendered;
+    private final Map<Set<String>, Rendered> rendered = new ConcurrentHashMap<>();
     private volatile Lines lines;
     private final List<RealItem> realItems;
 
@@ -204,11 +206,11 @@ public class DialogCanvasBody extends VanillaDialogBody {
 
         GeneratedPack pack = canvasManager.getGeneratedPack().orElse(null);
         CanvasRenderContext renderContext = new CanvasRenderContext(plugin, canvasManager, player, plugin.getInventoryManager().detachedView(), context.getMetaUpdater(), context.getPlaceholders(), context.getInventory());
-        Set<String> drawn = this.drawnRealItems(canvasManager);
+        Set<String> drawn = this.drawnRealItems(canvasManager, player);
         if (items != null && !drawn.isEmpty()) this.addRealItems(renderContext, drawn, items);
         renderContext.scope().cached(RealItemElement.class, () -> drawn);
 
-        Rendered rendered = this.rendered;
+        Rendered rendered = this.rendered.get(drawn);
         if (this.isStatic && pack != null && rendered != null && rendered.pack() == pack) return rendered.body();
 
         CanvasBuilder builder = canvasManager.newCanvas(this.canvasWidth.resolve(renderContext), this.canvasHeight.resolve(renderContext), player);
@@ -224,11 +226,17 @@ public class DialogCanvasBody extends VanillaDialogBody {
             this.elements.get(index).renderOverlay(renderContext, builder);
         }
         DialogBody body = DialogBody.plainMessage(builder.build(), builder.bodyWidth());
-        if (this.isStatic && pack != null) this.rendered = new Rendered(pack, body);
+        if (this.isStatic && pack != null) this.rendered.put(drawn, new Rendered(pack, body));
         return body;
     }
 
-    private @NotNull Set<String> drawnRealItems(@NotNull CanvasManager canvasManager) {
+    /**
+     * @return The real items drawn for the player: none when its client cannot move them
+     * ({@link CanvasManager#drawsRealItems(Player)}), else those the pack holds. A static canvas is kept for each
+     * of these sets.
+     */
+    private @NotNull Set<String> drawnRealItems(@NotNull CanvasManager canvasManager, @NotNull Player player) {
+        if (this.realItems.isEmpty() || !canvasManager.drawsRealItems(player)) return Set.of();
         Set<String> drawn = new HashSet<>();
         for (RealItem item : this.realItems) {
             Key model = item.model();

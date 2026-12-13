@@ -78,6 +78,17 @@ class BuiltPackReaderTest {
     }
 
     @Test
+    void oneReaderReadsTheFilesOfAnyFormat() throws IOException {
+        Path zip = this.pack();
+        BuiltPackReader reader = new BuiltPackReader(new PackFormat.Format(88, 0));
+        assertEquals("newest", text(reader.read(zip, STICK)));
+        assertEquals("old", text(reader.read(zip, STICK, new PackFormat.Format(50, 0))));
+        assertEquals("modern", text(reader.read(zip, STICK, new PackFormat.Format(75, 0))));
+        assertEquals("base", text(reader.read(zip, STICK, new PackFormat.Format(32, 0))));
+        assertTrue(reader.read(zip, "assets/minecraft/items/blaze_rod.json", new PackFormat.Format(75, 0)).isEmpty());
+    }
+
+    @Test
     void onlyItemsModelsTexturesAndAtlasesOutsideZMenuAreKept() throws IOException {
         Path zip = this.pack();
         BuiltPackReader reader = new BuiltPackReader(new PackFormat.Format(88, 0));

@@ -188,6 +188,18 @@ public interface CanvasManager {
     }
 
     /**
+     * Returns whether a player's client can draw real items: they are moved by the {@code transformation} of their
+     * item definition, which clients before 26.1 ignore. Other players see the glyphs of these elements instead.
+     *
+     * @param player The player.
+     * @return True if real items are drawn for the player.
+     * @since 1.2.0.0
+     */
+    default boolean drawsRealItems(@NotNull Player player) {
+        return true;
+    }
+
+    /**
      * Reports what a player's client answered to a resource pack. Bukkit only reports packs sent while the
      * player is in the world: packs sent during the configuration phase, such as CraftEngine's or the one of
      * {@code server.properties}, are reported here by the packet hooks that can read them.

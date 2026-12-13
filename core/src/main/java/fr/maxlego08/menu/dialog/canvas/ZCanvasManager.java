@@ -25,6 +25,7 @@ import fr.maxlego08.menu.dialog.canvas.element.*;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.MaterialGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftItemGlyphProvider;
+import fr.maxlego08.menu.dialog.canvas.icon.PackVersionAssets;
 import fr.maxlego08.menu.dialog.canvas.icon.RealItemModels;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.ProgressGlyphProvider;
@@ -77,6 +78,7 @@ import java.util.function.Predicate;
 public final class ZCanvasManager implements CanvasManager, Listener {
 
     private static final MinecraftVersion GEOMETRIC_CLICKS = MinecraftVersion.parse("1.21.11");
+    private static final MinecraftVersion ITEM_TRANSFORMATIONS = MinecraftVersion.parse("26.1");
     private static final long STALE_PACK_STATUS_MILLIS = Duration.ofMinutes(5).toMillis();
     private static final UUID UNKNOWN_PACK = new UUID(0L, 0L);
     private static final Object DIALOG_NAME = new Object();
@@ -236,6 +238,11 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     }
 
     @Override
+    public boolean drawsRealItems(@NotNull Player player) {
+        return !this.plugin.getClientVersionManager().getClientVersion(player).isBefore(ITEM_TRANSFORMATIONS);
+    }
+
+    @Override
     public @NotNull CanvasBuilder newCanvas(int width, int height, @NotNull Player viewer) {
         boolean rowClicks = this.plugin.getClientVersionManager().getClientVersion(viewer).isBefore(GEOMETRIC_CLICKS);
         return new ZCanvasBuilder(width, height, this.layout, this.textFonts, this::reportMissing, rowClicks);
@@ -353,11 +360,15 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                 boolean focusOutline = this.settings.focusOutline() != CanvasSettings.FocusOutline.OFF && !files.isEmpty();
                 boolean shaderOverlays = this.usesOverlays(target);
                 Set<String> otherVersions = new LinkedHashSet<>(vanillaGlyph.get() ? textureVersions : List.of());
-                if (focusOutline && shaderOverlays) otherVersions.addAll(this.settings.versions(Bukkit.getMinecraftVersion()).known());
+                if ((focusOutline || !written.isEmpty()) && shaderOverlays) otherVersions.addAll(this.settings.versions(Bukkit.getMinecraftVersion()).known());
                 this.downloadVanillaAssets(vanillaGlyph.get() || vanillaFont || focusOutline || !request.realItems().isEmpty(), otherVersions);
                 Map<PackFormat.Overlay, SortedMap<String, byte[]>> overlayFiles = new LinkedHashMap<>();
-                if (shaderOverlays) overlayFiles.putAll(this.focusOutlineOverlays(files));
-                else this.addFocusOutlineShader(files);
+                if (shaderOverlays) {
+                    overlayFiles.putAll(this.focusOutlineOverlays(files));
+                    overlayFiles.putAll(this.realItemOverlays(written, files, target));
+                } else {
+                    this.addFocusOutlineShader(files);
+                }
                 SortedMap<String, byte[]> allFiles = PackOutput.withOverlays(files, overlayFiles);
                 String contentHash = PackOutput.contentHash(allFiles);
                 ZGeneratedPack previous = this.pack;
@@ -516,12 +527,75 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         return overlays;
     }
 
+    /**
+     * Writes the real items again for each other client version of the pack, from its client files and the files the
+     * target's pack gives that version ({@link CanvasPackTarget#readPackFile(String, int, int)}), and keeps the item
+     * definitions that differ from the base in overlays. Consecutive versions with the same definitions share an
+     * overlay. A real item a version cannot draw draws nothing there; a version not downloaded yet gets the base.
+     * Versions before 26.1 are skipped: they never get real items ({@link #drawsRealItems(Player)}).
+     *
+     * @param written The real items of the base.
+     * @param base    The base files.
+     * @param target  The active target.
+     * @return The overlays, oldest first.
+     */
+    private @NotNull Map<PackFormat.Overlay, SortedMap<String, byte[]>> realItemOverlays(@NotNull Set<RealItemModels.RealItem> written,
+                                                                                         @NotNull SortedMap<String, byte[]> base,
+                                                                                         @NotNull Optional<CanvasPackTarget> target) {
+        Map<PackFormat.Overlay, SortedMap<String, byte[]>> overlays = new LinkedHashMap<>();
+        if (written.isEmpty()) return overlays;
+        SortedMap<String, byte[]> band = null;
+        PackFormat.Format bandMin = null;
+        PackFormat.Format bandMax = null;
+        for (String version : this.settings.versions(Bukkit.getMinecraftVersion()).known()) {
+            VanillaAssets client = this.vanillaAssetsSet.get(version);
+            PackFormat.Format format = client.packFormat().orElseGet(() -> PackFormat.forVersion(version));
+            boolean skipped = version.equals(this.vanillaAssets.getVersion()) || !client.isReady() || MinecraftVersion.parse(version).isBefore(ITEM_TRANSFORMATIONS);
+            SortedMap<String, byte[]> files = skipped
+                    ? new TreeMap<>() : realItemDifferences(written, base, client, format, target);
+            if (band != null && sameFiles(band, files)) {
+                bandMax = format;
+                continue;
+            }
+            if (band != null && !band.isEmpty()) overlays.put(bandOverlay("zmenu_real_", bandMin, bandMax), band);
+            band = files;
+            bandMin = format;
+            bandMax = format;
+        }
+        if (band != null && !band.isEmpty()) overlays.put(bandOverlay("zmenu_real_", bandMin, bandMax), band);
+        return overlays;
+    }
+
+    private static @NotNull SortedMap<String, byte[]> realItemDifferences(@NotNull Set<RealItemModels.RealItem> written, @NotNull SortedMap<String, byte[]> base,
+                                                                          @NotNull VanillaAssets client, @NotNull PackFormat.Format format,
+                                                                          @NotNull Optional<CanvasPackTarget> target) {
+        PackVersionAssets assets = new PackVersionAssets(client, path -> path.startsWith("assets/zmenu/") ? Optional.empty()
+                : target.flatMap(value -> value.readPackFile(path, format.major(), format.minor())));
+        RealItemModels.Result result = new RealItemModels(assets).write(written);
+        SortedMap<String, byte[]> differences = new TreeMap<>();
+        for (RealItemModels.RealItem item : written) {
+            String path = RealItemModels.definitionPath(item);
+            byte[] own = result.failures().containsKey(item) ? RealItemModels.emptyDefinition() : result.files().get(path);
+            if (own != null && !Arrays.equals(own, base.get(path))) differences.put(path, own);
+        }
+        return differences;
+    }
+
+    private static boolean sameFiles(@NotNull SortedMap<String, byte[]> first, @NotNull SortedMap<String, byte[]> second) {
+        if (!first.keySet().equals(second.keySet())) return false;
+        return first.entrySet().stream().allMatch(entry -> Arrays.equals(entry.getValue(), second.get(entry.getKey())));
+    }
+
+    private static @NotNull PackFormat.Overlay bandOverlay(@NotNull String prefix, @NotNull PackFormat.Format min, @NotNull PackFormat.Format max) {
+        String directory = prefix + min.major() + (max.major() == min.major() ? "" : "_" + max.major());
+        return new PackFormat.Overlay(directory, new PackFormat.Range(min, max));
+    }
+
     private static void addShaderOverlay(@NotNull Map<PackFormat.Overlay, SortedMap<String, byte[]>> overlays, @NotNull Map<String, String> shaders,
                                          @NotNull PackFormat.Format min, @NotNull PackFormat.Format max) {
-        String directory = "zmenu_gui_" + min.major() + (max.major() == min.major() ? "" : "_" + max.major());
         SortedMap<String, byte[]> files = new TreeMap<>();
         shaders.forEach((path, source) -> files.put(path, source.getBytes(StandardCharsets.UTF_8)));
-        overlays.put(new PackFormat.Overlay(directory, new PackFormat.Range(min, max)), files);
+        overlays.put(bandOverlay("zmenu_gui_", min, max), files);
     }
 
     private void addFocusOutlineShader(@NotNull SortedMap<String, byte[]> files) {

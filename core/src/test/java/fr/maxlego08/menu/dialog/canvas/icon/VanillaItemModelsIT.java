@@ -14,8 +14,10 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -127,6 +129,35 @@ class VanillaItemModelsIT {
             assertTrue(resolved.complete(), item + " skipped " + resolved.skipped());
             String name = item.replaceAll("[^a-z0-9_]", "_");
             ImageIO.write(rasterizer.draw(resolved.layers(), missing -> System.out.println(item + ": no texture " + missing)), "png", icons.resolve(name + ".png").toFile());
+        }
+    }
+
+    /**
+     * Writes the real items of {@code zmenu.it.pack} for another format, {@code zmenu.it.older} (such as {@code 46}
+     * for 1.21.4), and prints the definitions that differ from the ones of the pack's format: what goes into the
+     * overlay of that version.
+     */
+    @Test
+    @EnabledIfSystemProperties({@EnabledIfSystemProperty(named = "zmenu.it.vanilla", matches = ".+"), @EnabledIfSystemProperty(named = "zmenu.it.pack", matches = ".+"),
+            @EnabledIfSystemProperty(named = "zmenu.it.older", matches = ".+")})
+    void realItemsOfAnotherFormatReadItsOverlays() {
+        Path client = Path.of(System.getProperty("zmenu.it.vanilla"));
+        String[] parts = System.getProperty("zmenu.it.pack").split(";");
+        Path zip = Path.of(parts[0]);
+        PackFormat.Format format = new PackFormat.Format(Integer.parseInt(parts[1]), 0);
+        PackFormat.Format older = new PackFormat.Format(Integer.parseInt(System.getProperty("zmenu.it.older")), 0);
+        BuiltPackReader reader = new BuiltPackReader(format);
+        VanillaAssets assets = new VanillaAssets(client.getParent().getParent(), client.getFileName().toString());
+        List<RealItemModels.RealItem> items = Arrays.stream(parts[2].split(",")).map(item -> new RealItemModels.RealItem(ModelLoader.key(item), 0, 40)).toList();
+        RealItemModels.Result base = new RealItemModels(new PackVersionAssets(assets, path -> reader.read(zip, path, format))).write(items);
+        RealItemModels.Result other = new RealItemModels(new PackVersionAssets(assets, path -> reader.read(zip, path, older))).write(items);
+        assertTrue(base.failures().isEmpty(), base.failures().toString());
+        for (RealItemModels.RealItem item : items) {
+            String path = RealItemModels.definitionPath(item);
+            byte[] own = other.failures().containsKey(item) ? RealItemModels.emptyDefinition() : other.files().get(path);
+            String state = Arrays.equals(own, base.files().get(path)) ? "same" : "differs";
+            System.out.println(item.item().asString() + " " + state + ": " + new String(own, StandardCharsets.UTF_8).substring(0, Math.min(400, own.length)));
+            if (other.failures().containsKey(item)) System.out.println("  failure: " + other.failures().get(item));
         }
     }
 }
