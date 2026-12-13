@@ -200,7 +200,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         boolean useCache = context.isUseCache();
         Placeholders placeholders = context.getPlaceholders();
 
-        var performanceDebug = PerformanceDebug.create("menuItemStack:" + this.path + ":" + this.filePath);
+        var performanceDebug = Configuration.enablePerformanceDebug ? PerformanceDebug.create("menuItemStack:" + this.path + ":" + this.filePath) : PerformanceDebug.disabled();
 
         performanceDebug.start("build.shouldUseCache");
         ItemStack cached = this.cacheItemStack;
@@ -269,7 +269,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         performanceDebug.end();
 
 
-        if (Configuration.enableCacheItemStack && !loaderFailed && !editContextItem && this.isStatic()) {
+        if (Configuration.enableCacheItemStack && !loaderFailed && !editContextItem && (cached == null || this.cacheRevision != revision) && this.isStatic()) {
             this.cacheItemStack = itemStack.clone();
             this.cacheRevision = revision;
         }
