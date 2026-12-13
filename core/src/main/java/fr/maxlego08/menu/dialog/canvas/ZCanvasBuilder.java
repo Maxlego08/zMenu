@@ -232,7 +232,8 @@ public final class ZCanvasBuilder implements CanvasBuilder {
             boolean filled = this.rowClicks && this.appendRowClicks(root, line);
             List<Drawing> inline = this.lineDrawings.getOrDefault(line, List.of());
             if (inline.isEmpty()) {
-                if (!filled) root.append(Component.text(SpaceFont.encode(1) + SpaceFont.encode(-1)).font(SpaceFont.KEY));
+                if (filled) root.append(space(end));
+                else root.append(Component.text(SpaceFont.encode(1) + SpaceFont.encode(-1)).font(SpaceFont.KEY));
                 continue;
             }
             double lineCursor = 0;
@@ -268,14 +269,16 @@ public final class ZCanvasBuilder implements CanvasBuilder {
     /**
      * Writes, at the start of a line, invisible spaces from the left edge to the right edge of the canvas,
      * each carrying the style of the last area covering it on this line, then moves back to the left edge.
+     * An area is on the lines it mostly covers ({@link #onLine(int, int, int)}), so it is not one line too tall
+     * for a pixel. The client centers each line by its width, so a line holding only these spaces then gets the
+     * width of the other lines. The first line is always written when the canvas has areas: the client reads only the first
+     * text reaching the mouse, and these spaces hide the click glyphs of every area, written on that line too.
      *
      * @return True if the line received anything.
      */
     private boolean appendRowClicks(@NotNull TextComponent.Builder root, int line) {
-        int top = line * LINE_HEIGHT;
-        int bottom = top + LINE_HEIGHT;
-        List<Area> crossing = this.areas.stream().filter(area -> area.y() < bottom && area.y() + area.height() > top).toList();
-        if (crossing.isEmpty()) return false;
+        List<Area> crossing = this.areas.stream().filter(area -> onLine(area.y(), area.height(), line)).toList();
+        if (crossing.isEmpty() && (line != 0 || this.areas.isEmpty())) return false;
 
         TreeSet<Integer> edges = new TreeSet<>(List.of(0, this.width));
         for (Area area : crossing) {
@@ -296,6 +299,19 @@ public final class ZCanvasBuilder implements CanvasBuilder {
         }
         root.append(space(-this.width));
         return true;
+    }
+
+    /**
+     * @param y      The top of an area.
+     * @param height Its height.
+     * @param line   A line of the canvas.
+     * @return Whether a client finding clicks by line gives the area this line: when it covers at least half of
+     * it, or half of itself for an area smaller than a line.
+     */
+    static boolean onLine(int y, int height, int line) {
+        int top = line * LINE_HEIGHT;
+        int covered = Math.min(y + height, top + LINE_HEIGHT) - Math.max(y, top);
+        return covered > 0 && covered * 2 >= Math.min(LINE_HEIGHT, height);
     }
 
     /**

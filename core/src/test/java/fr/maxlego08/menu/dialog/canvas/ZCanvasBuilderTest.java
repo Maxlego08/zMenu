@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ZCanvasBuilderTest {
@@ -118,7 +119,7 @@ public class ZCanvasBuilderTest {
     }
 
     @Test
-    public void oldClientsGetTheClickOnEveryLineTheAreaCrosses() {
+    public void oldClientsGetTheClickOnTheLinesTheAreaMostlyCovers() {
         ClickEvent click = ClickEvent.runCommand("/test");
         ZCanvasBuilder builder = new ZCanvasBuilder(100, 27, areaLayout(40, 12, 5), this.fonts(), missing -> {
         }, true);
@@ -127,13 +128,39 @@ public class ZCanvasBuilderTest {
         List<Component> lines = lines(builder.build());
         assertEquals(3, lines.size());
         assertEquals(101, CanvasTestSupport.netAdvance(lines.getFirst(), Map.of(0xF0100, 41.0)), 1e-9);
-        assertEquals(0, CanvasTestSupport.netAdvance(lines.get(1), Map.of()), 1e-9);
+        assertEquals(101, CanvasTestSupport.netAdvance(lines.get(1), Map.of()), 1e-9);
         assertTrue(styles(lines.get(1)).stream().anyMatch(style -> click.equals(style.clickEvent())));
         assertTrue(styles(lines.get(2)).stream().noneMatch(style -> click.equals(style.clickEvent())));
 
         Component layer = lines.get(1).children().getFirst();
         assertEquals(10, CanvasTestSupport.netAdvance(layer, Map.of()), 1e-9);
         assertEquals(null, layer.style().clickEvent());
+    }
+
+    @Test
+    public void oldClientsGiveAnAreaTheLinesItMostlyCovers() {
+        assertFalse(ZCanvasBuilder.onLine(44, 16, 4));
+        assertTrue(ZCanvasBuilder.onLine(44, 16, 5));
+        assertTrue(ZCanvasBuilder.onLine(44, 16, 6));
+        assertFalse(ZCanvasBuilder.onLine(44, 16, 7));
+        assertTrue(ZCanvasBuilder.onLine(10, 16, 1));
+        assertTrue(ZCanvasBuilder.onLine(10, 16, 2));
+        assertTrue(ZCanvasBuilder.onLine(16, 4, 1));
+        assertFalse(ZCanvasBuilder.onLine(17, 4, 1));
+        assertTrue(ZCanvasBuilder.onLine(17, 4, 2));
+    }
+
+    @Test
+    public void oldClientsHideTheClickGlyphsOfTheFirstLine() {
+        ClickEvent click = ClickEvent.runCommand("/test");
+        ZCanvasBuilder builder = new ZCanvasBuilder(100, 27, areaLayout(40, 9, 18), this.fonts(), missing -> {
+        }, true);
+        builder.area(10, 18, 40, 9, click, null);
+
+        Component first = lines(builder.build()).getFirst();
+        Component mask = first.children().getFirst();
+        assertEquals(100, CanvasTestSupport.netAdvance(mask, Map.of()), 1e-9);
+        assertEquals(null, mask.style().clickEvent());
     }
 
     @Test
