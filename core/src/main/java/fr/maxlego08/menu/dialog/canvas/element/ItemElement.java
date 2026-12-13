@@ -8,11 +8,15 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemElement;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.dialog.canvas.source.EntryIcons;
+import fr.robie.minimessageflow.TextTemplate;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.configuration.ConfigurationSection;
@@ -41,9 +45,11 @@ import java.util.function.Function;
  *     material: DIAMOND_SWORD
  *     name: "&lt;aqua&gt;Sword of %player_name%"
  *     lore: ["&lt;gray&gt;Sharp"]
+ *     # playerHead: "%player%"     # a PLAYER_HEAD gets this player's skin, as on a button
  *   glyph: minecraft:item/diamond_sword   # optional: minecraft-item:&lt;material&gt; by default
  *   height: 16                     # optional, the height of the icon
  *   show-amount: true              # optional, the amount at the bottom right when above 1
+ *   render: glyph                  # optional, item: the client draws the real item (see below)
  *   actions: [ ... ]               # optional, like a button: click-requirement, refresh
  *   click: { ... }                 # optional, like a button, instead of actions: see {@link ClickValue}
  * </pre>
@@ -56,8 +62,12 @@ import java.util.function.Function;
  * order: the entry's icon, the element's {@code glyph}, {@code minecraft-item:<material>}, {@code minecraft:item/<material>},
  * {@code minecraft:block/<material>}, then a barrier; the pack holds the icons the source declares. An entry
  * without an item draws nothing.
+ * <p>
+ * With {@code render: item} (or the canvas's {@code item-render: item}), the client draws the real item itself,
+ * from an item body the canvas adds after its own body, moved onto the element by the generated pack (see
+ * {@link RealItemElement}). The glyph is still drawn for players the pack cannot draw it for.
  */
-public final class ItemElement implements CanvasElement, CanvasLayoutable {
+public final class ItemElement implements CanvasElement, CanvasLayoutable, RealItemElement {
 
     /**
      * The value of {@code item} that draws the item of each entry of a list.
@@ -78,6 +88,9 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     private final List<Requirement> clickRequirements;
     private final boolean refresh;
     private final ClickValue click;
+    private final Key realModel;
+    private final String playerHead;
+    private final TextTemplate playerHeadTemplate;
 
     /**
      * @param item  The item, or null to draw the item of the list entry ({@code item: entry}).
@@ -86,6 +99,18 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @Nullable MenuItem item, @Nullable PackValue glyph,
                        @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
                        @Nullable ClickValue click) {
+        this(name, x, y, item, glyph, height, showAmount, actions, clickRequirements, refresh, click, null, null);
+    }
+
+    /**
+     * @param realModel  The item model drawn as a real item, or null to draw the glyph. A real item needs an item
+     *                   and a fixed position.
+     * @param playerHead The {@code playerHead} of the item: the name of the player whose skin a head gets, with
+     *                   placeholders, or null.
+     */
+    public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @Nullable MenuItem item, @Nullable PackValue glyph,
+                       @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
+                       @Nullable ClickValue click, @Nullable Key realModel, @Nullable String playerHead) {
         if (item != null && glyph == null) throw new IllegalArgumentException("an item element with an item needs a glyph");
         this.name = name;
         this.x = x;
@@ -98,6 +123,36 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         this.clickRequirements = List.copyOf(clickRequirements);
         this.refresh = refresh;
         this.click = click;
+        this.realModel = item == null || x.fixed() == null || y.fixed() == null ? null : realModel;
+        this.playerHead = item == null ? null : playerHead;
+        this.playerHeadTemplate = this.playerHead == null ? null : TextService.get().flow().compileText(this.playerHead);
+    }
+
+    @Override
+    public @Nullable Key realItemModel() {
+        return this.realModel;
+    }
+
+    @Override
+    public int realItemX() {
+        return this.x.fixed() == null ? 0 : this.x.fixed();
+    }
+
+    @Override
+    public int realItemY() {
+        return this.y.fixed() == null ? 0 : this.y.fixed();
+    }
+
+    @Override
+    public @Nullable ItemStack realItemStack(@NotNull CanvasRenderContext context) {
+        return this.item == null ? null : this.build(context);
+    }
+
+    private @Nullable ItemStack build(@NotNull CanvasRenderContext context) {
+        ItemStack stack = this.item.build(context.player(), false, context.placeholders());
+        if (this.playerHeadTemplate == null || stack == null) return stack;
+        String name = this.playerHeadTemplate.render(context.placeholders().values(), context.player());
+        return context.plugin().getItemStackService().applyPlayerHead(stack, name);
     }
 
     @Override
@@ -135,7 +190,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
     @Override
     public @NotNull CanvasElement placed(int x, int y, int width, int height) {
         return new ItemElement(this.name, PositionValue.of(x), PositionValue.of(y), this.item, this.glyph, this.height, this.showAmount, this.actions,
-                this.clickRequirements, this.refresh, this.click);
+                this.clickRequirements, this.refresh, this.click, this.realModel, this.playerHead);
     }
 
     @Override
@@ -212,9 +267,9 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         if (icon.isEmpty()) return;
         int width = slotWidth(icon.get());
         int height = icon.get().height();
-        builder.glyph(icon.get(), left, top);
+        if (this.realModel == null || !RealItemElement.isDrawn(context, this.name)) builder.glyph(icon.get(), left, top);
 
-        if (stack == null) stack = this.item.build(context.player(), false, context.placeholders());
+        if (stack == null) stack = this.build(context);
         if (this.showAmount && stack != null && stack.getAmount() > 1) {
             builder.text(Component.text(stack.getAmount()), "default", left, top + Math.max(0, height - TEXT_HEIGHT), width, HAlign.RIGHT);
         }
@@ -254,6 +309,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         this.y.serialize(section, "y");
         if (this.item == null) section.set("item", ENTRY);
         else this.item.serialize(section.createSection("item"));
+        if (this.playerHead != null) section.set("item.playerHead", this.playerHead);
         if (this.glyph != null) this.glyph.serialize(section, "glyph");
         if (this.height != null) section.set("height", this.height);
         if (!this.showAmount) section.set("show-amount", false);
@@ -265,6 +321,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable {
         }
         if (!this.actions.isEmpty()) section.set("actions", this.actions.stream().map(Action::serialize).toList());
         if (this.refresh) section.set("refresh", true);
+        if (this.realModel != null) section.set("render", "item");
         if (this.click != null) this.click.serialize(section);
     }
 }

@@ -17,6 +17,7 @@ import fr.maxlego08.menu.dialog.canvas.widget.ModalWidget;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -80,6 +81,11 @@ public class CanvasCheckerTest {
         @Override
         public void area(int y, int width, int height) {
             CanvasCheckerTest.this.forwarded.add("area@" + y);
+        }
+
+        @Override
+        public void realItem(@NotNull Key item, int dx, int dy) {
+            CanvasCheckerTest.this.forwarded.add("real " + item.asString() + " " + dx + "," + dy);
         }
 
         @Override
@@ -235,5 +241,59 @@ public class CanvasCheckerTest {
         List<String> problems = this.check(entryIcons(CanvasChecker.MAX_ENTRY_ICON_SETS + 1)).get("shop");
         assertEquals(1, problems.size(), String.valueOf(problems));
         assertTrue(problems.getFirst().startsWith("homes: its rows draw the item icons at 9 heights"));
+    }
+
+    private record Real(String name, Key model, int x, int y) implements CanvasElement, RealItemElement {
+
+        @Override
+        public void collectVariants(@NotNull CanvasVariants variants) {
+        }
+
+        @Override
+        public void render(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder) {
+        }
+
+        @Override
+        public void serialize(@NotNull ConfigurationSection section) {
+        }
+
+        @Override
+        public @Nullable Key realItemModel() {
+            return this.model;
+        }
+
+        @Override
+        public int realItemX() {
+            return this.x;
+        }
+
+        @Override
+        public int realItemY() {
+            return this.y;
+        }
+
+        @Override
+        public @Nullable ItemStack realItemStack(@NotNull CanvasRenderContext context) {
+            return null;
+        }
+    }
+
+    @Test
+    void realItemsAreMovedFromTheItemBodiesAfterTheCanvas() {
+        DialogCanvasBody body = new DialogCanvasBody(CanvasValue.of(320), CanvasValue.of(100), List.of(
+                new Real("bottom", Key.key("minecraft:stone"), 152, 92),
+                new Real("glyph", null, 10, 10),
+                new Real("corner", Key.key("shop:cap"), 0, 0)), List.of());
+
+        List<DialogCanvasBody.RealItem> items = body.getRealItems();
+        assertEquals(2, items.size());
+        assertEquals(new DialogCanvasBody.RealItem("bottom", (RealItemElement) body.getElements().get(0), Key.key("minecraft:stone"), 0, 30), items.get(0));
+        assertEquals("corner", items.get(1).name());
+        assertEquals(-152, items.get(1).dx());
+        assertEquals(12 * 9 + 4 + 10 + 26, items.get(1).dy());
+
+        new CanvasChecker(this.request, name -> null, Component::text).check("shop", body);
+        assertTrue(this.forwarded.contains("real minecraft:stone 0,30"), this.forwarded::toString);
+        assertTrue(this.forwarded.contains("real shop:cap -152,148"), this.forwarded::toString);
     }
 }

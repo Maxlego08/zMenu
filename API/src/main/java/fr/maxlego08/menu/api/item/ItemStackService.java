@@ -86,6 +86,16 @@ public interface ItemStackService {
     ItemStack applyPlayerHead(ItemStack itemStack, Button button, Player player, Placeholders placeholders);
 
     /**
+     * Gives a player head the skin of a player, looked up by name when the server does not know it yet.
+     *
+     * @param itemStack the head
+     * @param name      the name of the player
+     * @return the head, unchanged when the name is not a valid player name or the item is not a head
+     * @since 1.2.0.0
+     */
+    ItemStack applyPlayerHead(ItemStack itemStack, String name);
+
+    /**
      * Gets a way to compare items by its name as written in a file, whatever its case. Comparisons
      * are registered in {@link fr.maxlego08.menu.api.registry.Registries#ITEM_VERIFICATION}.
      *

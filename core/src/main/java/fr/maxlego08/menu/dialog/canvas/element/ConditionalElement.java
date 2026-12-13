@@ -7,11 +7,14 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemElement;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +39,7 @@ import java.util.function.Function;
  * click area are skipped. Inside a {@code row} or {@code column}, a hidden element keeps its space unless it
  * sets {@code collapse: true}.
  */
-public final class ConditionalElement implements CanvasElement, CanvasLayoutable {
+public final class ConditionalElement implements CanvasElement, CanvasLayoutable, RealItemElement {
 
     private final CanvasElement element;
     private final VisibleCondition visible;
@@ -118,6 +121,30 @@ public final class ConditionalElement implements CanvasElement, CanvasLayoutable
     @Override
     public @NotNull String name() {
         return this.element.name();
+    }
+
+    @Override
+    public @Nullable Key realItemModel() {
+        return this.element instanceof RealItemElement real ? real.realItemModel() : null;
+    }
+
+    @Override
+    public int realItemX() {
+        return this.element instanceof RealItemElement real ? real.realItemX() : 0;
+    }
+
+    @Override
+    public int realItemY() {
+        return this.element instanceof RealItemElement real ? real.realItemY() : 0;
+    }
+
+    /**
+     * @return The item of the element, or null when it is hidden for the player.
+     */
+    @Override
+    public @Nullable ItemStack realItemStack(@NotNull CanvasRenderContext context) {
+        if (!(this.element instanceof RealItemElement real) || !this.isVisible(context)) return null;
+        return real.realItemStack(context);
     }
 
     @Override

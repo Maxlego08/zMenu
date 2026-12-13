@@ -709,6 +709,13 @@ dialog-canvas:
   #             model, read from the target pack: minecraft-item:<namespace>:<id>. A list entry gets it
   #             when its source declares that glyph.
   #   texture - The item's flat texture: minecraft:item/<id>, else minecraft:block/<id>.
+  #
+  # An item element can instead be drawn by the client itself, as the real item (exact model,
+  # enchantment glint, the skin of a head, any pack item): render: item on the element, or
+  # item-render: item on the canvas for all its items. The canvas then adds a small item body per
+  # real item after itself, and the pack moves each item onto its place on the canvas. It needs an
+  # item-model (or material) without a placeholder, a fixed x and y, a height of 16 and a canvas
+  # whose width and height have no placeholder. Players the pack cannot draw an item for see its icon.
   item-icons: model
 
   # Experimental: a click on a canvas makes the client draw a white outline around the dialog body.

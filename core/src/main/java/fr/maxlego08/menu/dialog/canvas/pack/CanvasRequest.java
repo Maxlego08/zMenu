@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.dialog.canvas.icon.RealItemModels;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +27,7 @@ public final class CanvasRequest implements CanvasVariants {
     private final Function<String, Optional<GlyphProvider>> providers;
     private final Set<GlyphVariant> glyphs = new LinkedHashSet<>();
     private final Set<String> texts = new LinkedHashSet<>();
+    private final Set<RealItemModels.RealItem> realItems = new LinkedHashSet<>();
     private final Map<Key, GlyphProvider> textureOwners = new HashMap<>();
     private final Map<String, Optional<ResolvedGlyph>> resolved = new HashMap<>();
 
@@ -66,6 +68,11 @@ public final class CanvasRequest implements CanvasVariants {
     }
 
     @Override
+    public void realItem(@NotNull Key item, int dx, int dy) {
+        this.realItems.add(new RealItemModels.RealItem(item, dx, dy));
+    }
+
+    @Override
     public @Nullable ResolvedGlyph resolve(@NotNull String reference) {
         return this.resolved.computeIfAbsent(reference, this.resolver).orElse(null);
     }
@@ -75,6 +82,13 @@ public final class CanvasRequest implements CanvasVariants {
      */
     public @NotNull Set<GlyphVariant> glyphs() {
         return this.glyphs;
+    }
+
+    /**
+     * @return The real items to generate, with their offsets.
+     */
+    public @NotNull Set<RealItemModels.RealItem> realItems() {
+        return this.realItems;
     }
 
     /**

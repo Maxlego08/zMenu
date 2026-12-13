@@ -166,6 +166,51 @@ public final class Transform {
     }
 
     /**
+     * @return The transform that undoes this one, or the identity when the matrix flattens space.
+     */
+    public @NotNull Transform inverse() {
+        double a = this.m[0], b = this.m[1], c = this.m[2];
+        double d = this.m[4], e = this.m[5], f = this.m[6];
+        double g = this.m[8], h = this.m[9], i = this.m[10];
+        double determinant = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+        if (Math.abs(determinant) < 1e-12) return IDENTITY;
+        double[] r = new double[12];
+        r[0] = (e * i - f * h) / determinant;
+        r[1] = (c * h - b * i) / determinant;
+        r[2] = (b * f - c * e) / determinant;
+        r[4] = (f * g - d * i) / determinant;
+        r[5] = (a * i - c * g) / determinant;
+        r[6] = (c * d - a * f) / determinant;
+        r[8] = (d * h - e * g) / determinant;
+        r[9] = (b * g - a * h) / determinant;
+        r[10] = (a * e - b * d) / determinant;
+        for (int row = 0; row < 3; row++) {
+            r[row * 4 + 3] = -(r[row * 4] * this.m[3] + r[row * 4 + 1] * this.m[7] + r[row * 4 + 2] * this.m[11]);
+        }
+        return new Transform(r);
+    }
+
+    /**
+     * @return Whether this transform changes nothing.
+     */
+    public boolean isIdentity() {
+        return this.equals(IDENTITY);
+    }
+
+    /**
+     * @return The matrix as an item model {@code transformation}: 16 numbers, row by row.
+     */
+    public @NotNull JsonArray toJson() {
+        JsonArray array = new JsonArray();
+        for (double value : this.m) array.add(value);
+        array.add(0);
+        array.add(0);
+        array.add(0);
+        array.add(1);
+        return array;
+    }
+
+    /**
      * @param x The X of the point.
      * @param y The Y of the point.
      * @param z The Z of the point.

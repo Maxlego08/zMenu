@@ -12,6 +12,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -25,10 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @EnabledIfSystemProperty(named = "zmenu.it.vanilla", matches = ".+")
 class VanillaItemModelsIT {
 
-    @Test
-    void everyPlainItemResolves() throws IOException {
-        Path root = Path.of(System.getProperty("zmenu.it.vanilla"));
-        IconAssets assets = new IconAssets() {
+    private static @NotNull IconAssets assets(@NotNull Path root) {
+        return new IconAssets() {
             @Override
             public @NotNull Optional<JsonObject> json(@NotNull String path) {
                 try {
@@ -49,6 +48,24 @@ class VanillaItemModelsIT {
                 }
             }
         };
+    }
+
+    @Test
+    void everyItemHasRealItemFiles() throws IOException {
+        Path root = Path.of(System.getProperty("zmenu.it.vanilla"));
+        List<RealItemModels.RealItem> requests;
+        try (Stream<Path> items = Files.list(root.resolve("assets/minecraft/items"))) {
+            requests = items.map(file -> new RealItemModels.RealItem(Key.key(file.getFileName().toString().replace(".json", "")), 40, -20)).toList();
+        }
+        RealItemModels.Result result = new RealItemModels(assets(root)).write(requests);
+        System.out.println("real items " + requests.size() + ", files " + result.files().size() + ", failures " + result.failures());
+        assertTrue(result.failures().isEmpty(), "every item has its files");
+    }
+
+    @Test
+    void everyPlainItemResolves() throws IOException {
+        Path root = Path.of(System.getProperty("zmenu.it.vanilla"));
+        IconAssets assets = assets(root);
         ItemModelResolver resolver = new ItemModelResolver(assets, new ModelLoader(assets));
         Map<String, Integer> skipped = new TreeMap<>();
         int complete = 0;

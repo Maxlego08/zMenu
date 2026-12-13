@@ -77,6 +77,10 @@ public class DialogCanvasBodyLoader extends ButtonLoader {
             throw new DialogException("The canvas " + path + " needs a width from 1 to " + ZCanvasBuilder.MAX_WIDTH + " and a height");
         }
         String where = "The canvas " + path;
+        String itemRender = body.getString("item-render", "glyph");
+        if (!itemRender.equalsIgnoreCase("glyph") && !itemRender.equalsIgnoreCase("item")) {
+            throw new DialogException(where + " has item-render: " + itemRender + ", which is glyph or item");
+        }
         CanvasValue<Integer> width = CanvasValue.number(body, "width", 200, 1, ZCanvasBuilder.MAX_WIDTH, where);
         CanvasValue<Integer> height = CanvasValue.number(body, "height", 90, 1, 4096, where);
 

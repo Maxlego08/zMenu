@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.api.dialog.canvas;
 
+import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -56,6 +57,18 @@ public interface CanvasVariants {
      */
     default int canvasWidth() {
         return 0;
+    }
+
+    /**
+     * Declares a real item: an item the client draws itself, moved from the slot of its dialog item body by an
+     * offset. The pack holds an item definition for each item and offset. Ignored by default.
+     *
+     * @param item The item model, such as {@code minecraft:stone}.
+     * @param dx   The offset to the right, in GUI pixels.
+     * @param dy   The offset upwards, in GUI pixels.
+     * @since 1.2.0.0
+     */
+    default void realItem(@NotNull Key item, int dx, int dy) {
     }
 
     /**

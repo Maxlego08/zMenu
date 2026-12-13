@@ -24,6 +24,7 @@ import fr.maxlego08.menu.dialog.canvas.check.CanvasChecker;
 import fr.maxlego08.menu.dialog.canvas.element.*;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.MinecraftItemGlyphProvider;
+import fr.maxlego08.menu.dialog.canvas.icon.RealItemModels;
 import fr.maxlego08.menu.dialog.canvas.glyph.PanelGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.ProgressGlyphProvider;
 import fr.maxlego08.menu.dialog.canvas.glyph.ZMenuGlyphProvider;
@@ -95,6 +96,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     private volatile CanvasLayout layout = CanvasLayout.EMPTY;
     private volatile ZGeneratedPack pack;
+    private volatile Set<RealItemModels.RealItem> realItems = Set.of();
     private volatile CanvasSettings settings;
     private volatile String reportedTargetProblem;
     private volatile boolean sentByZMenu;
@@ -332,12 +334,20 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                 lock.save();
 
                 SortedMap<String, byte[]> files = new TreeMap<>(result.files());
+                RealItemModels.Result realItems = new RealItemModels(this.vanillaAssets).write(request.realItems());
+                files.putAll(realItems.files());
+                if (this.vanillaAssets.isReady()) {
+                    realItems.failures().forEach((item, failure) -> Logger.info("Cannot draw the real item " + item.item().asString()
+                            + ", it is drawn as an icon: " + failure, Logger.LogType.WARNING));
+                }
+                Set<RealItemModels.RealItem> written = new HashSet<>(request.realItems());
+                written.removeAll(realItems.failures().keySet());
                 boolean vanillaFont = request.texts().stream().anyMatch(text -> text.startsWith(VanillaTextFont.NAME + "@"));
                 boolean focusOutline = this.settings.focusOutline() != CanvasSettings.FocusOutline.OFF && !files.isEmpty();
                 boolean shaderOverlays = this.usesOverlays(target);
                 Set<String> otherVersions = new LinkedHashSet<>(vanillaGlyph.get() ? textureVersions : List.of());
                 if (focusOutline && shaderOverlays) otherVersions.addAll(this.settings.versions(Bukkit.getMinecraftVersion()).known());
-                this.downloadVanillaAssets(vanillaGlyph.get() || vanillaFont || focusOutline, otherVersions);
+                this.downloadVanillaAssets(vanillaGlyph.get() || vanillaFont || focusOutline || !request.realItems().isEmpty(), otherVersions);
                 Map<PackFormat.Overlay, SortedMap<String, byte[]>> overlayFiles = new LinkedHashMap<>();
                 if (shaderOverlays) overlayFiles.putAll(this.focusOutlineOverlays(files));
                 else this.addFocusOutlineShader(files);
@@ -365,6 +375,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                 ZGeneratedPack generated = new ZGeneratedPack(assets, zip, sha1, contentHash, changed, files.isEmpty() && overlayFiles.isEmpty(), overlays, mcmeta,
                         packFolder);
                 this.layout = result.layout();
+                this.realItems = Set.copyOf(written);
                 checker.lines().forEach((body, lines) -> body.useLines(generated, lines.base(), lines.overlay()));
                 this.pack = generated;
                 this.reportedMissing.clear();
@@ -621,6 +632,11 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         if (message.equals(this.reportedTargetProblem)) return;
         this.reportedTargetProblem = message;
         Logger.info(message, Logger.LogType.WARNING);
+    }
+
+    @Override
+    public @NotNull Optional<Key> realItemModel(@NotNull Key item, int dx, int dy) {
+        return this.realItems.contains(new RealItemModels.RealItem(item, dx, dy)) ? Optional.of(RealItemModels.itemModel(item, dx, dy)) : Optional.empty();
     }
 
     @Override

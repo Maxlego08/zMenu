@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.button.ButtonService;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
 import fr.maxlego08.menu.api.exception.InventoryException;
@@ -14,6 +15,7 @@ import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.List;
@@ -27,7 +29,7 @@ import java.util.function.UnaryOperator;
  */
 public final class ItemElementLoader implements CanvasElementLoader {
 
-    private static final Set<String> KEYS = Set.of("type", "x", "y", "y-values", "item", "glyph", "glyph-values", "glyph-default", "height", "show-amount",
+    private static final Set<String> KEYS = Set.of("type", "x", "y", "y-values", "item", "glyph", "glyph-values", "glyph-default", "height", "show-amount", "render",
             "actions", "click-requirement", "refresh", "click");
     private static final ThreadLocal<int[]> SOURCE_TEMPLATES_DEPTH = ThreadLocal.withInitial(() -> new int[1]);
 
@@ -105,8 +107,59 @@ public final class ItemElementLoader implements CanvasElementLoader {
             throw ElementSections.error(name, source, "has invalid actions or requirements: " + exception.getMessage());
         }
         ClickValue click = ClickValue.read(plugin, section, name, source);
+        PositionValue x = PositionValue.readX(section, "x", name, source);
+        PositionValue y = PositionValue.readY(section, "y", name, source);
+        Key realModel = realModel(section, entryItem, x, y, height, name, source);
 
-        return new ItemElement(name, PositionValue.readX(section, "x", name, source), PositionValue.readY(section, "y", name, source), item, glyph, height,
-                section.getBoolean("show-amount", true), actions, clickRequirements, section.getBoolean("refresh", false), click);
+        return new ItemElement(name, x, y, item, glyph, height, section.getBoolean("show-amount", true), actions, clickRequirements,
+                section.getBoolean("refresh", false), click, realModel, section.getString("item.playerHead", section.getString("item.player-head")));
+    }
+
+    /**
+     * Reads {@code render}: {@code glyph} (the default) or {@code item}, the real item drawn by the client. Its
+     * default is the canvas's {@code item-render}. A real item needs an item whose model is known without a
+     * placeholder, a fixed position and a height of 16: when {@code render: item} is written and one is missing
+     * it is an error, when it comes from the canvas the element keeps its glyph.
+     *
+     * @return The item model drawn as a real item, or null to draw the glyph.
+     */
+    private static @Nullable Key realModel(@NotNull ConfigurationSection section, boolean entryItem, @NotNull PositionValue x, @NotNull PositionValue y,
+                                           @Nullable Integer height, @NotNull String name, @NotNull String source) {
+        boolean written = section.contains("render");
+        String render = written ? section.getString("render", "") : canvasItemRender(section);
+        if (render.equalsIgnoreCase("glyph")) return null;
+        if (!render.equalsIgnoreCase("item")) {
+            throw ElementSections.error(name, source, "has render: " + render + ", which is glyph or item");
+        }
+        String problem;
+        Key model = null;
+        if (entryItem) {
+            problem = "an entry item of a list";
+        } else if (x.fixed() == null || y.fixed() == null) {
+            problem = "a position with a placeholder";
+        } else if (height != null && height != DialogCanvasBody.ITEM_SIZE) {
+            problem = "a height other than " + DialogCanvasBody.ITEM_SIZE;
+        } else {
+            model = itemModel(section);
+            problem = model == null ? "an item whose model has a placeholder (item-model or material)" : null;
+        }
+        if (problem == null) return model;
+        if (written) throw ElementSections.error(name, source, "has render: item, which cannot draw " + problem + ": remove it to draw the glyph");
+        return null;
+    }
+
+    private static @NotNull String canvasItemRender(@NotNull ConfigurationSection section) {
+        ConfigurationSection elements = section.getParent();
+        ConfigurationSection canvas = elements == null ? null : elements.getParent();
+        return canvas == null ? "glyph" : canvas.getString("item-render", "glyph");
+    }
+
+    private static @Nullable Key itemModel(@NotNull ConfigurationSection section) {
+        String itemModel = section.getString("item.item-model", "");
+        String material = section.getString("item.material", "");
+        String reference = !itemModel.isBlank() ? itemModel : material.contains(":") ? "" : material;
+        if (reference.isBlank() || reference.contains("%")) return null;
+        reference = reference.toLowerCase(Locale.ROOT);
+        return Key.parseable(reference) ? Key.key(reference) : null;
     }
 }

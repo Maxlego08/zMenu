@@ -3,6 +3,7 @@ package fr.maxlego08.menu.dialog.canvas.check;
 import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemElement;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidget;
 import fr.maxlego08.menu.dialog.canvas.element.ConditionalElement;
@@ -11,6 +12,7 @@ import fr.maxlego08.menu.dialog.canvas.element.TextElement;
 import fr.maxlego08.menu.dialog.canvas.pack.CanvasLines;
 import fr.maxlego08.menu.dialog.canvas.text.CanvasTextFont;
 import fr.maxlego08.menu.dialog.canvas.text.TextMeasurer;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -119,7 +121,11 @@ public final class CanvasChecker implements CanvasVariants {
             }
             this.checkText(canvasElement);
             this.checkWidget(canvasElement);
+            if (canvasElement instanceof RealItemElement real && real.realItemModel() != null && body.getRealItems().isEmpty()) {
+                this.report("has render: item, which needs a canvas whose width and height have no placeholder: it draws its glyph");
+            }
         }
+        for (DialogCanvasBody.RealItem item : body.getRealItems()) this.request.realItem(item.model(), item.dx(), item.dy());
     }
 
     private void checkWidget(@NotNull CanvasElement wrapped) {
@@ -217,6 +223,11 @@ public final class CanvasChecker implements CanvasVariants {
         this.variants.add("text " + font + "@" + local);
         if (this.fonts.apply(font) == null) this.report("the font " + font + " does not exist, add it to resource-pack/fonts.yml");
         if (this.outside(y, TEXT_HEIGHT)) this.report("a text line at y " + y + " is outside the canvas" + this.heightHint());
+    }
+
+    @Override
+    public void realItem(@NotNull Key item, int dx, int dy) {
+        this.request.realItem(item, dx, dy);
     }
 
     @Override

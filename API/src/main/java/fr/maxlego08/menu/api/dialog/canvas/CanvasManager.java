@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.api.dialog.canvas;
 
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -171,6 +172,20 @@ public interface CanvasManager {
      * @return True if the canvas is shown to the player.
      */
     boolean canSeeCanvas(@NotNull Player player);
+
+    /**
+     * Returns the item model that draws a real item moved from the slot of its dialog item body, if the generated
+     * pack holds it. The pack holds the real items the canvases declare with {@link CanvasVariants#realItem}.
+     *
+     * @param item The item model, such as {@code minecraft:stone}.
+     * @param dx   The offset to the right, in GUI pixels.
+     * @param dy   The offset upwards, in GUI pixels.
+     * @return The item model to give the item of the body, or an empty result if the pack cannot draw it.
+     * @since 1.2.0.0
+     */
+    default @NotNull Optional<Key> realItemModel(@NotNull Key item, int dx, int dy) {
+        return Optional.empty();
+    }
 
     /**
      * Reports what a player's client answered to a resource pack. Bukkit only reports packs sent while the

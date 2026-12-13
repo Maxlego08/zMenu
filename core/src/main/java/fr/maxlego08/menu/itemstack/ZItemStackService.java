@@ -77,10 +77,25 @@ public class ZItemStackService extends ZUtils implements ItemStackService {
         String name = owner == null ? null : owner.render(placeholders.values(), player);
         performanceDebug.end();
 
-        if (name == null || !PlayerUtil.isValidMinecraftUsername(name)) {
+        if (name == null) {
             performanceDebug.printSummary();
             return itemStack;
         }
+        ItemStack head = this.applyPlayerHead(itemStack, name, performanceDebug);
+        performanceDebug.printSummary();
+        return head;
+    }
+
+    @Override
+    public ItemStack applyPlayerHead(ItemStack itemStack, String name) {
+        PerformanceDebug performanceDebug = PerformanceDebug.create("Skull item stack processing");
+        ItemStack head = this.applyPlayerHead(itemStack, name, performanceDebug);
+        performanceDebug.printSummary();
+        return head;
+    }
+
+    private ItemStack applyPlayerHead(ItemStack itemStack, String name, PerformanceDebug performanceDebug) {
+        if (name == null || !PlayerUtil.isValidMinecraftUsername(name)) return itemStack;
 
         performanceDebug.start("findOfflinePlayer");
         OfflinePlayer offlinePlayer = OfflinePlayerCache.get(name);
@@ -92,9 +107,6 @@ public class ZItemStackService extends ZUtils implements ItemStackService {
             itemStack.setItemMeta(skullMeta);
             performanceDebug.end();
         }
-
-        performanceDebug.printSummary();
-
         return itemStack;
     }
 
