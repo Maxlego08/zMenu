@@ -540,6 +540,7 @@ public class LiveSyncManager extends ZUtils {
             if (!isSecureRelay(this.config.wsUrl)) {
                 this.severe("The relay " + this.config.wsUrl + " does not use wss://, the token is not sent to it. Run /zmenu login again.");
                 message(sender, Message.WEBSITE_SYNC_PAIR_ERROR);
+                this.connecting = false;
                 return;
             }
             URI uri = new URI(this.config.wsUrl);
