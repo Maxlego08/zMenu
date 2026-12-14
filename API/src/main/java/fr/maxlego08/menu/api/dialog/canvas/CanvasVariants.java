@@ -72,6 +72,20 @@ public interface CanvasVariants {
     }
 
     /**
+     * Declares a real item drawn with a size and rotation. By default, a {@link RealItemPose#DEFAULT} item is
+     * declared with {@link #realItem(Key, int, int)} and any other is ignored.
+     *
+     * @param item The item model, such as {@code minecraft:player_head}.
+     * @param dx   The offset of its centre to the right, in GUI pixels.
+     * @param dy   The offset of its centre upwards, in GUI pixels.
+     * @param pose Its size and rotation.
+     * @since 1.2.0.0
+     */
+    default void realItem(@NotNull Key item, int dx, int dy, @NotNull RealItemPose pose) {
+        if (pose.isDefault()) this.realItem(item, dx, dy);
+    }
+
+    /**
      * Returns the height of the canvas.
      *
      * @return The height of the canvas whose variants are collected, or 0 when it is not known.

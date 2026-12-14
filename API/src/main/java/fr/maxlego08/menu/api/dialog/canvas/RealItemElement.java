@@ -45,6 +45,15 @@ public interface RealItemElement {
     }
 
     /**
+     * Returns how the item is drawn.
+     *
+     * @return Its size and rotation; {@link RealItemPose#DEFAULT}, a slot, by default.
+     */
+    default @NotNull RealItemPose realItemPose() {
+        return RealItemPose.DEFAULT;
+    }
+
+    /**
      * Returns the x of the item on the canvas.
      *
      * @return The canvas x of the left edge of the 16 pixel item.

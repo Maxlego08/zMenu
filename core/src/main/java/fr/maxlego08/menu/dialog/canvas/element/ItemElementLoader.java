@@ -7,6 +7,7 @@ import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElementLoader;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemPose;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.api.item.MenuItem;
@@ -36,7 +37,7 @@ import java.util.function.UnaryOperator;
  */
 public final class ItemElementLoader implements CanvasElementLoader {
 
-    private static final Set<String> KEYS = Set.of("type", "x", "y", "y-values", "item", "glyph", "glyph-values", "glyph-default", "height", "show-amount", "render",
+    private static final Set<String> KEYS = Set.of("type", "x", "y", "y-values", "item", "glyph", "glyph-values", "glyph-default", "height", "rotation", "show-amount", "render",
             "actions", "click-requirement", "refresh", "click");
     private static final ThreadLocal<int[]> SOURCE_TEMPLATES_DEPTH = ThreadLocal.withInitial(() -> new int[1]);
 
@@ -120,9 +121,23 @@ public final class ItemElementLoader implements CanvasElementLoader {
         PositionValue x = PositionValue.readX(section, "x", name, source);
         PositionValue y = PositionValue.readY(section, "y", name, source);
         Supplier<Key> realModel = realModel(section, entryItem, x, y, height, loaders, name, source);
+        List<Integer> rotation = rotation(section, realModel != null, name, source);
 
         return new ItemElement(name, x, y, item, glyph, height, section.getBoolean("show-amount", true), actions, clickRequirements,
-                section.getBoolean("refresh", false), click, realModel, section.getString("item.playerHead", section.getString("item.player-head")));
+                section.getBoolean("refresh", false), click, realModel, section.getString("item.playerHead", section.getString("item.player-head")), rotation);
+    }
+
+    /**
+     * Reads {@code rotation}: three angles in degrees, only for a real item.
+     */
+    private static @Nullable List<Integer> rotation(@NotNull ConfigurationSection section, boolean real, @NotNull String name, @NotNull String source) {
+        if (!section.contains("rotation")) return null;
+        if (!real) throw ElementSections.error(name, source, "has rotation, which only a real item (render: item) uses");
+        List<?> values = section.getList("rotation");
+        if (values == null || values.size() != 3 || !values.stream().allMatch(value -> value instanceof Number)) {
+            throw ElementSections.error(name, source, "needs rotation as three angles in degrees: [x, y, z]");
+        }
+        return values.stream().map(value -> (int) Math.round(((Number) value).doubleValue())).toList();
     }
 
     /**
@@ -149,8 +164,8 @@ public final class ItemElementLoader implements CanvasElementLoader {
             problem = "an entry item of a list";
         } else if (x.fixed() == null || y.fixed() == null) {
             problem = "a position with a placeholder";
-        } else if (height != null && height != DialogCanvasBody.ITEM_SIZE) {
-            problem = "a height other than " + DialogCanvasBody.ITEM_SIZE;
+        } else if (height != null && (height < RealItemPose.MIN_SIZE || height > RealItemPose.MAX_SIZE)) {
+            problem = "a height outside " + RealItemPose.MIN_SIZE + " to " + RealItemPose.MAX_SIZE;
         } else {
             model = itemModel(section, loaders);
             problem = model == null ? "an item whose model has a placeholder (item-model or material)" : null;

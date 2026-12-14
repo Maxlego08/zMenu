@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.pack;
 
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemPose;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
@@ -70,6 +71,18 @@ public final class CanvasRequest implements CanvasVariants {
     @Override
     public void realItem(@NotNull Key item, int dx, int dy) {
         this.realItems.add(new RealItemModels.RealItem(item, dx, dy));
+    }
+
+    /**
+     * Declares a real item drawn with a size and rotation.
+     *
+     * @param item The item model.
+     * @param dx   The offset of its centre to the right, in GUI pixels.
+     * @param dy   The offset of its centre upwards, in GUI pixels.
+     * @param pose Its size and rotation.
+     */
+    public void realItem(@NotNull Key item, int dx, int dy, @NotNull RealItemPose pose) {
+        this.realItems.add(new RealItemModels.RealItem(item, dx, dy, pose));
     }
 
     @Override

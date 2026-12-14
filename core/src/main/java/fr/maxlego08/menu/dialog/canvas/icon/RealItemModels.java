@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.maxlego08.menu.api.dialog.canvas.RealItemElement;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemPose;
 import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
@@ -14,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SortedMap;
@@ -64,7 +66,18 @@ public final class RealItemModels {
      * @return The item model of the real item drawn at this offset.
      */
     public static @NotNull Key itemModel(@NotNull Key item, int dx, int dy) {
-        return Key.key("zmenu", "real/" + item.namespace() + "/" + item.value() + "/" + offset(dx, dy));
+        return itemModel(item, dx, dy, RealItemPose.DEFAULT);
+    }
+
+    /**
+     * @param item The item model, such as {@code minecraft:player_head}.
+     * @param dx   The offset of its centre to the right, in GUI pixels.
+     * @param dy   The offset of its centre upwards, in GUI pixels.
+     * @param pose Its size and rotation.
+     * @return The item model of the real item drawn at this offset with this pose.
+     */
+    public static @NotNull Key itemModel(@NotNull Key item, int dx, int dy, @NotNull RealItemPose pose) {
+        return Key.key("zmenu", "real/" + item.namespace() + "/" + item.value() + "/" + offset(dx, dy) + pose.suffix());
     }
 
     private static @NotNull String offset(int dx, int dy) {
@@ -102,7 +115,7 @@ public final class RealItemModels {
         if (definition.isEmpty() || !definition.get().has("model")) return Optional.of("no item definition for " + item.asString());
         JsonElement model;
         try {
-            model = this.rewrite(definition.get().get("model"), Transform.IDENTITY, request, 0);
+            model = this.rewrite(definition.get().get("model"), Transform.IDENTITY, request, 0, files);
         } catch (MissingModel exception) {
             return Optional.of("model " + exception.getMessage() + " not found");
         }
@@ -127,7 +140,7 @@ public final class RealItemModels {
      * @return The path of its item definition, the only file written for it.
      */
     public static @NotNull String definitionPath(@NotNull RealItem request) {
-        Key key = itemModel(request.item(), request.dx(), request.dy());
+        Key key = itemModel(request.item(), request.dx(), request.dy(), request.pose());
         return "assets/" + key.namespace() + "/items/" + key.value() + ".json";
     }
 
@@ -142,11 +155,12 @@ public final class RealItemModels {
         return json(definition);
     }
 
-    private @NotNull JsonElement rewrite(@NotNull JsonElement json, @NotNull Transform ancestors, @NotNull RealItem request, int depth) {
+    private @NotNull JsonElement rewrite(@NotNull JsonElement json, @NotNull Transform ancestors, @NotNull RealItem request, int depth,
+                                         @NotNull Map<String, byte[]> files) {
         if (depth > MAX_DEPTH) return json.deepCopy();
         if (json.isJsonArray()) {
             JsonArray array = new JsonArray();
-            for (JsonElement element : json.getAsJsonArray()) array.add(this.rewrite(element, ancestors, request, depth + 1));
+            for (JsonElement element : json.getAsJsonArray()) array.add(this.rewrite(element, ancestors, request, depth + 1, files));
             return array;
         }
         if (!json.isJsonObject()) return json.deepCopy();
@@ -156,13 +170,33 @@ public final class RealItemModels {
         Transform inner = ancestors.then(own);
         JsonObject object = new JsonObject();
         for (Map.Entry<String, JsonElement> entry : source.entrySet()) {
-            object.add(entry.getKey(), this.rewrite(entry.getValue(), inner, request, depth + 1));
+            object.add(entry.getKey(), this.rewrite(entry.getValue(), inner, request, depth + 1, files));
         }
         String type = node ? ModelLoader.key(object.get("type").getAsString()).value() : "";
         String model = type.equals("model") && isString(object.get("model")) ? object.get("model").getAsString()
                 : type.equals("special") && isString(object.get("base")) ? object.get("base").getAsString() : null;
-        if (model != null) this.move(object, ModelLoader.key(model), ancestors, own, request);
+        if (model != null) {
+            Key key = ModelLoader.key(model);
+            this.move(object, key, ancestors, own, request);
+            if (request.pose().rotation() != null) object.addProperty(type.equals("model") ? "model" : "base", frontLit(key, files).asString());
+        }
         return object;
+    }
+
+    /**
+     * Writes a model that draws another one lit from the front ({@code gui_light: front}), as flat items are: a
+     * model seen from another angle than its own keeps the light of its usual view, which leaves a face seen face on
+     * in the shade.
+     *
+     * @return The key of the model.
+     */
+    private static @NotNull Key frontLit(@NotNull Key model, @NotNull Map<String, byte[]> files) {
+        Key lit = Key.key("zmenu", "real/lit/" + model.namespace() + "/" + model.value());
+        JsonObject json = new JsonObject();
+        json.addProperty("parent", model.asString());
+        json.addProperty("gui_light", "front");
+        files.put(modelPath(lit), json(json));
+        return lit;
     }
 
     private static boolean isString(@Nullable JsonElement json) {
@@ -186,6 +220,10 @@ public final class RealItemModels {
                 .then(Transform.rotation('y', rotation[1]))
                 .then(Transform.rotation('z', rotation[2]))
                 .then(Transform.scale(scale[0], scale[1], scale[2]));
+        if (!request.pose().isDefault()) {
+            node.add("transformation", ancestors.inverse().then(posed(display, scale, request)).then(ancestors).then(own).toJson());
+            return;
+        }
         double[] offset = display.inverse().point(request.dx() / 16.0, request.dy() / 16.0, 0);
         Transform translation = Transform.translation(offset[0], offset[1], offset[2]);
         JsonElement existing = node.get("transformation");
@@ -202,6 +240,28 @@ public final class RealItemModels {
         if (!transformation.has("scale")) transformation.add("scale", ones());
         if (!transformation.has("right_rotation")) transformation.add("right_rotation", identityRotation());
         node.add("transformation", transformation);
+    }
+
+    /**
+     * Gives the transformation that undoes the model's {@code gui} display, then draws it with the rotation asked
+     * (the display's own otherwise) and its display scale, scaled around its centre and moved by the offset. The
+     * client applies the transformation of an item model to the model's 0 to 1 cube, before moving its centre to the
+     * origin for the display: the result is moved to that cube's centre and back.
+     */
+    private static @NotNull Transform posed(@NotNull Transform display, double @NotNull [] scale, @NotNull RealItem request) {
+        RealItemPose pose = request.pose();
+        Transform drawn = display;
+        if (pose.rotation() != null) {
+            List<Integer> rotation = pose.rotation();
+            drawn = Transform.rotation('x', rotation.get(0))
+                    .then(Transform.rotation('y', rotation.get(1)))
+                    .then(Transform.rotation('z', rotation.get(2)))
+                    .then(Transform.scale(scale[0], scale[1], scale[2]));
+        }
+        double size = pose.size() / 16.0;
+        Transform screen = Transform.translation(request.dx() / 16.0, request.dy() / 16.0, 0).then(Transform.scale(size, size, size));
+        Transform centre = Transform.translation(0.5, 0.5, 0.5);
+        return centre.then(display.inverse()).then(screen).then(drawn).then(centre.inverse());
     }
 
     private static @NotNull JsonArray identityRotation() {
@@ -306,10 +366,22 @@ public final class RealItemModels {
      * An item drawn at an offset from its body's slot.
      *
      * @param item The item model, such as {@code minecraft:stone}.
-     * @param dx   The offset to the right, in GUI pixels.
-     * @param dy   The offset upwards, in GUI pixels.
+     * @param dx   The offset of its centre to the right, in GUI pixels.
+     * @param dy   The offset of its centre upwards, in GUI pixels.
+     * @param pose Its size and rotation.
      */
-    public record RealItem(@NotNull Key item, int dx, int dy) {
+    public record RealItem(@NotNull Key item, int dx, int dy, @NotNull RealItemPose pose) {
+
+        /**
+         * A 16 px item with its model's rotation.
+         *
+         * @param item The item model.
+         * @param dx   The offset to the right, in GUI pixels.
+         * @param dy   The offset upwards, in GUI pixels.
+         */
+        public RealItem(@NotNull Key item, int dx, int dy) {
+            this(item, dx, dy, RealItemPose.DEFAULT);
+        }
     }
 
     /**

@@ -106,8 +106,9 @@ public class DialogCanvasBody extends VanillaDialogBody {
             if (!(element instanceof RealItemElement real)) continue;
             if (!real.isRealItem()) continue;
             int slotTop = lines * LINE_HEIGHT + TEXT_PADDING + BODY_SPACING + items.size() * (ITEM_SIZE + BODY_SPACING);
-            int dx = real.realItemX() + ITEM_SIZE / 2 - lineEnd / 2;
-            int dy = slotTop - real.realItemY();
+            int grow = (real.realItemPose().size() - ITEM_SIZE) / 2;
+            int dx = real.realItemX() + ITEM_SIZE / 2 - lineEnd / 2 + grow;
+            int dy = slotTop - real.realItemY() - grow;
             items.add(new RealItem(element.name(), real, dx, dy));
         }
         return List.copyOf(items);
@@ -137,6 +138,13 @@ public class DialogCanvasBody extends VanillaDialogBody {
          */
         public @Nullable Key model() {
             return this.element.realItemModel();
+        }
+
+        /**
+         * @return Its size and rotation.
+         */
+        public @NotNull RealItemPose pose() {
+            return this.element.realItemPose();
         }
     }
 
@@ -240,7 +248,7 @@ public class DialogCanvasBody extends VanillaDialogBody {
         Set<String> drawn = new HashSet<>();
         for (RealItem item : this.realItems) {
             Key model = item.model();
-            if (model != null && canvasManager.realItemModel(model, item.dx(), item.dy()).isPresent()) drawn.add(item.name());
+            if (model != null && canvasManager.realItemModel(model, item.dx(), item.dy(), item.pose()).isPresent()) drawn.add(item.name());
         }
         return Set.copyOf(drawn);
     }
@@ -254,7 +262,7 @@ public class DialogCanvasBody extends VanillaDialogBody {
         for (RealItem item : this.realItems) {
             ItemStack stack = drawn.contains(item.name()) ? item.element().realItemStack(context) : null;
             Key source = item.model();
-            Key model = source == null || stack == null || stack.getType().isAir() ? null : canvasManager.realItemModel(source, item.dx(), item.dy()).orElse(null);
+            Key model = source == null || stack == null || stack.getType().isAir() ? null : canvasManager.realItemModel(source, item.dx(), item.dy(), item.pose()).orElse(null);
             if (model == null) {
                 stack = new ItemStack(Material.PAPER);
                 model = RealItemElement.EMPTY_ITEM_MODEL;

@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.source;
 
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemPose;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
@@ -56,6 +57,11 @@ public final class EntryIconVariants implements CanvasVariants {
     @Override
     public void realItem(@NotNull Key item, int dx, int dy) {
         this.variants.realItem(item, dx, dy);
+    }
+
+    @Override
+    public void realItem(@NotNull Key item, int dx, int dy, @NotNull RealItemPose pose) {
+        this.variants.realItem(item, dx, dy, pose);
     }
 
     @Override

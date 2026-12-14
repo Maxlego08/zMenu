@@ -754,7 +754,13 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     @Override
     public @NotNull Optional<Key> realItemModel(@NotNull Key item, int dx, int dy) {
-        return this.realItems.contains(new RealItemModels.RealItem(item, dx, dy)) ? Optional.of(RealItemModels.itemModel(item, dx, dy)) : Optional.empty();
+        return this.realItemModel(item, dx, dy, RealItemPose.DEFAULT);
+    }
+
+    @Override
+    public @NotNull Optional<Key> realItemModel(@NotNull Key item, int dx, int dy, @NotNull RealItemPose pose) {
+        return this.realItems.contains(new RealItemModels.RealItem(item, dx, dy, pose)) ? Optional.of(RealItemModels.itemModel(item, dx, dy, pose))
+                : Optional.empty();
     }
 
     @Override

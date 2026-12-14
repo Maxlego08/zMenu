@@ -1,6 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas.element;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasBuilder;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
@@ -9,6 +10,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.HAlign;
 import fr.maxlego08.menu.api.dialog.canvas.RealItemElement;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemPose;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.source.CanvasEntry;
 import fr.maxlego08.menu.api.item.MenuItem;
@@ -48,7 +50,9 @@ import java.util.function.Supplier;
  *     lore: ["&lt;gray&gt;Sharp"]
  *     # playerHead: "%player%"     # a PLAYER_HEAD gets this player's skin, as on a button
  *   glyph: minecraft:item/diamond_sword   # optional: minecraft-item:&lt;material&gt; by default
- *   height: 16                     # optional, the height of the icon
+ *   height: 16                     # optional, the height of the icon; with render: item, the size of the real
+ *                                  # item, from 8 to 64
+ *   rotation: [0, 0, 0]            # optional, with render: item: the gui rotation it is drawn with (RealItemPose)
  *   show-amount: true              # optional, the amount at the bottom right when above 1
  *   render: glyph                  # optional, item: the client draws the real item (see below)
  *   actions: [ ... ]               # optional, like a button: click-requirement, refresh
@@ -92,6 +96,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
     private final Supplier<Key> realModelSource;
     private volatile Key realModel;
     private final String playerHead;
+    private final List<Integer> rotation;
     private final TextTemplate playerHeadTemplate;
 
     /**
@@ -126,6 +131,17 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
     public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @Nullable MenuItem item, @Nullable PackValue glyph,
                        @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
                        @Nullable ClickValue click, @Nullable Supplier<Key> realModel, @Nullable String playerHead) {
+        this(name, x, y, item, glyph, height, showAmount, actions, clickRequirements, refresh, click, realModel, playerHead, null);
+    }
+
+    /**
+     * @param realModel  Gives the item model drawn as a real item, or null to draw the glyph.
+     * @param playerHead The {@code playerHead} of the item, or null.
+     * @param rotation   The gui rotation a real item is drawn with (x, y, z in degrees), or null for its model's.
+     */
+    public ItemElement(@NotNull String name, @NotNull PositionValue x, @NotNull PositionValue y, @Nullable MenuItem item, @Nullable PackValue glyph,
+                       @Nullable Integer height, boolean showAmount, @NotNull List<Action> actions, @NotNull List<Requirement> clickRequirements, boolean refresh,
+                       @Nullable ClickValue click, @Nullable Supplier<Key> realModel, @Nullable String playerHead, @Nullable List<Integer> rotation) {
         if (item != null && glyph == null) throw new IllegalArgumentException("an item element with an item needs a glyph");
         this.name = name;
         this.x = x;
@@ -142,6 +158,13 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
         this.realModel = this.realModelSource == null ? null : this.realModelSource.get();
         this.playerHead = item == null ? null : playerHead;
         this.playerHeadTemplate = this.playerHead == null ? null : TextService.get().flow().compileText(this.playerHead);
+        this.rotation = rotation == null ? null : List.copyOf(rotation);
+    }
+
+    @Override
+    public @NotNull RealItemPose realItemPose() {
+        if (this.height == null && this.rotation == null) return RealItemPose.DEFAULT;
+        return new RealItemPose(this.height == null ? DialogCanvasBody.ITEM_SIZE : this.height, this.rotation);
     }
 
     @Override
@@ -220,7 +243,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
     @Override
     public @NotNull CanvasElement placed(int x, int y, int width, int height) {
         return new ItemElement(this.name, PositionValue.of(x), PositionValue.of(y), this.item, this.glyph, this.height, this.showAmount, this.actions,
-                this.clickRequirements, this.refresh, this.click, this.realModelSource, this.playerHead);
+                this.clickRequirements, this.refresh, this.click, this.realModelSource, this.playerHead, this.rotation);
     }
 
     @Override
@@ -346,6 +369,7 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
         if (this.playerHead != null) section.set("item.playerHead", this.playerHead);
         if (this.glyph != null) this.glyph.serialize(section, "glyph");
         if (this.height != null) section.set("height", this.height);
+        if (this.rotation != null) section.set("rotation", this.rotation);
         if (!this.showAmount) section.set("show-amount", false);
         if (!this.clickRequirements.isEmpty()) {
             ConfigurationSection requirements = section.createSection("click-requirement");

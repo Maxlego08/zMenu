@@ -8,6 +8,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasLayoutable;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasRenderContext;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.RealItemElement;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemPose;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.requirement.Requirement;
@@ -131,6 +132,11 @@ public final class ConditionalElement implements CanvasElement, CanvasLayoutable
     @Override
     public boolean isRealItem() {
         return this.element instanceof RealItemElement real && real.isRealItem();
+    }
+
+    @Override
+    public @NotNull RealItemPose realItemPose() {
+        return this.element instanceof RealItemElement real ? real.realItemPose() : RealItemPose.DEFAULT;
     }
 
     @Override

@@ -192,6 +192,21 @@ public interface CanvasManager {
     }
 
     /**
+     * Returns the item model that draws a real item moved from the slot of its dialog item body with a size and
+     * rotation, if the generated pack holds it ({@link CanvasVariants#realItem(Key, int, int, RealItemPose)}).
+     *
+     * @param item The item model, such as {@code minecraft:player_head}.
+     * @param dx   The offset of its centre to the right, in GUI pixels.
+     * @param dy   The offset of its centre upwards, in GUI pixels.
+     * @param pose Its size and rotation.
+     * @return The item model to give the item of the body, or an empty result if the pack cannot draw it.
+     * @since 1.2.0.0
+     */
+    default @NotNull Optional<Key> realItemModel(@NotNull Key item, int dx, int dy, @NotNull RealItemPose pose) {
+        return pose.isDefault() ? this.realItemModel(item, dx, dy) : Optional.empty();
+    }
+
+    /**
      * Returns whether a player's client can draw real items: they are moved by the {@code transformation} of their
      * item definition, which clients before 26.1 ignore. Other players see the glyphs of these elements instead.
      *

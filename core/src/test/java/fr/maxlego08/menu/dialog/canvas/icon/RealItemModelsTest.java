@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemPose;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
@@ -288,5 +289,39 @@ class RealItemModelsTest {
     void anInverseUndoesTheTransform() {
         Transform transform = Transform.translation(1, -2, 3).then(Transform.rotation('y', 37)).then(Transform.scale(2, 0.5, 1));
         assertArrayEquals(new double[]{4, 5, 6}, transform.inverse().then(transform).point(4, 5, 6), EPSILON);
+    }
+
+    @Test
+    void aPosedItemIsScaledAroundItsCentreAndSeenFromTheRotationAsked() {
+        Key stone = Key.key("minecraft:stone");
+        RealItemPose pose = new RealItemPose(32, List.of(0, 0, 0));
+        RealItemModels.Result result = new RealItemModels(assets()).write(List.of(new RealItemModels.RealItem(stone, 40, -20, pose)));
+        assertTrue(result.failures().isEmpty(), () -> result.failures().toString());
+
+        Key key = RealItemModels.itemModel(stone, 40, -20, pose);
+        assertEquals("real/minecraft/stone/x40_y-20_s32_r0_0_0", key.value());
+        byte[] bytes = result.files().get("assets/zmenu/items/" + key.value() + ".json");
+        assertTrue(bytes != null, () -> "no posed file in " + result.files().keySet());
+        JsonObject node = moved(JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject());
+        assertEquals("zmenu:real/lit/minecraft/block/stone", node.get("model").getAsString());
+        byte[] lit = result.files().get("assets/zmenu/models/real/lit/minecraft/block/stone.json");
+        assertTrue(lit != null, () -> "no front lit model in " + result.files().keySet());
+        JsonObject litModel = JsonParser.parseString(new String(lit, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("minecraft:block/stone", litModel.get("parent").getAsString());
+        assertEquals("front", litModel.get("gui_light").getAsString());
+
+        Transform centring = Transform.translation(-0.5, -0.5, -0.5);
+        Transform drawn = display(30, 225, 0.625).then(centring).then(Transform.read(node.get("transformation")));
+        Transform expected = Transform.translation(40 / 16.0, -20 / 16.0, 0).then(Transform.scale(2, 2, 2)).then(Transform.scale(0.625, 0.625, 0.625))
+                .then(centring);
+        for (double[] point : new double[][]{{0.5, 0.5, 0.5}, {0, 0, 0}, {1, 0.5, 0.5}, {0.5, 1, 0.5}, {0.3, 0.8, 0.1}}) {
+            assertArrayEquals(expected.point(point[0], point[1], point[2]), drawn.point(point[0], point[1], point[2]), 1e-6);
+        }
+    }
+
+    @Test
+    void theDefaultPoseKeepsTheNameOfASlotItem() {
+        assertEquals(RealItemModels.itemModel(Key.key("minecraft:stone"), 4, 8), RealItemModels.itemModel(Key.key("minecraft:stone"), 4, 8, RealItemPose.DEFAULT));
+        assertEquals("_s24_rm30_45_0", new RealItemPose(24, List.of(-30, 45, 0)).suffix());
     }
 }

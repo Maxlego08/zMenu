@@ -4,6 +4,7 @@ import fr.maxlego08.menu.api.dialog.button.body.DialogCanvasBody;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasElement;
 import fr.maxlego08.menu.api.dialog.canvas.CanvasVariants;
 import fr.maxlego08.menu.api.dialog.canvas.RealItemElement;
+import fr.maxlego08.menu.api.dialog.canvas.RealItemPose;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
 import fr.maxlego08.menu.api.dialog.canvas.widget.CanvasWidget;
 import fr.maxlego08.menu.dialog.canvas.element.ConditionalElement;
@@ -127,7 +128,7 @@ public final class CanvasChecker implements CanvasVariants {
         }
         for (DialogCanvasBody.RealItem item : body.getRealItems()) {
             Key model = item.model();
-            if (model != null) this.request.realItem(model, item.dx(), item.dy());
+            if (model != null) this.request.realItem(model, item.dx(), item.dy(), item.pose());
         }
     }
 
@@ -138,6 +139,10 @@ public final class CanvasChecker implements CanvasVariants {
         for (CanvasElement child : widget.children()) {
             this.checkText(child);
             this.checkWidget(child);
+            if (child instanceof RealItemElement real && real.isRealItem()) {
+                this.report(prefix + child.name() + " has render: item inside a widget, which only draws its glyph: put it in the canvas's elements,"
+                        + " with visible to show it with its page");
+            }
         }
     }
 
@@ -231,6 +236,11 @@ public final class CanvasChecker implements CanvasVariants {
     @Override
     public void realItem(@NotNull Key item, int dx, int dy) {
         this.request.realItem(item, dx, dy);
+    }
+
+    @Override
+    public void realItem(@NotNull Key item, int dx, int dy, @NotNull RealItemPose pose) {
+        this.request.realItem(item, dx, dy, pose);
     }
 
     @Override
