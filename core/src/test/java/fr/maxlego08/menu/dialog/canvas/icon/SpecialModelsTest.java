@@ -52,6 +52,38 @@ class SpecialModelsTest {
     }
 
     @Test
+    void aSpecialBaseWithTheLegacyBuiltinEntityParentIsDrawn() {
+        java.util.Map<String, String> files = java.util.Map.of(
+                "assets/minecraft/items/shield.json", """
+                        {"model":{"type":"range_dispatch","property":"custom_model_data","index":0,"fallback":{"type":"minecraft:special",
+                        "base":"minecraft:item/shield","model":{"type":"minecraft:shield"}},"entries":[]}}""",
+                "assets/minecraft/models/item/shield.json", """
+                        {"parent":"builtin/entity","gui_light":"front","textures":{"particle":"ia:451"},
+                        "display":{"gui":{"rotation":[15,-25,-5],"translation":[2,3,0],"scale":[0.65,0.65,0.65]}}}""",
+                "assets/minecraft/models/item/plain.json", """
+                        {"parent":"builtin/entity"}""");
+        IconAssets assets = new IconAssets() {
+            @Override
+            public @NotNull java.util.Optional<JsonObject> json(@NotNull String path) {
+                return java.util.Optional.ofNullable(files.get(path)).map(SpecialModelsTest::json);
+            }
+
+            @Override
+            public @NotNull java.util.Optional<java.awt.image.BufferedImage> texture(@NotNull net.kyori.adventure.key.Key texture) {
+                return java.util.Optional.empty();
+            }
+        };
+        ModelLoader models = new ModelLoader(assets);
+
+        ItemModelResolver.ResolvedItem shield = new ItemModelResolver(assets, models).resolve(net.kyori.adventure.key.Key.key("minecraft", "shield")).orElseThrow();
+
+        assertTrue(shield.complete(), () -> shield.skipped().toString());
+        assertEquals(1, shield.layers().size());
+        assertArrayEquals(new double[]{15, -25, -5}, models.loadBase(ModelLoader.key("minecraft:item/shield")).orElseThrow().gui().rotation(), EPSILON);
+        assertTrue(models.load(ModelLoader.key("minecraft:item/plain")).isEmpty(), "a model drawn by code stays unknown outside a special base");
+    }
+
+    @Test
     void aPoseMovesTurnsThenScalesAsAModelPart() {
         assertArrayEquals(new double[]{-1, -2, 3}, SpecialModels.pose(0, 0, 0, 0, 0, Math.PI, 1).point(1, 2, 3), EPSILON);
         assertArrayEquals(new double[]{10.5, 21, 31.5}, SpecialModels.pose(10, 20, 30, 0, 0, 0, 0.5).point(1, 2, 3), EPSILON);

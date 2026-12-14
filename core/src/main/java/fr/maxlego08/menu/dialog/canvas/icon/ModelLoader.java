@@ -26,6 +26,7 @@ public final class ModelLoader {
 
     private final IconAssets assets;
     private final Map<Key, Optional<BlockModel>> cache = new ConcurrentHashMap<>();
+    private final Map<Key, Optional<BlockModel>> baseCache = new ConcurrentHashMap<>();
 
     /**
      * @param assets Where the models are read from.
@@ -50,10 +51,22 @@ public final class ModelLoader {
      * by code (a parent other than {@code builtin/generated} that is not a file).
      */
     public @NotNull Optional<BlockModel> load(@NotNull Key model) {
-        return this.cache.computeIfAbsent(model, this::resolve);
+        return this.cache.computeIfAbsent(model, key -> this.resolve(key, false));
     }
 
-    private @NotNull Optional<BlockModel> resolve(@NotNull Key model) {
+    /**
+     * Loads the {@code base} of a {@code special} model, which only gives its {@code gui} display and light: a
+     * {@code minecraft:builtin/...} parent ends the chain instead of failing it, as in the client, which drops a parent
+     * it does not have. ItemsAdder writes {@code item/shield} with the legacy parent {@code builtin/entity}.
+     *
+     * @param model The base model, such as {@code minecraft:item/shield}.
+     * @return The resolved model, or an empty result if it or a parent that is not built in is missing.
+     */
+    public @NotNull Optional<BlockModel> loadBase(@NotNull Key model) {
+        return this.baseCache.computeIfAbsent(model, key -> this.resolve(key, true));
+    }
+
+    private @NotNull Optional<BlockModel> resolve(@NotNull Key model, boolean builtinEndsChain) {
         Map<String, String> textures = new HashMap<>();
         JsonElement elements = null;
         JsonObject gui = null;
@@ -66,6 +79,7 @@ public final class ModelLoader {
                 generated = true;
                 break;
             }
+            if (builtinEndsChain && depth > 0 && current.namespace().equals(Key.MINECRAFT_NAMESPACE) && current.value().startsWith("builtin/")) break;
             Optional<JsonObject> file = this.assets.json("assets/" + current.namespace() + "/models/" + current.value() + ".json");
             if (file.isEmpty()) return Optional.empty();
             JsonObject json = file.get();

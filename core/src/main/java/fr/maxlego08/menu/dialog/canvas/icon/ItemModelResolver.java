@@ -113,7 +113,7 @@ public final class ItemModelResolver {
                 JsonObject special = model.has("model") ? model.getAsJsonObject("model") : new JsonObject();
                 String kind = special.has("type") ? ModelLoader.key(special.get("type").getAsString()).value() : "?";
                 Optional<SpecialModels.Special> geometry = SpecialModels.of(special);
-                Optional<BlockModel> base = model.has("base") ? this.models.load(ModelLoader.key(model.get("base").getAsString())) : Optional.empty();
+                Optional<BlockModel> base = model.has("base") ? this.models.loadBase(ModelLoader.key(model.get("base").getAsString())) : Optional.empty();
                 if (geometry.isEmpty() || base.isEmpty()) {
                     skipped.add("special " + kind);
                     return;
