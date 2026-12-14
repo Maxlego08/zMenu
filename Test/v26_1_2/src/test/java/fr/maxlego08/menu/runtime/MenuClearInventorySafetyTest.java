@@ -281,6 +281,30 @@ public class MenuClearInventorySafetyTest extends MenuRuntimeTestBase {
     }
 
     @Test
+    public void c9KeepingTheInventoryLaterInTheDeathDropsNothingRestored() throws IOException {
+        Menu menu = this.withPlayerButton("c9keep", 5, true, "");
+        PlayerMock player = this.playerWith(3, Material.DIRT, 12);
+        List<ItemStack> drops = new ArrayList<>();
+        this.listen(new Listener() {
+            @EventHandler(priority = EventPriority.NORMAL)
+            public void keep(PlayerDeathEvent event) {
+                event.setKeepInventory(true);
+            }
+
+            @EventHandler(priority = EventPriority.MONITOR)
+            public void onDeath(PlayerDeathEvent event) {
+                drops.addAll(event.getDrops());
+            }
+        });
+
+        this.open(player, menu);
+        player.setHealth(0);
+        this.ticks(3L);
+
+        assertEquals(0, count(drops, Material.DIRT), drops.toString());
+    }
+
+    @Test
     public void c10AButtonIsNotLeftInTheInventoryWhenThePlayerQuitsWithoutAntiDupe() throws IOException {
         Configuration.enableAntiDupe = false;
         Menu menu = this.withPlayerButton("c10", 5, true, "");

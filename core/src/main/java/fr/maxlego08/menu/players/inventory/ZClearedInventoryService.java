@@ -36,10 +36,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -66,6 +69,7 @@ public class ZClearedInventoryService implements ClearedInventoryService, Listen
     private final ClearedInventoryStore store;
     private final RecoveryLog recoveryLog;
     private final Map<UUID, String> legacyInventories = new ConcurrentHashMap<>();
+    private final Map<UUID, DeathDrops> deathDrops = new ConcurrentHashMap<>();
 
     public ZClearedInventoryService(@NotNull ZMenuPlugin plugin) {
         this.plugin = plugin;
@@ -472,7 +476,9 @@ public class ZClearedInventoryService implements ClearedInventoryService, Listen
 
     /**
      * Gives the inventory back before the drops are handed out, then makes the drops what they would be without a
-     * menu: the inventory without menu items or items with curse of vanishing.
+     * menu: the inventory without menu items or items with curse of vanishing. Other plugins see the real inventory
+     * and drops; whether the player keeps their inventory is only read once they had their say, in
+     * {@link #onDeathDecided}.
      */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDeath(PlayerDeathEvent event) {
@@ -480,19 +486,37 @@ public class ZClearedInventoryService implements ClearedInventoryService, Listen
         if (!this.store.has(player)) return;
 
         List<ItemStack> overflow = this.restore(player, LeaveReason.DEATH);
-        if (event.getKeepInventory()) {
-            this.keepPending(player, overflow, LeaveReason.DEATH);
-            return;
-        }
 
         List<ItemStack> drops = event.getDrops();
         drops.clear();
+        List<ItemStack> added = new ArrayList<>();
         for (ItemStack itemStack : player.getInventory().getContents()) {
-            if (this.isDrop(itemStack)) drops.add(itemStack.clone());
+            if (this.isDrop(itemStack)) added.add(itemStack.clone());
         }
         for (ItemStack itemStack : overflow) {
-            if (this.isDrop(itemStack)) drops.add(itemStack);
+            if (this.isDrop(itemStack)) added.add(itemStack);
         }
+        drops.addAll(added);
+        this.deathDrops.put(player.getUniqueId(), new DeathDrops(added, overflow));
+    }
+
+    /**
+     * When the player keeps their inventory after all, takes back the drops {@link #onDeath} added, since the items
+     * stay in the inventory, and keeps what did not fit for later.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onDeathDecided(PlayerDeathEvent event) {
+        Player player = event.getEntity();
+        DeathDrops deathDrops = this.deathDrops.remove(player.getUniqueId());
+        if (deathDrops == null || (!event.getKeepInventory() && !event.isCancelled())) return;
+
+        Set<ItemStack> added = Collections.newSetFromMap(new IdentityHashMap<>());
+        added.addAll(deathDrops.added());
+        event.getDrops().removeIf(added::contains);
+        this.keepPending(player, deathDrops.overflow(), LeaveReason.DEATH);
+    }
+
+    private record DeathDrops(List<ItemStack> added, List<ItemStack> overflow) {
     }
 
     private boolean isDrop(@Nullable ItemStack itemStack) {
