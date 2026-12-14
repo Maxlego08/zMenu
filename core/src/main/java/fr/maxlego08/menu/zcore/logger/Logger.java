@@ -2,6 +2,7 @@ package fr.maxlego08.menu.zcore.logger;
 
 import com.google.common.base.Preconditions;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class Logger {
     protected final String prefix;
@@ -101,6 +102,23 @@ public abstract class Logger {
     public void log(@NotNull String[] messages,@NotNull LogType type) {
         for (String message : messages) {
             this.log(message, type);
+        }
+    }
+
+    /**
+     * Fills a message's {@code %s} patterns with its arguments. A message without arguments is kept as written,
+     * so a {@code %} in it (a placeholder, a percentage) is not read as a pattern.
+     *
+     * @param message The message.
+     * @param args    Its arguments, if any.
+     * @return The message to print.
+     */
+    protected static @NotNull String format(@NotNull String message, @Nullable Object... args) {
+        if (args == null || args.length == 0) return message;
+        try {
+            return String.format(message, args);
+        } catch (RuntimeException exception) {
+            return message + " " + java.util.Arrays.toString(args);
         }
     }
 

@@ -166,6 +166,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private Settings zMenuSettings;
     private SettingsEditor settingsEditor;
     private MenuTask hotReloadTimer;
+    private boolean warnedHotReloadWithoutPlus;
     private final DupeAlertService dupeAlertService;
     private final PatternManager patternManager;
     private final Enchantments enchantments;
@@ -581,9 +582,11 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     public void updateHotReload() {
         if (this.inventoryHotReload == null || this.isMockBukkitServer) return;
         if (Configuration.enableHotReload && !this.isActive(Plugins.ZMENUPLUS)) {
-            this.getLogger().warning("zMenuPlus is not active, hot-reload will not be enabled");
+            if (!this.warnedHotReloadWithoutPlus) this.getLogger().warning("zMenuPlus is not active, hot-reload will not be enabled");
+            this.warnedHotReloadWithoutPlus = true;
             return;
         }
+        this.warnedHotReloadWithoutPlus = false;
         this.inventoryHotReload.update();
         if (Configuration.enableHotReload && this.hotReloadTimer == null) {
             this.hotReloadTimer = this.scheduler.runTimer(this.inventoryHotReload::update, 2, 2, TimeUnit.SECONDS);

@@ -127,8 +127,13 @@ public record ProgressElement(@NotNull String name, @NotNull PackValue texture, 
                 .ifPresent(glyph -> builder.glyph(glyph, left, top));
     }
 
+    /**
+     * @return The number the value gives, or 0 when it gives nothing, as a canvas state that was never set: an
+     * empty value is not reported.
+     */
     private double number(@NotNull CanvasRenderContext context, @NotNull String raw) {
         String parsed = context.resolve(raw).trim();
+        if (parsed.isEmpty()) return 0;
         try {
             return Double.parseDouble(parsed);
         } catch (NumberFormatException exception) {

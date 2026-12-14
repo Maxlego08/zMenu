@@ -105,6 +105,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     private volatile CanvasSettings settings;
     private volatile String reportedTargetProblem;
     private volatile String rebuildAsked;
+    private volatile Set<String> reportedRealItemFailures = Set.of();
     private volatile boolean sentByZMenu;
     private volatile Map<String, List<String>> problems = Map.of();
 
@@ -357,10 +358,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                 SortedMap<String, byte[]> files = new TreeMap<>(result.files());
                 RealItemModels.Result realItems = new RealItemModels(this.vanillaAssets).write(request.realItems());
                 files.putAll(realItems.files());
-                if (this.vanillaAssets.isReady()) {
-                    realItems.failures().forEach((item, failure) -> Logger.info("Cannot draw the real item " + item.item().asString()
-                            + ", it is drawn as an icon: " + failure, Logger.LogType.WARNING));
-                }
+                if (this.vanillaAssets.isReady()) this.reportRealItemFailures(realItems.failures());
                 Set<RealItemModels.RealItem> written = new HashSet<>(request.realItems());
                 written.removeAll(realItems.failures().keySet());
                 boolean vanillaFont = request.texts().stream().anyMatch(text -> text.startsWith(VanillaTextFont.NAME + "@"));
@@ -681,6 +679,20 @@ public final class ZCanvasManager implements CanvasManager, Listener {
             if (!rest.isEmpty()) kept.put(dialog, rest);
         });
         return kept;
+    }
+
+    /**
+     * Warns about the real items drawn as icons, each once: generating the pack again with the same failures
+     * reports nothing, like {@link #reportProblems(Map)}.
+     */
+    private void reportRealItemFailures(@NotNull Map<RealItemModels.RealItem, String> failures) {
+        Set<String> messages = new LinkedHashSet<>();
+        failures.forEach((item, failure) -> messages.add("Cannot draw the real item " + item.item().asString() + ", it is drawn as an icon: " + failure));
+        Set<String> previous = this.reportedRealItemFailures;
+        this.reportedRealItemFailures = Set.copyOf(messages);
+        for (String message : messages) {
+            if (!previous.contains(message)) Logger.info(message, Logger.LogType.WARNING);
+        }
     }
 
     private void reportProblems(@NotNull Map<String, List<String>> found) {

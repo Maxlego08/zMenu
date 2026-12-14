@@ -12,12 +12,7 @@ public class BukkitLogger extends fr.maxlego08.menu.zcore.logger.Logger {
 
     @Override
     public void log(@NotNull String message, @NotNull LogType type, @NonNull @NotNull Object... args) {
-        String formattedString;
-        try {
-            formattedString = String.format(message, args);
-        } catch (Exception e) {
-            formattedString = message + " " + java.util.Arrays.toString(args);
-        }
+        String formattedString = format(message, args);
         Bukkit.getConsoleSender().sendMessage("§8[§e" + this.prefix + "§8] " + type.getColor() + this.getColoredMessage(formattedString));
     }
 }
