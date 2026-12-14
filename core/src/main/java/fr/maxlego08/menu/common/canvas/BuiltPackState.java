@@ -61,6 +61,14 @@ public final class BuiltPackState {
      */
     public boolean isOutdated(@NotNull GeneratedPack pack) {
         if (pack.isEmpty() && this.builtHash == null) return false;
-        return !pack.contentHash().equals(this.builtHash);
+        return this.isOutdated(pack.contentHash());
+    }
+
+    /**
+     * @param hash The hash of the current files, as given to {@link #built(String)}.
+     * @return True if the plugin last built its pack with other files.
+     */
+    public boolean isOutdated(@NotNull String hash) {
+        return !hash.equals(this.builtHash);
     }
 }

@@ -68,8 +68,8 @@ public final class StandaloneCanvasPackTarget implements CanvasPackTarget, Liste
     @Override
     public boolean install(@NotNull GeneratedPack pack) {
         if (this.state == null) this.state = new BuiltPackState(this.canvasManager.getResourcePackFolder(), NAME);
-        if (pack.isEmpty() || !this.state.isOutdated(pack)) return false;
-        this.state.built(pack);
+        if (pack.isEmpty() || !this.state.isOutdated(pack.sha1())) return false;
+        this.state.built(pack.sha1());
         Logger.info("The dialog canvas pack changed: upload " + pack.zip() + " to " + this.settings().standaloneUrl() + " (SHA-1 " + pack.sha1() + ")");
         this.plugin.getScheduler().runNextTick(task -> Bukkit.getOnlinePlayers().forEach(this::send));
         return false;
