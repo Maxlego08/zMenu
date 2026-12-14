@@ -88,6 +88,8 @@ public final class LayoutElementLoader implements CanvasElementLoader {
             throw ElementSections.error(name, source, "uses layout-height: " + GROW_TEXT + ", which only works in a column");
         }
         if (growText) section.set("layout-height", null);
+        boolean layoutWidth = section.contains("layout-width");
+        boolean layoutHeight = section.contains("layout-height");
         SizeSpec width = this.size(section, "layout-width", name, source);
         SizeSpec height = this.size(section, "layout-height", name, source);
         section.set("layout-width", null);
@@ -117,7 +119,9 @@ public final class LayoutElementLoader implements CanvasElementLoader {
             }
             return new LayoutElement.Child(layoutable, width, SizeSpec.FIT, true, collapse);
         }
-        if (inner instanceof LayoutElement nested) return new LayoutElement.Child(layoutable, nested.widthSpec(), nested.heightSpec(), false, collapse);
+        if (inner instanceof LayoutElement nested) {
+            return new LayoutElement.Child(layoutable, layoutWidth ? width : nested.widthSpec(), layoutHeight ? height : nested.heightSpec(), false, collapse);
+        }
         return new LayoutElement.Child(layoutable, width, height, false, collapse);
     }
 

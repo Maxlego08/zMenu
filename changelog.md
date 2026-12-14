@@ -209,6 +209,8 @@
 
 ## Fixes
 
+* Dialog canvases: a `row` or `column` inside another one is sized by its `layout-width` and `layout-height`, as other children are: `layout-width: grow` or `100%` on a nested layout was ignored and it kept the width of its content (in list templates too). Without them it still takes its own `width` and `height`.
+
 * Canvas `item` elements apply the `playerHead` (or `player-head`) of their item, as buttons do: a player head now shows the skin of the player named there, in its tooltip and as a real item. `ItemStackService#applyPlayerHead(itemStack, name)` gives a head a player's skin from code.
 
 * An `Action` created in code runs: its chance is 100 until `setChance` is called (it was 0, so the action never ran without `setChance(100)`). Actions read from files are unchanged.
