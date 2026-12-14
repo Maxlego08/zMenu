@@ -163,6 +163,13 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
     }
 
     /**
+     * @return true once the player left this view, so it must not write in their inventory any more
+     */
+    protected boolean isLeaving() {
+        return this.leaving;
+    }
+
+    /**
      * Marks the view as shown to the player.
      */
     protected void markOpen() {

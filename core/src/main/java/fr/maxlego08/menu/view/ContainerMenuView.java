@@ -404,7 +404,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
             this.getInventory().setItem(slot, mark ? this.markItem(itemStack.clone()) : itemStack);
             return;
         }
-        if (this.player == null) return;
+        if (this.player == null || this.isLeaving()) return;
 
         int playerSlot = AnimationSlots.toPlayer(size, slot);
         boolean shown = false;
