@@ -165,7 +165,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         for (ActionLoader loader : CanvasStateActions.loaders(this.plugin)) {
             registries.writable(Registries.ACTION).register(this.plugin, loader, loader.aliases());
         }
-        registries.writable(Registries.PLACEHOLDER).register(this.plugin, ZMenuPlaceholder.prefix("canvas_").withoutPlayer("").text(context -> {
+        registries.writable(Registries.PLACEHOLDER).register(this.plugin, ZMenuPlaceholder.prefix("canvas_").withoutPlayer("").plain(context -> {
             String argument = context.argument();
             int separator = argument.lastIndexOf(':');
             if (separator <= 0) return "";
