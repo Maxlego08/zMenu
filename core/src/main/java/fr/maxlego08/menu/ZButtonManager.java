@@ -131,7 +131,13 @@ public class ZButtonManager extends ZUtils implements ButtonService {
             if (optional.isPresent()) {
                 ActionLoader actionLoader = optional.get();
                 TypedMapAccessor accessor = new TypedMapAccessor(map);
-                Action action = actionLoader.load(path, accessor, file);
+                Action action;
+                try {
+                    action = actionLoader.load(path, accessor, file);
+                } catch (RuntimeException exception) {
+                    Logger.info("Error, the action " + type + " in " + path + " of " + file.getPath() + " is invalid: " + exception.getMessage(), Logger.LogType.ERROR);
+                    continue;
+                }
                 if (action != null) {
                     action.setDelay(accessor.getInt("delay", 0));
                     action.setChance(accessor.getFloat("chance", 100));

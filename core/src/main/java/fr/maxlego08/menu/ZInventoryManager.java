@@ -181,7 +181,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             this.deleteInventory(menu);
             try {
                 this.loadInventory(menu.getPlugin(), menu.getFile());
-            } catch (InventoryException exception) {
+            } catch (InventoryException | RuntimeException exception) {
                 Logger.error(exception);
             }
         }
@@ -798,7 +798,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
         try {
             this.loadInventory(inventory.getPlugin(), inventory.getFile());
-        } catch (InventoryException e) {
+        } catch (InventoryException | RuntimeException e) {
             Logger.error(e);
         }
 
@@ -1001,7 +1001,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             }
             try {
                 this.loadInventory(inventoryLoadRequirement.getPlugin(), inventoryLoadRequirement.getFile());
-            } catch (InventoryException exception) {
+            } catch (InventoryException | RuntimeException exception) {
                 Logger.error(exception);
             }
         }

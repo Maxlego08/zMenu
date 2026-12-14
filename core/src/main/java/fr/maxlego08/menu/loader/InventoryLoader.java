@@ -180,9 +180,8 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
             try {
                 buttons.add(loader.load(context.at("items." + buttonPath + ".")));
             } catch (Exception exception) {
-                if (Configuration.enableDebug) {
-                    Logger.info("Error while loading button " + buttonPath + " in " + file.getAbsolutePath() + ": " + exception.getMessage(), Logger.LogType.ERROR);
-                }
+                Logger.info("Error while loading button " + buttonPath + " in " + file.getAbsolutePath() + ": " + exception.getMessage(), Logger.LogType.ERROR);
+                if (Configuration.enableDebug) Logger.error(exception);
             }
         }
         return buttons;
