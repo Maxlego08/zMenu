@@ -48,6 +48,7 @@ public final class RealItemModels {
      */
     public static final Key EMPTY_TEXTURE = Key.key("zmenu", "item/real/empty");
     private static final int MAX_DEPTH = 32;
+    private static final String FRONT_LIT_PREFIX = "real/lit/";
 
     private final IconAssets assets;
     private final Map<String, Optional<JsonObject>> files = new HashMap<>();
@@ -137,7 +138,8 @@ public final class RealItemModels {
 
     /**
      * @param request A real item.
-     * @return The path of its item definition, the only file written for it.
+     * @return The path of its item definition. A turned item also gets the models lit from the front it points at
+     * ({@link #isFrontLitModel}).
      */
     public static @NotNull String definitionPath(@NotNull RealItem request) {
         Key key = itemModel(request.item(), request.dx(), request.dy(), request.pose());
@@ -191,12 +193,20 @@ public final class RealItemModels {
      * @return The key of the model.
      */
     private static @NotNull Key frontLit(@NotNull Key model, @NotNull Map<String, byte[]> files) {
-        Key lit = Key.key("zmenu", "real/lit/" + model.namespace() + "/" + model.value());
+        Key lit = Key.key("zmenu", FRONT_LIT_PREFIX + model.namespace() + "/" + model.value());
         JsonObject json = new JsonObject();
         json.addProperty("parent", model.asString());
         json.addProperty("gui_light", "front");
         files.put(modelPath(lit), json(json));
         return lit;
+    }
+
+    /**
+     * @param path The path of a file of the pack.
+     * @return True if it is a model drawing another one lit from the front, written for a turned real item.
+     */
+    public static boolean isFrontLitModel(@NotNull String path) {
+        return path.startsWith("assets/zmenu/models/" + FRONT_LIT_PREFIX);
     }
 
     private static boolean isString(@Nullable JsonElement json) {

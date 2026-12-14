@@ -589,6 +589,9 @@ public final class ZCanvasManager implements CanvasManager, Listener {
             byte[] own = result.failures().containsKey(item) ? RealItemModels.emptyDefinition() : result.files().get(path);
             if (own != null && !Arrays.equals(own, base.get(path))) differences.put(path, own);
         }
+        result.files().forEach((path, own) -> {
+            if (RealItemModels.isFrontLitModel(path) && !Arrays.equals(own, base.get(path))) differences.put(path, own);
+        });
         return differences;
     }
 
