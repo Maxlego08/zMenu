@@ -4,9 +4,9 @@ import fr.maxlego08.menu.api.annotation.AutoRuleLoader;
 import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.api.rule.RuleConfigHelper;
 import fr.maxlego08.menu.api.rule.RuleLoader;
-import fr.maxlego08.menu.rules.AndRule;
 import fr.maxlego08.menu.rules.ModelDataRangeRule;
 import fr.maxlego08.menu.rules.ModelDataRule;
+import fr.maxlego08.menu.rules.OrRule;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,6 +47,6 @@ public class CustomModelDataRuleLoader implements RuleLoader {
         if (rules.size() == 1) {
             return rules.getFirst();
         }
-        return new AndRule(rules);
+        return new OrRule(rules);
     }
 }
