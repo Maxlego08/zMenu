@@ -16,24 +16,13 @@ public final class PluginVersion implements Comparable<PluginVersion> {
     private final int[] segments;
 
     private PluginVersion(int[] segments) {
-        this.segments = stripLeadingZeros(segments);
+        this.segments = segments;
     }
 
     /**
-     * Strips leading zero segments: [0, 61, 2] → [61, 2].
-     * Keeps at least one segment to represent version "0".
-     */
-    private static int[] stripLeadingZeros(int[] segments) {
-        int start = 0;
-        while (start < segments.length - 1 && segments[start] == 0) {
-            start++;
-        }
-        return start == 0 ? segments : Arrays.copyOfRange(segments, start, segments.length);
-    }
-
-    /**
-     * Reads a plugin version such as {@code 1.2.0.0-SNAPSHOT}: what follows the first {@code -} is ignored, the
-     * non-digits of each segment are removed and leading zero segments are dropped. Results are cached.
+     * Reads a plugin version such as {@code 1.2.0.0-SNAPSHOT}: what follows the first {@code -} is ignored and the
+     * non-digits of each segment are removed. A missing segment counts as {@code 0}, so {@code 2.0} is the same as
+     * {@code 2.0.0}, and {@code 0.9.5} is older than {@code 1.0}. Results are cached.
      *
      * @param rawVersion the version text, may be null
      * @return the version, {@code 0} for a null or blank text
@@ -63,13 +52,20 @@ public final class PluginVersion implements Comparable<PluginVersion> {
     public int compareTo(@NotNull PluginVersion other) {
         int length = Math.max(this.segments.length, other.segments.length);
         for (int i = 0; i < length; i++) {
-            if (i >= this.segments.length) return -1;
-            if (i >= other.segments.length) return 1;
-            if (this.segments[i] != other.segments[i]) {
-                return Integer.compare(this.segments[i], other.segments[i]);
-            }
+            int compared = Integer.compare(this.segment(i), other.segment(i));
+            if (compared != 0) return compared;
         }
         return 0;
+    }
+
+    private int segment(int index) {
+        return index < this.segments.length ? this.segments[index] : 0;
+    }
+
+    private int[] withoutTrailingZeros() {
+        int length = this.segments.length;
+        while (length > 0 && this.segments[length - 1] == 0) length--;
+        return length == this.segments.length ? this.segments : Arrays.copyOf(this.segments, length);
     }
 
     /**
@@ -98,12 +94,12 @@ public final class PluginVersion implements Comparable<PluginVersion> {
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof PluginVersion other)) return false;
-        return Arrays.equals(this.segments, other.segments);
+        return Arrays.equals(this.withoutTrailingZeros(), other.withoutTrailingZeros());
     }
 
     @Override
     public int hashCode() {
-        return Arrays.hashCode(this.segments);
+        return Arrays.hashCode(this.withoutTrailingZeros());
     }
 
     @Override

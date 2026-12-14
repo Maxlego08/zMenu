@@ -491,6 +491,13 @@ registered for your plugin. A class is built with a constructor taking the `Menu
 `Plugin`, or nothing. Name clashes and failures are in `AutoRegistration#failures()` instead of being thrown.
 `@AutoHook` and `@AutoFontImage` are not supported for addons.
 
+### `PluginVersion` compares versions segment by segment
+
+`PluginVersion` (used by `@RequiresPlugin(version = …)`) no longer drops leading `0` segments, and a missing
+segment counts as `0`: `0.9.5` is older than `1.0` (it was read as `9.5` and passed a `>= 1.0` check), and `2.0`
+equals `2.0.0` (it was older). `equals` and `hashCode` follow: `1.0` and `1.0.0` are equal, `0.61.2` and `61.2` are
+not. Check the `version` of your `@RequiresPlugin` annotations if they relied on the old ordering.
+
 ### Registering an addon: `RegistrationContext`
 
 `MenuPlugin#registerAddon(Plugin, Consumer<RegistrationContext>)` gives an addon a context where everything is owned

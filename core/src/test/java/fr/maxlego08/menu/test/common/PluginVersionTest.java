@@ -43,50 +43,39 @@ public class PluginVersionTest {
         Assertions.assertEquals("1.2.3", PluginVersion.parse("1.2.3a").toString());
     }
 
-    // -------------------------------------------------------------------------
-    // Leading zero stripping  →  0.61.2 == 61.2
-    // -------------------------------------------------------------------------
-
     @Test
-    void testLeadingZeroSegmentsStripped() {
+    void testLeadingZeroSegmentsAreSignificant() {
         PluginVersion a = PluginVersion.parse("0.61.2");
         PluginVersion b = PluginVersion.parse("61.2");
-        Assertions.assertEquals(0, a.compareTo(b), "0.61.2 should equal 61.2");
-        Assertions.assertTrue(a.isSameAs(b));
+        Assertions.assertTrue(a.isOlderThan(b), "0.61.2 should be older than 61.2");
     }
 
     @Test
-    void testMultipleLeadingZeroSegmentsStripped() {
-        PluginVersion a = PluginVersion.parse("0.0.1");
-        PluginVersion b = PluginVersion.parse("1");
-        Assertions.assertTrue(a.isSameAs(b), "0.0.1 should equal 1");
+    void testPreReleaseOlderThanMajor() {
+        PluginVersion installed = PluginVersion.parse("0.9.5");
+        PluginVersion required = PluginVersion.parse("1.0");
+        Assertions.assertTrue(installed.isOlderThan(required), "0.9.5 should be older than 1.0");
     }
 
     @Test
     void testSingleZeroVersion() {
         PluginVersion a = PluginVersion.parse("0");
         PluginVersion b = PluginVersion.parse("0.0");
-        // 0.0 strips leading zero → [0], same as [0]
-        Assertions.assertTrue(a.isSameAs(b), "0 should equal 0.0 after stripping");
+        Assertions.assertTrue(a.isSameAs(b), "0 should equal 0.0");
     }
 
-    // -------------------------------------------------------------------------
-    // Trailing zeros are significant  →  61.2.0 > 61.2
-    // -------------------------------------------------------------------------
-
     @Test
-    void testTrailingZeroSegmentIsNewer() {
-        PluginVersion base    = PluginVersion.parse("61.2");
+    void testMissingTrailingSegmentCountsAsZero() {
+        PluginVersion base = PluginVersion.parse("61.2");
         PluginVersion withZero = PluginVersion.parse("61.2.0");
-        Assertions.assertTrue(withZero.isNewerThan(base), "61.2.0 should be newer than 61.2");
+        Assertions.assertTrue(withZero.isSameAs(base), "61.2.0 should equal 61.2");
     }
 
     @Test
     void testTrailingZeroSegmentMultiple() {
         PluginVersion a = PluginVersion.parse("1.0.0");
         PluginVersion b = PluginVersion.parse("1.0.0.0");
-        Assertions.assertTrue(b.isNewerThan(a), "1.0.0.0 should be newer than 1.0.0");
-        Assertions.assertTrue(a.isOlderThan(b), "1.0.0 should be older than 1.0.0.0");
+        Assertions.assertTrue(a.isSameAs(b), "1.0.0 should equal 1.0.0.0");
     }
 
     // -------------------------------------------------------------------------
@@ -163,23 +152,23 @@ public class PluginVersionTest {
     }
 
     @Test
-    void testEqualsWithLeadingZeros() {
+    void testNotEqualsWithLeadingZeros() {
         PluginVersion a = PluginVersion.parse("0.61.2");
         PluginVersion b = PluginVersion.parse("61.2");
-        Assertions.assertEquals(a, b, "0.61.2 and 61.2 should be equal");
+        Assertions.assertNotEquals(a, b, "0.61.2 and 61.2 should not be equal");
     }
 
     @Test
-    void testNotEquals() {
+    void testEqualsWithTrailingZeros() {
         PluginVersion a = PluginVersion.parse("1.0");
         PluginVersion b = PluginVersion.parse("1.0.0");
-        Assertions.assertNotEquals(a, b, "1.0 and 1.0.0 should not be equal (trailing zero is significant)");
+        Assertions.assertEquals(a, b, "1.0 and 1.0.0 should be equal");
     }
 
     @Test
     void testHashCodeConsistentWithEquals() {
-        PluginVersion a = PluginVersion.parse("0.1.2");
-        PluginVersion b = PluginVersion.parse("1.2");
+        PluginVersion a = PluginVersion.parse("1.2");
+        PluginVersion b = PluginVersion.parse("1.2.0");
         Assertions.assertEquals(a, b);
         Assertions.assertEquals(a.hashCode(), b.hashCode(), "Equal versions must have the same hashCode");
     }
@@ -187,7 +176,7 @@ public class PluginVersionTest {
     @Test
     void testHashCodeDifferentForDifferentVersions() {
         PluginVersion a = PluginVersion.parse("1.0");
-        PluginVersion b = PluginVersion.parse("1.0.0");
+        PluginVersion b = PluginVersion.parse("1.0.1");
         Assertions.assertNotEquals(a.hashCode(), b.hashCode());
     }
 }
