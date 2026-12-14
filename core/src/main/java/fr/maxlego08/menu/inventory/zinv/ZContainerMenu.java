@@ -235,20 +235,12 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     @Override
     public int maxPage(@NotNull Player player) {
         int maxPage = 1;
-        PaginateButton largest = null;
-        int largestSize = Integer.MIN_VALUE;
         for (Button button : this.allButtons()) {
             maxPage = Math.max(maxPage, button.isPlayerInventory() ? pageOf(button) : button.getSlot() / this.size + 1);
-            if (button instanceof PaginateButton paginateButton) {
+            if (button instanceof PaginateButton paginateButton && !paginateButton.getSlots().isEmpty()) {
                 int paginationSize = paginateButton.getPaginationSize(player);
-                if (largest == null || paginationSize > largestSize) {
-                    largest = paginateButton;
-                    largestSize = paginationSize;
-                }
+                maxPage = Math.max(maxPage, (int) Math.ceil((double) paginationSize / paginateButton.getSlots().size()));
             }
-        }
-        if (largest != null && !largest.getSlots().isEmpty()) {
-            maxPage = Math.max(maxPage, (int) Math.ceil((double) largestSize / largest.getSlots().size()));
         }
         return maxPage;
     }
