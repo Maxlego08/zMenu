@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -47,6 +48,7 @@ public final class RealItemModels {
     private static final int MAX_DEPTH = 32;
 
     private final IconAssets assets;
+    private final Map<String, Optional<JsonObject>> files = new HashMap<>();
 
     /**
      * @param assets Where the item definitions and models are read from.
@@ -96,7 +98,7 @@ public final class RealItemModels {
 
     private @NotNull Optional<String> write(@NotNull RealItem request, @NotNull Map<String, byte[]> files) {
         Key item = request.item();
-        Optional<JsonObject> definition = this.assets.json("assets/" + item.namespace() + "/items/" + item.value() + ".json");
+        Optional<JsonObject> definition = this.json("assets/" + item.namespace() + "/items/" + item.value() + ".json");
         if (definition.isEmpty() || !definition.get().has("model")) return Optional.of("no item definition for " + item.asString());
         JsonElement model;
         try {
@@ -229,7 +231,7 @@ public final class RealItemModels {
         Key current = model;
         for (int depth = 0; depth < MAX_DEPTH; depth++) {
             if (current.namespace().equals(Key.MINECRAFT_NAMESPACE) && current.value().startsWith("builtin/")) return Optional.empty();
-            Optional<JsonObject> json = this.assets.json(modelPath(current));
+            Optional<JsonObject> json = this.json(modelPath(current));
             if (json.isEmpty()) throw new MissingModel(current.asString());
             JsonObject object = json.get();
             if (object.has("display") && object.get("display").isJsonObject()) {
@@ -240,6 +242,17 @@ public final class RealItemModels {
             current = ModelLoader.key(object.get("parent").getAsString());
         }
         return Optional.empty();
+    }
+
+    /**
+     * Reads a JSON file once for this writer: the items of a pack share most of their parent models
+     * ({@code item/generated}, {@code block/block}...). The files are only read, never changed.
+     *
+     * @param path The path inside the pack.
+     * @return The file, or an empty result if it is not there.
+     */
+    private @NotNull Optional<JsonObject> json(@NotNull String path) {
+        return this.files.computeIfAbsent(path, this.assets::json);
     }
 
     private static @NotNull String modelPath(@NotNull Key model) {

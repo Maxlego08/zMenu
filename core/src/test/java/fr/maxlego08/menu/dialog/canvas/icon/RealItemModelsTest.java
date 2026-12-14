@@ -228,6 +228,37 @@ class RealItemModelsTest {
     }
 
     @Test
+    void eachFileIsReadOnceAndSharedModelsGiveTheSameFiles() {
+        Assets assets = assets();
+        Map<String, Integer> reads = new HashMap<>();
+        IconAssets counting = new IconAssets() {
+            @Override
+            public @NotNull Optional<JsonObject> json(@NotNull String path) {
+                reads.merge(path, 1, Integer::sum);
+                return assets.json(path);
+            }
+
+            @Override
+            public @NotNull Optional<BufferedImage> texture(@NotNull Key texture) {
+                return Optional.empty();
+            }
+        };
+        List<RealItemModels.RealItem> items = List.of(
+                new RealItemModels.RealItem(Key.key("minecraft:stone"), 40, 0),
+                new RealItemModels.RealItem(Key.key("minecraft:stone"), 60, 0),
+                new RealItemModels.RealItem(Key.key("shop:cap"), 40, 0));
+
+        RealItemModels.Result together = new RealItemModels(counting).write(items);
+
+        assertTrue(reads.values().stream().allMatch(count -> count == 1), reads::toString);
+        assertTrue(reads.containsKey("assets/minecraft/models/block/block.json"));
+        for (RealItemModels.RealItem item : items) {
+            String path = RealItemModels.definitionPath(item);
+            assertArrayEquals(new RealItemModels(assets()).write(List.of(item)).files().get(path), together.files().get(path));
+        }
+    }
+
+    @Test
     void theFilesOfAVersionComeFromItsPackFirst() {
         RealItemModels.RealItem stone = new RealItemModels.RealItem(Key.key("minecraft:stone"), 40, 0);
         String path = RealItemModels.definitionPath(stone);
