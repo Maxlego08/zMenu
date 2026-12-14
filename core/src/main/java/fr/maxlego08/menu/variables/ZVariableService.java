@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -476,7 +477,9 @@ public class ZVariableService implements VariableService, Listener {
                         + " ms, their variables are read anyway. Check that it runs the same zMenu version and that messaging-type is not NONE.");
             }
             String owner = playerId.toString();
-            if (!this.hasPending(VariableScope.PLAYER, owner)) this.owners.remove(new OwnerKey(VariableScope.PLAYER, owner));
+            synchronized (this.writeLock) {
+                if (!this.hasPending(VariableScope.PLAYER, owner)) this.owners.remove(new OwnerKey(VariableScope.PLAYER, owner));
+            }
         }
 
         this.sessions.claim(playerId, this.serverId, System.currentTimeMillis()).join();
@@ -820,15 +823,20 @@ public class ZVariableService implements VariableService, Listener {
             }
             OwnerCache cache = this.cache(scope, owner);
             synchronized (cache) {
+                Map<String, Variable> stored = new HashMap<>();
                 for (Variable variable : variables) {
                     this.names.get(scope).add(variable.ref().name());
-                    VariableMutation waiting = this.pending.get(variable.ref());
-                    if (waiting instanceof VariableMutation.Increment increment) {
-                        cache.values.put(variable.ref().name(), withIncrement(variable.ref(), variable, increment));
-                    } else if (waiting == null) {
-                        cache.values.putIfAbsent(variable.ref().name(), variable);
-                    }
+                    stored.put(variable.ref().name(), variable);
+                    if (!this.pending.containsKey(variable.ref())) cache.values.putIfAbsent(variable.ref().name(), variable);
                 }
+                this.pending.forEach((ref, waiting) -> {
+                    if (ref.scope() != scope || !ref.owner().equals(owner)) return;
+                    switch (waiting) {
+                        case VariableMutation.Set set -> cache.values.put(ref.name(), set.variable());
+                        case VariableMutation.Delete ignored -> cache.values.remove(ref.name());
+                        case VariableMutation.Increment increment -> cache.values.put(ref.name(), withIncrement(ref, stored.get(ref.name()), increment));
+                    }
+                });
                 cache.loaded = true;
             }
             cache.touch();
