@@ -375,7 +375,7 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
             for (String string : stringPattern) {
                 String[] split = string.split(":");
                 if (split.length != 2) continue;
-                patterns.add(new Pattern(DyeColor.valueOf(split[0]), PatternType.valueOf(split[1])));
+                patterns.add(new Pattern(DyeColor.valueOf(split[0].trim().toUpperCase(Locale.ROOT)), PatternType.valueOf(split[1].trim().toUpperCase(Locale.ROOT))));
             }
             menuItemStack.setBanner(new Banner(dyeColor, patterns));
 
@@ -647,11 +647,14 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
 
         for (String color : section.getStringList(key)) {
             String[] split = color.split(",");
-
-            if (split.length == 3) {
-                colors.add(Color.fromRGB(Integer.parseInt(split[0]), Integer.parseInt(split[1]), Integer.parseInt(split[2])));
-            } else if (split.length == 4) {
-                colors.add(Color.fromARGB(Integer.parseInt(split[0]), Integer.parseInt(split[1]), Integer.parseInt(split[2]), Integer.parseInt(split[3])));
+            try {
+                if (split.length == 3) {
+                    colors.add(Color.fromRGB(Integer.parseInt(split[0].trim()), Integer.parseInt(split[1].trim()), Integer.parseInt(split[2].trim())));
+                } else if (split.length == 4) {
+                    colors.add(Color.fromARGB(Integer.parseInt(split[0].trim()), Integer.parseInt(split[1].trim()), Integer.parseInt(split[2].trim()), Integer.parseInt(split[3].trim())));
+                }
+            } catch (IllegalArgumentException exception) {
+                Logger.info("The color " + color + " of " + section.getCurrentPath() + "." + key + " is invalid: " + exception.getMessage(), Logger.LogType.ERROR);
             }
         }
 
