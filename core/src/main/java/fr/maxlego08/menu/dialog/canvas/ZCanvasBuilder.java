@@ -11,6 +11,7 @@ import fr.maxlego08.menu.dialog.canvas.pack.SpaceFont;
 import fr.maxlego08.menu.dialog.canvas.text.CanvasTextFont;
 import fr.maxlego08.menu.dialog.canvas.text.TextFonts;
 import fr.maxlego08.menu.dialog.canvas.text.TextMeasurer;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -123,12 +124,13 @@ public final class ZCanvasBuilder implements CanvasBuilder {
             int rowTop = top + rowIndex * glyph.rowHeight();
             int[] offsets = glyph.cellOffsets(row);
 
-            TextComponent.Builder content = Component.text();
+            TextComponent.Builder content = nativeGlyph ? Component.text() : null;
+            StringBuilder characters = nativeGlyph ? null : new StringBuilder();
             int cursor = 0;
             for (int index = 0; index < row.size(); index++) {
                 GlyphCell cell = row.get(index);
-                content.append(space(offsets[index] - cursor));
                 if (nativeGlyph) {
+                    content.append(space(offsets[index] - cursor));
                     content.append(Component.text(cell.nativeChar()).font(cell.nativeFont()));
                     content.append(space(-1));
                 } else {
@@ -137,11 +139,11 @@ public final class ZCanvasBuilder implements CanvasBuilder {
                         this.missing.accept("glyph " + glyph.reference() + " at y " + (rowTop + this.line * LINE_HEIGHT));
                         return this;
                     }
-                    content.append(Component.text(character + SpaceFont.encode(-1)).font(CanvasLayout.canvasFont(rowTop)));
+                    characters.append(SpaceFont.encode(offsets[index] - cursor)).append(character).append(SpaceFont.encode(-1));
                 }
                 cursor = offsets[index] + cell.advance() - 1;
             }
-            drawn.add(new Drawing(x, content.build(), cursor));
+            drawn.add(nativeGlyph ? new Drawing(x, content.build(), cursor) : new Drawing(x, CanvasLayout.canvasFont(rowTop), characters.toString(), cursor));
         }
         this.target().addAll(drawn);
         return this;
@@ -171,17 +173,18 @@ public final class ZCanvasBuilder implements CanvasBuilder {
     public @NotNull CanvasBuilder area(int x, int y, int width, int height, @Nullable ClickEvent click, @Nullable HoverEventSource<?> hover) {
         if (width < 1 || height < 1 || (click == null && hover == null)) return this;
 
-        TextComponent.Builder content = Component.text();
+        StringBuilder characters = new StringBuilder();
+        String back = SpaceFont.encode(-1);
         for (GlyphCell cell : HitboxGlyphs.cells(width, height)) {
             String character = this.layout.glyph(new GlyphVariant(cell, y));
             if (character == null) {
                 this.missing.accept("click area of " + width + "x" + height + " at y " + y);
                 return this;
             }
-            content.append(Component.text(character + SpaceFont.encode(-1)).font(CanvasLayout.canvasFont(y)));
+            characters.append(character).append(back);
         }
-        Style style = Style.style().clickEvent(click).hoverEvent(hover).build();
-        this.areas.add(new Area(x, y, width, height, content.style(style).build(), style));
+        Style style = Style.style().clickEvent(click).hoverEvent(hover).font(CanvasLayout.canvasFont(y)).build();
+        this.areas.add(new Area(x, y, width, height, Component.text(characters.toString(), style), style.font(null)));
         return this;
     }
 
@@ -210,41 +213,96 @@ public final class ZCanvasBuilder implements CanvasBuilder {
     @Override
     public @NotNull Component build() {
         TextComponent.Builder root = Component.text().shadowColor(ShadowColor.none());
+        LineWriter writer = new LineWriter(root);
 
-        if (this.rowClicks) this.appendRowClicks(root, 0);
+        if (this.rowClicks) this.appendRowClicks(writer, 0);
         int end = this.lineEnd();
         double cursor = 0;
         for (Drawing drawing : this.drawings) {
-            root.append(space(drawing.x() - cursor));
-            root.append(drawing.content());
+            writer.space(drawing.x() - cursor);
+            writer.drawing(drawing);
             cursor = drawing.x() + drawing.advance();
         }
         for (Area area : this.areas) {
-            root.append(space(area.x() - cursor));
-            root.append(area.content());
+            writer.space(area.x() - cursor);
+            writer.component(area.content());
             cursor = area.x() + area.width();
         }
-        root.append(space(end - cursor));
+        writer.space(end - cursor);
 
         int lines = this.lineCount();
         for (int line = 1; line < lines; line++) {
-            root.append(Component.newline());
-            boolean filled = this.rowClicks && this.appendRowClicks(root, line);
+            writer.component(Component.newline());
+            boolean filled = this.rowClicks && this.appendRowClicks(writer, line);
             List<Drawing> inline = this.lineDrawings.getOrDefault(line, List.of());
             if (inline.isEmpty()) {
-                if (filled) root.append(space(end));
-                else root.append(Component.text(SpaceFont.encode(1) + SpaceFont.encode(-1)).font(SpaceFont.KEY));
+                if (filled) {
+                    writer.space(end);
+                } else {
+                    writer.space(1);
+                    writer.space(-1);
+                }
                 continue;
             }
             double lineCursor = 0;
             for (Drawing drawing : inline) {
-                root.append(space(drawing.x() - lineCursor));
-                root.append(drawing.content());
+                writer.space(drawing.x() - lineCursor);
+                writer.drawing(drawing);
                 lineCursor = drawing.x() + drawing.advance();
             }
-            root.append(space(end - lineCursor));
+            writer.space(end - lineCursor);
         }
+        writer.flush();
         return root.build();
+    }
+
+    /**
+     * Writes the lines of a canvas with as few components as it can: cursor moves and glyph rows that follow each
+     * other go into one text in one font. Every canvas font holds the space characters too, so moves join the
+     * glyph row before or after them; moves alone are written in {@link SpaceFont#KEY}. A styled or text
+     * component ends the text being written.
+     */
+    private static final class LineWriter {
+
+        private final TextComponent.Builder root;
+        private final StringBuilder text = new StringBuilder();
+        private Key font;
+
+        private LineWriter(@NotNull TextComponent.Builder root) {
+            this.root = root;
+        }
+
+        private void space(double pixels) {
+            String characters = SpaceFont.encode(pixels);
+            if (characters.isEmpty()) return;
+            if (this.font == null) this.font = SpaceFont.KEY;
+            this.text.append(characters);
+        }
+
+        private void drawing(@NotNull Drawing drawing) {
+            if (drawing.font() == null) {
+                this.component(drawing.content());
+                return;
+            }
+            if (this.font != null && !this.font.equals(drawing.font())) {
+                if (this.font.equals(SpaceFont.KEY)) this.font = drawing.font();
+                else this.flush();
+            }
+            this.font = drawing.font();
+            this.text.append(drawing.characters());
+        }
+
+        private void component(@NotNull Component component) {
+            this.flush();
+            this.root.append(component);
+        }
+
+        private void flush() {
+            if (this.font == null) return;
+            this.root.append(Component.text(this.text.toString()).font(this.font));
+            this.text.setLength(0);
+            this.font = null;
+        }
     }
 
     private int lineCount() {
@@ -276,7 +334,7 @@ public final class ZCanvasBuilder implements CanvasBuilder {
      *
      * @return True if the line received anything.
      */
-    private boolean appendRowClicks(@NotNull TextComponent.Builder root, int line) {
+    private boolean appendRowClicks(@NotNull LineWriter writer, int line) {
         List<Area> crossing = this.areas.stream().filter(area -> onLine(area.y(), area.height(), line)).toList();
         if (crossing.isEmpty() && (line != 0 || this.areas.isEmpty())) return false;
 
@@ -293,11 +351,11 @@ public final class ZCanvasBuilder implements CanvasBuilder {
                 for (Area area : crossing) {
                     if (area.x() <= start && start < area.x() + area.width()) style = area.style();
                 }
-                root.append(Component.text(SpaceFont.encode(edge - start), style).font(SpaceFont.KEY));
+                writer.component(Component.text(SpaceFont.encode(edge - start), style).font(SpaceFont.KEY));
             }
             start = edge;
         }
-        root.append(space(-this.width));
+        writer.space(-this.width);
         return true;
     }
 
@@ -377,7 +435,25 @@ public final class ZCanvasBuilder implements CanvasBuilder {
         return characters.isEmpty() ? Component.empty() : Component.text(characters).font(SpaceFont.KEY);
     }
 
-    private record Drawing(double x, @NotNull Component content, double advance) {
+    /**
+     * Something drawn on a line: a component, or characters in a canvas font, which also holds the space
+     * characters, so the {@link LineWriter} can join them with the cursor moves around them.
+     *
+     * @param x          Where it starts.
+     * @param content    The component, or null for characters.
+     * @param font       The canvas font of the characters, or null for a component.
+     * @param characters The characters, or null for a component.
+     * @param advance    How far it moves the cursor.
+     */
+    private record Drawing(double x, @Nullable Component content, @Nullable Key font, @Nullable String characters, double advance) {
+
+        private Drawing(double x, @NotNull Component content, double advance) {
+            this(x, content, null, null, advance);
+        }
+
+        private Drawing(double x, @NotNull Key font, @NotNull String characters, double advance) {
+            this(x, null, font, characters, advance);
+        }
     }
 
     private record Area(int x, int y, int width, int height, @NotNull Component content, @NotNull Style style) {

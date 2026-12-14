@@ -179,6 +179,37 @@ public class ZCanvasBuilderTest {
     }
 
     @Test
+    public void aGlyphRowAndTheMovesAroundItAreOneTextInTheCanvasFont() {
+        GlyphCell left = new GlyphCell(Key.key("test", "wide.png"), 2, 1, 0, 0, 8, 8, 8, 8, null, null, 0);
+        GlyphCell right = new GlyphCell(Key.key("test", "wide.png"), 2, 1, 1, 0, 8, 8, 8, 8, null, null, 0);
+        CanvasLayout layout = new CanvasLayout(Map.of(new GlyphVariant(left, 0), "󰀀", new GlyphVariant(right, 0), "󰀁"), Set.of());
+        List<String> reported = new ArrayList<>();
+        ZCanvasBuilder builder = new ZCanvasBuilder(100, 9, layout, this.fonts(), reported::add);
+        builder.glyph(new ResolvedGlyph("test:wide", List.of(left, right), false), 20, 0);
+        builder.glyph(new ResolvedGlyph("test:wide", List.of(left, right), false), 60, 0);
+
+        Component built = builder.build();
+        assertEquals(List.of(), reported);
+        assertEquals(1, built.children().size());
+        Component text = built.children().getFirst();
+        assertEquals(CanvasLayout.canvasFont(0), text.style().font());
+        assertEquals(101, CanvasTestSupport.netAdvance(built, Map.of(0xF0000, 9.0, 0xF0001, 9.0)), 1e-9);
+    }
+
+    @Test
+    public void anAreaIsOneTextWithItsStyle() {
+        ClickEvent click = ClickEvent.runCommand("/test");
+        ZCanvasBuilder builder = new ZCanvasBuilder(400, 9, areaLayout(300, 9, 0), this.fonts(), missing -> {
+        });
+        builder.area(0, 0, 300, 9, click, null);
+
+        Component area = builder.build().children().stream().filter(child -> click.equals(child.style().clickEvent())).findFirst().orElseThrow();
+        assertTrue(area.children().isEmpty());
+        assertEquals(CanvasLayout.canvasFont(0), area.style().font());
+        assertEquals(0, CanvasTestSupport.netAdvance(area, Map.of(0xF0100, 257.0, 0xF0101, 45.0)) - 300, 1e-9);
+    }
+
+    @Test
     public void inlineComponentsGoOnTheirLine() {
         List<String> reported = new ArrayList<>();
         ZCanvasBuilder builder = new ZCanvasBuilder(60, 27, CanvasLayout.EMPTY, this.fonts(), reported::add);
