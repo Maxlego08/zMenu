@@ -11,6 +11,7 @@ import fr.maxlego08.menu.api.rule.Rule;
 import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.rules.ZRuleContext;
+import fr.maxlego08.menu.view.BaseMenuView;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -258,7 +259,8 @@ public class ZItemDragButton extends ItemDragButton {
         // Marquer la tâche comme active
         playerTasks.put(slot, true);
 
-        inventoryEngine.addItem(slot, this.dupeManager.protectItem(this.errorItems.build(player, this.useErrorItemCache, placeholders).clone()));
+        ItemStack errorItem = this.errorItems.build(player, this.useErrorItemCache, placeholders).clone();
+        inventoryEngine.addItem(slot, inventoryEngine instanceof BaseMenuView view ? view.markItem(errorItem) : this.dupeManager.protectItem(errorItem));
 
         this.scheduler.runAtEntityLater(player, w -> {
 
