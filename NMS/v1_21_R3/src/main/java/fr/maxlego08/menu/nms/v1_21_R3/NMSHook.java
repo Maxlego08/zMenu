@@ -69,7 +69,7 @@ public class NMSHook implements PluginHook {
             this.hiddenInventory.uninstall();
             this.hiddenInventory = null;
         }
-        NMSMenuPacketListener nmsMenuPacketListener = NMSMenuPacketListener.get();
+        NMSMenuPacketListener nmsMenuPacketListener = NMSMenuPacketListener.find();
         if (nmsMenuPacketListener != null) {
             nmsMenuPacketListener.shutdown();
         }

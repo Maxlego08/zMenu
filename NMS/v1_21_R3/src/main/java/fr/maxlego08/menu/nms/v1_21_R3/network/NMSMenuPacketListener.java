@@ -18,6 +18,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,13 @@ public class NMSMenuPacketListener implements Listener {
 
     public static NMSMenuPacketListener get() {
         if (instance == null) throw new IllegalStateException("Not initialised");
+        return instance;
+    }
+
+    /**
+     * @return The listener, or null when it was not initialised, or shut down.
+     */
+    public static @Nullable NMSMenuPacketListener find() {
         return instance;
     }
 
