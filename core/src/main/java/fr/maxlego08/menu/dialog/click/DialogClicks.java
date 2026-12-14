@@ -90,6 +90,13 @@ public final class DialogClicks {
      * @param viewer The player the dialog is shown to.
      * @param show   Builds and shows the dialog.
      */
+    /**
+     * @return The player the dialog being built in {@link #open} is shown to, or null outside of it.
+     */
+    public @Nullable UUID viewer() {
+        return this.viewer.get();
+    }
+
     public void open(@NotNull UUID viewer, @NotNull Runnable show) {
         Table previous = this.tables.get(viewer);
         Table table = this.newTable();

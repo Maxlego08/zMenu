@@ -178,6 +178,18 @@ public interface CanvasManager {
     boolean canSeeCanvas(@NotNull Player player);
 
     /**
+     * Gives the player a canvas being built is shown to. A dialog with a {@code target-player} is built for its
+     * target, but its canvas is drawn for the player who sees it: with their resource pack, client version and
+     * canvas state, which their clicks change.
+     *
+     * @param builtFor The player the dialog is built for.
+     * @return The player the dialog is shown to, or {@code builtFor} outside of an opening.
+     */
+    default @NotNull Player viewer(@NotNull Player builtFor) {
+        return builtFor;
+    }
+
+    /**
      * Returns the item model that draws a real item moved from the slot of its dialog item body, if the generated
      * pack holds it. The pack holds the real items the canvases declare with {@link CanvasVariants#realItem}.
      *

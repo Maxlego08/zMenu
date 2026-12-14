@@ -206,8 +206,8 @@ public class DialogCanvasBody extends VanillaDialogBody {
 
     private DialogBody render(@NotNull DialogRenderContext<DialogBody, DialogInventory, MetaUpdater, MenuPlugin> context, @Nullable List<DialogBody> items) {
         MenuPlugin plugin = context.getPlugin();
-        Player player = context.getPlayer();
         CanvasManager canvasManager = plugin.getCanvasManager();
+        Player player = canvasManager == null ? context.getPlayer() : canvasManager.viewer(context.getPlayer());
         if (canvasManager == null || !canvasManager.canSeeCanvas(player)) {
             return this.buildFallback(context);
         }

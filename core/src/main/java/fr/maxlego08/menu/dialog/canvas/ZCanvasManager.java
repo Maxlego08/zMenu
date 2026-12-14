@@ -764,6 +764,15 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     }
 
     @Override
+    public @NotNull Player viewer(@NotNull Player builtFor) {
+        if (!(this.plugin.getDialogManager() instanceof ZDialogManager dialogs)) return builtFor;
+        UUID viewer = dialogs.getClicks().viewer();
+        if (viewer == null || viewer.equals(builtFor.getUniqueId())) return builtFor;
+        Player player = Bukkit.getPlayer(viewer);
+        return player == null ? builtFor : player;
+    }
+
+    @Override
     public boolean canSeeCanvas(@NotNull Player player) {
         if (this.isBedrockPlayer(player)) return false;
         return this.settings.requirePack().showsCanvas(this.getResourcePackStatus(player.getUniqueId()).orElse(null), this.sentByZMenu);
