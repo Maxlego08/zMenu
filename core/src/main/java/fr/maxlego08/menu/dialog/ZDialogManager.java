@@ -523,19 +523,23 @@ public class ZDialogManager implements DialogService, Listener {
     }
 
     /**
-     * What a button of the dialog the player sees does when clicked: the action, then, when the dialog closes after
-     * a click ({@code after-action: CLOSE}) and the action opened no other dialog, the close actions of the dialog.
-     * Every button made by {@link #clickAction} runs through it.
-     *
-     * @param action What the button does.
-     * @return The click of the button.
+     * @param action What a button does.
+     * @return The click of the button on the dialog the player sees now, as {@link #onCustomClick} runs it.
      */
     public @NotNull BiConsumer<Player, DialogResponseView> button(@NotNull BiConsumer<Player, DialogResponseView> action) {
-        return (player, view) -> this.click(player, view, action);
+        return (player, view) -> this.click(player, view, this.activeDialogs.get(player.getUniqueId()), action);
     }
 
-    private void click(@NotNull Player player, @Nullable DialogResponseView view, @NotNull BiConsumer<Player, DialogResponseView> action) {
-        Shown shown = this.activeDialogs.get(player.getUniqueId());
+    /**
+     * What a button of a dialog does when clicked: the action, then, when the dialog closes after a click
+     * ({@code after-action: CLOSE}) and the action opened no other dialog, the close actions of the dialog.
+     * Every button made by {@link #clickAction} runs through it.
+     *
+     * @param shown  The dialog the player saw when they clicked, so a click run after another dialog opened never
+     *               closes that one.
+     * @param action What the button does.
+     */
+    private void click(@NotNull Player player, @Nullable DialogResponseView view, @Nullable Shown shown, @NotNull BiConsumer<Player, DialogResponseView> action) {
         boolean closes = shown != null && shown.closesOnClick;
         if (closes) shown.onScreen = false;
         try {
@@ -582,13 +586,14 @@ public class ZDialogManager implements DialogService, Listener {
         BiConsumer<Player, DialogResponseView> action = this.clicks.use(player.getUniqueId(), tag.string());
         if (action == null) return;
         DialogResponseView view = event.getDialogResponseView();
-        this.menuPlugin.getScheduler().runAtEntity(player, task -> action.accept(player, view));
+        Shown shown = this.activeDialogs.get(player.getUniqueId());
+        this.menuPlugin.getScheduler().runAtEntity(player, task -> this.click(player, view, shown, action));
     }
 
     @Override
     public @NotNull DialogAction clickAction(@NotNull Player viewer, @NotNull BiConsumer<Player, DialogResponseView> action, int uses, @Nullable TemporalAmount lifetime) {
         TemporalAmount duration = lifetime == null ? ClickCallback.DEFAULT_LIFETIME : lifetime;
-        return this.clicks.dialogAction(viewer.getUniqueId(), this.button(action), uses, Instant.EPOCH.plus(duration).toEpochMilli());
+        return this.clicks.dialogAction(viewer.getUniqueId(), action, uses, Instant.EPOCH.plus(duration).toEpochMilli());
     }
 
     /**
