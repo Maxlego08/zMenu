@@ -112,10 +112,7 @@ public final class CanvasChecker implements CanvasVariants {
             this.entryIconOffsets.clear();
             canvasElement.collectVariants(this);
             this.variantCounts.merge(dialog, this.variants.size(), Integer::sum);
-            if (this.variants.size() > MAX_VARIANTS) {
-                this.report("the pack holds it " + this.variants.size() + " times (every value at every position), more than " + MAX_VARIANTS
-                        + ": the resource pack grows with each, list fewer values or positions");
-            }
+            this.checkVariantCount(canvasElement, this.variants.size());
             if (this.entryIconOffsets.size() > MAX_ENTRY_ICON_SETS) {
                 this.report("its rows draw the item icons at " + this.entryIconOffsets.size() + " heights, and the pack holds every icon once per height:"
                         + " fewer rows (per-page, columns) make the pack smaller");
@@ -130,6 +127,28 @@ public final class CanvasChecker implements CanvasVariants {
             Key model = item.model();
             if (model != null) this.request.realItem(model, item.dx(), item.dy(), item.pose());
         }
+    }
+
+    /**
+     * Reports an element the pack holds too many times. A widget holding other elements, such as the pages of tabs,
+     * is not reported for all of them together: each element it holds is counted on its own.
+     */
+    private void checkVariantCount(@NotNull CanvasElement element, int count) {
+        List<CanvasElement> children = ConditionalElement.unwrap(element) instanceof CanvasWidget widget ? widget.children() : List.of();
+        if (children.isEmpty()) {
+            if (count > MAX_VARIANTS) this.report(tooManyVariants(count));
+            return;
+        }
+        for (CanvasElement child : children) {
+            Counter counter = new Counter(this);
+            child.collectVariants(counter);
+            if (counter.keys.size() > MAX_VARIANTS) this.report(child.name() + ": " + tooManyVariants(counter.keys.size()));
+        }
+    }
+
+    private static @NotNull String tooManyVariants(int count) {
+        return "the pack holds it " + count + " times (every value at every position), more than " + MAX_VARIANTS
+                + ": the resource pack grows with each, list fewer values or positions";
     }
 
     private void checkWidget(@NotNull CanvasElement wrapped) {
@@ -313,5 +332,49 @@ public final class CanvasChecker implements CanvasVariants {
     private static @NotNull String plain(@NotNull Component component) {
         String text = PlainTextComponentSerializer.plainText().serialize(component);
         return text.length() > 32 ? text.substring(0, 32) + "..." : text;
+    }
+
+    /**
+     * Counts the variants of one element without passing them to the pack.
+     */
+    private static final class Counter implements CanvasVariants {
+
+        private final CanvasChecker checker;
+        private final Set<String> keys = new HashSet<>();
+
+        private Counter(@NotNull CanvasChecker checker) {
+            this.checker = checker;
+        }
+
+        @Override
+        public void glyph(@NotNull ResolvedGlyph glyph, int y) {
+            if (glyph.hasNativeGlyph() && y == glyph.nativeY()) return;
+            this.keys.add("glyph " + glyph.reference() + "@" + glyph.height() + "@" + y);
+        }
+
+        @Override
+        public void text(@NotNull String font, int y) {
+            this.keys.add("text " + font + "@" + y);
+        }
+
+        @Override
+        public void area(int y, int width, int height) {
+            this.keys.add("area " + width + "x" + height + "@" + y);
+        }
+
+        @Override
+        public @Nullable ResolvedGlyph resolve(@NotNull String reference) {
+            return this.checker.request.resolve(reference);
+        }
+
+        @Override
+        public int canvasWidth() {
+            return this.checker.drawnWidth;
+        }
+
+        @Override
+        public int canvasHeight() {
+            return this.checker.drawnHeight;
+        }
     }
 }

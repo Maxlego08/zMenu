@@ -210,6 +210,7 @@
 ## Fixes
 
 * Dialog canvases: a `row` or `column` inside another one is sized by its `layout-width` and `layout-height`, as other children are: `layout-width: grow` or `100%` on a nested layout was ignored and it kept the width of its content (in list templates too). Without them it still takes its own `width` and `height`.
+* Dialog canvases: the warning that the pack holds an element more than 256 times counts the elements in tab pages (and in other widgets holding elements) one by one. It added all the pages of a `tabs` widget together, so a canvas with large pages was reported while none of its elements was costly; the report now names the element, as `tabs: quest_list: ...`.
 
 * Canvas `item` elements apply the `playerHead` (or `player-head`) of their item, as buttons do: a player head now shows the skin of the player named there, in its tooltip and as a real item. `ItemStackService#applyPlayerHead(itemStack, name)` gives a head a player's skin from code.
 

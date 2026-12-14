@@ -162,6 +162,29 @@ public class CanvasCheckerTest {
         assertTrue(problems.get("shop").getFirst().startsWith("big: the pack holds it 300 times"));
     }
 
+    private static ImageElement images(String name, int from, int count) {
+        List<String> values = new ArrayList<>();
+        for (int index = from; index < from + count; index++) values.add("zmenu:icon" + index);
+        return new ImageElement(name, new PackValue("zmenu:icon%n%", values, values.getFirst(), values, null, UnaryOperator.identity()),
+                PositionValue.of(0), PositionValue.of(0), null);
+    }
+
+    @Test
+    void theElementsOfTabPagesAreCountedOnTheirOwn() {
+        CanvasWidgetSettings settings = new CanvasWidgetSettings("tabs", "tab", "a", CanvasStateService.Keep.OPEN, 0, 0, null, List.of(), true, List.of());
+        List<ChoiceWidget.Option> options = List.of(new ChoiceWidget.Option("a", "A", 20), new ChoiceWidget.Option("b", "B", 20));
+        ChoiceWidget fine = new ChoiceWidget(settings, ChoiceWidget.Style.RADIO, options, false, 0, 8, "zmenu:known", "zmenu:known", 0, "fixed",
+                Map.of("a", List.of(images("left", 0, 200)), "b", List.of(images("right", 200, 200))));
+        ChoiceWidget heavy = new ChoiceWidget(settings, ChoiceWidget.Style.RADIO, options, false, 0, 8, "zmenu:known", "zmenu:known", 0, "fixed",
+                Map.of("a", List.of(images("left", 0, 10)), "b", List.of(images("big", 200, 300))));
+
+        List<String> fineProblems = this.check(fine).getOrDefault("shop", List.of());
+        assertTrue(fineProblems.isEmpty(), String.valueOf(fineProblems));
+        List<String> problems = this.check(heavy).get("shop");
+        assertEquals(1, problems.size(), String.valueOf(problems));
+        assertTrue(problems.getFirst().startsWith("tabs: big: the pack holds it 300 times"), problems.getFirst());
+    }
+
     @Test
     void countsTheVariantsOfEachDialog() {
         CanvasChecker checker = new CanvasChecker(this.request, name -> name.equals("fixed") ? FIXED : null, Component::text);
