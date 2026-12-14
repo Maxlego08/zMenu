@@ -133,6 +133,7 @@ public class ZItemDragButton extends ItemDragButton {
         this.activeTasks.remove(player.getUniqueId());
         if (!this.isShown(inventory)) return;
         Inventory menuInventory = inventory.getInventory();
+        if (menuInventory == null) return;
         this.slots.forEach(buttonSlot -> {
             int slot = this.inventorySlot(inventory, buttonSlot);
             if (slot < 0 || slot >= menuInventory.getSize()) return;
