@@ -879,8 +879,9 @@ public class ZVariableService implements VariableService, Listener {
                 this.endWrites(refs);
                 return;
             }
-            Variable stored = Variable.ofNumber(ref, value, cache.values.getOrDefault(ref.name(), updated).expiresAt());
-            cache.values.put(ref.name(), stored);
+            synchronized (cache) {
+                cache.values.replace(ref.name(), updated, Variable.ofNumber(ref, value, updated.expiresAt()));
+            }
             this.endWrites(refs);
             this.publishChanged(refs);
         });
