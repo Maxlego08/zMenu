@@ -354,16 +354,20 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
                     zDialogManager.enable();
                     this.addListener((ZDialogManager) this.dialogManager);
                     servicesManager.register(DialogService.class, this.dialogManager, this, ServicePriority.Highest);
-                    this.settingsEditor = new SettingsEditor(this.settingsService, new PaperSettingsView(zDialogManager.getClicks()),
-                            (player, task) -> this.scheduler.runAtEntity(player, scheduled -> task.run()),
-                            Permission.ZMENU_RELOAD.getPermission(), player -> player.performCommand("zmenu reload"));
-                    this.settingsEditor.setMenuOverrides(setting -> MenuSettingsSupport.countOverrides(this.inventoryManager.getInventories(), setting));
-                    this.addListener(new SettingsEditorListener(this.settingsEditor));
                 });
                 if (!loaded) {
                     this.dialogManager = null;
                     Configuration.HAS_DIALOG_SUPPORT = false;
                 } else {
+                    boolean editorLoaded = this.safeHook("Settings editor", () -> {
+                        SettingsEditor editor = new SettingsEditor(this.settingsService, new PaperSettingsView(((ZDialogManager) this.dialogManager).getClicks()),
+                                (player, task) -> this.scheduler.runAtEntity(player, scheduled -> task.run()),
+                                Permission.ZMENU_RELOAD.getPermission(), player -> player.performCommand("zmenu reload"));
+                        editor.setMenuOverrides(setting -> MenuSettingsSupport.countOverrides(this.inventoryManager.getInventories(), setting));
+                        this.addListener(new SettingsEditorListener(editor));
+                        this.settingsEditor = editor;
+                    });
+                    if (!editorLoaded) this.settingsEditor = null;
                     boolean canvasLoaded = this.safeHook("Dialog canvases", () -> {
                         ZCanvasManager zCanvasManager = new ZCanvasManager(this, ((ZDialogManager) this.dialogManager).getClicks());
                         this.canvasManager = zCanvasManager;
