@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.FileTime;
+import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -72,7 +73,7 @@ public final class PackOutput {
         Files.createDirectories(folder);
         for (Map.Entry<String, byte[]> entry : files.entrySet()) {
             Path target = folder.resolve(entry.getKey());
-            if (Files.exists(target) && Arrays.equals(Files.readAllBytes(target), entry.getValue())) continue;
+            if (Files.isRegularFile(target) && Files.size(target) == entry.getValue().length && Arrays.equals(Files.readAllBytes(target), entry.getValue())) continue;
             Files.createDirectories(target.getParent());
             Files.write(target, entry.getValue());
         }
@@ -111,7 +112,8 @@ public final class PackOutput {
     public static @NotNull String writeZip(@NotNull Path zip, @NotNull SortedMap<String, byte[]> files) throws IOException {
         Files.createDirectories(zip.getParent());
         Path temporary = zip.resolveSibling(zip.getFileName() + ".tmp");
-        try (OutputStream output = Files.newOutputStream(temporary); ZipOutputStream stream = new ZipOutputStream(output)) {
+        MessageDigest digest = sha1();
+        try (OutputStream output = new DigestOutputStream(Files.newOutputStream(temporary), digest); ZipOutputStream stream = new ZipOutputStream(output)) {
             for (Map.Entry<String, byte[]> entry : files.entrySet()) {
                 ZipEntry zipEntry = new ZipEntry(entry.getKey());
                 zipEntry.setLastModifiedTime(FIXED_TIME);
@@ -122,9 +124,8 @@ public final class PackOutput {
                 stream.closeEntry();
             }
         }
-        byte[] bytes = Files.readAllBytes(temporary);
         Files.move(temporary, zip, StandardCopyOption.REPLACE_EXISTING);
-        return HexFormat.of().formatHex(sha1().digest(bytes));
+        return HexFormat.of().formatHex(digest.digest());
     }
 
     private static @NotNull MessageDigest sha1() {

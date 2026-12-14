@@ -169,7 +169,16 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
         return this.item == null ? null : this.build(context);
     }
 
+    /**
+     * Builds the item once per drawing of the canvas: the real item body and the canvas share it. Inside a list
+     * entry the placeholders differ from entry to entry, so it is built each time.
+     */
     private @Nullable ItemStack build(@NotNull CanvasRenderContext context) {
+        if (context.scope().entry().isPresent()) return this.buildNow(context);
+        return context.scope().cached(new BuiltStack(this), () -> Optional.ofNullable(this.buildNow(context))).orElse(null);
+    }
+
+    private @Nullable ItemStack buildNow(@NotNull CanvasRenderContext context) {
         ItemStack stack = this.item.build(context.player(), false, context.placeholders());
         if (this.playerHeadTemplate == null || stack == null) return stack;
         String name = this.playerHeadTemplate.render(context.placeholders().values(), context.player());
@@ -322,6 +331,9 @@ public final class ItemElement implements CanvasElement, CanvasLayoutable, RealI
         }
         for (Action action : this.actions) action.preExecute(context.menuContext(player, placeholders));
         return this.refresh;
+    }
+
+    private record BuiltStack(@NotNull ItemElement element) {
     }
 
     @Override

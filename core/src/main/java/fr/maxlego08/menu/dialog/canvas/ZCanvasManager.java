@@ -61,6 +61,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.*;
@@ -375,20 +376,26 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                 boolean changed = previous == null || !previous.contentHash().equals(contentHash);
 
                 Path assets = this.resourcePackFolder.resolve("output");
-                PackOutput.writeFolder(assets, files);
                 Path overlaysFolder = this.resourcePackFolder.resolve("overlays");
-                PackOutput.writeFolder(overlaysFolder, PackOutput.withOverlays(new TreeMap<>(), overlayFiles));
+                Path zip = this.resourcePackFolder.resolve("zmenu-pack.zip");
+                Path packFolder = this.resourcePackFolder.resolve("pack");
                 List<PackOverlay> overlays = overlayFiles.keySet().stream().map(overlay -> new PackOverlay(overlay.directory(), overlay.range().min().major(),
                         overlay.range().min().minor(), overlay.range().max().major(), overlay.range().max().minor(), overlaysFolder.resolve(overlay.directory()))).toList();
-
-                SortedMap<String, byte[]> zipFiles = new TreeMap<>(allFiles);
                 PackFormat.Range range = this.packRange(files.containsKey(FocusOutlineShader.VERTEX_PATH));
                 String mcmeta = PackFormat.mcmeta(range, List.copyOf(overlayFiles.keySet()), "zMenu dialog canvases").toString();
-                zipFiles.put("pack.mcmeta", mcmeta.getBytes(StandardCharsets.UTF_8));
-                Path zip = this.resourcePackFolder.resolve("zmenu-pack.zip");
-                String sha1 = PackOutput.writeZip(zip, zipFiles);
-                Path packFolder = this.resourcePackFolder.resolve("pack");
-                PackOutput.writeFolder(packFolder, zipFiles);
+
+                String sha1;
+                if (!changed && previous.mcmeta().equals(mcmeta) && Files.isRegularFile(zip) && Files.isDirectory(assets) && Files.isDirectory(overlaysFolder)
+                        && Files.isDirectory(packFolder)) {
+                    sha1 = previous.sha1();
+                } else {
+                    PackOutput.writeFolder(assets, files);
+                    PackOutput.writeFolder(overlaysFolder, PackOutput.withOverlays(new TreeMap<>(), overlayFiles));
+                    SortedMap<String, byte[]> zipFiles = new TreeMap<>(allFiles);
+                    zipFiles.put("pack.mcmeta", mcmeta.getBytes(StandardCharsets.UTF_8));
+                    sha1 = PackOutput.writeZip(zip, zipFiles);
+                    PackOutput.writeFolder(packFolder, zipFiles);
+                }
 
                 ZGeneratedPack generated = new ZGeneratedPack(assets, zip, sha1, contentHash, changed, files.isEmpty() && overlayFiles.isEmpty(), overlays, mcmeta,
                         packFolder);
