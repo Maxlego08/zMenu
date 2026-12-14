@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import fr.maxlego08.menu.loader.actions.CurrencyDepositLoader;
+import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import fr.traqueur.currencies.Currencies;
 import org.bukkit.entity.Player;
@@ -32,7 +33,14 @@ public class CurrencyDepositAction extends ActionHelper {
     protected void execute(@NotNull MenuContext context) {
         Player player = context.player();
         Placeholders placeholders = context.placeholders();
-        this.currencies.deposit(player.getUniqueId(), new BigDecimal(TextService.render(this.amount, placeholders, player)), this.economyName == null ? "default" : this.economyName, TextService.render(this.reason, placeholders, player));
+        BigDecimal amount;
+        try {
+            amount = new BigDecimal(TextService.render(this.amount, placeholders, player));
+        } catch (NumberFormatException exception) {
+            Logger.info("The amount \"" + TextService.source(this.amount) + "\" of a currency deposit action is not a valid number.", Logger.LogType.ERROR);
+            return;
+        }
+        this.currencies.deposit(player.getUniqueId(), amount, this.economyName == null ? "default" : this.economyName, TextService.render(this.reason, placeholders, player));
     }
 
     @Override

@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.requirement.type.CurrencyPermissible;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
+import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.TextTemplate;
 import fr.traqueur.currencies.Currencies;
 import org.bukkit.entity.Player;
@@ -46,8 +47,13 @@ public class ZCurrencyPermissible extends CurrencyPermissible {
     public boolean hasPermission(@NotNull MenuContext context) {
         Player player = context.player();
         Placeholders placeholders = context.placeholders();
-        String result = TextService.render(this.amount, placeholders, player);
-        BigDecimal bigDecimal = new BigDecimal(result);
+        BigDecimal bigDecimal;
+        try {
+            bigDecimal = new BigDecimal(TextService.render(this.amount, placeholders, player));
+        } catch (NumberFormatException exception) {
+            Logger.info("The amount \"" + TextService.source(this.amount) + "\" of a currency requirement is not a valid number.", Logger.LogType.ERROR);
+            return false;
+        }
         BigDecimal amount = this.currencies.getBalance(player.getUniqueId(), this.economyName == null ? "default" : this.economyName);
         return amount.compareTo(bigDecimal) >= 0;
     }
