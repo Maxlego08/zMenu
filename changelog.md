@@ -212,6 +212,7 @@
 
 * The `arguments` of the `inventory`, `dialog` and `bedrock` actions without a name are numbered from 0, as with `/zm open`: they were stored as `-4`, `-3`…, so `%zmenu_argument_0%` was empty in a menu opened by an action.
 * A menu with several paginated buttons has as many pages as the button needing the most: the page count came from the button with the most elements, so a button with fewer elements on fewer slots could not show its last pages.
+* Folia: the `dialog` and `bedrock` actions open on the player's region thread, like `inventory`. They ran on the global region thread, so the open actions of the dialog (such as `give-item`) touched the player from the wrong thread.
 * Dialog canvases: a `row` or `column` inside another one is sized by its `layout-width` and `layout-height`, as other children are: `layout-width: grow` or `100%` on a nested layout was ignored and it kept the width of its content (in list templates too). Without them it still takes its own `width` and `height`.
 * Dialog canvases: the warning that the pack holds an element more than 256 times counts the elements in tab pages (and in other widgets holding elements) one by one. It added all the pages of a `tabs` widget together, so a canvas with large pages was reported while none of its elements was costly; the report now names the element, as `tabs: quest_list: ...`.
 

@@ -44,7 +44,7 @@ public class DialogAction extends ActionHelper {
     protected void execute(@NotNull MenuContext context) {
         Player player = context.player();
         Placeholders placeholders = context.placeholders();
-        context.plugin().getScheduler().runNextTick(w -> {
+        context.plugin().getScheduler().runAtEntity(player, w -> {
 
             String fromName = context.menu() == null ? "" : context.menu().getFileName();
 
