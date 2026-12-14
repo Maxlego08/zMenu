@@ -121,7 +121,7 @@ public final class RatingWidget extends AbstractCanvasWidget {
 
     @Override
     public void collectVariants(@NotNull CanvasVariants variants) {
-        int[] size = this.size(reference -> Optional.ofNullable(variants.resolve(reference)));
+        int[] size = this.size(reference -> Optional.ofNullable(this.resolveGlyph(variants, reference)));
         Set<Integer> ys = new TreeSet<>();
         for (int star = 1; star <= this.max; star++) ys.add(this.settings.y() + this.position(star, size[0])[1]);
         for (int y : ys) {
@@ -135,7 +135,7 @@ public final class RatingWidget extends AbstractCanvasWidget {
     public void render(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder) {
         String value = this.value(context);
         int filled = this.filled(value);
-        int[] size = this.size(context.canvasManager()::resolveGlyph);
+        int[] size = this.size(reference -> this.resolveGlyph(context, reference));
         for (int star = 1; star <= this.max; star++) {
             int[] position = this.position(star, size[0]);
             int x = this.settings.x() + position[0];

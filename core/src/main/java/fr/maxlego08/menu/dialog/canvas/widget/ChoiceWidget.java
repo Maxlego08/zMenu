@@ -259,7 +259,7 @@ public final class ChoiceWidget extends AbstractCanvasWidget {
             if (this.style == Style.TABS) {
                 this.drawText(context, builder, part, null, option.id(), x, y, 0, textY, option.width(), HAlign.CENTER, this.font);
             } else {
-                int glyphWidth = context.canvasManager().resolveGlyph(reference).map(ResolvedGlyph::visualWidth).orElse(0);
+                int glyphWidth = this.resolveGlyph(context, reference).map(ResolvedGlyph::visualWidth).orElse(0);
                 this.drawText(context, builder, part, null, option.id(), x, y, glyphWidth + LABEL_GAP, textY, 0, HAlign.LEFT, this.font);
             }
             builder.area(x, y, option.width(), this.height, chosen ? null : this.change(context, option.id()), this.hover(context, option.id(), option.hover()));

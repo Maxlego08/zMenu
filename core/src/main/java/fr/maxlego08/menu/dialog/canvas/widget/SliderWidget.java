@@ -139,7 +139,7 @@ public final class SliderWidget extends AbstractCanvasWidget {
     @Override
     public void collectVariants(@NotNull CanvasVariants variants) {
         int y = this.settings.y();
-        int[] knob = this.knobSize(reference -> Optional.ofNullable(variants.resolve(reference)));
+        int[] knob = this.knobSize(reference -> Optional.ofNullable(this.resolveGlyph(variants, reference)));
         int height = this.height(knob[1]);
         this.glyph(variants, this.trackReference(), y + (height - this.trackHeight) / 2);
         this.glyph(variants, this.knob.glyph(null), y + this.knob.y((height - knob[1]) / 2));
@@ -154,7 +154,7 @@ public final class SliderWidget extends AbstractCanvasWidget {
         String shown = CanvasStateAction.format(current);
         int x = this.settings.x();
         int y = this.settings.y();
-        int[] knob = this.knobSize(context.canvasManager()::resolveGlyph);
+        int[] knob = this.knobSize(reference -> this.resolveGlyph(context, reference));
         int height = this.height(knob[1]);
 
         this.glyph(context, builder, this.trackReference(), x, y + (height - this.trackHeight) / 2);

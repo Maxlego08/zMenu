@@ -99,7 +99,7 @@ public final class ToggleWidget extends AbstractCanvasWidget {
     public void collectVariants(@NotNull CanvasVariants variants) {
         this.glyph(variants, this.glyphOn, this.settings.y());
         this.glyph(variants, this.glyphOff, this.settings.y());
-        int[] size = this.size(reference -> Optional.ofNullable(variants.resolve(reference)));
+        int[] size = this.size(reference -> Optional.ofNullable(this.resolveGlyph(variants, reference)));
         int labelY = Math.max(0, (size[1] - TEXT_HEIGHT) / 2);
         collectTexts(variants, List.of(this.labelFor(true), this.labelFor(false)), null, this.settings.y(), labelY, this.font);
         variants.area(this.settings.y(), this.width == null ? size[0] : this.width, size[1]);
@@ -111,7 +111,7 @@ public final class ToggleWidget extends AbstractCanvasWidget {
         boolean on = isOn(value);
         int x = this.settings.x();
         int y = this.settings.y();
-        int[] size = this.size(context.canvasManager()::resolveGlyph);
+        int[] size = this.size(reference -> this.resolveGlyph(context, reference));
         CanvasWidgetPart part = this.labelFor(on);
 
         this.glyph(context, builder, on ? this.glyphOn : this.glyphOff, x, y);

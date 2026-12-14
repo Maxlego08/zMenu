@@ -33,11 +33,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Reads the widgets: {@code toggle}, {@code stepper}, {@code slider}, {@code tabs} and {@code radio}.
  */
 public final class WidgetLoaders {
+
+    private static final Pattern PLACEHOLDER = Pattern.compile("%[^%\\s]+%");
 
     private WidgetLoaders() {
     }
@@ -72,9 +75,18 @@ public final class WidgetLoaders {
         return part;
     }
 
+    /**
+     * Reads a texture of a widget, which may hold the placeholder of its {@code texture-values}: the name is checked
+     * with that placeholder left out.
+     */
     private static @NotNull String texture(@NotNull ConfigurationSection section, @NotNull String key, @NotNull String name, @NotNull String source) {
         String value = ElementSections.requireString(section, key, name, source);
         try {
+            if (PLACEHOLDER.matcher(value).find()) {
+                String prefix = value.startsWith("zmenu:") ? "zmenu:" : "";
+                ElementSections.texture(PLACEHOLDER.matcher(value).replaceAll("x"));
+                return value.substring(prefix.length());
+            }
             return ElementSections.texture(value);
         } catch (IllegalArgumentException exception) {
             throw ElementSections.error(name, source, "has the " + key + " " + value + ", which " + exception.getMessage());

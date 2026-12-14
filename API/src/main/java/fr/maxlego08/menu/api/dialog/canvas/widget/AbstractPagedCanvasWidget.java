@@ -112,6 +112,6 @@ public abstract class AbstractPagedCanvasWidget extends AbstractCanvasWidget {
      * @param variants The collector.
      */
     protected void collectNavigation(@NotNull CanvasVariants variants) {
-        this.navigation.collectVariants(variants);
+        this.navigation.collectVariants(variants, this.settings.textures());
     }
 }

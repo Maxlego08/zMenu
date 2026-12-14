@@ -327,7 +327,7 @@ public final class DropdownWidget extends AbstractCanvasWidget {
     public void collectVariants(@NotNull CanvasVariants variants) {
         int y = this.settings.y();
         this.glyph(variants, PanelGlyphProvider.reference(this.panel, this.width, this.height, this.border), y);
-        int[] arrow = this.arrowSize(reference -> Optional.ofNullable(variants.resolve(reference)));
+        int[] arrow = this.arrowSize(reference -> Optional.ofNullable(this.resolveGlyph(variants, reference)));
         this.glyph(variants, this.arrow.glyph(null), y + this.arrowY(arrow[1]));
         collectText(variants, this.text, "", y, textOffset(this.height), this.font);
         variants.area(y, this.width, this.height);
@@ -374,7 +374,7 @@ public final class DropdownWidget extends AbstractCanvasWidget {
         boolean open = "true".equals(this.stored(context, this.openKey()));
 
         this.glyph(context, builder, PanelGlyphProvider.reference(this.panel, this.width, this.height, this.border), x, y);
-        int[] arrow = this.arrowSize(context.canvasManager()::resolveGlyph);
+        int[] arrow = this.arrowSize(reference -> this.resolveGlyph(context, reference));
         this.glyph(context, builder, this.arrow.glyph(null), x + this.arrowX(arrow[0]), y + this.arrowY(arrow[1]));
         this.drawText(context, builder, this.text.withText(this.text.text(current.label()).replace("%label%", current.label())), null, current.id(), x, y,
                 this.border + TEXT_PADDING, textOffset(this.height), Math.max(1, this.width - 2 * this.border - 2 * TEXT_PADDING - arrow[0]), HAlign.LEFT,

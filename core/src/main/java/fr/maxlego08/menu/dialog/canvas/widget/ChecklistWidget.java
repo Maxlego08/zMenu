@@ -152,7 +152,7 @@ public final class ChecklistWidget extends AbstractCanvasWidget {
             int y = this.optionY(index);
             String reference = this.look(option, on);
             this.glyph(context, builder, reference, x, y);
-            int glyphWidth = context.canvasManager().resolveGlyph(reference).map(ResolvedGlyph::visualWidth).orElse(0);
+            int glyphWidth = this.resolveGlyph(context, reference).map(ResolvedGlyph::visualWidth).orElse(0);
             this.drawText(context, builder, this.labelPart(on).withText(option.label(on)), null, option.id(), x, y, glyphWidth + LABEL_GAP, textY, 0,
                     HAlign.LEFT, this.font);
             String next = this.toggled(checked, option.id());

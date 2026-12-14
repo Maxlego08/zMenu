@@ -33,6 +33,8 @@ import java.util.Set;
  * on-change:                    # zMenu actions run after each change, with %value% and %previous%
  *   - type: message
  *     messages: ["Music: %value%"]
+ * texture-values: [ "", "_dark" ]  # optional, what a placeholder in its textures gives, see CanvasTextureValues
+ * texture-default: ""
  * </pre>
  *
  * @param name               The element name.
@@ -45,14 +47,17 @@ import java.util.Set;
  * @param hover              The tooltip lines.
  * @param escapePlaceholders True to show the tags placeholders give as text.
  * @param onChange           The actions run after a change.
+ * @param textures           The values of the placeholder in its textures.
  */
 public record CanvasWidgetSettings(@NotNull String name, @NotNull String key, @NotNull String defaultValue, @NotNull CanvasStateService.Keep keep, int x, int y,
-                                   @Nullable CanvasCondition enabled, @NotNull List<String> hover, boolean escapePlaceholders, @NotNull List<Action> onChange) {
+                                   @Nullable CanvasCondition enabled, @NotNull List<String> hover, boolean escapePlaceholders, @NotNull List<Action> onChange,
+                                   @NotNull CanvasTextureValues textures) {
 
     /**
      * The keys {@link #read} reads.
      */
-    public static final Set<String> KEYS = Set.of("type", "key", "default", "keep", "x", "y", "enabled", "hover", "escape-placeholders", "on-change");
+    public static final Set<String> KEYS = Set.of("type", "key", "default", "keep", "x", "y", "enabled", "hover", "escape-placeholders", "on-change",
+            "texture-values", "texture-default");
 
     /**
      * Copies the lists, so the settings cannot change.
@@ -67,10 +72,30 @@ public record CanvasWidgetSettings(@NotNull String name, @NotNull String key, @N
      * @param hover              The tooltip lines.
      * @param escapePlaceholders True to show the tags placeholders give as text.
      * @param onChange           The actions run after a change.
+     * @param textures           The values of the placeholder in its textures.
      */
     public CanvasWidgetSettings {
         hover = List.copyOf(hover);
         onChange = List.copyOf(onChange);
+    }
+
+    /**
+     * Settings whose textures are used as written.
+     *
+     * @param name               The element name.
+     * @param key                The state key.
+     * @param defaultValue       The value before the first change, as written.
+     * @param keep               How long a change is kept.
+     * @param x                  The x of the widget.
+     * @param y                  The y of the widget.
+     * @param enabled            The condition to take clicks, or null.
+     * @param hover              The tooltip lines.
+     * @param escapePlaceholders True to show the tags placeholders give as text.
+     * @param onChange           The actions run after a change.
+     */
+    public CanvasWidgetSettings(@NotNull String name, @NotNull String key, @NotNull String defaultValue, @NotNull CanvasStateService.Keep keep, int x, int y,
+                                @Nullable CanvasCondition enabled, @NotNull List<String> hover, boolean escapePlaceholders, @NotNull List<Action> onChange) {
+        this(name, key, defaultValue, keep, x, y, enabled, hover, escapePlaceholders, onChange, CanvasTextureValues.NONE);
     }
 
     /**
@@ -123,7 +148,7 @@ public record CanvasWidgetSettings(@NotNull String name, @NotNull String key, @N
         return new CanvasWidgetSettings(name, key, String.valueOf(section.get("default", defaultValue)), CanvasStateService.Keep.parse(keep), x, y,
                 enabled,
                 section.isList("hover") ? section.getStringList("hover") : section.contains("hover") ? List.of(section.getString("hover")) : List.of(),
-                section.getBoolean("escape-placeholders", true), onChange);
+                section.getBoolean("escape-placeholders", true), onChange, CanvasTextureValues.read(section, name, source));
     }
 
     /**
@@ -144,5 +169,6 @@ public record CanvasWidgetSettings(@NotNull String name, @NotNull String key, @N
         if (!this.hover.isEmpty()) section.set("hover", this.hover);
         if (!this.escapePlaceholders) section.set("escape-placeholders", false);
         if (!this.onChange.isEmpty()) section.set("on-change", this.onChange.stream().map(Action::serialize).toList());
+        this.textures.serialize(section);
     }
 }

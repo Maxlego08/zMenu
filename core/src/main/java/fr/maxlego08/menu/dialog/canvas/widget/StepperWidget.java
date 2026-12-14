@@ -137,7 +137,7 @@ public final class StepperWidget extends AbstractCanvasWidget {
     @Override
     public void collectVariants(@NotNull CanvasVariants variants) {
         int y = this.settings.y();
-        Layout layout = this.layout(reference -> Optional.ofNullable(variants.resolve(reference)));
+        Layout layout = this.layout(reference -> Optional.ofNullable(this.resolveGlyph(variants, reference)));
         this.glyph(variants, this.minus.glyph(null), y + layout.minusY());
         this.glyph(variants, this.plus.glyph(null), y + layout.plusY());
         this.glyph(variants, this.minus.glyphDisabled(this.minusDisabled), y + layout.minusY());
@@ -154,7 +154,7 @@ public final class StepperWidget extends AbstractCanvasWidget {
         String shown = CanvasStateAction.format(current);
         int x = this.settings.x();
         int y = this.settings.y();
-        Layout layout = this.layout(context.canvasManager()::resolveGlyph);
+        Layout layout = this.layout(reference -> this.resolveGlyph(context, reference));
         boolean canLower = current > this.min;
         boolean canRaise = current < this.max;
 

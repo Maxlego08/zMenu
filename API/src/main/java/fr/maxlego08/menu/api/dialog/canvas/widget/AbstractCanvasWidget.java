@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -402,22 +403,50 @@ public abstract class AbstractCanvasWidget implements CanvasWidget {
      * @param y         Its y.
      */
     protected void glyph(@NotNull CanvasRenderContext context, @NotNull CanvasBuilder builder, @Nullable String reference, int x, int y) {
-        if (reference == null) return;
-        context.canvasManager().resolveGlyph(reference).ifPresent(glyph -> builder.glyph(glyph, x, y));
+        this.resolveGlyph(context, reference).ifPresent(glyph -> builder.glyph(glyph, x, y));
     }
 
     /**
-     * Declares a glyph at a y for the pack, when it exists.
+     * Declares a glyph at a y for the pack, once per value of {@link CanvasWidgetSettings#textures()}, when it exists.
      *
      * @param variants  The collector.
      * @param reference The glyph reference, or null.
      * @param y         Its y.
-     * @return The glyph, or null.
+     * @return The glyph with the default value, or null.
      */
     protected @Nullable ResolvedGlyph glyph(@NotNull CanvasVariants variants, @Nullable String reference, int y) {
         if (reference == null) return null;
-        ResolvedGlyph glyph = variants.resolve(reference);
-        if (glyph != null) variants.glyph(glyph, y);
-        return glyph;
+        CanvasTextureValues textures = this.settings.textures();
+        for (String expanded : textures.expand(reference)) {
+            ResolvedGlyph glyph = variants.resolve(expanded);
+            if (glyph != null) variants.glyph(glyph, y);
+        }
+        return this.resolveGlyph(variants, reference);
+    }
+
+    /**
+     * Finds the glyph a player sees for a reference, with what the placeholder of
+     * {@link CanvasWidgetSettings#textures()} gives.
+     *
+     * @param context   The player.
+     * @param reference The glyph reference, or null.
+     * @return The glyph, empty when the reference is null or unknown.
+     */
+    protected @NotNull Optional<ResolvedGlyph> resolveGlyph(@NotNull CanvasRenderContext context, @Nullable String reference) {
+        String resolved = this.settings.textures().resolve(context, reference);
+        return resolved == null ? Optional.empty() : context.canvasManager().resolveGlyph(resolved);
+    }
+
+    /**
+     * Finds the glyph of a reference with the default value of {@link CanvasWidgetSettings#textures()}, to measure it
+     * while the pack is generated.
+     *
+     * @param variants  The collector.
+     * @param reference The glyph reference, or null.
+     * @return The glyph, or null when the reference is null or unknown.
+     */
+    protected @Nullable ResolvedGlyph resolveGlyph(@NotNull CanvasVariants variants, @Nullable String reference) {
+        String resolved = this.settings.textures().fallback(reference);
+        return resolved == null ? null : variants.resolve(resolved);
     }
 }

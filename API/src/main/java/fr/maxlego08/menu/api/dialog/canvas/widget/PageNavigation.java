@@ -73,11 +73,23 @@ public record PageNavigation(@NotNull Button previous, @NotNull Button next, @Nu
      * @param variants The collector.
      */
     public void collectVariants(@NotNull CanvasVariants variants) {
+        this.collectVariants(variants, CanvasTextureValues.NONE);
+    }
+
+    /**
+     * Declares the glyphs, texts and click areas of the navigation, each glyph once per value of the widget's
+     * {@code texture-values}.
+     *
+     * @param variants The collector.
+     * @param textures The values of the placeholder in the widget's textures.
+     */
+    public void collectVariants(@NotNull CanvasVariants variants, @NotNull CanvasTextureValues textures) {
         for (Button button : new Button[]{this.previous, this.next}) {
             for (String reference : new String[]{button.glyph(), button.glyphDisabled()}) {
-                if (reference == null) continue;
-                ResolvedGlyph glyph = variants.resolve(reference);
-                if (glyph != null) variants.glyph(glyph, button.y());
+                for (String expanded : textures.expand(reference)) {
+                    ResolvedGlyph glyph = variants.resolve(expanded);
+                    if (glyph != null) variants.glyph(glyph, button.y());
+                }
             }
             if (button.text() != null) variants.text(button.font(), button.textY());
             variants.area(button.y(), button.width(), button.height());
