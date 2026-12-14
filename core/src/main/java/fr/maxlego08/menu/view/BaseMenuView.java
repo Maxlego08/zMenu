@@ -262,10 +262,10 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
 
         if (this.isClosed()) return null;
 
-        ItemStack displayStack = itemStack.clone();
+        ItemStack displayStack = itemStack;
 
         if (inPlayerInventory || (Configuration.enableAntiDupe && enableAntiDupe)) {
-            displayStack = this.markItem(displayStack);
+            displayStack = this.markItem(itemStack.clone());
         }
 
         PlacedItem button = new PlacedItem(itemStack, slot, inPlayerInventory, this);
@@ -292,7 +292,8 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
     /**
      * Replaces the item of a button already placed, keeping its click handlers.
      * Goes through the same anti-dupe and inventory listeners as {@link #addItem(boolean, int, ItemStack, boolean)},
-     * so a button placed in the player inventory is updated in the player inventory and not in the menu.
+     * so a button placed in the player inventory is updated in the player inventory and not in the menu. The item is
+     * copied only to be marked: an inventory keeps a copy of the item it is given.
      */
     public void updateItem(boolean inPlayerInventory, int slot, @NotNull ItemStack itemStack, boolean enableAntiDupe) {
 
@@ -301,10 +302,10 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
         PlacedItem button = (inPlayerInventory ? this.playerInventoryItems : this.items).get(slot);
         if (button == null) return;
 
-        ItemStack displayStack = itemStack.clone();
+        ItemStack displayStack = itemStack;
 
         if (inPlayerInventory || (Configuration.enableAntiDupe && enableAntiDupe)) {
-            displayStack = this.markItem(displayStack);
+            displayStack = this.markItem(itemStack.clone());
         }
 
         button.setDisplayItem(itemStack);

@@ -300,19 +300,19 @@ final class ButtonRenderer extends ZUtils {
     }
 
     private boolean applyMetaUpdates(Button button, ItemStack itemStack, boolean refreshLore, boolean refreshName, SlotRef slot, @NotNull Placeholders placeholders) {
-        ItemMeta itemMeta = itemStack.getItemMeta();
-        if (itemMeta == null) {
-            return false;
-        }
-
         final Player targetPlayer = this.view.getTargetPlayer();
         if (targetPlayer == null) {
             return false;
         }
 
         if (targetPlayer == this.view.player && button.getItemStack() instanceof MenuItem menuItemStack && BUILDS_CONFIGURED_TEXT.get(button.getClass())) {
-            return this.renderMetaUpdates(menuItemStack, this.view.plugin.getMetaUpdater(), itemStack, itemMeta, refreshLore, refreshName, this.view.toAnimationSlot(slot.playerInventory(), slot.index()),
+            return this.renderMetaUpdates(menuItemStack, this.view.plugin.getMetaUpdater(), itemStack, refreshLore, refreshName, this.view.toAnimationSlot(slot.playerInventory(), slot.index()),
                     placeholders);
+        }
+
+        ItemMeta itemMeta = itemStack.getItemMeta();
+        if (itemMeta == null) {
+            return false;
         }
 
         if (refreshLore) {
@@ -335,11 +335,12 @@ final class ButtonRenderer extends ZUtils {
 
     /**
      * Refreshes an item's name and lore from its compiled templates. The values remember their renders, so a render
-     * with the same values gives the same components: when both are the slot's last ones, nothing is sent.
+     * with the same values gives the same components: when both are the slot's last ones, nothing is sent, and the
+     * item's meta, a copy, is only read when they changed.
      *
      * @return whether the item changed and must be set again
      */
-    private boolean renderMetaUpdates(MenuItem menuItemStack, MetaUpdater metaUpdater, ItemStack itemStack, ItemMeta itemMeta,
+    private boolean renderMetaUpdates(MenuItem menuItemStack, MetaUpdater metaUpdater, ItemStack itemStack,
                                       boolean refreshLore, boolean refreshName, int slot, Placeholders placeholders) {
         Values values = placeholders.values();
         if (!values.remembersRenders()) {
@@ -355,6 +356,10 @@ final class ButtonRenderer extends ZUtils {
         SlotState state = this.view.slotStates.get(slot);
         RenderedMeta last = state.renderedMeta();
         if (last != null && last.same(name, lore)) {
+            return false;
+        }
+        ItemMeta itemMeta = itemStack.getItemMeta();
+        if (itemMeta == null) {
             return false;
         }
         state.renderedMeta(new RenderedMeta(name, lore));
