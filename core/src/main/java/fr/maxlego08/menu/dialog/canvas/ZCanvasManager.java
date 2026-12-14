@@ -96,6 +96,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     private final Set<String> reportedMissing = ConcurrentHashMap.newKeySet();
     private final Map<String, Optional<ResolvedGlyph>> glyphs = new ConcurrentHashMap<>();
     private final AtomicBoolean downloadingVanillaAssets = new AtomicBoolean();
+    private final GenerationQueue generations;
     private final DialogClicks clicks;
 
     private volatile CanvasLayout layout = CanvasLayout.EMPTY;
@@ -103,6 +104,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     private volatile Set<RealItemModels.RealItem> realItems = Set.of();
     private volatile CanvasSettings settings;
     private volatile String reportedTargetProblem;
+    private volatile String rebuildAsked;
     private volatile boolean sentByZMenu;
     private volatile Map<String, List<String>> problems = Map.of();
 
@@ -115,6 +117,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         this.textFonts = new TextFonts(new VanillaTextFont(this.vanillaAssets));
         this.generator = new CanvasPackGenerator(this.textFonts);
         this.settings = CanvasSettings.read(plugin.getConfig());
+        this.generations = new GenerationQueue(task -> plugin.getScheduler().runAsync(scheduled -> task.run()), reason -> this.generate(reason, true),
+                plugin::isEnabled);
     }
 
     /**
@@ -191,9 +195,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         if (!this.downloadingVanillaAssets.compareAndSet(false, true)) return;
         this.plugin.getScheduler().runAsync(task -> {
             try {
-                if (this.vanillaAssetsSet.download(versions)) {
-                    this.plugin.getScheduler().runNextTick(next -> this.regenerate("the vanilla assets are ready"));
-                }
+                if (this.vanillaAssetsSet.download(versions)) this.regenerate("the vanilla assets are ready");
             } finally {
                 this.downloadingVanillaAssets.set(false);
             }
@@ -300,8 +302,12 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         this.clicks.reset(viewer.getUniqueId());
     }
 
+    /**
+     * Warns once about something a canvas cannot draw. Nothing is reported before the first pack is generated:
+     * canvases opened while it is still being generated draw what they can.
+     */
     private void reportMissing(@NotNull String what) {
-        if (this.reportedMissing.add(what)) {
+        if (this.pack != null && this.reportedMissing.add(what)) {
             Logger.info("A dialog canvas cannot draw the " + what + ": it is not in the generated resource pack. It is skipped until the pack is generated again.", Logger.LogType.WARNING);
         }
     }
@@ -313,7 +319,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     @Override
     public void regenerate(@NotNull String reason) {
-        this.generate(reason, true);
+        this.generations.request(reason);
     }
 
     @Override
@@ -616,13 +622,25 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         }
     }
 
+    /**
+     * Gives the pack to the active target. When the target's plugin has not built its pack with these files yet,
+     * it is asked to rebuild, or the console is told how, once for each set of files: generating the same files
+     * again does not ask again.
+     */
     private void deliver(@NotNull ZGeneratedPack generated, boolean mayRebuild) {
         Optional<CanvasPackTarget> optional = this.getActiveTarget();
         this.sentByZMenu = optional.map(target -> target.key().equals(ZMenuKeys.key(StandaloneCanvasPackTarget.NAME))).orElse(false);
         if (optional.isEmpty()) return;
         CanvasPackTarget target = optional.get();
         boolean outdated = target.install(generated);
-        if (!mayRebuild || !outdated) return;
+        if (!outdated) {
+            this.rebuildAsked = null;
+            return;
+        }
+        if (!mayRebuild) return;
+        String asked = target.key().asString() + "@" + generated.contentHash();
+        if (asked.equals(this.rebuildAsked)) return;
+        this.rebuildAsked = asked;
         if (this.settings.autoRebuild()) {
             target.requestRebuild();
         } else {

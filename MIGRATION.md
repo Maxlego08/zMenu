@@ -690,6 +690,24 @@ A placeholder that throws no longer fails the text: it is left as written and th
 - **Why**: annotations only take constants (no validator, no computed choices, no translated label), work on static
   fields by reflection, in no guaranteed order, and need the load and save code written again by hand.
 
+## Dialog canvases
+
+### `CanvasManager#regenerate` returns before the pack is ready
+
+`regenerate(String)` generates the pack off the server thread and returns at once. Right after the call,
+`getGeneratedPack()` and `getProblems()` still give the previous pack. Calls made while a generation runs are merged
+into one more generation. A pack plugin that needs the files while it builds its own pack keeps calling
+`generateForPackBuild(String)`, which still generates on the calling thread and returns the pack.
+
+```java
+// Before
+canvasManager.regenerate("my addon changed its glyphs");
+GeneratedPack pack = canvasManager.getGeneratedPack().orElseThrow();
+
+// After: generate and read it on your own thread
+canvasManager.generateForPackBuild("my addon changed its glyphs").ifPresent(pack -> { ... });
+```
+
 ## Commands
 
 ### Command files (`commands/*.yml`)

@@ -129,6 +129,10 @@ public interface CanvasManager {
 
     /**
      * Generates the resource pack again from the loaded dialogs, then hands it to the active target.
+     * <p>
+     * The pack is generated off the server thread: this returns at once, and canvases keep the previous pack
+     * until the new one is ready. Calls made while a generation runs are merged into one more generation,
+     * started when it ends, with the reason of the last call.
      *
      * @param reason Why the pack is generated, for the console.
      */
