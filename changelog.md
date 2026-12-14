@@ -210,6 +210,7 @@
 
 ## Fixes
 
+* The `arguments` of the `inventory`, `dialog` and `bedrock` actions without a name are numbered from 0, as with `/zm open`: they were stored as `-4`, `-3`…, so `%zmenu_argument_0%` was empty in a menu opened by an action.
 * Dialog canvases: a `row` or `column` inside another one is sized by its `layout-width` and `layout-height`, as other children are: `layout-width: grow` or `100%` on a nested layout was ignored and it kept the width of its content (in list templates too). Without them it still takes its own `width` and `height`.
 * Dialog canvases: the warning that the pack holds an element more than 256 times counts the elements in tab pages (and in other widgets holding elements) one by one. It added all the pages of a `tabs` widget together, so a canvas with large pages was reported while none of its elements was costly; the report now names the element, as `tabs: quest_list: ...`.
 

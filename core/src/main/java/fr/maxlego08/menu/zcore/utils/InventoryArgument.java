@@ -27,7 +27,7 @@ public class InventoryArgument extends ZUtils {
     public void process(Player player, Placeholders placeholders){
         if (!this.arguments.isEmpty()) {
             for (int i = 0; i < this.arguments.size(); i++) {
-                String name = String.valueOf(i - 4);
+                String name = String.valueOf(i);
                 String argument = this.arguments.get(i).render(placeholders.values(), player);
 
                 if (argument.contains(":")) {
