@@ -27,7 +27,7 @@ public class OnClickMechanicListener extends MechanicListener {
     private final OnClickMechanicFactory factory;
     private final CustomItemService itemManager;
     private final MenuPlugin plugin;
-    private final Map<String, Map<UUID, Long>> cooldowns = new ConcurrentHashMap<>();
+    private final Map<Cooldown, Long> cooldowns = new ConcurrentHashMap<>();
 
     public OnClickMechanicListener(OnClickMechanicFactory factory, MenuPlugin plugin) {
         this.factory = factory;
@@ -79,7 +79,7 @@ public class OnClickMechanicListener extends MechanicListener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID playerUuid = event.getPlayer().getUniqueId();
-        this.cooldowns.values().removeIf(playerCooldowns -> playerCooldowns.remove(playerUuid) != null && playerCooldowns.isEmpty());
+        this.cooldowns.keySet().removeIf(cooldown -> cooldown.player().equals(playerUuid));
     }
 
     private boolean isValidTarget(org.bukkit.event.block.Action action, ClickTarget target) {
@@ -100,21 +100,20 @@ public class OnClickMechanicListener extends MechanicListener {
 
     private boolean isOnCooldown(String itemId, UUID playerUuid, int cooldownSeconds) {
         if (cooldownSeconds <= 0) return false;
-        Map<UUID, Long> playerCooldowns = this.cooldowns.get(itemId);
-        if (playerCooldowns == null) return false;
-        long now = System.currentTimeMillis();
-        playerCooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
-        if (playerCooldowns.isEmpty()) {
-            this.cooldowns.remove(itemId);
-            return false;
-        }
-        Long expiry = playerCooldowns.get(playerUuid);
-        return expiry != null && now < expiry;
+        Cooldown key = new Cooldown(itemId, playerUuid);
+        Long expiry = this.cooldowns.get(key);
+        if (expiry == null) return false;
+        if (System.currentTimeMillis() < expiry) return true;
+        this.cooldowns.remove(key, expiry);
+        return false;
     }
 
     private void setCooldown(String itemId, UUID playerUuid, int cooldownSeconds) {
         if (cooldownSeconds <= 0) return;
         long expiry = System.currentTimeMillis() + (cooldownSeconds * 1000L);
-        this.cooldowns.computeIfAbsent(itemId, k -> new ConcurrentHashMap<>()).put(playerUuid, expiry);
+        this.cooldowns.put(new Cooldown(itemId, playerUuid), expiry);
+    }
+
+    private record Cooldown(String itemId, UUID player) {
     }
 }
