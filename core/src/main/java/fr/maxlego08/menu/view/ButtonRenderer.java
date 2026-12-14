@@ -149,8 +149,8 @@ final class ButtonRenderer extends ZUtils {
     }
 
     /**
-     * Places the built item of a button in its slots, with its click handlers, refresh timer and idle animation. On the
-     * player's thread.
+     * Places the built item of a button in its slots, with its click handlers, refresh timer and idle animation. A slot
+     * that showed another button first drops that button's refresh timer and idle animation. On the player's thread.
      */
     private void placeButton(Button button, Placeholders placeholders, ItemStack itemStack, int... slots) {
         final Player targetPlayer = this.view.getTargetPlayer();
@@ -189,13 +189,16 @@ final class ButtonRenderer extends ZUtils {
                 continue;
             }
 
+            SlotRef slotRef = SlotRef.of(button.isPlayerInventory(), slot);
+            int animationSlot = this.view.toAnimationSlot(button.isPlayerInventory(), slot);
+            Button previous = this.view.slotStates.get(animationSlot).button();
+            if (previous != null && previous != button) this.view.cancel(slotRef);
+
             this.view.perfDebug.start("addItem." + button.getName() + "[" + slot + "]");
             PlacedItem itemButton = this.view.addItem(button.isPlayerInventory(), slot, button.isDraggable() ? this.view.markItem(itemStack.clone()) : itemStack);
             this.view.perfDebug.end();
             if (itemButton == null) continue;
 
-            SlotRef slotRef = SlotRef.of(button.isPlayerInventory(), slot);
-            int animationSlot = this.view.toAnimationSlot(button.isPlayerInventory(), slot);
             this.view.slotStates.get(animationSlot).button(button);
 
             if (button.isClickable()) {
