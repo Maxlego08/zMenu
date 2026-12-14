@@ -126,6 +126,7 @@ public class ZVariableService implements VariableService, Listener {
      * started before a delete and fails is not tried again over it.
      */
     private long clearCount;
+    private long writeSequence;
     private final Deque<Clear> clears = new ArrayDeque<>();
 
     /**
@@ -398,14 +399,17 @@ public class ZVariableService implements VariableService, Listener {
     /**
      * Records writes handed to the store. Called with {@link #writeLock} held.
      */
-    private void beginWrites(Collection<VariableRef> refs) {
+    private long beginWrites(Collection<VariableRef> refs) {
         long now = System.currentTimeMillis();
+        long sequence = ++this.writeSequence;
         for (VariableRef ref : refs) {
             LocalWrites writes = this.localWrites.computeIfAbsent(ref, key -> new LocalWrites());
             writes.running++;
             writes.changes++;
             writes.touchedAt = now;
+            writes.lastBegun = sequence;
         }
+        return sequence;
     }
 
     /**
@@ -577,9 +581,10 @@ public class ZVariableService implements VariableService, Listener {
         List<VariableRef> refs = new ArrayList<>(mutations.size());
         mutations.forEach(mutation -> refs.add(mutation.ref()));
         long clearsBefore;
+        long sequence;
         synchronized (this.writeLock) {
             clearsBefore = this.clearCount;
-            this.beginWrites(refs);
+            sequence = this.beginWrites(refs);
         }
         CompletableFuture<Void> applied = this.store.apply(mutations);
         return (isolate ? this.logFailure(applied, "write the variables") : applied)
@@ -603,7 +608,7 @@ public class ZVariableService implements VariableService, Listener {
                             throw failure(throwable);
                         });
                     }
-                    this.requeue(mutations, throwable, clearsBefore);
+                    this.requeue(mutations, throwable, clearsBefore, sequence);
                     this.endWrites(refs);
                     return CompletableFuture.<Void>failedFuture(unwrap(throwable));
                 });
@@ -632,6 +637,27 @@ public class ZVariableService implements VariableService, Listener {
         return false;
     }
 
+    /**
+     * @return whether a write of the variable was handed to the store after the given one.
+     * Called with {@link #writeLock} held.
+     */
+    private boolean startedSince(long sequence, VariableRef ref) {
+        LocalWrites writes = this.localWrites.get(ref);
+        return writes != null && writes.lastBegun > sequence;
+    }
+
+    /**
+     * @return the change writing the value a player or server variable has in memory, or null for
+     * a global variable or an owner not read
+     */
+    private @Nullable VariableMutation inMemory(VariableRef ref) {
+        if (ref.scope() == VariableScope.GLOBAL) return null;
+        OwnerCache cache = this.owners.get(new OwnerKey(ref.scope(), ref.owner()));
+        if (cache == null || !cache.loaded) return null;
+        Variable variable = cache.values.get(ref.name());
+        return variable == null ? new VariableMutation.Delete(ref) : new VariableMutation.Set(variable);
+    }
+
     private static CompletionException failure(Throwable throwable) {
         return throwable instanceof CompletionException completion ? completion : new CompletionException(throwable);
     }
@@ -647,9 +673,15 @@ public class ZVariableService implements VariableService, Listener {
      * since the write started is dropped, so the delete is not undone. A player forgotten meanwhile
      * is read again, since a batch only takes the changes of players whose variables are read.
      *
+     * <p>When a later write of the same variable was already handed to the store, the failed change
+     * can no longer be written before it: a player or server variable, which only this server
+     * writes, is written again with the value it has in memory, which holds every change made
+     * here.</p>
+     *
      * @param clearsBefore {@link #clearCount} when the write started
+     * @param sequence     the number {@link #beginWrites} gave the failed write
      */
-    private void requeue(List<VariableMutation> mutations, Throwable throwable, long clearsBefore) {
+    private void requeue(List<VariableMutation> mutations, Throwable throwable, long clearsBefore, long sequence) {
         Throwable cause = throwable instanceof CompletionException && throwable.getCause() != null ? throwable.getCause() : throwable;
         List<VariableMutation> unapplied = cause instanceof UnappliedMutationsException partial ? partial.getUnapplied() : mutations;
         Set<String> unloaded = new HashSet<>();
@@ -666,7 +698,9 @@ public class ZVariableService implements VariableService, Listener {
                     Logger.error("The variable " + ref.name() + " of " + ref.owner() + " could not be written after " + attempts + " attempts, its change is dropped.", null);
                     continue;
                 }
-                this.pending.compute(ref, (key, newer) -> newer == null ? failed : merge(failed, newer));
+                VariableMutation current = this.startedSince(sequence, ref) ? this.inMemory(ref) : null;
+                if (current != null) this.pending.put(ref, current);
+                else this.pending.compute(ref, (key, newer) -> newer == null ? failed : merge(failed, newer));
                 if (ref.scope() == VariableScope.PLAYER && !this.isLoaded(ref.scope(), ref.owner())) unloaded.add(ref.owner());
             }
         }
@@ -867,15 +901,16 @@ public class ZVariableService implements VariableService, Listener {
         CompletableFuture<BigDecimal> result;
         List<VariableRef> refs = List.of(ref);
         long clearsBefore;
+        long sequence;
         synchronized (this.writeLock) {
             clearsBefore = this.clearCount;
-            this.beginWrites(refs);
+            sequence = this.beginWrites(refs);
             result = this.store.incrementAndGet(ref, delta, expiresAtIfCreated);
         }
         return result.whenComplete((value, throwable) -> {
             if (throwable != null) {
                 Logger.error("Unable to add to the variable " + ref.name() + ", it will be written with the next batch", throwable);
-                this.requeue(List.of(increment), throwable, clearsBefore);
+                this.requeue(List.of(increment), throwable, clearsBefore, sequence);
                 this.endWrites(refs);
                 return;
             }
@@ -1149,6 +1184,7 @@ public class ZVariableService implements VariableService, Listener {
 
         private int running;
         private long changes;
+        private long lastBegun;
         private long touchedAt;
         private boolean stale;
     }
