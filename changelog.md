@@ -212,6 +212,7 @@
 
 ## Fixes
 
+* A pattern button written with the short `pattern.file` / `pattern.plugin` keys has its button types checked before the menu loads, like `file-name` / `plugin-name`.
 * A colour written as a list of numbers between 0 and 255 (`[255, 128, 0]`) works: every entry was multiplied by 255, so it gave no colour. Lists of numbers between 0 and 1 work as before.
 * An invalid `open-link.action` is a warning, and the link opens as `OPEN_URL`: the button failed to load.
 * `inventory-replacement.mode` ignores case (`cumulus`): a lower-case mode threw and the menu failed to load.
