@@ -15,6 +15,7 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.common.utils.TooltipCentering;
 
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.robie.minimessageflow.Template;
@@ -332,6 +333,9 @@ final class ButtonRenderer extends ZUtils {
             }
         }
 
+        if (button.getItemStack() instanceof MenuItem menuItem) {
+            TooltipCentering.apply(itemMeta, menuItem.isCenterName(), menuItem.isCenterLore());
+        }
         itemStack.setItemMeta(itemMeta);
         return true;
     }
@@ -373,6 +377,7 @@ final class ButtonRenderer extends ZUtils {
         if (lore != null) {
             metaUpdater.updateLoreComponents(itemMeta, lore, menuItemStack.getLoreType());
         }
+        TooltipCentering.apply(itemMeta, menuItemStack.isCenterName(), menuItemStack.isCenterLore());
         itemStack.setItemMeta(itemMeta);
         return true;
     }

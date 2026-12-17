@@ -210,6 +210,7 @@
 
 ## Fixes
 
+* The item keys `center-name` and `center-lore` work: they were read but never applied. Each centered line gets the spaces that put it in the middle of the widest line of the item's name and lore, measured in the client's default font (other fonts and resource packs make it approximate). Refreshed names and lore (`update: true`) stay centered.
 * A hook that fails while it starts is no longer called at the later startup phases (it is still shut down): a half-started hook could register features that then failed. The anvil menu no longer throws when the NMS packet listener is not running; it opens without live renaming.
 * `main-menu` is `basic_inventory` by default, a menu zMenu ships: the default `example` did not exist, so the main menu button, `/zm mainmenu` and the swap-hand key opened nothing. A warning is printed after the menus load when `main-menu` names no menu. An existing `config.yml` keeps its value.
 * Updating a 1.1.x `config.yml` keeps its Discord anti-dupe alert: `enable-anti-dupe-discord-notification`, `anti-dupe-discord-webhook-url` and `anti-dupe-message` are written as a `discord` action in `anti-dupe-actions` (when it is empty) before the update removes them. They were deleted, and the alert stopped without a warning.
