@@ -4,6 +4,7 @@
 
 ## Changes
 
+* The shipped dialogs use MiniMessage instead of `&` codes, and `confirmation-dialog.yml` the `confirmation.yes` / `confirmation.no` sections (`text`, `tooltip`, `width`, `actions`). Existing files are not changed, and the old layout still loads.
 * Console messages: a message containing `%` (a placeholder, a percentage) is printed as written, without a trailing `[]`. A canvas progress bar whose value is empty, such as a canvas state not set yet, counts as 0 without a warning. "Cannot draw the real item …" is reported once, not again on every generation. "zMenuPlus is not active, hot-reload will not be enabled" is printed once at startup.
 * With ItemsAdder, the shield is drawn in dialog canvases again (`minecraft-item:shield`, list entries) instead of the barrier: ItemsAdder writes `minecraft:item/shield` with the legacy parent `builtin/entity`, which the client drops and zMenu took for a missing model.
 * The dialog canvas pack is generated off the server thread (`/zm reload`, dialogs loaded, ItemsAdder or CraftEngine loading, vanilla files downloaded): the server no longer freezes while it is built, and canvases keep the previous pack until the new one is ready. Requests made during a generation are merged into one more generation. "The dialog canvas files changed: run …" (or the rebuild with `auto-rebuild`) is given once for each set of files, no longer on every reload while the pack plugin has not rebuilt. API: `CanvasManager#regenerate` returns at once.

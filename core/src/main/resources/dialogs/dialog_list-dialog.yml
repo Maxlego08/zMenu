@@ -11,8 +11,8 @@
 # The requirement is checked when the list is opened, because the client opens the
 # listed dialogs on its own, without asking the server.
 
-name: "&6&lServer Hub"
-external-title: "&6Server hub"
+name: "<gold><bold>Server Hub"
+external-title: "<gold>Server hub"
 type: dialog_list # Available: notice, confirmation, multi_action, server_links, dialog_list
 
 can-close-with-escape: true
@@ -38,7 +38,7 @@ dialogs:
 # To write your own back button instead, give the dialog an exit-button with the "dialog"
 # action, for example in a multi_action dialog:
 #   exit-button:
-#     label: "&7« Back"
+#     label: "<gray>« Back"
 #     actions:
 #       1:
 #         success:
@@ -46,25 +46,25 @@ dialogs:
 #             dialog: "dialog_list-dialog"
 back-button:
   enabled: true
-  label: "&7« Back"
-  tooltip: "&7Return to the server hub"
+  label: "<gray>« Back"
+  tooltip: "<gray>Return to the server hub"
   width: 150
 
 # Optional button at the bottom of the list, also triggered by the Escape key
 exit-button:
-  label: "&cClose"
-  tooltip: "&7Close the server hub"
+  label: "<red>Close"
+  tooltip: "<gray>Close the server hub"
   width: 150
   actions:
     1:
       success:
         - type: message
           messages:
-            - "&7See you soon!"
+            - "<gray>See you soon!"
 
 body:
   welcome:
     type: dialog_plain_message
     messages:
-      - "&7Welcome &f%player_name%&7, pick a section below."
+      - "<gray>Welcome <white>%player_name%<gray>, pick a section below."
     width: 300
