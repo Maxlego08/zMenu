@@ -557,6 +557,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
             files.add("bedrock/custom-form.yml");
             files.add("bedrock/modal-form.yml");
             files.add("bedrock/simple-form.yml");
+            files.add("bedrock/dynamic-bedrock-example.yml");
+            files.add("bedrock/dynamic-simple-bedrock-example.yml");
         }
 
         if (this.isFeatureEnabled(Feature.CUSTOM_ITEMS)) files.add("items/default-items.yml");

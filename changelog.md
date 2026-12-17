@@ -212,6 +212,7 @@
 
 ## Fixes
 
+* The Bedrock examples `dynamic-bedrock-example.yml` and `dynamic-simple-bedrock-example.yml` are copied to `plugins/zMenu/bedrock/`: they were in the jar but never written out.
 * The example `playtimes.yml` menu works: its `playtime_reward` pattern used `%remove_one_level%` and `%page%`, which no button gave, so the "claim the previous reward" and "redeem" states never showed. Each button gives `remove_one_level`, and the pattern defaults `page` to 1. A new install only.
 * A pattern button written with the short `pattern.file` / `pattern.plugin` keys has its button types checked before the menu loads, like `file-name` / `plugin-name`.
 * A colour written as a list of numbers between 0 and 255 (`[255, 128, 0]`) works: every entry was multiplied by 255, so it gave no colour. Lists of numbers between 0 and 1 work as before.
