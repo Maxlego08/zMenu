@@ -5,7 +5,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.command.argument.CommandArgumentValue;
 import fr.maxlego08.menu.api.command.node.CommandArgumentDefinition;
 import fr.maxlego08.menu.api.command.node.CommandExecution;
@@ -169,9 +168,7 @@ public final class YamlCommandExecutor {
         for (Requirement requirement : execution.requirements()) {
             requirement.execute(this.plugin.getInventoryManager().context(target, null, placeholders, MenuTrigger.COMMAND));
         }
-        for (Action action : execution.actions()) {
-            if (action.preExecuteChain(this.plugin.getInventoryManager().context(target, null, placeholders, MenuTrigger.COMMAND)) == ActionResult.STOP) break;
-        }
+        Action.runAll(execution.actions(), this.plugin.getInventoryManager().context(target, null, placeholders, MenuTrigger.COMMAND));
     }
 
     private static CommandArgumentValue read(CommandContext<CommandSourceStack> context, CommandArgumentDefinition argument, String name) throws CommandSyntaxException {

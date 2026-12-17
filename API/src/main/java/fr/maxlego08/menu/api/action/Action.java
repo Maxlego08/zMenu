@@ -8,6 +8,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Represents an action that can be executed based on certain conditions.
@@ -56,22 +59,27 @@ public abstract class Action {
     /**
      * Runs the action and reports whether the actions after it should still run.
      *
-     * <p>An action with a delay always reports {@link ActionResult#CONTINUE}: it has not run yet
-     * when this returns, so it has nothing to report. Do not put a delay on an action whose outcome
-     * is meant to gate the ones after it.</p>
+     * <p>An action with a delay reports {@link ActionResult#CONTINUE}: it has not run yet when this returns. To keep a
+     * delayed action that can fail ({@link #canStop()}) in front of the ones after it, run the list with
+     * {@link #runAll(List, MenuContext)}.</p>
      *
      * @param context where it runs
      * @return Whether the remaining actions of the list should run.
      */
     public ActionResult preExecuteChain(@NotNull MenuContext context) {
+        return this.preExecuteChain(context, 0);
+    }
+
+    private ActionResult preExecuteChain(MenuContext context, int elapsed) {
         Player player = context.player();
         context.placeholders().register("player", player.getName());
         if (this.chance < 100 && Math.random() > (this.chance / 100.0f)) {
             return runAll(this.denyChanceActions, context);
         }
-        if (this.delay == 0) return this.executeChain(context);
+        int wait = Math.max(0, this.delay - elapsed);
+        if (wait == 0) return this.executeChain(context);
 
-        context.plugin().getScheduler().runAtEntityLater(player, () -> this.executeChain(context), this.delay);
+        context.plugin().getScheduler().runAtEntityLater(player, () -> this.executeChain(context), wait);
         return ActionResult.CONTINUE;
     }
 
@@ -79,7 +87,7 @@ public abstract class Action {
      * Performs the action and reports whether the actions after it should still run.
      *
      * <p>The default simply runs {@link #execute} and lets the list carry on. Override this instead when the
-     * action can fail in a way that must stop whatever follows it.</p>
+     * action can fail in a way that must stop whatever follows it, and return true from {@link #canStop()}.</p>
      *
      * @param context where it runs
      * @return Whether the remaining actions of the list should run.
@@ -90,17 +98,81 @@ public abstract class Action {
     }
 
     /**
+     * Tells whether the action can stop the actions after it ({@link #executeChain} may return
+     * {@link ActionResult#STOP}). With a delay, such an action holds back the rest of its list in
+     * {@link #runAll(List, MenuContext)} until it has run.
+     *
+     * @return false by default
+     */
+    public boolean canStop() {
+        return false;
+    }
+
+    /**
      * Runs a list of actions in order, until one of them reports {@link ActionResult#STOP}.
+     *
+     * <p>A delayed action that {@link #canStop() can stop} the list holds back the actions after it: they run once it
+     * has run, and only if it did not stop the list. Each of them still runs at its own delay counted from now, so the
+     * timing of the list does not change. This returns before such a list has run, with
+     * {@link ActionResult#CONTINUE}.</p>
      *
      * @param actions the actions
      * @param context where they run, shared by every action of the list
      * @return {@link ActionResult#STOP} when an action stopped the list
      */
     public static ActionResult runAll(@NotNull List<Action> actions, @NotNull MenuContext context) {
-        for (Action action : actions) {
-            if (action.preExecuteChain(context) == ActionResult.STOP) return ActionResult.STOP;
+        return runAll(actions, context, action -> true, null);
+    }
+
+    /**
+     * Runs the actions of a list that pass a filter, like {@link #runAll(List, MenuContext)}.
+     *
+     * @param actions the actions
+     * @param context where they run, shared by every action of the list
+     * @param filter  the actions to run; the others are skipped
+     * @param onError called when an action throws, then the list goes on; null to let the exception through
+     * @return {@link ActionResult#STOP} when an action stopped the list
+     */
+    public static ActionResult runAll(@NotNull List<Action> actions, @NotNull MenuContext context, @NotNull Predicate<Action> filter,
+                                      @Nullable BiConsumer<Action, RuntimeException> onError) {
+        return runFrom(actions, 0, 0, context, filter, onError);
+    }
+
+    private static ActionResult runFrom(List<Action> actions, int start, int elapsed, MenuContext context, Predicate<Action> filter,
+                                        @Nullable BiConsumer<Action, RuntimeException> onError) {
+        for (int index = start; index < actions.size(); index++) {
+            Action action = actions.get(index);
+            if (!filter.test(action)) continue;
+            if (action.canStop() && action.delay > elapsed) {
+                int next = index + 1;
+                Player player = context.player();
+                context.placeholders().register("player", player.getName());
+                if (action.chance < 100 && Math.random() > (action.chance / 100.0f)) {
+                    if (runAll(action.denyChanceActions, context) == ActionResult.STOP) return ActionResult.STOP;
+                    continue;
+                }
+                context.plugin().getScheduler().runAtEntityLater(player, () -> {
+                    if (!player.isOnline()) return;
+                    if (run(action, () -> action.executeChain(context), onError) == ActionResult.CONTINUE) {
+                        runFrom(actions, next, action.delay, context, filter, onError);
+                    }
+                }, action.delay - elapsed);
+                return ActionResult.CONTINUE;
+            }
+            int now = elapsed;
+            if (run(action, () -> action.preExecuteChain(context, now), onError) == ActionResult.STOP) return ActionResult.STOP;
         }
         return ActionResult.CONTINUE;
+    }
+
+    private static ActionResult run(Action action, Supplier<ActionResult> call, @Nullable BiConsumer<Action, RuntimeException> onError) {
+        if (onError == null) return call.get();
+        try {
+            return call.get();
+        } catch (RuntimeException exception) {
+            onError.accept(action, exception);
+            return ActionResult.CONTINUE;
+        }
     }
 
     /**

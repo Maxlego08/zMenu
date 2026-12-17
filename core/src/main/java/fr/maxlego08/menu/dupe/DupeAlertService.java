@@ -5,7 +5,6 @@ import com.google.common.cache.CacheBuilder;
 import dev.dejvokep.boostedyaml.YamlDocument;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.MenuItemRemovedEvent;
 import fr.maxlego08.menu.api.item.dupe.RemovalSource;
@@ -214,13 +213,7 @@ public class DupeAlertService {
     private void run(Player player, Placeholders placeholders, int count) {
         placeholders.register("count", String.valueOf(count));
         MenuContext context = this.plugin.getInventoryManager().context(player, null, placeholders, MenuTrigger.ANTI_DUPE);
-        for (Action action : this.actions) {
-            try {
-                if (action.preExecuteChain(context) == ActionResult.STOP) break;
-            } catch (Exception exception) {
-                Logger.error("An anti-dupe action failed for " + player.getName(), exception);
-            }
-        }
+        Action.runAll(this.actions, context, action -> true, (action, exception) -> Logger.error("An anti-dupe action failed for " + player.getName(), exception));
     }
 
     private static Placeholders placeholders(Player player, ItemStack itemStack, RemovalSource source, Location location, @Nullable Key menu) {

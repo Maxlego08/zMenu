@@ -30,6 +30,11 @@ public class UnsupportedDeluxeMenusAction extends Action {
     }
 
     @Override
+    public boolean canStop() {
+        return true;
+    }
+
+    @Override
     protected ActionResult executeChain(@NotNull MenuContext context) {
         Logger.info("The DeluxeMenus action \"" + this.line + "\" is not supported by zMenu, the actions after it were not run.", Logger.LogType.WARNING);
         return ActionResult.STOP;

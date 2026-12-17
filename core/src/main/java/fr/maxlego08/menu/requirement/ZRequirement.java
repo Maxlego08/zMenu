@@ -3,7 +3,6 @@ package fr.maxlego08.menu.requirement;
 import org.jetbrains.annotations.NotNull;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import org.bukkit.event.inventory.ClickType;
@@ -59,12 +58,7 @@ public class ZRequirement implements Requirement {
             }
 
             boolean result = permissible.hasPermission(context);
-            List<Action> actions = result ? permissible.getSuccessActions() : permissible.getDenyActions();
-            for (Action action : actions) {
-                if (action.preExecuteChain(context) == ActionResult.STOP) {
-                    break;
-                }
-            }
+            Action.runAll(result ? permissible.getSuccessActions() : permissible.getDenyActions(), context);
 
             if (result) {
                 requirementSuccess++;
@@ -75,12 +69,7 @@ public class ZRequirement implements Requirement {
 
         boolean isSuccess = requirementSuccess >= this.miniumRequirement;
 
-        List<Action> actions = isSuccess ? this.successActions : this.denyActions;
-        for (Action action : actions) {
-            if (action.preExecuteChain(context) == ActionResult.STOP) {
-                break;
-            }
-        }
+        Action.runAll(isSuccess ? this.successActions : this.denyActions, context);
 
         return isSuccess;
     }

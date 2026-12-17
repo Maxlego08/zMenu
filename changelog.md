@@ -217,6 +217,7 @@
 
 ## Fixes
 
+* A delayed `withdraw` or `take_item` that fails stops the actions after it again: with a `delay`, the rest of the list ran at once whatever happened, so a reward could be given without the payment. Now the actions after such an action wait for it and run only if it succeeded; each of them still runs at its own delay, so the timing of a list does not change. API: `Action#canStop()`, `Action.runAll(actions, context, filter, onError)` (see `MIGRATION.md`).
 * Shipped files: `default-items.yml` gives its item a `material` (it rendered as stone) and uses MiniMessage; a `default_values.yml` comment names `playtime_level`, the real key.
 * The Bedrock example `modal-form.yml` no longer prints `%content%`, which a modal form has no value for.
 * A Bedrock dropdown option's `id` is its answer: `%<key>%` is the chosen option's id when the options have one (`%<key>.id%` too), and `%<key>.index%` keeps its index. Before, the id was read and dropped. Options without `id` still answer with their index. API: `BedrockSimpleOption(String, boolean, String)`, `BedrockSimpleOption#id()`, `BedrockInputButton#choiceIds()`.
