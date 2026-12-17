@@ -32,7 +32,7 @@ public class BedrockDropDownInputLoader extends ButtonLoader {
             for (String optionKey : configuration.getConfigurationSection(path + ".options").getKeys(false)) {
                 String optionPath = path + ".options." + optionKey;
 
-                configuration.getString(optionPath + ".id", optionKey);
+                String id = configuration.getString(optionPath + ".id");
                 String display = configuration.getString(optionPath + ".display", "");
                 boolean initialValue = configuration.getBoolean(optionPath + ".initial", false);
 
@@ -42,7 +42,7 @@ public class BedrockDropDownInputLoader extends ButtonLoader {
                     initialAlreadySet = true;
                 }
 
-                singleOptionList.add(new BedrockSimpleOption(display, initialValue));
+                singleOptionList.add(new BedrockSimpleOption(display, initialValue, id));
             }
         }
 

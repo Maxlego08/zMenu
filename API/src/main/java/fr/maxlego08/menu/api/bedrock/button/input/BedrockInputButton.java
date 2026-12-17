@@ -5,6 +5,9 @@ import fr.maxlego08.menu.api.button.Button;
 import org.geysermc.cumulus.component.Component;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * A component of a custom Bedrock form, whose answer is stored under a key.
@@ -55,5 +58,14 @@ public abstract class BedrockInputButton extends Button {
      */
     public void onRender(@NotNull BedrockRenderContext<Component> context) {
 
+    }
+
+    /**
+     * The answers of a choice component, by index: a chosen option gives its id instead of its index.
+     *
+     * @return the ids, or null when the answer is the index (the default)
+     */
+    public @Nullable List<String> choiceIds() {
+        return null;
     }
 }
