@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +54,8 @@ public final class VersionedYamlFile {
      * @param defaults      opens the defaults, which must contain {@value #VERSION_ROUTE}
      * @param ignoredRoutes sections with free keys, kept as the user wrote them
      * @param keepAll       for a file whose keys are all free: no key is removed and the types are not checked
-     * @param migrations    changes to apply when updating to a version, by version
+     * @param migrations    changes to apply to the user's file, before its keys are merged with the defaults, when it is updated
+     *                      past a version (key: that version); a file without version is at version 0
      */
     public static YamlDocument open(File file, Supplier<InputStream> defaults, Logger logger, Set<String> ignoredRoutes, boolean keepAll, Map<String, Consumer<YamlDocument>> migrations) throws IOException {
         if (!file.exists()) {
@@ -85,7 +87,10 @@ public final class VersionedYamlFile {
                     .setMergeRule(MergeRule.MAPPING_AT_SECTION, true)
                     .setMergeRule(MergeRule.SECTION_AT_MAPPING, true)
                     .addIgnoredRoutes(version, ignoredRoutes, '.');
-            migrations.forEach(settings::addCustomLogic);
+            migrations.entrySet().stream()
+                    .filter(migration -> Integer.parseInt(migration.getKey()) > from && Integer.parseInt(migration.getKey()) <= target)
+                    .sorted(Comparator.comparingInt(migration -> Integer.parseInt(migration.getKey())))
+                    .forEach(migration -> migration.getValue().accept(document));
             document.update(settings.build());
             document.set(VERSION_ROUTE, target);
             document.save();

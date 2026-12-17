@@ -237,7 +237,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     public void onLoad() {
         try {
             VersionedYamlFile.open(this.configFile, () -> this.getResource("config.yml"), this.getLogger(),
-                    Set.of("migration-database-configuration", "database-configuration.properties", "anti-dupe-actions"), false, Map.of());
+                    Set.of("migration-database-configuration", "database-configuration.properties", "anti-dupe-actions"), false, Map.of("1", DupeAlertService::migrateLegacyKeys));
         } catch (Exception exception) {
             this.getLogger().log(Level.SEVERE, "Unable to update config.yml", exception);
         }
