@@ -135,6 +135,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private volatile boolean inventoryPaths;
 
     private final List<InventoryLoadRequirement> inventoryLoadRequirements = new ArrayList<>();
+    private volatile boolean serverLoaded;
 
     public ZInventoryManager(@NotNull ZMenuPlugin plugin) {
         super();
@@ -762,9 +763,27 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.inventoryLoadRequirements.removeIf(requirement -> requirement.getPlugin() == this.plugin);
 
         this.logReport(this.registries.reload(Registries.INVENTORY));
+        if (this.serverLoaded) this.reportWaitingInventories();
 
         if (this.findInventory(Configuration.mainMenu).isEmpty()) {
             Logger.info("main-menu in config.yml is \"" + Configuration.mainMenu + "\", but no menu has this name: the main menu button, /zm mainmenu and the swap-hand key open nothing until it exists (an addon may still load it).", LogType.WARNING);
+        }
+    }
+
+    /**
+     * Called once every plugin is enabled: an inventory still waiting then waits for something that will not come
+     * (a typo in a button, action or requirement type, a missing plugin), so it is reported, even without
+     * {@code enable-information-message}. After that, {@link #loadInventories()} reports them on every reload.
+     */
+    public void onServerLoaded() {
+        this.serverLoaded = true;
+        this.reportWaitingInventories();
+    }
+
+    private void reportWaitingInventories() {
+        for (InventoryLoadRequirement requirement : List.copyOf(this.inventoryLoadRequirements)) {
+            Logger.info("The inventory " + requirement.getFile().getPath() + " is not loaded: it waits for something no plugin registered."
+                    + " Check these names for a typo, or install the plugin that adds them:\n" + requirement.getDisplayError().strip(), LogType.ERROR);
         }
     }
 
