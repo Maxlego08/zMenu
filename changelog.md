@@ -212,6 +212,7 @@
 
 ## Fixes
 
+* A colour written as a list of numbers between 0 and 255 (`[255, 128, 0]`) works: every entry was multiplied by 255, so it gave no colour. Lists of numbers between 0 and 1 work as before.
 * An invalid `open-link.action` is a warning, and the link opens as `OPEN_URL`: the button failed to load.
 * `inventory-replacement.mode` ignores case (`cumulus`): a lower-case mode threw and the menu failed to load.
 * `clear-inventory-type` accepts `-` for `_` (`packet-event`): it fell back to the default mode, said only with debug on.
