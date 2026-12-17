@@ -7,9 +7,6 @@ what zMenu is now: a Paper-only plugin. This page lists every change that breaks
 Server owners: menus, commands, dialogs and other YAML files are not affected unless a section below says so.
 See `changelog.md` for the full list of changes.
 
-> [!NOTE]
-> 1.2.0.0 is in development on the `release/1.2.0.0` branch. This page grows with each change.
-
 ## How to read this page
 
 Each entry gives:

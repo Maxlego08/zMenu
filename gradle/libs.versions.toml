@@ -63,7 +63,7 @@ denizen = "1.3.3-SNAPSHOT"
 # Testing
 junit-bom = "6.1.3"
 japicmp = "0.26.5"
-zmenu-api-baseline = "1.2.0.0"
+zmenu-api-baseline = "1.1.2.1"
 mockbukkit2612 = "4.114.0"
 mockbukkit262 = "4.116.1"
 
