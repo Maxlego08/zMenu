@@ -210,6 +210,7 @@
 
 ## Fixes
 
+* `main-menu` is `basic_inventory` by default, a menu zMenu ships: the default `example` did not exist, so the main menu button, `/zm mainmenu` and the swap-hand key opened nothing. A warning is printed after the menus load when `main-menu` names no menu. An existing `config.yml` keeps its value.
 * Updating a 1.1.x `config.yml` keeps its Discord anti-dupe alert: `enable-anti-dupe-discord-notification`, `anti-dupe-discord-webhook-url` and `anti-dupe-message` are written as a `discord` action in `anti-dupe-actions` (when it is empty) before the update removes them. They were deleted, and the alert stopped without a warning.
 * On Minecraft 26.3 and later, the item component `swing-animation` (renamed `attack-animation` by Minecraft) is read again as `attack-animation`, with a warning: it was listed but ignored.
 * The `arguments` of the `inventory`, `dialog` and `bedrock` actions without a name are numbered from 0, as with `/zm open`: they were stored as `-4`, `-3`…, so `%zmenu_argument_0%` was empty in a menu opened by an action.

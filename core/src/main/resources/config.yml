@@ -311,7 +311,7 @@ session-handoff-timeout: 3000
 # ==================================================================================================
 
 # Name of the default menu, opened when no specific one is defined.
-main-menu: "example"
+main-menu: "basic_inventory"
 
 
 # Open the main menu when the player presses the swap offhand key (F).
