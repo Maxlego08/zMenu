@@ -41,6 +41,13 @@ public class DefaultButtonValue {
     // Default playerHead value
     private String playerHead = null;
 
+    /**
+     * Creates the default values for the buttons of an inventory.
+     *
+     * @param inventorySize the size of the inventory, in slots
+     * @param matrix        the slots of each character of the inventory's matrix layout
+     * @param file          the inventory file
+     */
     public DefaultButtonValue(int inventorySize, Map<Character, List<Integer>> matrix, File file) {
         this.inventorySize = inventorySize;
         this.matrix = matrix;
@@ -238,34 +245,69 @@ public class DefaultButtonValue {
         this.playerHead = playerHead;
     }
 
+    /**
+     * Returns the default use-cache value.
+     *
+     * @return true if buttons reuse cached items by default
+     */
     @Contract(pure = true)
     public boolean isUseCache() {
         return this.useCache;
     }
 
+    /**
+     * Sets the default use-cache value.
+     *
+     * @param useCache true if buttons reuse cached items by default
+     */
     public void setUseCache(boolean useCache) {
         this.useCache = useCache;
     }
 
+    /**
+     * Returns the default update-master-button value.
+     *
+     * @return true if master buttons are updated by default
+     */
     @Contract(pure = true)
     public boolean isUpdateMasterButton() {
         return this.updateMasterButton;
     }
 
+    /**
+     * Sets the default update-master-button value.
+     *
+     * @param updateMasterButton true if master buttons are updated by default
+     */
     public void setUpdateMasterButton(boolean updateMasterButton) {
         this.updateMasterButton = updateMasterButton;
     }
 
+    /**
+     * Returns the size of the inventory.
+     *
+     * @return the size, in slots
+     */
     @Contract(pure = true)
     public int getInventorySize() {
         return this.inventorySize;
     }
 
+    /**
+     * Returns the slots of each character of the inventory's matrix layout.
+     *
+     * @return the matrix
+     */
     @Contract(pure = true)
     public Map<Character, List<Integer>> getMatrix() {
         return this.matrix;
     }
 
+    /**
+     * Returns the inventory file.
+     *
+     * @return the file, or null if unknown
+     */
     @Contract(pure = true)
     @Nullable
     public File getFile() {

@@ -1,0 +1,30 @@
+package fr.maxlego08.menu.button.buttons;
+
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.button.GenericPaginateButton;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.text.Placeholders;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.jetbrains.annotations.NotNull;
+
+public class PaginationNextButton extends PaginationButton {
+
+    public PaginationNextButton(@NotNull MenuPlugin plugin, @NotNull String contextId, boolean onlyRefreshButton) {
+        super(plugin, contextId, onlyRefreshButton);
+    }
+
+    @Override
+    protected @NotNull String getType() {
+        return "pagination_next";
+    }
+
+    @Override
+    public void onClick(@NotNull Player player, @NotNull InventoryClickEvent event, @NotNull MenuView inventory, int slot, @NotNull Placeholders placeholders) {
+        super.onClick(player, event, inventory, slot, placeholders);
+        GenericPaginateButton paginateButton = this.findPaginateButton(inventory, player);
+        if (paginateButton != null && paginateButton.nextPage(player)) {
+            this.onPageChange(player, inventory, paginateButton);
+        }
+    }
+}

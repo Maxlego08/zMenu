@@ -24,6 +24,8 @@ import java.util.concurrent.CompletableFuture;
 public interface StorageProvider extends Keyed {
 
     /**
+     * Returns the optional features this provider supports.
+     *
      * @return what this provider can do
      */
     @NotNull
@@ -47,25 +49,49 @@ public interface StorageProvider extends Keyed {
     @NotNull
     CompletableFuture<Void> close();
 
+    /**
+     * Returns the store of variables.
+     *
+     * @return the variable store
+     */
     @NotNull
     VariableStore variables();
 
+    /**
+     * Returns the store of inventories taken away by {@code clear-inventory}.
+     *
+     * @return the saved inventory store
+     */
     @NotNull
     SavedInventoryStore savedInventories();
 
+    /**
+     * Returns the store of visited worlds.
+     *
+     * @return the world visit store
+     */
     @NotNull
     WorldVisitStore worldVisits();
 
+    /**
+     * Returns the store of played animations.
+     *
+     * @return the animation store
+     */
     @NotNull
     AnimationStore animations();
 
     /**
+     * Returns the log of opened inventories.
+     *
      * @return the log of opened inventories, or empty when this provider does not keep one
      */
     @NotNull
     Optional<InventoryLogStore> inventoryLogs();
 
     /**
+     * Returns the message broker of this provider.
+     *
      * @return the broker carrying changes between the servers sharing this store, or empty when
      * the store is not shared or has none
      */
@@ -75,6 +101,8 @@ public interface StorageProvider extends Keyed {
     }
 
     /**
+     * Returns the session store of this provider.
+     *
      * @return the sessions of the players on the servers sharing this store, or empty when the
      * store is not shared
      */

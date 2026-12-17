@@ -13,11 +13,18 @@ import java.math.BigDecimal;
 @ApiStatus.Experimental
 public sealed interface VariableMutation {
 
+    /**
+     * Returns the variable this change applies to.
+     *
+     * @return the variable reference
+     */
     @NotNull
     VariableRef ref();
 
     /**
      * Replaces the value.
+     *
+     * @param variable the new variable, with its value and expiry
      */
     record Set(@NotNull Variable variable) implements VariableMutation {
         @Override
@@ -30,6 +37,7 @@ public sealed interface VariableMutation {
      * Adds to the value in the database itself, so concurrent increments from several servers add
      * up.
      *
+     * @param ref                the variable
      * @param delta              the amount, negative to subtract
      * @param expiresAtIfCreated the expiry time of a value this creates, 0 for never; an existing
      *                           value keeps its own; an expired value is replaced, as if it did
@@ -38,6 +46,11 @@ public sealed interface VariableMutation {
     record Increment(@NotNull VariableRef ref, @NotNull BigDecimal delta, long expiresAtIfCreated) implements VariableMutation {
     }
 
+    /**
+     * Deletes the value.
+     *
+     * @param ref the variable
+     */
     record Delete(@NotNull VariableRef ref) implements VariableMutation {
     }
 }

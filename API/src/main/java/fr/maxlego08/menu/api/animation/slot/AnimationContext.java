@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.api.animation.slot;
 
-import fr.maxlego08.menu.api.Inventory;
-import fr.maxlego08.menu.api.MenuItemStack;
 import fr.maxlego08.menu.api.animation.slot.settings.AnimationVariant;
 import fr.maxlego08.menu.api.animation.slot.settings.item.ItemChoice;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.Menu;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -32,15 +32,26 @@ public record AnimationContext(
         int inventorySize,
         @NotNull List<Integer> slots,
         @Nullable Player player,
-        @Nullable Inventory inventory,
+        @Nullable Menu inventory,
         @NotNull Random random
 ) {
 
+    /**
+     * Copies the slots, so the context stays immutable.
+     */
     public AnimationContext {
         slots = List.copyOf(slots);
     }
 
-    public AnimationContext(int inventorySize, @NotNull List<Integer> slots, @Nullable Player player, @Nullable Inventory inventory) {
+    /**
+     * Creates a context rolling from {@link ThreadLocalRandom}.
+     *
+     * @param inventorySize the number of slots the animation is laid out over
+     * @param slots         the slots to order
+     * @param player        the player the animation is played for, if there is one
+     * @param inventory     the menu being animated, if there is one
+     */
+    public AnimationContext(int inventorySize, @NotNull List<Integer> slots, @Nullable Player player, @Nullable Menu inventory) {
         this(inventorySize, slots, player, inventory, ThreadLocalRandom.current());
     }
 
@@ -104,8 +115,14 @@ public record AnimationContext(
         return variants.getLast();
     }
 
+    /**
+     * Picks one of the items of a keyframe, respecting their weights.
+     *
+     * @param choices the items to pick from
+     * @return the item picked, or null if there is nothing to pick from
+     */
     @Nullable
-    public MenuItemStack pick(@NotNull List<ItemChoice> choices) {
+    public MenuItem pick(@NotNull List<ItemChoice> choices) {
         if (choices.isEmpty()) return null;
         if (choices.size() == 1) return choices.getFirst().item();
 

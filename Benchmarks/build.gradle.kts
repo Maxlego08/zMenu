@@ -6,7 +6,7 @@ description = "JMH benchmarks of the text pipeline, run on demand: ./gradlew :Be
 
 dependencies {
     jmh(projects.api)
-    jmh(projects.hooks.paper)
+    jmh(projects.core)
     jmh(libs.paper.api)
     jmh(libs.paper.minimessageflow)
 }

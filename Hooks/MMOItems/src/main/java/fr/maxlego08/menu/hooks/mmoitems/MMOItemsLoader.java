@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.mmoitems;
 
-import fr.maxlego08.menu.api.annotations.AutoMaterialLoader;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
+import fr.maxlego08.menu.api.annotation.AutoMaterialLoader;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import fr.maxlego08.menu.api.configuration.Configuration;
-import fr.maxlego08.menu.api.loader.MaterialLoader;
+import fr.maxlego08.menu.api.item.MaterialLoader;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.Indyuce.mmoitems.MMOItems;
 import net.Indyuce.mmoitems.api.Type;

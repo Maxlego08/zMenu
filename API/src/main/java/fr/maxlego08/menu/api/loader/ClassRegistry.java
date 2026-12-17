@@ -7,6 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * Builds the classes found by auto-registration and registers those of the expected type. Each class is built with the
+ * first {@link ConstructorStrategy} that works, tried in the order they were added.
+ *
+ * @param <T> the type of the registered instances
+ * @param <P> the type of the plugin passed to the constructors
+ */
 public class ClassRegistry<T, P extends Plugin> {
 
     private final List<ConstructorStrategy<P>> strategies = new ArrayList<>();
@@ -19,24 +26,57 @@ public class ClassRegistry<T, P extends Plugin> {
         this.registrar = registrar;
     }
 
+    /**
+     * Creates a registry without strategies.
+     *
+     * @param type      the type the built instances must have
+     * @param registrar registers each built instance
+     * @param <T>       the type of the registered instances
+     * @param <P>       the type of the plugin passed to the constructors
+     * @return the registry
+     */
     public static <T, P extends Plugin> ClassRegistry<T, P> of(Class<T> type, Consumer<T> registrar) {
         return new ClassRegistry<>(type, registrar);
     }
 
+    /**
+     * Adds a way of building the classes, tried after the ones added before.
+     *
+     * @param strategy the strategy
+     * @return this registry
+     */
     public ClassRegistry<T, P> tryConstructor(ConstructorStrategy<P> strategy) {
         this.strategies.add(strategy);
         return this;
     }
 
+    /**
+     * Sets where the errors are written when a class cannot be built; without one they are not reported.
+     *
+     * @param errorLogger receives the error messages
+     * @return this registry
+     */
     public ClassRegistry<T, P> errorLogger(Consumer<String> errorLogger) {
         this.errorLogger = errorLogger;
         return this;
     }
 
+    /**
+     * Adds the no-argument constructor as a way of building the classes.
+     *
+     * @return this registry
+     */
     public ClassRegistry<T, P> tryNoArgsConstructor() {
         return this.tryConstructor((clazz, plugin) -> clazz.getDeclaredConstructor().newInstance());
     }
 
+    /**
+     * Builds a class with the first strategy that works and registers the instance when it has the expected type.
+     *
+     * @param plugin the plugin passed to the constructors
+     * @param clazz  the class to build
+     * @return true when an instance was registered, false after logging why not
+     */
     public boolean load(P plugin, Class<?> clazz) {
 
         Throwable failure = null;
@@ -75,6 +115,11 @@ public class ClassRegistry<T, P extends Plugin> {
         return false;
     }
 
+    /**
+     * Returns the type the built instances must have.
+     *
+     * @return the expected type
+     */
     public Class<T> getExpectedType() {
         return this.expectedType;
     }

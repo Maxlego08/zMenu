@@ -1,12 +1,12 @@
 package fr.maxlego08.menu.serialization;
 
 import fr.maxlego08.menu.ZMenuPlugin;
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.loader.ActionLoader;
-import fr.maxlego08.menu.api.loader.PermissibleLoader;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.ActionLoader;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.requirement.Permissible;
+import fr.maxlego08.menu.api.requirement.PermissibleLoader;
 import fr.maxlego08.menu.loader.actions.PlayerCommandAsOPLoader;
 import fr.maxlego08.menu.test.serialization.ObjectGraphComparator;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ActionSerializationTest {
 
     private static ZMenuPlugin plugin;
-    private static ButtonManager buttonManager;
+    private static ButtonService buttonManager;
     private static File actionsFile;
     private static File permissiblesFile;
 

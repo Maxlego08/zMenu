@@ -1,6 +1,6 @@
 group = "Hooks:MagicCosmetics"
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(libs.magiccosmetics)
 }

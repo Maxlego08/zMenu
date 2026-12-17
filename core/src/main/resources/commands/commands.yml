@@ -1,0 +1,47 @@
+#
+# Documentation: https://docs.groupez.dev/zmenu/getting-started
+# Online editor: https://minecraft-inventory-builder.com/
+#
+# Get 23.5% off at MineStrator with: https://cashback.groupez.dev/
+#
+# Every command, and every sub-command, has the same keys:
+#   name: the command (default: the section name)
+#   aliases: other names
+#   description: shown in /help
+#   permission: needed to see and run the command
+#   deny-message: keeps the command visible to players without the permission and sends them this message
+#   sender: any (default), player or console
+#   arguments: typed arguments, checked and completed by the client (see commands/punish/punish.yml)
+#   flags: --name options given after the arguments
+#   executes: what the command does (inventory, actions, requirements)
+#   sub-commands: commands typed after this one
+#   usage: the usage message, replacing the generated one
+
+commands:
+  basic_command:
+    permission: "zmenu.basic"
+    executes:
+      inventory: basic_inventory
+  advanced_command:
+    permission: "zmenu.admin"
+    aliases:
+      - zai
+    executes:
+      inventory: advanced_inventory
+  pro_command:
+    permission: "zmenu.pro"
+    executes:
+      inventory: pro_inventory
+  openbook:
+    permission: "zmenu.open.book"
+    executes:
+      actions:
+        - type: book
+          author: "Maxlego08" # Book author
+          title: "&cTest" # Book title
+          lines: # Book pages
+            1: # First page
+              - '     #34ebe8zMenu'
+              - ''
+              - ''
+              - '<hover:show_text:"#34eba8Open an url !"><click:open_url:"https://minecraft-inventory-builder.com/">#f0af24Open URL<reset>'

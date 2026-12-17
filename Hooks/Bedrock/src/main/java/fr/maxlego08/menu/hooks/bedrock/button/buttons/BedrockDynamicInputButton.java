@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.bedrock.button.buttons;
 
-import fr.maxlego08.menu.api.button.buttons.bedrock.inputs.BedrockInputButton;
-import fr.maxlego08.menu.api.context.BedrockRenderContext;
+import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
+import fr.maxlego08.menu.api.bedrock.button.input.BedrockInputButton;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.maxlego08.menu.hooks.bedrock.button.BedrockDynamicButton;
 import fr.maxlego08.menu.hooks.bedrock.button.ExpandedBedrockInputButton;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockDynamicAbstractLoader;

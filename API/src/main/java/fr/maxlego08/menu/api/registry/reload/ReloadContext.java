@@ -15,11 +15,15 @@ import org.jetbrains.annotations.NotNull;
 public interface ReloadContext<T extends Keyed> extends ReloadReporter {
 
     /**
+     * Returns the owner of the provider being run.
+     *
      * @return the name of the provider being run
      */
     @NotNull String owner();
 
     /**
+     * Returns read access to the registries during the reload.
+     *
      * @return the registries, where the one being reloaded reads the snapshot under construction
      */
     @NotNull RegistryAccess registries();
@@ -28,6 +32,7 @@ public interface ReloadContext<T extends Keyed> extends ReloadReporter {
      * Adds an entry to the new snapshot. A key that is already taken is reported as an error.
      *
      * @param value the entry
+     * @param <V>   the type of the entry
      * @return the entry
      */
     <V extends T> @NotNull V register(@NotNull V value);

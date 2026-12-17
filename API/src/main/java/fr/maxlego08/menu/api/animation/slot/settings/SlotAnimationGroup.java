@@ -31,19 +31,49 @@ public record SlotAnimationGroup(@NotNull SlotAnimation animation, long interval
      */
     public static final long DEFAULT_INTERVAL = 50;
 
+    /**
+     * Creates a group without jitter.
+     *
+     * @param animation    the order in which the slots of the group are revealed
+     * @param interval     the delay between two steps, in milliseconds
+     * @param slotsPerStep the number of slots revealed on each step
+     * @param delay        the delay before the group starts, in milliseconds
+     * @param sound        the sound played when a slot is revealed, or null for a silent group
+     * @param reverse      whether the order is played backwards
+     */
     public SlotAnimationGroup(@NotNull SlotAnimation animation, long interval, int slotsPerStep, long delay,
                               @Nullable SoundOption sound, boolean reverse) {
         this(animation, interval, slotsPerStep, delay, sound, reverse, 0);
     }
 
+    /**
+     * Creates a group played forwards, without jitter.
+     *
+     * @param animation    the order in which the slots of the group are revealed
+     * @param interval     the delay between two steps, in milliseconds
+     * @param slotsPerStep the number of slots revealed on each step
+     * @param delay        the delay before the group starts, in milliseconds
+     * @param sound        the sound played when a slot is revealed, or null for a silent group
+     */
     public SlotAnimationGroup(@NotNull SlotAnimation animation, long interval, int slotsPerStep, long delay, @Nullable SoundOption sound) {
         this(animation, interval, slotsPerStep, delay, sound, false, 0);
     }
 
+    /**
+     * Creates a silent group played forwards, without jitter.
+     *
+     * @param animation    the order in which the slots of the group are revealed
+     * @param interval     the delay between two steps, in milliseconds
+     * @param slotsPerStep the number of slots revealed on each step
+     * @param delay        the delay before the group starts, in milliseconds
+     */
     public SlotAnimationGroup(@NotNull SlotAnimation animation, long interval, int slotsPerStep, long delay) {
         this(animation, interval, slotsPerStep, delay, null, false, 0);
     }
 
+    /**
+     * Raises the interval and the slots per step to at least 1, and the delay and the jitter to at least 0.
+     */
     public SlotAnimationGroup {
         interval = Math.max(1, interval);
         slotsPerStep = Math.max(1, slotsPerStep);

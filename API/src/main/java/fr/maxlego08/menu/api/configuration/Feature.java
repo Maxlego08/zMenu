@@ -29,6 +29,8 @@ public enum Feature {
     }
 
     /**
+     * Returns the key of this feature in {@code config.yml}.
+     *
      * @return the key of this feature in the {@code features} section of {@code config.yml}
      */
     @NotNull
@@ -37,6 +39,8 @@ public enum Feature {
     }
 
     /**
+     * Tells whether this feature is on by default.
+     *
      * @return whether this feature is enabled when {@code config.yml} does not mention it
      */
     public boolean isEnabledByDefault() {

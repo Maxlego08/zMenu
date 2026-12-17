@@ -13,6 +13,12 @@ import java.util.concurrent.CompletableFuture;
 @ApiStatus.Experimental
 public interface InventoryLogStore {
 
+    /**
+     * Appends records to the log.
+     *
+     * @param records the openings to log, in order
+     * @return a future completed once written
+     */
     @NotNull
     CompletableFuture<Void> append(@NotNull List<InventoryOpenRecord> records);
 }

@@ -1,0 +1,45 @@
+package fr.maxlego08.menu.loader.components;
+
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.builtin.CustomNameComponent;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.resolvable.paper.ResolvableComponent;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import net.kyori.adventure.text.Component;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+
+@AutoComponentLoader
+public class CustomNameItemComponentLoader extends ItemComponentLoader {
+    private final MetaUpdater metaUpdater;
+
+    public CustomNameItemComponentLoader(MenuPlugin plugin){
+        super("custom-name");
+        this.metaUpdater = plugin.getMetaUpdater();
+    }
+
+    @Override
+    public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
+        path = this.normalizePath(path);
+        String customName = configuration.getString(path);
+        ResolvableComponent resolvableComponent = ResolvableComponent.autoOrNull(customName, this.metaUpdater);
+        return resolvableComponent != null ? new CustomNameComponent(resolvableComponent) : null;
+    }
+
+    @Override
+    public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
+        Component customName = itemStack.getData(DataComponentTypes.CUSTOM_NAME);
+        if (customName == null) return null;
+        ResolvableComponent component = toResolvableComponent(customName, this.metaUpdater);
+        return component == null ? null : new CustomNameComponent(component);
+    }
+}

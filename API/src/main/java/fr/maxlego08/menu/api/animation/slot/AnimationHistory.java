@@ -1,7 +1,7 @@
 package fr.maxlego08.menu.api.animation.slot;
 
-import fr.maxlego08.menu.api.Inventory;
 import fr.maxlego08.menu.api.ZMenuKeys;
+import fr.maxlego08.menu.api.menu.Menu;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -27,7 +27,7 @@ public interface AnimationHistory {
      * @param inventory The inventory.
      * @return the key, to give to {@link #forget(UUID, String)} for example.
      */
-    static @NotNull String key(@NotNull Inventory inventory) {
+    static @NotNull String key(@NotNull Menu inventory) {
         return inventory.getPlugin().getName() + ":" + ZMenuKeys.inventoryReference(inventory, "inventories");
     }
 

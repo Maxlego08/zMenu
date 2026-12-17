@@ -2,8 +2,8 @@ package fr.maxlego08.menu.hooks.itemsadder;
 
 import dev.lone.itemsadder.api.Events.ItemsAdderLoadDataEvent;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoListener;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
+import fr.maxlego08.menu.api.annotation.AutoListener;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
 import fr.maxlego08.menu.api.text.TextService;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;

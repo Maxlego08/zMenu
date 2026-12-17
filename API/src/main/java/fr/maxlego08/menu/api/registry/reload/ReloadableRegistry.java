@@ -13,6 +13,8 @@ import org.jetbrains.annotations.ApiStatus;
 public interface ReloadableRegistry<T extends Keyed> extends KeyedRegistry<T> {
 
     /**
+     * Returns the generation of the live snapshot.
+     *
      * @return how many snapshots were published, so that a cache can tell it is stale
      */
     long generation();

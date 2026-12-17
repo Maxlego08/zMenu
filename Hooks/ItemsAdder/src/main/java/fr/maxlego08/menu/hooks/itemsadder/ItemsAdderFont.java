@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.itemsadder;
 
 import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
-import fr.maxlego08.menu.api.annotations.AutoFontImage;
-import fr.maxlego08.menu.api.annotations.RequiresPlugin;
-import fr.maxlego08.menu.api.font.FontImage;
+import fr.maxlego08.menu.api.annotation.AutoFontImage;
+import fr.maxlego08.menu.api.annotation.RequiresPlugin;
+import fr.maxlego08.menu.api.text.font.FontImage;
 import org.jspecify.annotations.NonNull;
 
 import java.util.regex.Matcher;

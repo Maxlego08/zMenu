@@ -21,10 +21,25 @@ import org.jetbrains.annotations.Nullable;
  */
 public record ButtonAnimationSettings(boolean enabled, int group, long delay, @Nullable SoundOption sound, boolean allowTemporaryItems) {
 
+    /**
+     * Creates settings that let temporary items cover the button.
+     *
+     * @param enabled whether the slots of the button are animated at all
+     * @param group   the group the button belongs to
+     * @param delay   an extra delay for the slots of this button, in milliseconds
+     * @param sound   the sound played when a slot is revealed, or null to use the group one
+     */
     public ButtonAnimationSettings(boolean enabled, int group, long delay, @Nullable SoundOption sound) {
         this(enabled, group, delay, sound, true);
     }
 
+    /**
+     * Creates settings without a sound of their own that let temporary items cover the button.
+     *
+     * @param enabled whether the slots of the button are animated at all
+     * @param group   the group the button belongs to
+     * @param delay   an extra delay for the slots of this button, in milliseconds
+     */
     public ButtonAnimationSettings(boolean enabled, int group, long delay) {
         this(enabled, group, delay, null, true);
     }
@@ -45,6 +60,9 @@ public record ButtonAnimationSettings(boolean enabled, int group, long delay, @N
      */
     public static final ButtonAnimationSettings NOT_COVERABLE = new ButtonAnimationSettings(true, 1, 0, null, false);
 
+    /**
+     * Raises a negative delay to 0.
+     */
     public ButtonAnimationSettings {
         delay = Math.max(0, delay);
     }

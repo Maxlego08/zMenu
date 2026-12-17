@@ -1,0 +1,413 @@
+package fr.maxlego08.menu.api.item;
+
+import fr.maxlego08.menu.api.item.attribute.AttributeMergeStrategy;
+import fr.maxlego08.menu.api.item.attribute.AttributeWrapper;
+import fr.maxlego08.menu.api.item.meta.*;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.text.LoreType;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.robie.minimessageflow.Template;
+import fr.robie.minimessageflow.TemplateList;
+import fr.robie.minimessageflow.TextTemplate;
+import org.bukkit.NamespacedKey;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The configured values of a menu item, read when it is built.
+ */
+public interface MenuItemStackContext {
+
+    /**
+     * Retrieves the {@link MenuService} responsible for managing this menu item stack.
+     *
+     * @return The inventory manager that manages this menu item stack.
+     */
+    MenuService getInventoryManager();
+
+    /**
+     * Returns the path of the configuration file associated with the menu item stack.
+     *
+     * @return The path of the configuration file.
+     */
+    String getFilePath();
+
+    /**
+     * Returns the path of the configuration file associated with the menu item stack,
+     * relative to the root of the configuration folder.
+     *
+     * @return The path of the configuration file relative to the root of the configuration folder.
+     */
+    String getPath();
+
+    /**
+     * Returns the material of the item stack.
+     *
+     * @return The material of the item stack.
+     */
+    String getMaterial();
+
+    /**
+     * Retrieves the target player placeholder used in the menu item stack,
+     * or {@code null} if no target player placeholder is set.
+     *
+     * @return The target player placeholder, or {@code null} if none is set.
+     */
+    String getTargetPlayer();
+
+    /**
+     * Retrieves the configured amount placeholder for the item stack.
+     *
+     * @return the amount expression as a string.
+     */
+    String getAmount();
+
+    /**
+     * Retrieves the amount type for the item stack.
+     *
+     * @return the amount type.
+     */
+    AmountType getAmountType();
+
+    /**
+     * Returns the skull texture URL associated with this item stack, when applicable.
+     *
+     * @return the skull URL or {@code null} if none is set.
+     */
+    String getUrl();
+
+    /**
+     * Retrieves the legacy data value configured for this item stack.
+     *
+     * @return the data value.
+     */
+    String getData();
+
+    /**
+     * Retrieves the potion configuration applied to this item stack.
+     *
+     * @return the potion descriptor, or {@code null} when none is set.
+     */
+    Potion getPotion();
+
+    /**
+     * Retrieves the item flags applied to this item stack.
+     *
+     * @return the list of item flags.
+     */
+    List<ItemFlag> getFlags();
+
+    /**
+     * Indicates whether the item should appear with a glowing effect.
+     *
+     * @return {@code true} if the glowing effect is enabled.
+     */
+    boolean isGlowing();
+
+    /**
+     * Retrieves the custom model data identifier as a string.
+     *
+     * @return the model identifier.
+     */
+    String getModelID();
+
+    /**
+     * Returns the enchantments configured for this item stack.
+     *
+     * @return the enchantments map.
+     */
+    Map<Enchantment, Integer> getEnchantments();
+
+    /**
+     * Retrieves the attributes configured for this item stack.
+     *
+     * @return the list of attributes.
+     */
+    List<AttributeWrapper> getAttributes();
+
+    /**
+     * Retrieves the strategy for merging attribute modifiers when applying custom attributes to items.
+     *
+     * @return the strategy for merging attribute modifiers.
+     * @see AttributeMergeStrategy
+     */
+    AttributeMergeStrategy getAttributeMergeStrategy();
+
+    /**
+     * Returns the banner configuration attached to this item stack.
+     *
+     * @return the banner descriptor, or {@code null} when none is set.
+     */
+    Banner getBanner();
+
+    /**
+     * Retrieves the firework configuration attached to this item stack.
+     *
+     * @return the firework descriptor, or {@code null} when none is set.
+     */
+    Firework getFirework();
+
+    /**
+     * Retrieves the leather armor configuration attached to this item stack.
+     *
+     * @return the leather armor descriptor, or {@code null} when none is set.
+     */
+    LeatherArmor getLeatherArmor();
+
+    /**
+     * Returns the tooltip style identifier applied to this item stack.
+     *
+     * @return the tooltip style key.
+     */
+    String getToolTipStyle();
+
+    /**
+     * The display name of a locale, compiled: the translated one, or the default one when the locale has none.
+     *
+     * @param locale the player's locale ({@code Player#getLocale()}), or null for the default name
+     * @return the template, not italic unless the text asks for it, or null when the item has no name
+     */
+    @Nullable Template getDisplayNameTemplate(@Nullable String locale);
+
+    /**
+     * The lore of a locale, compiled: the translated one, or the default one when the locale has none.
+     *
+     * @param locale the player's locale ({@code Player#getLocale()}), or null for the default lore
+     * @return the templates, one per line, empty without lore
+     */
+    @NotNull TemplateList getLoreTemplate(@Nullable String locale);
+
+    /**
+     * Whether the built item is the same for every player and every build, so it can be kept and given again: all its
+     * texts, values and components are static, it has no translations and no target player.
+     *
+     * @return true when the item never changes
+     */
+    boolean isStatic();
+
+    /**
+     * Retrieves the cached item stack when caching is enabled.
+     *
+     * @return the cached ItemStack, or {@code null} when none exists.
+     */
+    ItemStack getCacheItemStack();
+
+    /**
+     * Retrieves the configured maximum stack size for the item.
+     *
+     * @return the maximum stack size.
+     */
+    int getMaxStackSize();
+
+    /**
+     * Retrieves the configured maximum damage for the item.
+     *
+     * @return the maximum damage value.
+     */
+    int getMaxDamage();
+
+    /**
+     * Retrieves the current damage value for the item.
+     *
+     * @return the damage value.
+     */
+    int getDamage();
+
+    /**
+     * Retrieves the repair cost associated with the item.
+     *
+     * @return the repair cost.
+     */
+    int getRepairCost();
+
+    /**
+     * Indicates whether the item is unbreakable.
+     *
+     * @return {@code true} if unbreakable is enabled.
+     */
+    boolean isUnbreakableEnabled();
+
+    /**
+     * Indicates whether the unbreakable tooltip should be shown.
+     *
+     * @return {@code true} if the tooltip is shown.
+     */
+    boolean isUnbreakableShowInTooltip();
+
+    /**
+     * Indicates whether the item is fire resistant.
+     *
+     * @return {@code true} if fire resistance is enabled.
+     */
+    boolean isFireResistant();
+
+    /**
+     * Indicates whether the tooltip should be hidden.
+     *
+     * @return {@code true} if the tooltip is hidden.
+     */
+    boolean isHideTooltip();
+
+    /**
+     * Indicates whether additional tooltip information should be hidden.
+     *
+     * @return {@code true} if additional tooltip content is hidden.
+     */
+    boolean isHideAdditionalTooltip();
+
+    /**
+     * Indicates whether the enchantment glint is enabled.
+     *
+     * @return {@code true} if the glint is enabled.
+     */
+    boolean isEnchantmentGlint();
+
+    /**
+     * Indicates whether enchantments should be visible in the tooltip.
+     *
+     * @return {@code true} if enchantments are visible.
+     */
+    boolean isEnchantmentShowInTooltip();
+
+    /**
+     * Indicates whether attributes should be visible in the tooltip.
+     *
+     * @return {@code true} if attributes are visible.
+     */
+    boolean isAttributeShowInTooltip();
+
+    /**
+     * Retrieves the trim configuration applied to armor items.
+     *
+     * @return the trim configuration, or {@code null} when none is set.
+     */
+    TrimConfiguration getTrimConfiguration();
+
+    /**
+     * Retrieves the rarity assigned to this item stack.
+     *
+     * @return the item rarity value.
+     */
+    MenuItemRarity getItemRarity();
+
+    /**
+     * Indicates whether the lore should be centered when displayed.
+     *
+     * @return {@code true} if lore centering is enabled.
+     */
+    boolean isCenterLore();
+
+    /**
+     * Indicates whether the display name should be centered when displayed.
+     *
+     * @return {@code true} if name centering is enabled.
+     */
+    boolean isCenterName();
+
+    /**
+     * Retrieves how lore should be merged when applied.
+     *
+     * @return the lore merge strategy.
+     */
+    LoreType getLoreType();
+
+    /**
+     * Retrieves the item model identifier used for newer rendering APIs.
+     *
+     * @return the item model identifier.
+     */
+    NamespacedKey getItemModel();
+
+    /**
+     * Retrieves the item model identifier as a string, if applicable.
+     * @return the item model identifier as a string, or {@code null} if not set or not applicable.
+     */
+    String getItemModelString();
+
+    /**
+     * Retrieves the equipped model identifier used for wearable items.
+     *
+     * @return the equipped model identifier.
+     */
+    String getEquippedModel();
+
+    /**
+     * Indicates whether default attributes should be cleared on the item.
+     *
+     * @return {@code true} if default attributes are cleared.
+     */
+    boolean isClearDefaultAttributes();
+
+    /**
+     * Retrieves the collection of item components attached to this item stack.
+     *
+     * @return the collection of item components.
+     */
+    Collection<@NotNull ItemComponent> getItemComponents();
+
+    /**
+     * Returns the configured durability (damage) expression.
+     *
+     * @return the template, or {@code null} if none is set
+     */
+    @Nullable
+    TextTemplate getDurability();
+
+    /**
+     * Parses the configured durability for a player, without extra placeholders.
+     *
+     * @param player the player
+     * @return the durability
+     */
+    default int parseDurability(Player player) {
+        return this.parseDurability(player, new Placeholders());
+    }
+
+    /**
+     * Parses the configured durability for a player.
+     *
+     * @param offlinePlayer the player the placeholders are resolved for
+     * @param placeholders  the extra placeholders
+     * @return the durability
+     */
+    int parseDurability(OfflinePlayer offlinePlayer, Placeholders placeholders);
+
+    /**
+     * Parses the configured amount for the provided player.
+     *
+     * @param player the player context.
+     * @return the parsed amount.
+     */
+    default int parseAmount(Player player) {
+        return this.parseAmount(player, new Placeholders());
+    }
+
+    /**
+     * Parses the configured amount for the provided player using placeholders.
+     *
+     * @param player       the player context.
+     * @param placeholders placeholder values to apply.
+     * @return the parsed amount.
+     */
+    default int parseAmount(Player player, Placeholders placeholders) {
+        return this.parseAmount((OfflinePlayer) player, placeholders);
+    }
+
+    /**
+     * Parses the configured amount for the provided offline player using placeholders.
+     *
+     * @param offlinePlayer the offline player context.
+     * @param placeholders  placeholder values to apply.
+     * @return the parsed amount.
+     */
+    int parseAmount(OfflinePlayer offlinePlayer, Placeholders placeholders);
+}

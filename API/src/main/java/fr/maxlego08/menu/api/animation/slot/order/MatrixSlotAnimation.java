@@ -30,6 +30,8 @@ public class MatrixSlotAnimation implements SlotAnimation {
     private final Map<Integer, Integer> stepBySlot;
 
     /**
+     * Creates the animation from a matrix of characters, one step per character.
+     *
      * @param rows the rows of the matrix, at most 9 characters each
      */
     public MatrixSlotAnimation(@NotNull List<String> rows) {

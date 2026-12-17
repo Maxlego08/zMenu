@@ -21,7 +21,7 @@ public interface CanvasElementLoader extends Keyed {
      * @param section The section of the element.
      * @param source  Where the element is written, for error messages.
      * @return The element.
-     * @throws fr.maxlego08.menu.api.exceptions.DialogException If the section is not a valid element.
+     * @throws fr.maxlego08.menu.api.exception.DialogException If the section is not a valid element.
      */
     @NotNull
     CanvasElement load(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull ConfigurationSection section, @NotNull String source);

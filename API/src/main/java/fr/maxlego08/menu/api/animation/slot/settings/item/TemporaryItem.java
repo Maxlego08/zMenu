@@ -30,22 +30,59 @@ import java.util.List;
  */
 public record TemporaryItem(@NotNull String name, @NotNull List<Integer> slots, @NotNull List<AnimationKeyframe> frames, float chance, boolean chancePerSlot, int count, boolean useCache) {
 
+    /**
+     * Creates an item that may use its build cache.
+     *
+     * @param name          the name of the item in the configuration
+     * @param slots         the slots the item occupies
+     * @param frames        what the item does over time
+     * @param chance        the chance of the item appearing at all, in percent
+     * @param chancePerSlot whether the chance is rolled separately for each slot
+     * @param count         how many of its slots the item uses; 0 uses all of them
+     */
     public TemporaryItem(@NotNull String name, @NotNull List<Integer> slots, @NotNull List<AnimationKeyframe> frames, float chance, boolean chancePerSlot, int count) {
         this(name, slots, frames, chance, chancePerSlot, count, true);
     }
 
+    /**
+     * Creates an item using all of its slots, that may use its build cache.
+     *
+     * @param name          the name of the item in the configuration
+     * @param slots         the slots the item occupies
+     * @param frames        what the item does over time
+     * @param chance        the chance of the item appearing at all, in percent
+     * @param chancePerSlot whether the chance is rolled separately for each slot
+     */
     public TemporaryItem(@NotNull String name, @NotNull List<Integer> slots, @NotNull List<AnimationKeyframe> frames, float chance, boolean chancePerSlot) {
         this(name, slots, frames, chance, chancePerSlot, 0, true);
     }
 
+    /**
+     * Creates an item using all of its slots, with its chance rolled once for the whole item.
+     *
+     * @param name   the name of the item in the configuration
+     * @param slots  the slots the item occupies
+     * @param frames what the item does over time
+     * @param chance the chance of the item appearing at all, in percent
+     */
     public TemporaryItem(@NotNull String name, @NotNull List<Integer> slots, @NotNull List<AnimationKeyframe> frames, float chance) {
         this(name, slots, frames, chance, false, 0, true);
     }
 
+    /**
+     * Creates an item that always appears on all of its slots.
+     *
+     * @param name   the name of the item in the configuration
+     * @param slots  the slots the item occupies
+     * @param frames what the item does over time
+     */
     public TemporaryItem(@NotNull String name, @NotNull List<Integer> slots, @NotNull List<AnimationKeyframe> frames) {
         this(name, slots, frames, 100, false, 0, true);
     }
 
+    /**
+     * Copies the lists, so the item stays immutable, and raises a negative count to 0.
+     */
     public TemporaryItem {
         slots = List.copyOf(slots);
         frames = List.copyOf(frames);

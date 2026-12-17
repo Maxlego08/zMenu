@@ -44,7 +44,7 @@ public interface SlotAnimation {
 
     /**
      * Writes the {@code type} of this animation and its options, the way its
-     * {@link fr.maxlego08.menu.api.loader.animation.slot.SlotAnimationLoader} reads them back.
+     * {@link fr.maxlego08.menu.api.animation.slot.SlotAnimationLoader} reads them back.
      *
      * @param section the section of the group the animation belongs to
      * @throws UnsupportedOperationException if this animation has no type a file can name, such as

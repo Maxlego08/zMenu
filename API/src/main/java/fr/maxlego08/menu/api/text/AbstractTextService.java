@@ -22,6 +22,11 @@ public abstract class AbstractTextService implements TextService {
      */
     private final List<TagResolver> tags = new ArrayList<>();
 
+    /**
+     * Creates a service on a MiniMessageFlow instance.
+     *
+     * @param flow the instance texts are compiled and rendered with
+     */
     protected AbstractTextService(@NotNull MiniMessageFlow flow) {
         this.flow = flow;
     }
@@ -50,6 +55,9 @@ public abstract class AbstractTextService implements TextService {
     }
 
     /**
+     * Reads the {@code number-style} option, case ignored.
+     *
+     * @param name the value of the option, may be null
      * @return the number style of a {@code number-style} value, {@code auto} for an unknown one
      */
     protected static @NotNull NumberStyle numberStyle(@Nullable String name) {

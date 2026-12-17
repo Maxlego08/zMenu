@@ -15,6 +15,8 @@ import org.jetbrains.annotations.NotNull;
 public interface ReloadValidator<T extends Keyed> {
 
     /**
+     * Checks the new snapshot.
+     *
      * @param snapshot   the new snapshot
      * @param registries the registries, where the one being reloaded is {@code snapshot}
      * @param reporter   where to report what is wrong; an error rejects the snapshot

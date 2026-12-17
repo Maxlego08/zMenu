@@ -17,11 +17,16 @@ public class RandomSlotAnimation implements SlotAnimation {
 
     private final Random random;
 
+    /**
+     * Creates the animation using {@link ThreadLocalRandom}.
+     */
     public RandomSlotAnimation() {
         this(null);
     }
 
     /**
+     * Creates the animation with its own source of randomness.
+     *
      * @param random the source of randomness, or null to use {@link ThreadLocalRandom}
      */
     public RandomSlotAnimation(Random random) {

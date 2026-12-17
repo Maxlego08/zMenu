@@ -28,7 +28,36 @@ import java.util.Map;
  */
 public record AnimationAnchor(@NotNull Type type, long millis, int group) {
 
-    public enum Type {START, END, MILLIS, GROUP_START, GROUP_END}
+    /**
+     * The kinds of anchor.
+     */
+    public enum Type {
+
+        /**
+         * The beginning of the animation ({@code start}).
+         */
+        START,
+
+        /**
+         * The end of the last group ({@code end}).
+         */
+        END,
+
+        /**
+         * A fixed time after the animation started, in {@link AnimationAnchor#millis()}.
+         */
+        MILLIS,
+
+        /**
+         * The moment the group in {@link AnimationAnchor#group()} starts.
+         */
+        GROUP_START,
+
+        /**
+         * The moment the group in {@link AnimationAnchor#group()} is over.
+         */
+        GROUP_END
+    }
 
     /**
      * The beginning of the animation.

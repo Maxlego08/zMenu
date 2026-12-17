@@ -1,151 +1,120 @@
 package fr.maxlego08.menu.api.command;
 
-import fr.maxlego08.menu.api.Inventory;
+import fr.maxlego08.menu.api.command.node.CommandNodeDefinition;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Manages the registration, loading, and execution of commands associated with inventories.
+ * The commands of the {@code commands} folder and the ones addons register: each is a Brigadier command built from a
+ * {@link CommandNodeDefinition}, reloaded with zMenu.
  */
 public interface CommandManager {
 
     /**
-     * Registers a new {@link Command}.
+     * Registers a command from code. It replaces a command of the same name, and is removed when its plugin's commands are.
      *
-     * @param command The new command to register.
+     * @param plugin     the plugin owning the command
+     * @param definition the command
+     * @return the registered command
      */
-    void registerCommand(Command command);
+    @NotNull
+    RegisteredCommand register(@NotNull Plugin plugin, @NotNull CommandNodeDefinition definition);
 
     /**
-     * Returns the list of commands associated with a specific plugin.
+     * Returns the commands a plugin owns.
      *
-     * @param plugin The plugin for which to retrieve commands.
-     * @return A collection of commands associated with the plugin.
+     * @param plugin a plugin
+     * @return the commands it owns
      */
-    Collection<Command> getCommands(Plugin plugin);
+    @NotNull
+    Collection<RegisteredCommand> getCommands(@NotNull Plugin plugin);
 
     /**
-     * Returns all registered commands.
+     * Returns every registered command, of zMenu and of addons.
      *
-     * @return A collection of all registered commands.
+     * @return every registered command
      */
-    Collection<Command> getCommands();
+    @NotNull
+    Collection<RegisteredCommand> getCommands();
 
     /**
-     * Unregisters all commands associated with a specific plugin.
+     * Finds a command by its name or one of its aliases.
      *
-     * @param plugin The plugin for which to unregister commands.
+     * @param name a command name or alias
+     * @return the command, if one has this name
      */
-    void unregisterCommands(Plugin plugin);
+    @NotNull
+    Optional<RegisteredCommand> getCommand(@NotNull String name);
 
     /**
-     * Unregisters a specific command.
+     * Unregisters every command of a plugin.
      *
-     * @param command The command to unregister.
+     * @param plugin the plugin
      */
-    void unregisterCommands(Command command);
+    void unregisterCommands(@NotNull Plugin plugin);
 
     /**
-     * Loads commands from the configuration files.
+     * Unregisters a command.
+     *
+     * @param command the command
+     */
+    void unregister(@NotNull RegisteredCommand command);
+
+    /**
+     * Loads zMenu's {@code commands} folder again, replacing zMenu's commands.
      */
     void loadCommands();
 
     /**
-     * Loads a specific command from a plugin's configuration file.
+     * Loads the commands of a command file for a plugin.
      *
-     * @param plugin The plugin to which the command belongs.
-     * @param file   The configuration file of the command.
+     * @param plugin the plugin owning the commands
+     * @param file   the command file
+     * @return the commands registered; an invalid command is logged and skipped
      */
-    void loadCommand(Plugin plugin, File file);
+    @NotNull
+    Collection<RegisteredCommand> loadCommand(@NotNull Plugin plugin, @NotNull File file);
 
     /**
-     * Retrieves the command associated with a specific inventory.
+     * Reads a command again from its file.
      *
-     * @param inventory The inventory for which to retrieve the command.
-     * @return An optional containing the associated command, or empty if not found.
+     * @param command the command
+     * @return {@code false} if it has no file or its file no longer holds a valid command of this name
      */
-    Optional<Command> getCommand(Inventory inventory);
+    boolean reload(@NotNull RegisteredCommand command);
 
     /**
-     * Registers a key-value pair for the arguments of a command associated with a player.
+     * Stores the value of a command argument for a player, read by menus with {@link #getPlayerArgument(Player, String)}.
      *
-     * @param player The player for whom to register the arguments.
-     * @param key    The argument key.
-     * @param value  The argument value.
+     * @param player the player
+     * @param key    the argument name
+     * @param value  the value
      */
-    void setPlayerArgument(Player player, String key, String value);
+    void setPlayerArgument(@NotNull Player player, @NotNull String key, @NotNull String value);
 
     /**
-     * Retrieves the value of an argument associated with a player and key.
+     * Returns the value a player last gave to a command argument, see {@link #setPlayerArgument}.
      *
-     * @param uuid The player uuid for whom to retrieve the argument.
-     * @param key  The argument key.
-     * @return An optional containing the argument value, or empty if not found.
+     * @param uuid the player uuid
+     * @param key  the argument name
+     * @return the last value given to this argument by the player
      */
-    Optional<String> getPlayerArgument(UUID uuid, String key);
+    @NotNull
+    Optional<String> getPlayerArgument(@NotNull UUID uuid, @NotNull String key);
 
     /**
-     * Retrieves the value of an argument associated with a player and key.
+     * Returns the value a player last gave to a command argument, see {@link #setPlayerArgument}.
      *
-     * @param player The player for whom to retrieve the argument.
-     * @param key    The argument key.
-     * @return An optional containing the argument value, or empty if not found.
+     * @param player the player
+     * @param key    the argument name
+     * @return the last value given to this argument by the player
      */
-    Optional<String> getPlayerArgument(Player player, String key);
-
-    /**
-     * Retrieves the command associated with a specific name.
-     *
-     * @param commandName The name of the command.
-     * @return An optional containing the associated command, or empty if not found.
-     */
-    Optional<Command> getCommand(String commandName);
-
-    /**
-     * Reloads a specific command.
-     *
-     * @param command The command to reload.
-     * @return {@code true} if the reload was successful, otherwise {@code false}.
-     */
-    boolean reload(Command command);
-
-    /**
-     * Registers an argument type for custom commands.
-     *
-     * @param commandArgumentValidator the validator
-     * @deprecated register it in {@link fr.maxlego08.menu.api.registry.Registries#COMMAND_ARGUMENT_VALIDATOR}:
-     * {@code registries.writable(Registries.COMMAND_ARGUMENT_VALIDATOR).register(plugin, validator)}.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    void registerArgumentValidator(CommandArgumentValidator commandArgumentValidator);
-
-    /**
-     * Removes an argument type.
-     *
-     * @param commandArgumentValidator the validator
-     * @deprecated use {@code registries.writable(Registries.COMMAND_ARGUMENT_VALIDATOR).unregister(validator.key())}.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    void unregisterArgumentValidator(CommandArgumentValidator commandArgumentValidator);
-
-    /**
-     * @return every argument type
-     * @deprecated read {@link fr.maxlego08.menu.api.registry.Registries#COMMAND_ARGUMENT_VALIDATOR}.
-     */
-    @Deprecated(since = "1.1.2.1", forRemoval = true)
-    List<CommandArgumentValidator> getArgumentValidators();
-
-    /**
-     * Finds an argument type by the {@code type} written in a command file.
-     *
-     * @param argumentTypeName the type
-     * @return the validator, if one has this type
-     */
-    Optional<CommandArgumentValidator> getArgumentValidator(String argumentTypeName);
+    @NotNull
+    Optional<String> getPlayerArgument(@NotNull Player player, @NotNull String key);
 }

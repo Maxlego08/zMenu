@@ -1,0 +1,46 @@
+package fr.maxlego08.menu.loader.components;
+
+import fr.maxlego08.menu.api.MenuPlugin;
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.builtin.BundleContentsComponent;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.BundleContents;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.util.List;
+import java.util.Map;
+
+@AutoComponentLoader
+public class BundleContentsItemComponentLoader extends AbstractMenuItemStackListComponentLoaderBase {
+
+    public BundleContentsItemComponentLoader(MenuPlugin plugin){
+        super("bundle-contents", plugin);
+    }
+
+    @Override
+    public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
+        path = this.normalizePath(path);
+
+        List<Map<?, ?>> mapList = configuration.getMapList(path);
+        List<MenuItem> contents = this.loadItemStackList(mapList, file);
+        if (contents.isEmpty()) return null;
+        return new BundleContentsComponent(contents);
+    }
+
+    @Override
+    public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
+        BundleContents bundleContents = itemStack.getData(DataComponentTypes.BUNDLE_CONTENTS);
+        if (bundleContents == null || bundleContents.contents().isEmpty()) return null;
+
+        List<MenuItem> contents = this.convertItemStackList(bundleContents.contents());
+        return contents == null ? null : new BundleContentsComponent(contents);
+    }
+}

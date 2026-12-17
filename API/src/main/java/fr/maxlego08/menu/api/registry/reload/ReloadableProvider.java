@@ -12,5 +12,10 @@ import org.jetbrains.annotations.NotNull;
 @FunctionalInterface
 public interface ReloadableProvider<T extends Keyed> {
 
+    /**
+     * Registers this provider's entries in the snapshot under construction.
+     *
+     * @param context where to register entries and report problems
+     */
     void provide(@NotNull ReloadContext<T> context);
 }

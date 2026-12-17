@@ -1,8 +1,10 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.requirement.permissible.PermissionPermissible;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.requirement.type.PermissionPermissible;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -11,6 +13,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A button shown only to players with its permissions, with an optional else button shown otherwise.
+ */
 public abstract class PermissibleButton extends PerformButton {
 
     private List<PermissionPermissible> permissions = new ArrayList<>();
@@ -73,11 +78,11 @@ public abstract class PermissibleButton extends PerformButton {
      * @return true if the player has permission, false otherwise
      */
     @Contract(pure = true)
-    public boolean checkPermission(@NotNull Player player, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
+    public boolean checkPermission(@NotNull Player player, @NotNull MenuView inventoryEngine, @NotNull Placeholders placeholders) {
 
         if (!this.orPermissions.isEmpty()) {
             for (PermissionPermissible permission : this.orPermissions) {
-                if (permission.hasPermission(player, null, inventoryEngine, placeholders)) {
+                if (permission.hasPermission(MenuContext.of(inventoryEngine, player, null, placeholders, MenuTrigger.RENDER))) {
                     return true;
                 }
             }
@@ -86,7 +91,7 @@ public abstract class PermissibleButton extends PerformButton {
 
         if (!this.permissions.isEmpty()) {
             for (PermissionPermissible permission : this.permissions) {
-                if (!permission.hasPermission(player, null, inventoryEngine, placeholders)) {
+                if (!permission.hasPermission(MenuContext.of(inventoryEngine, player, null, placeholders, MenuTrigger.RENDER))) {
                     return false;
                 }
             }

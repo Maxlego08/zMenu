@@ -1,10 +1,10 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.players.Data;
-import fr.maxlego08.menu.api.players.PlayerData;
-import fr.maxlego08.menu.api.requirement.data.ActionPlayerDataType;
+import fr.maxlego08.menu.players.Data;
+import fr.maxlego08.menu.players.PlayerData;
+import fr.maxlego08.menu.api.action.data.ActionPlayerDataType;
 import fr.maxlego08.menu.api.storage.spi.VariableMutation;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.variable.Variable;
 import fr.maxlego08.menu.api.variable.VariableRef;
 import fr.maxlego08.menu.api.variable.VariableScope;
@@ -151,9 +151,9 @@ public class PlayerDataLoadingTest {
         ZActionPlayerData add = new ZActionPlayerData(plugin, "votes", ActionPlayerDataType.ADD, "2", "0", false, VariableScope.GLOBAL);
         ZActionPlayerData set = new ZActionPlayerData(plugin, "motd", ActionPlayerDataType.SET, "hello", "0", false, VariableScope.SERVER);
 
-        add.execute(player, plugin.getDataManager(), new Placeholders());
-        add.execute(player, plugin.getDataManager(), new Placeholders());
-        set.execute(player, plugin.getDataManager(), new Placeholders());
+        add.execute(player, new Placeholders());
+        add.execute(player, new Placeholders());
+        set.execute(player, new Placeholders());
 
         assertEquals("4", variables.getCached(VariableRef.global("votes")).map(Variable::text).orElse(null));
         assertEquals("hello", variables.getCached(VariableRef.server(variables.serverId(), "motd")).map(Variable::text).orElse(null));

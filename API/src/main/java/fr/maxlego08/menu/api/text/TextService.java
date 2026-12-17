@@ -1,7 +1,5 @@
 package fr.maxlego08.menu.api.text;
 
-import fr.maxlego08.menu.api.placeholder.LocalPlaceholder;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import fr.robie.minimessageflow.*;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.format.Style;
@@ -39,6 +37,8 @@ public interface TextService {
     @NotNull String ZMENU_PREFIX = "zmenu_";
 
     /**
+     * Returns the text service.
+     *
      * @return the installed service, or a plain one with the same options before zMenu installs its own
      */
     static @NotNull TextService get() {
@@ -68,7 +68,7 @@ public interface TextService {
                 .failedModifier(FailedModifier.EMPTY)
                 .placeholdersInFormattedValues(true)
                 .resolver(TextService::player)
-                .resolver(TextService::zmenu);
+                .resolver(ZMenuPlaceholderResolver.INSTANCE);
     }
 
     /**
@@ -205,22 +205,13 @@ public interface TextService {
         return template == null ? null : template.source();
     }
 
-    /**
-     * zMenu's own placeholders ({@code %zmenu_...%}), asked directly, with or without PlaceholderAPI.
-     */
-    private static @Nullable String zmenu(@NotNull String key, @Nullable Pointered viewer) {
-        if (!key.startsWith(ZMENU_PREFIX) || !(viewer instanceof OfflinePlayer player)) {
-            return null;
-        }
-        String value = LocalPlaceholder.getInstance().onRequest(player, key.substring(ZMENU_PREFIX.length()));
-        return value == null ? null : value.replace('\uF000', '%');
-    }
-
     private static @Nullable String player(@NotNull String key, @Nullable Pointered viewer) {
         return key.equals("player") && viewer instanceof OfflinePlayer player ? player.getName() : null;
     }
 
     /**
+     * Returns the MiniMessageFlow instance texts are compiled and rendered with.
+     *
      * @return the instance
      */
     @NotNull MiniMessageFlow flow();

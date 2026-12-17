@@ -3,7 +3,6 @@ package fr.maxlego08.menu.hooks.packetevents.feature;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.manager.player.PlayerManager;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOpenWindow;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSession;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSessionStore;
 import net.kyori.adventure.text.Component;
@@ -11,8 +10,9 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Keeps the last window packets of each player so the title of the open window can be changed
- * by sending it again with a new title, followed by its content.
+ * Keeps the last window packet of each player so the title of the open window can be changed by sending it again
+ * with a new title; the server then sends the current content, which the client cleared when the window reopened.
+ * Must be called on the player's thread.
  */
 public class TitleFeature {
 
@@ -30,10 +30,6 @@ public class TitleFeature {
         session.clearWindow();
     }
 
-    public void onWindowItems(@NotNull PacketSession session, @NotNull WrapperPlayServerWindowItems wrapper) {
-        session.setLastWindowItems(wrapper);
-    }
-
     @SuppressWarnings("ConstantConditions")
     public void editTitle(@NotNull Player player, @NotNull Component title) {
         PacketSession session = this.sessions.get(player.getUniqueId());
@@ -44,6 +40,6 @@ public class TitleFeature {
         WrapperPlayServerOpenWindow newOpenWindow = new WrapperPlayServerOpenWindow(openWindow.getContainerId(), openWindow.getType(), title);
         PlayerManager playerManager = PacketEvents.getAPI().getPlayerManager();
         playerManager.sendPacket(player, newOpenWindow);
-        playerManager.sendPacket(player, session.getLastWindowItems());
+        player.updateInventory();
     }
 }

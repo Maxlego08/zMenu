@@ -1,0 +1,239 @@
+# Texts of /zm settings in French: titles, categories, settings, choices and problems.
+# /zm settings texts export <settings> writes the texts of a plugin's settings here, to translate them.
+
+# Version of this file, zMenu uses it to add its new texts. Do not change it.
+config-version: 1
+zmenu:zmenu:
+  title: <gold>Paramètres de zMenu
+  categories:
+    features:
+      label: <gold>Fonctionnalités
+      description: <gray>Désactivez les parties de zMenu que vous n'utilisez pas. Lu au démarrage du serveur.
+    general:
+      label: <gold>Général
+    debug:
+      label: <gold>Débogage et journaux
+    storage:
+      label: <gold>Stockage
+    menus:
+      label: <gold>Menus
+    clicks:
+      label: <gold>Clics
+    security:
+      label: <gold>Sécurité et anti-dupe
+    performance:
+      label: <gold>Performances et caches
+    dialogs:
+      label: <gold>Dialogues
+    website:
+      label: <gold>Site web
+  settings:
+    features.custom-items:
+      label: Objets personnalisés
+    language:
+      label: Langue
+      description: <gray>Langue des messages de zMenu et de <white>/zm settings</white>, lue dans le dossier <white>lang</white>. zMenu a en et fr ; un autre code commence comme une copie des fichiers anglais, à traduire.
+    enable-information-message:
+      label: Messages d'information
+      description: <gray>Affiche dans la console le chargement de chaque inventaire et commande.
+    skip-update-check:
+      label: Ignorer la vérification des mises à jour
+    generate-default-file:
+      label: Générer les fichiers par défaut
+      description: <gray>Crée les inventaires, commandes et patterns par défaut quand ils n'existent pas.
+    enable-mini-message-format:
+      label: Prise en charge des dialogues
+      description: <gray>Active les dialogues (Paper 1.21.7+). MiniMessage lui-même est toujours actif.
+    enable-debug:
+      label: Débogage
+      description: <gray>Affiche les erreurs normalement cachées.
+    enable-debug-time:
+      label: Débogage du temps
+    enable-performance-debug:
+      label: Débogage des performances
+      description: <gray>Journalise la durée de chaque étape de l'ouverture d'un inventaire.
+    performance-debug.threshold-ms:
+      label: Seuil de performance (ms)
+      description: <gray>Opération la plus courte journalisée ; 0 les journalise toutes.
+    performance-debug.filter.mode:
+      label: Filtre des performances
+      choices:
+        DISABLED: Désactivé
+        WHITELIST: Liste blanche
+        BLACKLIST: Liste noire
+    performance-debug.filter.operations:
+      label: Opérations du filtre
+      description: '<gray>Jokers acceptés : <white>buildButton.*'
+    enable-log-storage-file:
+      label: Journaliser les sauvegardes de fichiers
+    click-error-log-cooldown-seconds:
+      label: Délai des erreurs de bouton (s)
+      description: <gray>Attente avant de journaliser de nouveau le même bouton en erreur ; 0 les journalise toutes.
+    flush-storage-on-quit:
+      label: Sauvegarder les données à la déconnexion
+    seconds-save-player-data:
+      label: Secondes entre les sauvegardes des données
+      description: <gray>Non utilisé.
+    seconds-save-player-inventories:
+      label: Secondes entre les sauvegardes des inventaires
+      description: <gray>Non utilisé.
+    enable-player-open-inventory-logs:
+      label: Journaliser les inventaires ouverts
+      description: <gray>Enregistre dans la base de données les inventaires que les joueurs ouvrent.
+    main-menu:
+      label: Menu principal
+      description: <gray>Ouvert quand aucun menu n'est précisé.
+    use-swap-item-off-hand-key-to-open-main-menu:
+      label: La touche d'échange ouvre le menu principal
+    use-swap-item-off-hand-key-to-open-main-menu-needs-shift:
+      label: La touche d'échange demande Maj
+    specify-path-menus:
+      label: Fichiers de menus en plus
+      description: <gray>Chemins de menus à charger en plus du dossier inventories.
+    enable-inventory-paths:
+      label: Menus par chemin
+      description: <gray>Nomme les menus des sous-dossiers par leur chemin relatif.
+    enable-open-message:
+      label: Message d'ouverture
+      description: <gray>Valeur par défaut de l'argument message de <white>/zm open</white>.
+    skip-close-actions-on-inventory-switch:
+      label: Ignorer les actions de fermeture au changement
+      description: <gray>Types d'actions non lancés comme actions de fermeture quand le joueur passe à un autre menu.
+    max-animation-duration:
+      label: Animation la plus longue (ms)
+      description: <gray>Une animation d'ouverture ou de fermeture plus longue est signalée dans la console.
+    shared-idle-timer-threshold:
+      label: Boutons inactifs sur un seul minuteur
+      description: <gray>À partir de combien de boutons inactifs un menu les anime avec une seule tâche.
+    hot-reload:
+      label: Rechargement à chaud
+      description: <gray>Recharge un menu quand son fichier change (nécessite zMenu+).
+    hot-reload.delay-milliseconds:
+      label: Délai du rechargement à chaud
+    enable-toast:
+      label: Action toast
+      description: <gray>Lance les actions <white>toast</white> des menus.
+    enforce-click-types:
+      label: Imposer les types de clic
+      description: <red>Gardez-le actif :</red> <gray>désactivé, des clics inhabituels lancent les boutons sans leurs conditions.
+    all-clicks-type:
+      label: Types de clic
+      description: <gray>Types de clic qui lancent les boutons, et valeur par défaut des conditions.
+      choices:
+        LEFT: Gauche
+        SHIFT_LEFT: Maj + gauche
+        RIGHT: Droit
+        SHIFT_RIGHT: Maj + droit
+        WINDOW_BORDER_LEFT: Gauche hors de la fenêtre
+        WINDOW_BORDER_RIGHT: Droit hors de la fenêtre
+        MIDDLE: Milieu
+        NUMBER_KEY: Touche numérique
+        DOUBLE_CLICK: Double clic
+        DROP: Jeter
+        CONTROL_DROP: Ctrl + jeter
+        CREATIVE: Créatif
+        SWAP_OFFHAND: Échange de main
+        UNKNOWN: Inconnu
+    disable-double-click-event:
+      label: Ignorer les doubles clics
+    enable-cooldown-click:
+      label: Délai entre les clics
+    cooldown-click-milliseconds:
+      label: Délai entre les clics (ms)
+      description: <gray>En dessous de ~150, des clients modifiés peuvent acheter deux fois avant que l'économie valide.
+    enable-packet-event-click-limiter:
+      label: Limiteur de paquets de clic
+      description: <gray>Limite les paquets de clic avant qu'ils n'atteignent le tick du serveur (nécessite PacketEvents).
+    packet-event-click-limiter-milliseconds:
+      label: Limiteur de paquets de clic (ms)
+    enable-anti-dupe:
+      label: Anti-dupe
+      description: <gray>Marque les objets des menus pour retirer une copie sortie d'un menu. S'applique aux menus ouverts après la modification.
+    anti-dupe-actions-cooldown:
+      label: Délai des actions anti-dupe (s)
+    close-on-move:
+      label: Fermer au déplacement
+      description: <gray>Ferme le menu quand le joueur s'éloigne (protection contre les menus fantômes).
+    max-move-distance:
+      label: Distance de déplacement maximale
+    close-on-damage:
+      label: Fermer en cas de dégâts
+    enable-player-command-in-chat:
+      label: Commandes joueur par le chat
+      description: <gray>Pour les fausses commandes non enregistrées sur le serveur.
+    enable-player-commands-as-op-action:
+      label: Commandes joueur en OP
+      description: <red>Permet aux boutons de lancer des commandes joueur avec toutes les permissions.
+    op-grant-method:
+      label: Méthode d'OP
+      choices:
+        ATTACHMENT: Permission temporaire
+        SET_OP: OP temporaire
+        BOTH: Les deux
+    settings.allow-sensitive-in-game:
+      label: Paramètres sensibles en jeu
+      description: <gray>Permet aux joueurs ayant la permission de modifier les paramètres sensibles en jeu.
+    enable-cache-item-stack:
+      label: Cache des objets
+      description: <gray>Construit une seule fois les objets qui ne changent jamais, au lieu de le faire à chaque ouverture.
+    component-cache.max-size:
+      label: Taille du cache des têtes
+      description: <gray>Nombre de textures de têtes de joueurs gardées par zMenu ; 0 pour aucune limite.
+    component-cache.expire-minutes:
+      label: Expiration du cache (min)
+      description: <gray>Oublie les textes et textures de têtes en cache inutilisés depuis ce temps ; 0 ne les oublie jamais.
+    component-cache.fix-key-collisions:
+      label: Corriger les collisions du cache
+    number-style:
+      label: Style des nombres
+      description: <gray>Comment <white>%price.comma%</white> lit et écrit les séparateurs.
+    enable-cache-placeholder-api:
+      label: Cache de PlaceholderAPI
+    cache-placeholder-api:
+      label: Cache de PlaceholderAPI (ms)
+    dialog-list-max-depth:
+      label: Listes de dialogues imbriquées
+      description: <gray>Des listes plus profondes grossissent le paquet et peuvent déconnecter le joueur.
+    enable-download-command:
+      label: Commande de téléchargement
+    allowed-downloadable-website:
+      label: Sites de téléchargement autorisés
+    enable-website-auto-connect:
+      label: Connexion automatique au site
+      description: <gray>Rouvre le lien de synchronisation en direct au démarrage quand le serveur est lié.
+problems:
+  true-or-false: doit être true ou false
+  whole-number: doit être un nombre entier
+  number: doit être un nombre
+  too-large: est trop grand
+  text: doit être un texte
+  unknown-choice: 'valeur inconnue ''%value%'', attendu l''une de : %choices%'
+  duration: doit être une durée comme 500ms, 10s ou 5m
+  too-long: est trop long
+  empty-entry: est vide
+  entry: entrée %index% (%value%) %problem%
+  line: ligne %index% (%value%) %problem%
+  section: est une section, une seule valeur est attendue
+  between: doit être entre %min% et %max%
+  at-least: doit valoir au moins %min%
+  at-most: doit valoir au plus %max%
+  max-length: doit avoir au plus %max% caractères
+  not-empty: ne doit pas être vide
+  pattern: doit être %description%
+  entries-between: doit avoir entre %min% et %max% entrées
+  entries-at-least: doit avoir au moins %min% entrées
+  entries-at-most: doit avoir au plus %max% entrées
+  one-of: 'doit être l''une de ces valeurs : %values%'
+  no-value: aucune valeur n'a été envoyée
+  not-allowed: vous ne pouvez pas modifier ce paramètre
+  unreadable-file: 'le fichier ne peut pas être lu : %reason%'
+  list-hint: Une par ligne.
+  list-hint-choices: 'Une par ligne, parmi : %choices%'
+  commit-invalid: Certaines valeurs sont invalides.
+  commit-denied: Vous ne pouvez pas modifier certains de ces paramètres.
+  commit-changed: Les paramètres ont changé depuis que vous les avez ouverts.
+  commit-file-changed: '%file% a changé sur le disque : rechargez-le avant de modifier les paramètres'
+  commit-file-unreadable: '%file% n''a pas pu être lu : corrigez-le et rechargez avant de modifier les paramètres'
+  commit-cancelled: La modification a été annulée.
+  commit-failed: 'La modification a échoué : %reason%'
+  commit-write-failed: 'Le fichier n''a pas pu être écrit : %reason%'

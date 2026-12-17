@@ -17,8 +17,9 @@ plugins {
 }
 
 
+include("processor")
 include("API")
-include("Common")
+include("core")
 include("Benchmarks")
 
 file("NMS").listFiles()?.forEach { file ->

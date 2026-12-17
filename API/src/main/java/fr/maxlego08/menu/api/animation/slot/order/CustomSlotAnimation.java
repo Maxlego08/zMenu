@@ -29,6 +29,8 @@ public class CustomSlotAnimation implements SlotAnimation {
     private final Map<Integer, Integer> positionBySlot;
 
     /**
+     * Creates the animation; duplicate slots keep their first position.
+     *
      * @param order the slots in the order they must be revealed
      */
     public CustomSlotAnimation(@NotNull List<Integer> order) {

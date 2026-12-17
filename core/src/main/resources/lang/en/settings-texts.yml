@@ -1,0 +1,239 @@
+# Texts of /zm settings in English: titles, categories, settings, choices and problems.
+# /zm settings texts export <settings> writes the texts of a plugin's settings here, to translate them.
+
+# Version of this file, zMenu uses it to add its new texts. Do not change it.
+config-version: 1
+zmenu:zmenu:
+  title: <gold>zMenu settings
+  categories:
+    features:
+      label: <gold>Features
+      description: <gray>Turn off the parts of zMenu you do not use. Read when the server starts.
+    general:
+      label: <gold>General
+    debug:
+      label: <gold>Debug & logs
+    storage:
+      label: <gold>Storage
+    menus:
+      label: <gold>Menus
+    clicks:
+      label: <gold>Clicks
+    security:
+      label: <gold>Security & anti-dupe
+    performance:
+      label: <gold>Performance & caches
+    dialogs:
+      label: <gold>Dialogs
+    website:
+      label: <gold>Website
+  settings:
+    features.custom-items:
+      label: Custom items
+    language:
+      label: Language
+      description: <gray>Language of zMenu's messages and of <white>/zm settings</white>, read from the <white>lang</white> folder. zMenu has en and fr; another code starts as a copy of the English files, to translate.
+    enable-information-message:
+      label: Information messages
+      description: <gray>Show in the console when an inventory or a command is loaded.
+    skip-update-check:
+      label: Skip update check
+    generate-default-file:
+      label: Generate default files
+      description: <gray>Create the default inventories, commands and patterns when they do not exist.
+    enable-mini-message-format:
+      label: Dialogs support
+      description: <gray>Enables dialogs (Paper 1.21.7+). MiniMessage itself is always on.
+    enable-debug:
+      label: Debug
+      description: <gray>Show the errors that are normally hidden.
+    enable-debug-time:
+      label: Debug time
+    enable-performance-debug:
+      label: Performance debug
+      description: <gray>Log how long each step of opening an inventory takes.
+    performance-debug.threshold-ms:
+      label: Performance threshold (ms)
+      description: <gray>Shortest operation logged; 0 logs every one.
+    performance-debug.filter.mode:
+      label: Performance filter
+      choices:
+        DISABLED: Disabled
+        WHITELIST: Whitelist
+        BLACKLIST: Blacklist
+    performance-debug.filter.operations:
+      label: Performance filter operations
+      description: '<gray>Wildcards allowed: <white>buildButton.*'
+    enable-log-storage-file:
+      label: Log file saves
+    click-error-log-cooldown-seconds:
+      label: Failing button log cooldown (s)
+      description: <gray>Wait before logging the same failing button again; 0 logs every time.
+    flush-storage-on-quit:
+      label: Save player data on quit
+    seconds-save-player-data:
+      label: Seconds save player data
+      description: <gray>Not used.
+    seconds-save-player-inventories:
+      label: Seconds save player inventories
+      description: <gray>Not used.
+    enable-player-open-inventory-logs:
+      label: Log opened inventories
+      description: <gray>Save in the database the inventories players open.
+    main-menu:
+      label: Main menu
+      description: <gray>Opened when no specific menu is given.
+    use-swap-item-off-hand-key-to-open-main-menu:
+      label: Swap key opens the main menu
+    use-swap-item-off-hand-key-to-open-main-menu-needs-shift:
+      label: Swap key needs shift
+    specify-path-menus:
+      label: Extra menu files
+      description: <gray>Paths of menus to load in addition to the inventories folder.
+    enable-inventory-paths:
+      label: Menus by path
+      description: <gray>Name menus of sub folders by their relative path.
+    enable-open-message:
+      label: Open message
+      description: <gray>Default of <white>/zm open</white>'s message argument.
+    skip-close-actions-on-inventory-switch:
+      label: Skip close actions on switch
+      description: <gray>Action types not run as close actions when the player switches to another menu.
+    max-animation-duration:
+      label: Longest animation (ms)
+      description: <gray>A longer opening or closing animation is reported in the console.
+    shared-idle-timer-threshold:
+      label: Idle buttons sharing one timer
+      description: <gray>From how many idle buttons a menu drives them from one task.
+    hot-reload:
+      label: Hot reload
+      description: <gray>Reload a menu when its file changes (needs zMenu+).
+    hot-reload.delay-milliseconds:
+      label: Hot reload delay
+    enable-toast:
+      label: Toast action
+      description: <gray>Run the <white>toast</white> actions of menus.
+    enforce-click-types:
+      label: Enforce click types
+      description: <red>Keep this on:</red> <gray>off, exotic clicks run buttons without their requirements.
+    all-clicks-type:
+      label: Click types
+      description: <gray>Click types that run buttons, and the default of requirements.
+      choices:
+        LEFT: Left
+        SHIFT_LEFT: Shift left
+        RIGHT: Right
+        SHIFT_RIGHT: Shift right
+        WINDOW_BORDER_LEFT: Window border left
+        WINDOW_BORDER_RIGHT: Window border right
+        MIDDLE: Middle
+        NUMBER_KEY: Number key
+        DOUBLE_CLICK: Double click
+        DROP: Drop
+        CONTROL_DROP: Control drop
+        CREATIVE: Creative
+        SWAP_OFFHAND: Swap offhand
+        UNKNOWN: Unknown
+    disable-double-click-event:
+      label: Ignore double clicks
+    enable-cooldown-click:
+      label: Click cooldown
+    cooldown-click-milliseconds:
+      label: Click cooldown (ms)
+      description: <gray>Below ~150, scripted clients can buy twice before the economy commits.
+    enable-packet-event-click-limiter:
+      label: Packet click limiter
+      description: <gray>Limit click packets before they reach the server tick (needs PacketEvents).
+    packet-event-click-limiter-milliseconds:
+      label: Packet click limiter (ms)
+    enable-anti-dupe:
+      label: Anti-dupe
+      description: <gray>Mark menu items so a copy taken out of a menu is removed. Applies to the menus opened after the change.
+    anti-dupe-actions-cooldown:
+      label: Anti-dupe actions cooldown (s)
+    close-on-move:
+      label: Close on move
+      description: <gray>Close the menu when the player walks away (ghost GUI protection).
+    max-move-distance:
+      label: Max move distance
+    close-on-damage:
+      label: Close on damage
+    enable-player-command-in-chat:
+      label: Player commands through the chat
+      description: <gray>For fake commands not registered on the server.
+    enable-player-commands-as-op-action:
+      label: Player commands as OP
+      description: <red>Lets buttons run player commands with every permission.
+    op-grant-method:
+      label: OP grant method
+      choices:
+        ATTACHMENT: Attachment
+        SET_OP: Set op
+        BOTH: Both
+    settings.allow-sensitive-in-game:
+      label: Sensitive settings in game
+      description: <gray>Let players with the permission change the sensitive settings in game.
+    enable-cache-item-stack:
+      label: Cache items
+      description: <gray>Build the items that never change once, instead of at each opening.
+    component-cache.max-size:
+      label: Head texture cache size
+      description: <gray>How many player head textures zMenu keeps; 0 for no limit.
+    component-cache.expire-minutes:
+      label: Cache expiry (min)
+      description: <gray>Drop the cached texts and head textures unused for this long; 0 never drops them.
+    component-cache.fix-key-collisions:
+      label: Fix text cache collisions
+    number-style:
+      label: Number style
+      description: <gray>How <white>%price.comma%</white> reads and writes separators.
+    enable-cache-placeholder-api:
+      label: Cache PlaceholderAPI
+    cache-placeholder-api:
+      label: PlaceholderAPI cache (ms)
+    dialog-list-max-depth:
+      label: Nested dialog lists
+      description: <gray>Deeper lists make the packet bigger and can disconnect the player.
+    enable-download-command:
+      label: Download command
+    allowed-downloadable-website:
+      label: Allowed download hosts
+    enable-website-auto-connect:
+      label: Website auto connect
+      description: <gray>Reopen the live-sync link at startup when the server is linked.
+problems:
+  true-or-false: must be true or false
+  whole-number: must be a whole number
+  number: must be a number
+  too-large: is too large
+  text: must be a text
+  unknown-choice: 'unknown value ''%value%'', expected one of: %choices%'
+  duration: must be a duration such as 500ms, 10s or 5m
+  too-long: is too long
+  empty-entry: is empty
+  entry: entry %index% (%value%) %problem%
+  line: line %index% (%value%) %problem%
+  section: is a section, expected a single value
+  between: must be between %min% and %max%
+  at-least: must be at least %min%
+  at-most: must be at most %max%
+  max-length: must have at most %max% characters
+  not-empty: must not be empty
+  pattern: must be %description%
+  entries-between: must have between %min% and %max% entries
+  entries-at-least: must have at least %min% entries
+  entries-at-most: must have at most %max% entries
+  one-of: must be one of %values%
+  no-value: no value was sent
+  not-allowed: you may not change this setting
+  unreadable-file: 'the file cannot be read: %reason%'
+  list-hint: One per line.
+  list-hint-choices: 'One per line, among: %choices%'
+  commit-invalid: Some values are invalid.
+  commit-denied: You may not change some of these settings.
+  commit-changed: The settings changed since you opened them.
+  commit-file-changed: '%file% changed on disk: reload it before changing the settings'
+  commit-file-unreadable: '%file% could not be read: fix it and reload before changing the settings'
+  commit-cancelled: The change was cancelled.
+  commit-failed: 'The change failed: %reason%'
+  commit-write-failed: 'The file could not be written: %reason%'

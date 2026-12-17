@@ -1,10 +1,10 @@
 group = "Hooks:PacketEvents"
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(libs.packetevents)
 
-    testImplementation(projects.common)
+    testImplementation(projects.core)
     testImplementation(libs.packetevents)
     testImplementation(libs.paper.api)
 }

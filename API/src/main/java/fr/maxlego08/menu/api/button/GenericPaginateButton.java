@@ -1,15 +1,30 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.pagination.PaginationManager;
+import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * A paginated button that keeps its own page per player in a {@link PaginationManager}, independent from the page of
+ * the menu.
+ */
 public abstract class GenericPaginateButton extends PaginateButton {
 
+    /**
+     * Returns the key the page of this button is stored under for a player.
+     *
+     * @param player the player
+     * @return the context id
+     */
     @NotNull
     public abstract String getContextId(@NotNull Player player);
 
 
+    /**
+     * Returns the manager storing the pages of this button.
+     *
+     * @return the pagination manager
+     */
     @NotNull
     public abstract PaginationManager getPaginationManager();
 

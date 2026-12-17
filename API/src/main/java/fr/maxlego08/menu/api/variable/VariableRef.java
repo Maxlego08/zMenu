@@ -20,14 +20,34 @@ public record VariableRef(@NotNull VariableScope scope, @NotNull String owner, @
      */
     public static final String GLOBAL_OWNER = "*";
 
+    /**
+     * Names a variable of a player.
+     *
+     * @param playerId the player's UUID
+     * @param name     the variable name
+     * @return the reference
+     */
     public static @NotNull VariableRef player(@NotNull UUID playerId, @NotNull String name) {
         return new VariableRef(VariableScope.PLAYER, playerId.toString(), name);
     }
 
+    /**
+     * Names a variable of a server.
+     *
+     * @param serverId the server id
+     * @param name     the variable name
+     * @return the reference
+     */
     public static @NotNull VariableRef server(@NotNull String serverId, @NotNull String name) {
         return new VariableRef(VariableScope.SERVER, serverId, name);
     }
 
+    /**
+     * Names a variable shared by every server.
+     *
+     * @param name the variable name
+     * @return the reference
+     */
     public static @NotNull VariableRef global(@NotNull String name) {
         return new VariableRef(VariableScope.GLOBAL, GLOBAL_OWNER, name);
     }
