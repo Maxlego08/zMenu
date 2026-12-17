@@ -41,6 +41,7 @@ public final class MongoTestServers {
     public static YamlConfiguration mongoConfiguration(InetSocketAddress address) {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.set("storage-type", "MONGODB");
+        configuration.set("messaging-type", "AUTO");
         configuration.set("mongodb.uri", "mongodb://" + address.getHostString() + ":" + address.getPort());
         configuration.set("mongodb.database", "test_" + UUID.randomUUID().toString().replace("-", ""));
         configuration.set("messaging-poll-interval", 0.25);

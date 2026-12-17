@@ -4,6 +4,7 @@
 
 ## Changes
 
+* `messaging-type` is `NONE` when it is missing from `config.yml`, as in the shipped file: it was `AUTO` in the code, so removing the key turned database messaging on.
 * The shipped dialogs use MiniMessage instead of `&` codes, and `confirmation-dialog.yml` the `confirmation.yes` / `confirmation.no` sections (`text`, `tooltip`, `width`, `actions`). Existing files are not changed, and the old layout still loads.
 * Console messages: a message containing `%` (a placeholder, a percentage) is printed as written, without a trailing `[]`. A canvas progress bar whose value is empty, such as a canvas state not set yet, counts as 0 without a warning. "Cannot draw the real item …" is reported once, not again on every generation. "zMenuPlus is not active, hot-reload will not be enabled" is printed once at startup.
 * With ItemsAdder, the shield is drawn in dialog canvases again (`minecraft-item:shield`, list entries) instead of the barrier: ItemsAdder writes `minecraft:item/shield` with the legacy parent `builtin/entity`, which the client drops and zMenu took for a missing model.

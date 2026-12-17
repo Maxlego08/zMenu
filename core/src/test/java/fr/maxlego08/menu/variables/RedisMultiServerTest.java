@@ -33,6 +33,7 @@ class RedisMultiServerTest extends TwoServerContractTest {
     YamlConfiguration configuration() {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.set("storage-type", "REDIS");
+        configuration.set("messaging-type", "AUTO");
         configuration.set("redis.uri", "redis://" + this.redis.getHost() + ":" + this.redis.getBindPort() + "/0");
         return configuration;
     }
