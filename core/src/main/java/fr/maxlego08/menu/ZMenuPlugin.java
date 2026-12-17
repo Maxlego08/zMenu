@@ -261,7 +261,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
                 this.safeDisable(hook.getName(), () -> {
                     if (hook.isAvailable(phase)) hook.run(phase, this.hookContext);
                 });
-            } else {
+            } else if (!this.getFailedHooks().contains(hook.getName())) {
                 this.safeHook(hook.getName(), () -> {
                     if (hook.isAvailable(phase)) hook.run(phase, this.hookContext);
                 });
