@@ -210,6 +210,7 @@
 
 ## Fixes
 
+* On Minecraft 26.3 and later, the item component `swing-animation` (renamed `attack-animation` by Minecraft) is read again as `attack-animation`, with a warning: it was listed but ignored.
 * The `arguments` of the `inventory`, `dialog` and `bedrock` actions without a name are numbered from 0, as with `/zm open`: they were stored as `-4`, `-3`…, so `%zmenu_argument_0%` was empty in a menu opened by an action.
 * A menu with several paginated buttons has as many pages as the button needing the most: the page count came from the button with the most elements, so a button with fewer elements on fewer slots could not show its last pages.
 * Folia: the `dialog` and `bedrock` actions open on the player's region thread, like `inventory`. They ran on the global region thread, so the open actions of the dialog (such as `give-item`) touched the player from the wrong thread.
