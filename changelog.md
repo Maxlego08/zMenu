@@ -1,5 +1,7 @@
 # Unreleased
 
+# 1.2.0.0
+
 ## Changes
 
 * Console messages: a message containing `%` (a placeholder, a percentage) is printed as written, without a trailing `[]`. A canvas progress bar whose value is empty, such as a canvas state not set yet, counts as 0 without a warning. "Cannot draw the real item …" is reported once, not again on every generation. "zMenuPlus is not active, hot-reload will not be enabled" is printed once at startup.
