@@ -212,6 +212,7 @@
 
 ## Fixes
 
+* An invalid `open-link.action` is a warning, and the link opens as `OPEN_URL`: the button failed to load.
 * `inventory-replacement.mode` ignores case (`cumulus`): a lower-case mode threw and the menu failed to load.
 * `clear-inventory-type` accepts `-` for `_` (`packet-event`): it fell back to the default mode, said only with debug on.
 * The item keys `center-name` and `center-lore` work: they were read but never applied. Each centered line gets the spaces that put it in the middle of the widest line of the item's name and lore, measured in the client's default font (other fonts and resource packs make it approximate). Refreshed names and lore (`update: true`) stay centered.
