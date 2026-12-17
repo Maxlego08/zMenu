@@ -35,7 +35,8 @@ import java.util.concurrent.TimeUnit;
  * or moved outside its menu.
  *
  * <p>Each removal first calls {@link MenuItemRemovedEvent}; cancelling it, or the permission
- * {@value #BYPASS_PERMISSION}, skips the actions (the item is removed anyway). For a player, the actions run at most
+ * {@value #BYPASS_PERMISSION} (declared {@code default: false} in {@code paper-plugin.yml}, so not given to operators),
+ * skips the actions (the item is removed anyway). For a player, the actions run at most
  * once every {@code anti-dupe-actions-cooldown} seconds: the removals in between are added up and given to one more run
  * when the cooldown ends, in {@code %count%}.</p>
  *

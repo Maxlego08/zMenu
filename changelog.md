@@ -4,6 +4,7 @@
 
 ## Changes
 
+* `zmenu.antidupe.bypass` is declared in `paper-plugin.yml` with `default: false`: operators no longer have it without being given it, so a removed item of an operator runs `anti-dupe-actions` too.
 * `messaging-type` is `NONE` when it is missing from `config.yml`, as in the shipped file: it was `AUTO` in the code, so removing the key turned database messaging on.
 * The shipped dialogs use MiniMessage instead of `&` codes, and `confirmation-dialog.yml` the `confirmation.yes` / `confirmation.no` sections (`text`, `tooltip`, `width`, `actions`). Existing files are not changed, and the old layout still loads.
 * Console messages: a message containing `%` (a placeholder, a percentage) is printed as written, without a trailing `[]`. A canvas progress bar whose value is empty, such as a canvas state not set yet, counts as 0 without a warning. "Cannot draw the real item …" is reported once, not again on every generation. "zMenuPlus is not active, hot-reload will not be enabled" is printed once at startup.

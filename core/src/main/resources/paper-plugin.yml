@@ -208,3 +208,7 @@ dependencies:
     RoyaleEconomy:
       required: false
       join-classpath: true
+permissions:
+  zmenu.antidupe.bypass:
+    description: "A removed menu item of this player runs no anti-dupe-actions (the item is still removed)."
+    default: false
