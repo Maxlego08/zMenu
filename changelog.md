@@ -212,6 +212,7 @@
 
 ## Fixes
 
+* Shipped files: `default-items.yml` gives its item a `material` (it rendered as stone) and uses MiniMessage; a `default_values.yml` comment names `playtime_level`, the real key.
 * The Bedrock example `modal-form.yml` no longer prints `%content%`, which a modal form has no value for.
 * A Bedrock dropdown option's `id` is its answer: `%<key>%` is the chosen option's id when the options have one (`%<key>.id%` too), and `%<key>.index%` keeps its index. Before, the id was read and dropped. Options without `id` still answer with their index. API: `BedrockSimpleOption(String, boolean, String)`, `BedrockSimpleOption#id()`, `BedrockInputButton#choiceIds()`.
 * The Bedrock examples `dynamic-bedrock-example.yml` and `dynamic-simple-bedrock-example.yml` are copied to `plugins/zMenu/bedrock/`: they were in the jar but never written out.
