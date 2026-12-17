@@ -6,6 +6,9 @@
 
 name: "playtime_reward"
 type: BUTTON
+# Values used when the button does not give them
+default-values:
+  page: 1
 button:
   updateOnClick: true
   page: '%page%'
