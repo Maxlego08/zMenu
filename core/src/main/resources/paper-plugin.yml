@@ -50,6 +50,11 @@ dependencies:
       required: false
       join-classpath: true
 
+    PhoenixPack:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
     NextGens:
       required: false
       join-classpath: true

@@ -1,5 +1,6 @@
 # Unreleased
 
+* PhoenixPack support: `material: phoenixpack:<item id>` gives a PhoenixPack custom item, the `phoenixpack` item rule matches its items by id, and `<phoenixpack:glyph_id>` (or `<phoenixpack:glyph_id:index>` for one cell) writes a glyph in any text. Cached texts are refreshed when PhoenixPack loads or reloads its content.
 * `fr.maxlego08.menu:zmenu-processor`, the annotation processor addons use for `@Auto*` registration, is published with `zmenu-api`: it was described to addon developers but never published.
 * A menu that still waits once the server has started (a typo in a button, action or requirement type, or a plugin that is not installed) is reported as an error with the names it waits for, also after `/zm reload`, even without `enable-information-message`. Before, it stayed unloaded without a word.
 * `zmenu.antidupe.bypass` is declared in `paper-plugin.yml` with `default: false`: operators no longer have it without being given it, so a removed item of an operator runs `anti-dupe-actions` too.
