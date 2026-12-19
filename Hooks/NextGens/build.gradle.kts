@@ -1,4 +1,4 @@
-group = "Hooks:Paper"
+group = "Hooks:NextGens"
 
 repositories {
 }
