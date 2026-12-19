@@ -33,7 +33,11 @@ public class OpenLinkLoader implements Loader<OpenLink> {
         try {
             action = Action.valueOf(actionName);
         } catch (IllegalArgumentException exception) {
-            Logger.info(path + "action \"" + actionName + "\" in " + context.file().getName() + " is not a click action, OPEN_URL is used.", Logger.LogType.WARNING);
+            action = null;
+        }
+        if (action == null || !ZOpenLink.isSupported(action)) {
+            Logger.info(path + "action \"" + actionName + "\" in " + context.file().getName() + " is not a supported click action"
+                    + " (OPEN_URL, RUN_COMMAND, SUGGEST_COMMAND, COPY_TO_CLIPBOARD), OPEN_URL is used.", Logger.LogType.WARNING);
             action = Action.OPEN_URL;
         }
         String link = configuration.getString(path + "link");

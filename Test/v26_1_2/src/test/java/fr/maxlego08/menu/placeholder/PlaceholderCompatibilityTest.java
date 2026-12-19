@@ -35,6 +35,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -179,12 +180,19 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
         PlayerMock player = this.player();
         this.open(player, menu, 3);
 
-        assertAll(
-                same(player, "math_1+2", "3.0"),
-                same(player, "math_10/4", "2.5"),
-                same(player, "math_{zmenu_player_page}*2", "6.0"),
-                same(player, "formatted_math_1500*2", "3000"),
-                same(player, "formatted_math_10/4", "2.5"));
+        // formatted_math uses the decimal separator of the system's language
+        Locale systemLocale = Locale.getDefault();
+        Locale.setDefault(Locale.US);
+        try {
+            assertAll(
+                    same(player, "math_1+2", "3.0"),
+                    same(player, "math_10/4", "2.5"),
+                    same(player, "math_{zmenu_player_page}*2", "6.0"),
+                    same(player, "formatted_math_1500*2", "3000"),
+                    same(player, "formatted_math_10/4", "2.5"));
+        } finally {
+            Locale.setDefault(systemLocale);
+        }
     }
 
     @Test

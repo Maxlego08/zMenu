@@ -766,7 +766,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         if (this.serverLoaded) this.reportWaitingInventories();
 
         if (this.findInventory(Configuration.mainMenu).isEmpty()) {
-            Logger.info("main-menu in config.yml is \"" + Configuration.mainMenu + "\", but no menu has this name: the main menu button, /zm mainmenu and the swap-hand key open nothing until it exists (an addon may still load it).", LogType.WARNING);
+            Logger.info("main-menu in config.yml is \"" + Configuration.mainMenu + "\", but no menu has this name: the main menu button, /zm openMainMenu and the swap-hand key open nothing until it exists (an addon may still load it).", LogType.WARNING);
         }
     }
 

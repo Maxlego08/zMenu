@@ -153,6 +153,7 @@ class Example {
 - Nova
 - Oraxen
 - PacketEvents
+- PhoenixPack
 - ProtocolSupport
 - Shopkeepers
 - SlimeFun
