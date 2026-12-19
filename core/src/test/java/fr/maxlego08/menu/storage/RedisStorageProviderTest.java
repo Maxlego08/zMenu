@@ -38,6 +38,7 @@ class RedisStorageProviderTest extends StorageProviderContractTest {
     static YamlConfiguration redisConfiguration(RedisServer server) {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.set("storage-type", "REDIS");
+        configuration.set("messaging-type", "AUTO");
         configuration.set("redis.uri", "redis://" + server.getHost() + ":" + server.getBindPort() + "/0");
         configuration.set("redis.key-prefix", "test-" + UUID.randomUUID());
         return configuration;

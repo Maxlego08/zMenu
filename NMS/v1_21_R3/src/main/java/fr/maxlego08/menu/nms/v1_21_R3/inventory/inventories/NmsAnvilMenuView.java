@@ -87,6 +87,11 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
 
     @Override
     public void postOpen(@NotNull MenuPlugin plugin, @NotNull MenuOpenRequest request) {
+        NMSMenuPacketListener listener = NMSMenuPacketListener.find();
+        if (listener == null) {
+            super.postOpen(plugin, request);
+            return;
+        }
         Player player = request.player();
         this.incomingPackets = PacketQueue.<Packet<? super ServerGamePacketListener>>builder()
                 .on(ServerboundRenameItemPacket.class, packet -> {
@@ -115,7 +120,7 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
                                 nmsCopy
                         );
 
-                        NMSMenuPacketListener.get().sendPacket(player, clientboundContainerSetSlotPacket);
+                        listener.sendPacket(player, clientboundContainerSetSlotPacket);
                     }
 
                     placeholders.register("type", textChange.type().name());
@@ -142,7 +147,7 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
                 .build()
                 .schedule(plugin, player);
 
-        NMSMenuPacketListener.get().redirectIncoming(player, ServerboundRenameItemPacket.class, this.incomingPackets);
+        listener.redirectIncoming(player, ServerboundRenameItemPacket.class, this.incomingPackets);
 
         super.postOpen(plugin, request);
     }
@@ -153,7 +158,8 @@ public class NmsAnvilMenuView extends ContainerMenuView implements AnvilMenuView
         Player player = this.getPlayer();
         if (queue != null) {
             queue.cancel();
-            if (player != null) NMSMenuPacketListener.get().stopRedirecting(player, ServerboundRenameItemPacket.class, queue);
+            NMSMenuPacketListener listener = NMSMenuPacketListener.find();
+            if (player != null && listener != null) listener.stopRedirecting(player, ServerboundRenameItemPacket.class, queue);
         }
         super.onClosed(reason);
     }

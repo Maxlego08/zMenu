@@ -12,8 +12,9 @@
 
 
 first-item:
-  name: "&aFirst Item"
+  material: DIAMOND
+  name: "<green>First Item"
   lore:
-    - "&7This is the first item"
-    - "&7in the default items file."
+    - "<gray>This is the first item"
+    - "<gray>in the default items file."
   

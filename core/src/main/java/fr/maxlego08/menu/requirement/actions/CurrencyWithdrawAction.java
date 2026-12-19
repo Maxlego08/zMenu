@@ -40,6 +40,11 @@ public class CurrencyWithdrawAction extends ActionHelper {
         this.withdraw(player, placeholders);
     }
 
+    @Override
+    public boolean canStop() {
+        return true;
+    }
+
     /**
      * Takes the money and stops the actions after this one when it could not be taken.
      *

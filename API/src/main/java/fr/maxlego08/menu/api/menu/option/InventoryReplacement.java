@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Another menu opened instead of a menu for Bedrock players, read from the {@code inventory-replacement} section.
@@ -100,7 +101,7 @@ public record InventoryReplacement(String inventoryName, String plugin, List<Int
         }
         String plugin = section.getString("plugin", DEFAULT_PLUGIN);
         List<Integer> pages = section.getIntegerList("pages");
-        InventoryReplacementMode mode = InventoryReplacementMode.valueOf(section.getString("mode", DEFAULT_MODE.name()));
+        InventoryReplacementMode mode = InventoryReplacementMode.valueOf(section.getString("mode", DEFAULT_MODE.name()).trim().toUpperCase(Locale.ROOT));
         return new InventoryReplacement(name, plugin, pages, mode);
     }
 

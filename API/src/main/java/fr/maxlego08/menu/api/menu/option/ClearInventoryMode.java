@@ -67,10 +67,11 @@ public interface ClearInventoryMode extends Keyed {
      * Reads the key of a mode written in a menu file; a value without namespace is in zMenu's.
      *
      * @param value the value of {@code clear-inventory-type}
-     * @return the key of a mode written in a menu file: {@code packet_event} is {@code zmenu:packet_event}, case ignored
+     * @return the key of a mode written in a menu file: {@code packet_event} (or {@code packet-event}) is {@code zmenu:packet_event}, case ignored
      */
     static @NotNull Key parseKey(@NotNull String value) {
-        String lower = value.toLowerCase(Locale.ROOT);
-        return lower.indexOf(':') >= 0 ? Key.key(lower) : ZMenuKeys.key(lower);
+        String lower = value.trim().toLowerCase(Locale.ROOT);
+        int separator = lower.indexOf(':');
+        return separator >= 0 ? Key.key(lower.substring(0, separator), lower.substring(separator + 1).replace('-', '_')) : ZMenuKeys.key(lower.replace('-', '_'));
     }
 }

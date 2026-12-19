@@ -50,6 +50,11 @@ dependencies:
       required: false
       join-classpath: true
 
+    PhoenixPack:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
     NextGens:
       required: false
       join-classpath: true
@@ -208,3 +213,7 @@ dependencies:
     RoyaleEconomy:
       required: false
       join-classpath: true
+permissions:
+  zmenu.antidupe.bypass:
+    description: "A removed menu item of this player runs no anti-dupe-actions (the item is still removed)."
+    default: false

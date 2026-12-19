@@ -3,7 +3,6 @@ package fr.maxlego08.menu.inventory.zinv;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.animation.slot.settings.SlotAnimationSettings;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.button.Button;
@@ -420,9 +419,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     private void runActions(List<Action> actions, MenuContext context, Predicate<Action> filter) {
-        for (Action action : actions) {
-            if (filter.test(action) && action.preExecuteChain(context) == ActionResult.STOP) break;
-        }
+        Action.runAll(actions, context, filter, null);
     }
 
     /**

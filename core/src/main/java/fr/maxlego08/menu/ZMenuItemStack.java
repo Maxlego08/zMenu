@@ -17,6 +17,7 @@ import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.font.FontImage;
+import fr.maxlego08.menu.common.utils.TooltipCentering;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
 import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
@@ -444,6 +445,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         FontImage fontImage = this.inventoryManager.getPlugin().getFontImage();
 
         this.applyDisplayNameLore(player, placeholders, itemMeta, offlinePlayer, locale, fontImage, useCache);
+        this.applyCentering(itemMeta);
         this.applyGlowing(itemMeta);
         this.applyCustomModelData(player, placeholders, offlinePlayer, itemMeta);
         this.applyEnchantments(finalMaterial, itemMeta);
@@ -504,6 +506,15 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         if (this.attributes.isEmpty() || itemStack.getType() == Material.AIR) return;
 
         AttributeUtil.applyAttributes(itemStack, this.attributes, this.inventoryManager.getPlugin(), this.attributeMergeStrategy);
+    }
+
+    /**
+     * Centers the name and lore set on the item, with {@code center-name} and {@code center-lore}.
+     *
+     * @param itemMeta the item meta, with its name and lore already rendered
+     */
+    private void applyCentering(ItemMeta itemMeta) {
+        TooltipCentering.apply(itemMeta, this.centerName, this.centerLore);
     }
 
     /**

@@ -2,9 +2,9 @@ package fr.maxlego08.menu.dupe;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import dev.dejvokep.boostedyaml.YamlDocument;
 import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.MenuItemRemovedEvent;
 import fr.maxlego08.menu.api.item.dupe.RemovalSource;
@@ -34,7 +34,8 @@ import java.util.concurrent.TimeUnit;
  * or moved outside its menu.
  *
  * <p>Each removal first calls {@link MenuItemRemovedEvent}; cancelling it, or the permission
- * {@value #BYPASS_PERMISSION}, skips the actions (the item is removed anyway). For a player, the actions run at most
+ * {@value #BYPASS_PERMISSION} (declared {@code default: false} in {@code paper-plugin.yml}, so not given to operators),
+ * skips the actions (the item is removed anyway). For a player, the actions run at most
  * once every {@code anti-dupe-actions-cooldown} seconds: the removals in between are added up and given to one more run
  * when the cooldown ends, in {@code %count%}.</p>
  *
@@ -75,16 +76,49 @@ public class DupeAlertService {
         List<Map<String, Object>> elements = (List<Map<String, Object>>) config.getList("anti-dupe-actions", new ArrayList<>());
         List<Action> loaded = new ArrayList<>(this.plugin.getButtonManager().loadActions(elements, "anti-dupe-actions", this.plugin.getConfigFile()));
 
-        if (loaded.isEmpty() && config.getBoolean("enable-anti-dupe-discord-notification", false)) {
-            String webhook = config.getString("anti-dupe-discord-webhook-url", "");
-            if (webhook.startsWith("https://") && !webhook.contains("<")) {
-                String message = config.getString("anti-dupe-message", LEGACY_MESSAGE).replace("%itemname%", "%item_name%");
-                loaded.add(new DiscordAction(new DiscordConfiguration(webhook, null, message, null, List.of())));
-                Logger.info("enable-anti-dupe-discord-notification is replaced by anti-dupe-actions in config.yml. It still works for now; write it as:"
-                        + "\nanti-dupe-actions:\n  - type: discord\n    webhook: \"" + webhook + "\"\n    message: \"" + message.replace("\"", "\\\"") + "\"", Logger.LogType.WARNING);
-            }
+        Map<String, Object> legacy = loaded.isEmpty() ? legacyDiscordAction(config.getBoolean("enable-anti-dupe-discord-notification", false),
+                config.getString("anti-dupe-discord-webhook-url"), config.getString("anti-dupe-message")) : null;
+        if (legacy != null) {
+            String webhook = (String) legacy.get("webhook");
+            String message = (String) legacy.get("message");
+            loaded.add(new DiscordAction(new DiscordConfiguration(webhook, null, message, null, List.of())));
+            Logger.info("enable-anti-dupe-discord-notification is replaced by anti-dupe-actions in config.yml. It still works for now; write it as:"
+                    + "\nanti-dupe-actions:\n  - type: discord\n    webhook: \"" + webhook + "\"\n    message: \"" + message.replace("\"", "\\\"") + "\"", Logger.LogType.WARNING);
         }
         this.actions = List.copyOf(loaded);
+    }
+
+    /**
+     * The {@code discord} action written for the 1.1.x keys {@code enable-anti-dupe-discord-notification},
+     * {@code anti-dupe-discord-webhook-url} and {@code anti-dupe-message}, as an {@code anti-dupe-actions} entry.
+     *
+     * @param enabled the value of {@code enable-anti-dupe-discord-notification}
+     * @param webhook the value of {@code anti-dupe-discord-webhook-url}, may be null
+     * @param message the value of {@code anti-dupe-message}, null for the 1.1.x default
+     * @return the entry ({@code type}, {@code webhook}, {@code message}), or null when the alert was off or the webhook is not set
+     */
+    public static @Nullable Map<String, Object> legacyDiscordAction(boolean enabled, @Nullable String webhook, @Nullable String message) {
+        if (!enabled || webhook == null || !webhook.startsWith("https://") || webhook.contains("<")) return null;
+        Map<String, Object> action = new LinkedHashMap<>();
+        action.put("type", "discord");
+        action.put("webhook", webhook);
+        action.put("message", (message == null ? LEGACY_MESSAGE : message).replace("%itemname%", "%item_name%"));
+        return action;
+    }
+
+    /**
+     * Migration of {@code config.yml} to version 1: turns the 1.1.x Discord alert keys into an {@code anti-dupe-actions}
+     * entry before the update removes them, unless {@code anti-dupe-actions} already has entries.
+     *
+     * @param document the user's {@code config.yml}, before its keys are merged with the defaults
+     */
+    public static void migrateLegacyKeys(@NotNull YamlDocument document) {
+        List<?> existing = document.getList("anti-dupe-actions", List.of());
+        if (existing != null && !existing.isEmpty()) return;
+        Map<String, Object> action = legacyDiscordAction(document.getBoolean("enable-anti-dupe-discord-notification", false),
+                document.getString("anti-dupe-discord-webhook-url"), document.getString("anti-dupe-message"));
+        if (action == null) return;
+        document.set("anti-dupe-actions", List.of(action));
     }
 
     /**
@@ -179,13 +213,7 @@ public class DupeAlertService {
     private void run(Player player, Placeholders placeholders, int count) {
         placeholders.register("count", String.valueOf(count));
         MenuContext context = this.plugin.getInventoryManager().context(player, null, placeholders, MenuTrigger.ANTI_DUPE);
-        for (Action action : this.actions) {
-            try {
-                if (action.preExecuteChain(context) == ActionResult.STOP) break;
-            } catch (Exception exception) {
-                Logger.error("An anti-dupe action failed for " + player.getName(), exception);
-            }
-        }
+        Action.runAll(this.actions, context, action -> true, (action, exception) -> Logger.error("An anti-dupe action failed for " + player.getName(), exception));
     }
 
     private static Placeholders placeholders(Player player, ItemStack itemStack, RemovalSource source, Location location, @Nullable Key menu) {

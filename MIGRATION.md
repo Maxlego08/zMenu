@@ -424,6 +424,17 @@ inventoryManager.registerFastEvent(this, new FastEvent() {
 public void onOpen(MenuOpenEvent event) { ... }
 ```
 
+## Actions that stop the actions after them
+
+An action whose `executeChain` can return `ActionResult.STOP` (like `withdraw` and `take_item`) now says so with
+`Action#canStop()`. With a `delay`, such an action holds back the rest of its list until it has run, and the rest runs
+only if it did not stop: before, a delayed action always let the list go on. Override `canStop()` to return `true` in
+your own stopping actions.
+
+To run a list of actions, call `Action.runAll(actions, context)` (or `runAll(actions, context, filter, onError)`)
+instead of looping over `preExecuteChain`: only `runAll` holds the list back. It returns before a held-back list has
+run.
+
 ## Registries and registration
 
 The registries are open to addons: anything zMenu registers, an addon can replace, wrap or remove.

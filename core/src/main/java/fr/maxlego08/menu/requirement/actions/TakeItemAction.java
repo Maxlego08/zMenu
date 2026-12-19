@@ -57,6 +57,11 @@ public class TakeItemAction extends Action {
     }
 
     @Override
+    public boolean canStop() {
+        return true;
+    }
+
+    @Override
     protected ActionResult executeChain(@NotNull MenuContext context) {
         return this.take(context) ? ActionResult.CONTINUE : ActionResult.STOP;
     }

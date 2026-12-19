@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.platform.v26_3.loader;
 
+import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
 import fr.maxlego08.menu.api.annotation.SinceVersion;
 import fr.maxlego08.menu.api.item.ItemComponent;
@@ -10,6 +11,7 @@ import fr.maxlego08.menu.api.resolvable.lang.ResolvableEnum;
 import fr.maxlego08.menu.api.resolvable.lang.ResolvableInt;
 import fr.maxlego08.menu.api.resolvable.paper.ResolvableSwingAnimation;
 import fr.maxlego08.menu.zcore.logger.Logger;
+import net.kyori.adventure.key.Key;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.SwingAnimation;
 import org.bukkit.configuration.ConfigurationSection;
@@ -43,6 +45,14 @@ public final class AttackAnimationItemComponentLoader extends ItemComponentLoade
         names.add(LEGACY_NAME);
         names.add("minecraft:" + LEGACY_NAME);
         return Collections.unmodifiableList(names);
+    }
+
+    @Override
+    public @NotNull List<Key> aliases() {
+        List<Key> aliases = new ArrayList<>(super.aliases());
+        aliases.add(ZMenuKeys.parse(LEGACY_NAME));
+        aliases.add(ZMenuKeys.parse("minecraft:" + LEGACY_NAME));
+        return Collections.unmodifiableList(aliases);
     }
 
     @Override

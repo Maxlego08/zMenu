@@ -4,8 +4,8 @@
 #
 # Get 23.5% off at MineStrator with: https://cashback.groupez.dev/
 
-name: "&6&lServer Information Dialog"
-external-title: "&aGame modes" # Shown on the button when this dialog is listed in a dialog_list
+name: "<gold><bold>Server Information Dialog"
+external-title: "<green>Game modes" # Shown on the button when this dialog is listed in a dialog_list
 type: multi_action # Available: notice, confirmation, multi_action, server_links, dialog_list
 
 # Dialog behavior settings
@@ -15,48 +15,48 @@ after-action: CLOSE         # What to do after dialog: CLOSE, NONE, or WAIT_FOR_
 number-of-columns: 2 # Number of button can be displayed in a row
 multi-actions:
   button1:
-    text: "&a&lJoin Survival Mode"
-    tooltip: "&7Click to join the Survival world"
+    text: "<green><bold>Join Survival Mode"
+    tooltip: "<gray>Click to join the Survival world"
     width: 200
     actions:
       1:
         success:
           - type: message
             messages:
-              - "&aYou have joined the Survival world!"
+              - "<green>You have joined the Survival world!"
   button2:
-    text: "&b&lVisit Creative World"
-    tooltip: "&7Explore the Creative world"
+    text: "<aqua><bold>Visit Creative World"
+    tooltip: "<gray>Explore the Creative world"
     width: 200
     actions:
       1:
         success:
           - type: message
             messages:
-              - "&bYou are now in the Creative world!"
+              - "<aqua>You are now in the Creative world!"
   button3:
-    text: "&c&lPvP Arena"
-    tooltip: "&7Enter the PvP Arena for battles"
+    text: "<red><bold>PvP Arena"
+    tooltip: "<gray>Enter the PvP Arena for battles"
     width: 200
     actions:
       1:
         success:
           - type: message
             messages:
-              - "&cGet ready for some PvP action!"
+              - "<red>Get ready for some PvP action!"
 
 # Dialog body content - can contain multiple sections
 body:
   plain_message:
     type: dialog_plain_message
     messages:
-      - "&6&lWelcome to our amazing server!"
+      - "<gold><bold>Welcome to our amazing server!"
       - ""
-      - "&7Server Name: &f%server_name%"
-      - "&7Your Name: &f%player_name%"
-      - "&7Players Online: &f%server_online%"
+      - "<gray>Server Name: <white>%server_name%"
+      - "<gray>Your Name: <white>%player_name%"
+      - "<gray>Players Online: <white>%server_online%"
       - ""
-      - "&eEnjoy your stay and have fun!"
+      - "<yellow>Enjoy your stay and have fun!"
     width: 400  # Width in pixels (1-1024)
   item:
     # Item display section
@@ -64,25 +64,25 @@ body:
     # Item configuration (same format as zMenu items)
     item:
       material: DIAMOND_SWORD
-      name: "&b&lLegendary Sword of Testing"
+      name: "<aqua><bold>Legendary Sword of Testing"
       lore:
         - ""
-        - "&7This magnificent sword represents"
-        - "&7the quality and dedication of our server."
+        - "<gray>This magnificent sword represents"
+        - "<gray>the quality and dedication of our server."
         - ""
-        - "&6Special Properties:"
-        - "&e✦ Sharpness X"
-        - "&e✦ Unbreaking V"
-        - "&e✦ Fire Aspect III"
+        - "<gold>Special Properties:"
+        - "<yellow>✦ Sharpness X"
+        - "<yellow>✦ Unbreaking V"
+        - "<yellow>✦ Fire Aspect III"
         - ""
-        - "&c&lNOTE: &7This is just for display!"
+        - "<red><bold>NOTE: <reset><gray>This is just for display!"
       glowing: true
     # Item description (separate from item lore)
     description:
       messages:
-        - "&7This legendary weapon showcases"
-        - "&7our server's custom item system."
-        - "&eClick to learn more about our features!"
+        - "<gray>This legendary weapon showcases"
+        - "<gray>our server's custom item system."
+        - "<yellow>Click to learn more about our features!"
       width: 350  # Width for description (1-1024)
     # Item display settings
     show-decoration: true   # Show count and damage bar
@@ -93,16 +93,16 @@ body:
     # Another message section
     type: dialog_plain_message
     messages:
-      - "&a&l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-      - "&6Server Rules"
-      - "&a&l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+      - "<green><bold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+      - "<gold>Server Rules"
+      - "<green><bold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
       - ""
-      - "&71. &fBe respectful to all players"
-      - "&72. &fNo griefing or stealing"
-      - "&73. &fNo spam in chat"
-      - "&74. &fHave fun and enjoy the game!"
+      - "<gray>1. <white>Be respectful to all players"
+      - "<gray>2. <white>No griefing or stealing"
+      - "<gray>3. <white>No spam in chat"
+      - "<gray>4. <white>Have fun and enjoy the game!"
       - ""
-      - "&eFor more information, visit: &b/rules"
+      - "<yellow>For more information, visit: <aqua>/rules"
     width: 450
 
 # Input fields (optional) - for interactive dialogs
@@ -110,7 +110,7 @@ inputs:
   # Text input example
   text:
     type: dialog_text
-    label: "&6Share your thoughts about our server:"
+    label: "<gold>Share your thoughts about our server:"
     width: 400
     label-visible: true
     default-value: "This server is amazing because..."
@@ -121,38 +121,38 @@ inputs:
   boolean:
     # Boolean choice example
     type: dialog_boolean
-    label: "&eWould you like to receive server updates?"
+    label: "<yellow>Would you like to receive server updates?"
     initial-value: true
-    text-true: "&a&lYES, keep me updated!"
-    text-false: "&c&lNo, thanks."
+    text-true: "<green><bold>YES, keep me updated!"
+    text-false: "<red><bold>No, thanks."
 
   # Single option selection
   single_option:
     type: dialog_single_option
-    label: "&6What's your favorite game mode?"
+    label: "<gold>What's your favorite game mode?"
     label-visible: true
     options:
       option1:
         id: "survival"
-        display: "&2🌱 Survival Mode"
+        display: "<dark_green>🌱 Survival Mode"
         initial: true
       option2:
         id: "creative"
-        display: "&6🎨 Creative Mode"
+        display: "<gold>🎨 Creative Mode"
         initial: false
       option3:
         id: "adventure"
-        display: "&5⚔ Adventure Mode"
+        display: "<dark_purple>⚔ Adventure Mode"
         initial: false
       option4:
         id: "pvp"
-        display: "&c⚡ PvP Arena"
+        display: "<red>⚡ PvP Arena"
         initial: false
 
   # Number range selection
   number_range:
     type: dialog_number_range
-    label: "&eHow many hours do you play per day?"
+    label: "<yellow>How many hours do you play per day?"
     width: 350
     start: 1
     end: 12
