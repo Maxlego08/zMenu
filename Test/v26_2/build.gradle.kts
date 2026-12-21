@@ -8,7 +8,6 @@ dependencies {
     testImplementation(project(":Hooks:Paper-26"))
     testImplementation(libs.paper.api.latest)
     testImplementation(libs.mockbukkit262)
-    testRuntimeOnly(libs.reflections)
     paperweightDevelopmentBundle(libs.paperDevBundle262)
 }
 

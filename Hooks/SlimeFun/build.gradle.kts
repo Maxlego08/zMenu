@@ -1,6 +1,6 @@
 group = "Hooks:SlimeFun"
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(libs.slimefun4)
 }

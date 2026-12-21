@@ -12,9 +12,15 @@ pluginManagement {
     }
 }
 
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
 
+
+include("processor")
 include("API")
-include("Common")
+include("core")
+include("Benchmarks")
 
 file("NMS").listFiles()?.forEach { file ->
     if (file.isDirectory && !file.name.equals("build") && !file.name.startsWith(".")) {

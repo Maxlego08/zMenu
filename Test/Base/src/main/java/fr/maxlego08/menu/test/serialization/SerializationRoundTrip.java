@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.test.serialization;
 
-import fr.maxlego08.menu.api.utils.SectionSerializable;
+import fr.maxlego08.menu.api.config.SectionSerializable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 

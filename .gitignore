@@ -44,7 +44,7 @@ bin/
 
 ### Mac OS ###
 .DS_Store
-target
+/target/
 target-api
 *.java~
 *.kts~
@@ -60,4 +60,8 @@ build-and-deploy.sh
 GEMINI.md
 
 TODO.md
-docs/triage-issues.md
+/docs/*
+!/docs/live-sync-plan.md
+
+### run-paper ###
+run/

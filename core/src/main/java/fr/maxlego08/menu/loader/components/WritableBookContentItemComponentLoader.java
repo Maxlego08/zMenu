@@ -1,0 +1,64 @@
+package fr.maxlego08.menu.loader.components;
+
+import fr.maxlego08.menu.api.annotation.AutoComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.component.builtin.WritableBookContentComponent;
+import fr.maxlego08.menu.api.resolvable.Resolvable;
+import fr.maxlego08.menu.api.resolvable.lang.ResolvableString;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.WritableBookContent;
+import io.papermc.paper.text.Filtered;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@AutoComponentLoader
+public class WritableBookContentItemComponentLoader extends ItemComponentLoader {
+
+    public WritableBookContentItemComponentLoader(){
+        super("writable-book-content");
+    }
+
+    @Override
+    public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
+        if (componentSection == null) return null;
+        List<Map<?, ?>> rawPagesList = componentSection.getMapList("pages");
+        ResolvableString title = null;
+        List<ResolvableString> pages = new ArrayList<>();
+        for (Map<?, ?> rawPageMap : rawPagesList){
+            @SuppressWarnings("unchecked")
+            Map<String, Object> rawPage = (Map<String, Object>) rawPageMap;
+            Object pageTitle = rawPage.get("title");
+            if (pageTitle instanceof String pageTitleStr){
+                title = ResolvableString.auto(pageTitleStr);
+            }
+            Object rawPageContent = rawPage.get("raw");
+            if (rawPageContent instanceof String pageContentStr){
+                pages.add(ResolvableString.auto(pageContentStr));
+            }
+        }
+        return new WritableBookContentComponent(title, pages);
+    }
+
+    @Override
+    public @Nullable ItemComponent fromItemStack(@NotNull ItemStack itemStack) {
+        WritableBookContent content = itemStack.getData(DataComponentTypes.WRITABLE_BOOK_CONTENT);
+        if (content == null) return null;
+
+        List<ResolvableString> pages = new ArrayList<>(content.pages().size());
+        for (Filtered<String> page : content.pages()) {
+            if (page.filtered() != null || Resolvable.isExpression(page.raw())) return null;
+            pages.add(ResolvableString.of(page.raw()));
+        }
+        return new WritableBookContentComponent(null, pages);
+    }
+}

@@ -1,6 +1,6 @@
 package fr.maxlego08.menu.hooks.headdatabase.rules;
 
-import fr.maxlego08.menu.api.rules.AbstractPluginItemRule;
+import fr.maxlego08.menu.api.rule.AbstractPluginItemRule;
 import me.arcaniax.hdb.api.HeadDatabaseAPI;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;

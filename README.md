@@ -4,7 +4,7 @@
 [![Servers](https://img.shields.io/endpoint?url=https://faststats.dev/api/shields/zmenu?metric=servers)](https://faststats.dev/project/zmenu/minecraft-plugin)
 [![Discord](https://img.shields.io/discord/511516467615760405?logo=discord&label=Discord&color=5865F2)](https://discord.gg/daTBzuk)
 [![Java](https://img.shields.io/badge/Java-21+-orange?logo=openjdk)](https://www.oracle.com/java/)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.6--26.3+-green)](https://www.minecraft.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.4--26.3+-green)](https://www.minecraft.net/)
 
 zMenu is a powerful Minecraft **[Paper](https://github.com/PaperMC/Paper)** plugin for creating custom inventory GUIs through YAML configuration files. No coding is required for server administrators, while developers get a complete API for integration.
 
@@ -27,7 +27,7 @@ zMenu is a powerful Minecraft **[Paper](https://github.com/PaperMC/Paper)** plug
 ## Requirements
 
 - Java 21 or newer
-- Paper 1.20.6 or newer, a compatible Paper fork, or Folia
+- Paper 1.21.4 or newer, a compatible Paper fork, or Folia
 - Java 25 for Paper 26.1 and newer
 
 > [!WARNING]
@@ -39,7 +39,7 @@ zMenu is a powerful Minecraft **[Paper](https://github.com/PaperMC/Paper)** plug
 |----------|------|
 | Download | [Modrinth](https://modrinth.com/project/XPQ42u1g) |
 | Documentation | [docs.groupez.dev](https://docs.groupez.dev/zmenu/getting-started) |
-| JavaDocs | [API Reference](https://repo.groupez.dev/javadoc/releases/fr/maxlego08/menu/zmenu-api/1.1.0.8) |
+| JavaDocs | [API Reference](https://repo.groupez.dev/javadoc/releases/fr/maxlego08/menu/zmenu-api/latest) |
 | Discord | [discord.groupez.dev](https://discord.groupez.dev/) |
 | Inventory Builder | [minecraft-inventory-builder.com](https://minecraft-inventory-builder.com/) |
 
@@ -78,10 +78,10 @@ items:
 
 The `type` field sets the container type (default `CHEST`).
 
-| Type | Minimum Minecraft version | Notes |
-|---|---|---|
-| `CHEST` | 1.20.6 | Default. Size must be a multiple of 9. |
-| `ANVIL` | 1.21 | Enables `rename-requirements`. On older versions, zMenu logs an error at load time and the menu opens as a chest, so rename requirements do not run. |
+| Type | Notes |
+|---|---|
+| `CHEST` | Default. Size must be a multiple of 9. |
+| `ANVIL` | Enables `rename-requirements`. |
 
 `CRAFTING` and `PLAYER` are not supported.
 
@@ -101,7 +101,7 @@ The `type` field sets the container type (default `CHEST`).
         <dependency>
             <groupId>fr.maxlego08.menu</groupId>
             <artifactId>zmenu-api</artifactId>
-            <version>1.1.2.1</version>
+            <version>1.2.0.0</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
@@ -115,7 +115,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("fr.maxlego08.menu:zmenu-api:1.1.2.1")
+    compileOnly("fr.maxlego08.menu:zmenu-api:1.2.0.0")
 }
 ```
 
@@ -153,6 +153,7 @@ class Example {
 - Nova
 - Oraxen
 - PacketEvents
+- PhoenixPack
 - ProtocolSupport
 - Shopkeepers
 - SlimeFun

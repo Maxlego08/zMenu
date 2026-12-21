@@ -6,6 +6,7 @@ repositories {
 
 dependencies {
     compileOnly(projects.api)
+    compileOnly(projects.core)
     compileOnly(libs.paper.api)
     compileOnly(libs.viaversion)
 }

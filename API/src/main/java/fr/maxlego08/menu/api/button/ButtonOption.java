@@ -1,10 +1,9 @@
 package fr.maxlego08.menu.api.button;
 
-import fr.maxlego08.menu.api.MenuItemStack;
-import fr.maxlego08.menu.api.ButtonManager;
-import fr.maxlego08.menu.api.InventoryManager;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Loader;
+import fr.maxlego08.menu.api.config.Loader;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.menu.MenuService;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -36,8 +35,8 @@ public interface ButtonOption {
      * Loads a button configuration from a YAML file.
      *
      * This method is responsible for initializing a button with specific settings
-     * defined in a YAML configuration file. It utilizes an {@link InventoryManager},
-     * a {@link ButtonManager}, and a {@link Loader} for {@link MenuItemStack} to
+     * defined in a YAML configuration file. It utilizes an {@link MenuService},
+     * a {@link ButtonService}, and a {@link Loader} for {@link MenuItem} to
      * fully configure the button.
      *
      * @param button The button to configure.
@@ -45,10 +44,10 @@ public interface ButtonOption {
      * @param path The path within the YAML file where the button's settings are defined.
      * @param inventoryManager The inventory manager to use for inventory operations.
      * @param buttonManager The button manager to use for button-related operations.
-     * @param itemStackLoader The loader to use for loading {@link MenuItemStack} instances.
+     * @param itemStackLoader The loader to use for loading {@link MenuItem} instances.
      * @param file The file from which the configuration is loaded.
      */
-    void loadButton(Button button, YamlConfiguration configuration, String path, InventoryManager inventoryManager, ButtonManager buttonManager, Loader<MenuItemStack> itemStackLoader, File file);
+    void loadButton(Button button, YamlConfiguration configuration, String path, MenuService inventoryManager, ButtonService buttonManager, Loader<MenuItem> itemStackLoader, File file);
 
     /**
      * Handles a click event on a button by a player.
@@ -64,7 +63,7 @@ public interface ButtonOption {
      * @param slot The slot number where the click occurred.
      * @param isSuccess Indicates whether the action associated with the button was successful.
      */
-    void onClick(Button button, Player player, InventoryClickEvent event, InventoryEngine inventoryEngine, int slot, boolean isSuccess);
+    void onClick(Button button, Player player, InventoryClickEvent event, MenuView inventoryEngine, int slot, boolean isSuccess);
 
     /**
      * Writes the keys this option reads in {@link #loadButton}. Every button holds every registered

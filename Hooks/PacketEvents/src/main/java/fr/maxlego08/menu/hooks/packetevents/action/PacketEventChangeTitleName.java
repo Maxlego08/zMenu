@@ -1,11 +1,11 @@
 package fr.maxlego08.menu.hooks.packetevents.action;
 
-import fr.maxlego08.menu.api.PacketManager;
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.packet.PacketManager;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.ActionHelper;
 import fr.maxlego08.menu.hooks.packetevents.loader.PacketEventChangeTitleNameLoader;
+import fr.robie.minimessageflow.Template;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,16 +15,20 @@ import java.util.Map;
 public class PacketEventChangeTitleName extends ActionHelper {
     private final String newInventoryName;
     private final PacketManager packetManager;
+    private final transient Template titleTemplate;
 
 
     public PacketEventChangeTitleName(String newInventoryName, PacketManager packetManager) {
         this.newInventoryName = newInventoryName;
         this.packetManager = packetManager;
+        this.titleTemplate = compile(newInventoryName);
     }
 
     @Override
-    protected void execute(@NotNull Player player, @Nullable Button button, @NotNull InventoryEngine inventoryEngine, @NotNull Placeholders placeholders) {
-        this.packetManager.editInventoryTitleName(player, this.papi(placeholders.parse(this.newInventoryName), player));
+    protected void execute(@NotNull MenuContext context) {
+        Player player = context.player();
+        Placeholders placeholders = context.placeholders();
+        this.packetManager.editInventoryTitleName(player, render(this.titleTemplate, placeholders.values(), player));
     }
 
     @Override

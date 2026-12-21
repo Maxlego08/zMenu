@@ -1,10 +1,12 @@
 package fr.maxlego08.menu;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.context.MenuItemStackContext;
-import fr.maxlego08.menu.api.exceptions.ItemComponentAlreadyRegisterException;
-import fr.maxlego08.menu.api.itemstack.ItemComponent;
-import fr.maxlego08.menu.api.loader.ItemComponentLoader;
+import fr.maxlego08.menu.api.item.ItemComponent;
+import fr.maxlego08.menu.api.item.MenuItemStackContext;
+import fr.maxlego08.menu.api.item.component.ItemComponentLoader;
+import fr.maxlego08.menu.api.registry.Registries;
+import fr.maxlego08.menu.api.registry.RegistrationException;
+import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.test.DataComponentTestBase;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -26,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class DataComponentTest extends DataComponentTestBase {
 
     private static MenuPlugin menuPlugin;
+    private ZRegistryManager registries;
     private ZComponentsManager componentsManager;
 
     @BeforeAll
@@ -42,7 +45,8 @@ class DataComponentTest extends DataComponentTestBase {
 
     @BeforeEach
     void setup() {
-        this.componentsManager = new ZComponentsManager();
+        this.registries = new ZRegistryManager();
+        this.componentsManager = new ZComponentsManager(this.registries);
     }
 
     @Test
@@ -55,7 +59,7 @@ class DataComponentTest extends DataComponentTestBase {
     }
 
     @Test
-    void testRegistrationWithDuplicateNameThrowsException() {
+    void testRegistrationWithDuplicateNameIsRefused() {
         ItemComponentLoader first = new ItemComponentLoader("duplicate-test") {
             @Override
             public @Nullable ItemComponent load(@NotNull MenuItemStackContext context, @NotNull File file, @NotNull YamlConfiguration configuration, @NotNull String path, @Nullable ConfigurationSection componentSection) {
@@ -63,7 +67,7 @@ class DataComponentTest extends DataComponentTestBase {
             }
         };
 
-        this.componentsManager.registerComponent(first);
+        this.register(first);
 
         ItemComponentLoader second = new ItemComponentLoader("duplicate-test") {
             @Override
@@ -72,7 +76,10 @@ class DataComponentTest extends DataComponentTestBase {
             }
         };
 
-        assertThrows(ItemComponentAlreadyRegisterException.class, () -> this.componentsManager.registerComponent(second));
+        assertThrows(RegistrationException.class, () -> this.register(second));
+
+        assertSame(first, this.componentsManager.getLoader("duplicate-test").orElseThrow());
+        assertSame(first, this.componentsManager.getLoader("minecraft:duplicate_test").orElseThrow());
     }
 
     @Test
@@ -91,10 +98,14 @@ class DataComponentTest extends DataComponentTestBase {
             }
         };
 
-        this.componentsManager.registerComponent(first);
-        this.componentsManager.registerComponent(second);
+        this.register(first);
+        this.register(second);
 
         assertSame(first, this.componentsManager.getLoader("distinct-a").orElseThrow());
         assertSame(second, this.componentsManager.getLoader("distinct-b").orElseThrow());
+    }
+
+    private void register(ItemComponentLoader loader) {
+        this.registries.writable(Registries.ITEM_COMPONENT).register("test", loader, loader.aliases());
     }
 }

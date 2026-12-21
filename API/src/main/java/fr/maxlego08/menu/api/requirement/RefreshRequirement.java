@@ -1,10 +1,7 @@
 package fr.maxlego08.menu.api.requirement;
 
-import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.menu.context.MenuContext;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -72,24 +69,18 @@ public interface RefreshRequirement {
     /**
      * Checks if the requirement should refresh the item.
      *
-     * @param player The player to check.
-     * @param button The button to check.
-     * @param inventoryEngine The inventory to check.
-     * @param placeholders The placeholders to use.
+     * @param context where it runs, with the button refreshed
      * @return True if the requirement should refresh the item.
      */
-    boolean needRefresh(@NotNull Player player,@NotNull Button button,@NotNull InventoryEngine inventoryEngine,@NotNull Placeholders placeholders);
+    boolean needRefresh(@NotNull MenuContext context);
 
     /**
      * Checks if the requirement can be refreshed.
      *
-     * @param player The player to check.
-     * @param button The button to check.
-     * @param inventoryEngine The inventory to check.
-     * @param placeholders The placeholders to use.
+     * @param context where it runs, with the button refreshed
      * @return True if the requirement can be refreshed.
      */
-    boolean canRefresh(@NotNull Player player,@NotNull Button button,@NotNull InventoryEngine inventoryEngine,@NotNull Placeholders placeholders);
+    boolean canRefresh(@NotNull MenuContext context);
 
     /**
      * Writes this refresh requirement in the format the refresh requirement loader reads.

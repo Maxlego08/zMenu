@@ -5,6 +5,6 @@ repositories {
 }
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(files("libs/zHead-1.5.jar"))
 }

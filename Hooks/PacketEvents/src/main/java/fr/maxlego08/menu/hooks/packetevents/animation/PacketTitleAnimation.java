@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.packetevents.animation;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.animation.PlayerTitleAnimation;
-import fr.maxlego08.menu.api.animation.TitleAnimation;
-import fr.maxlego08.menu.api.animation.TitleAnimationSettings;
+import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationSettings;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryType;
 import org.jetbrains.annotations.NotNull;
@@ -13,6 +13,10 @@ public class PacketTitleAnimation implements TitleAnimation {
 
     public PacketTitleAnimation(TitleAnimationSettings settings) {
         this.settings = settings;
+    }
+
+    public TitleAnimationSettings getSettings() {
+        return this.settings;
     }
 
     @Override

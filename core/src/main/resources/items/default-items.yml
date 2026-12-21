@@ -1,0 +1,20 @@
+#
+# Documentation: https://docs.groupez.dev/zmenu/getting-started
+# Online editor: https://minecraft-inventory-builder.com/
+#
+# Get 23.5% off at MineStrator with: https://cashback.groupez.dev/
+
+#<item-id>:
+#  name: ... # Same format use for items in menu
+#  mechanics:
+#    <mechanic-id>:
+#      ... # Depending on the mechanic
+
+
+first-item:
+  material: DIAMOND
+  name: "<green>First Item"
+  lore:
+    - "<gray>This is the first item"
+    - "<gray>in the default items file."
+  

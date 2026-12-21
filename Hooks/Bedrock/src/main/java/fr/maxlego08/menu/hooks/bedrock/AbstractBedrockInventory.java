@@ -1,71 +1,112 @@
 package fr.maxlego08.menu.hooks.bedrock;
 
+import fr.maxlego08.menu.api.menu.context.MenuContext;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
+import fr.robie.minimessageflow.Template;
+import fr.robie.minimessageflow.TextTemplate;
+import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.animation.TitleAnimation;
+import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.animation.title.TitleAnimation;
+import fr.maxlego08.menu.api.bedrock.BedrockRenderContext;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.engine.InventoryEngine;
-import fr.maxlego08.menu.api.enums.bedrock.BedrockType;
-import fr.maxlego08.menu.api.inventory.bedrock.BedrockInventory;
-import fr.maxlego08.menu.api.requirement.Action;
+import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.api.bedrock.BedrockType;
+import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
+import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
+import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
-import fr.maxlego08.menu.api.utils.ClearInvType;
-import fr.maxlego08.menu.api.utils.InventoryReplacement;
-import fr.maxlego08.menu.api.utils.Placeholders;
 import org.bukkit.entity.Player;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.util.FormBuilder;
 import org.geysermc.cumulus.response.FormResponse;
+import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import fr.maxlego08.menu.api.menu.MenuAttribute;
+import fr.maxlego08.menu.api.menu.MenuOptionTarget;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F extends Form, R extends FormResponse> implements BedrockInventory<B, F, R> {
+public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F extends Form, R extends FormResponse> implements BedrockInventory<B, F, R>, MenuOptionTarget {
 
     protected final MenuPlugin menuPlugin;
     private final String fileName;
     private File file;
 
-    private final String name;
+    private final Template name;
+    private final TextTemplate nameText;
+    private final Map<ConditionalName, Template> conditionalTemplates = new ConcurrentHashMap<>();
+    private final Map<ConditionalName, TextTemplate> conditionalTexts = new ConcurrentHashMap<>();
     private final BedrockType bedrockType;
 
     private final List<Requirement> actions = new ArrayList<>();
     private final List<ConditionalName> conditionalNames = new ArrayList<>();
-    private String targetPlayerNamePlaceholder;
+    private final Map<MenuAttribute<?>, Object> attributes = new ConcurrentHashMap<>();
+    private @Nullable TextTemplate targetPlayerName;
     private Requirement openRequirement;
     private InventoryReplacement inventoryReplacement;
+    private @Nullable Key key;
 
+    /**
+     * The key in {@link fr.maxlego08.menu.api.registry.Registries#BEDROCK_INVENTORY}: set from the form's path for a
+     * form of a sub folder, so two files of the same name in different folders keep different keys.
+     */
+    @Override
+    public @NotNull Key key() {
+        return this.key == null ? BedrockInventory.super.key() : this.key;
+    }
+
+    public void setKey(@Nullable Key key) {
+        this.key = key;
+    }
+
+    private MenuSettings settings = MenuSettings.EMPTY;
     private List<Action> openActions = new ArrayList<>();
     private List<Action> closeActions = new ArrayList<>();
 
 
     public AbstractBedrockInventory(@NotNull MenuPlugin plugin, @NotNull String fileName, @NotNull String name, @NotNull BedrockType bedrockType) {
         this.menuPlugin = plugin;
-        this.name = name;
+        this.name = TextService.get().flow().compile(name);
+        this.nameText = TextService.get().flow().compileText(name);
         this.fileName = fileName.endsWith(".yml") ? fileName.replace(".yml", "") : fileName;
         this.bedrockType = bedrockType;
     }
 
     @Override
     public String getName() {
-        return this.name;
+        return this.name.source();
     }
 
     @Override
-    public String getName(@NotNull Player player, InventoryEngine inventoryDefault, Placeholders placeholders) {
-        if (!this.conditionalNames.isEmpty()) {
-            Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(player, null, inventoryDefault, placeholders)).max(Comparator.comparingInt(ConditionalName::priority));
+    public String getName(@NotNull MenuContext context) {
+        ConditionalName chosen = this.chosenName(context);
+        TextTemplate text = chosen == null ? this.nameText
+                : this.conditionalTexts.computeIfAbsent(chosen, conditional -> TextService.get().flow().compileText(conditional.name()));
+        return text.render(context.placeholders().values(), context.player());
+    }
 
+    /**
+     * The conditional name of highest priority the player has, or null for the inventory's own name.
+     */
+    private @Nullable ConditionalName chosenName(@NotNull MenuContext context) {
+        if (!this.conditionalNames.isEmpty()) {
+            Optional<ConditionalName> optional = this.conditionalNames.stream().filter(conditionalName -> conditionalName.hasPermission(context)).max(Comparator.comparingInt(ConditionalName::priority));
             if (optional.isPresent()) {
-                ConditionalName conditionalName = optional.get();
-                return this.menuPlugin.parse(player, placeholders.parse(conditionalName.name()));
+                return optional.get();
             }
         }
-        return this.menuPlugin.parse(player, placeholders.parse(this.name));
+        return null;
     }
 
     @Override
@@ -105,6 +146,24 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @Override
+    public @NotNull MenuOptionTarget conditionalName(@NotNull ConditionalName conditionalName) {
+        this.conditionalNames.add(conditionalName);
+        return this;
+    }
+
+    @Override
+    public <T> @NotNull MenuOptionTarget attribute(@NotNull MenuAttribute<T> attribute, @NotNull T value) {
+        this.attributes.put(attribute, attribute.cast(value));
+        return this;
+    }
+
+    @Override
+    public <T> @NotNull Optional<T> attribute(@NotNull MenuAttribute<T> attribute) {
+        Object value = this.attributes.get(attribute);
+        return value == null ? Optional.empty() : Optional.of(attribute.cast(value));
+    }
+
+    @Override
     public InventoryReplacement getInventoryReplacement() {
         return this.inventoryReplacement;
     }
@@ -115,22 +174,13 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @Override
+    public @Nullable TextTemplate getTargetPlayerNameTemplate() {
+        return this.targetPlayerName;
+    }
+
+    @Override
     public String getTargetPlayerNamePlaceholder() {
-        return this.targetPlayerNamePlaceholder;
-    }
-
-    @Override
-    public void setTitleAnimation(TitleAnimation load) {
-        // Not supported
-    }
-
-    /**
-     * Get the title animation
-     * @return null (not supported)
-     */
-    @Override
-    public TitleAnimation getTitleAnimation() {
-        return null;
+        return TextService.source(this.targetPlayerName);
     }
 
     @Override
@@ -147,18 +197,17 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
         return this.closeActions;
     }
 
+    @Override
+    public @NotNull MenuSettings getSettings() {
+        return this.settings;
+    }
+
+    public void setSettings(@NotNull MenuSettings settings) {
+        this.settings = settings;
+    }
+
     public void setCloseActions(List<Action> closeActions) {
         this.closeActions = closeActions;
-    }
-
-    @Override
-    public ClearInvType getClearInvType() {
-        return null;
-    }
-
-    @Override
-    public boolean isClickLimiterEnabled() {
-        return false;
     }
 
     protected Placeholders createPlaceholders(Player player) {
@@ -167,19 +216,18 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
         return placeholders;
     }
 
-    protected String getLegacyTitle(Player player, InventoryEngine inventoryEngine, Placeholders placeholders) {
-        return this.menuPlugin.getMetaUpdater().getLegacyMessage(this.getName(player, inventoryEngine, placeholders));
-    }
-
-    protected String getLegacyMessage(Player player, Placeholders placeholders, String message) {
-        return this.menuPlugin.getMetaUpdater().getLegacyMessage(this.menuPlugin.parse(player, placeholders.parse(message)));
+    protected String getLegacyTitle(Player player, MenuView inventoryEngine, Placeholders placeholders) {
+        ConditionalName chosen = this.chosenName(MenuContext.builder(player, this.menuPlugin).menu(this).placeholders(placeholders).trigger(MenuTrigger.BEDROCK).build());
+        Template title = chosen == null ? this.name
+                : this.conditionalTemplates.computeIfAbsent(chosen, conditional -> TextService.get().flow().compile(conditional.name()));
+        return TextService.legacy(title, placeholders, player);
     }
 
     protected <C, T extends Button> List<C> renderButtons(
             List<T> buttons,
             Player player,
             Placeholders placeholders,
-            java.util.function.BiConsumer<T, fr.maxlego08.menu.api.context.BedrockRenderContext<C>> renderLogic) {
+            java.util.function.BiConsumer<T, BedrockRenderContext<C>> renderLogic) {
         return this.renderButtons(buttons, player, placeholders, null, renderLogic);
     }
 
@@ -188,9 +236,9 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
             Player player,
             Placeholders placeholders,
             List<T> expandedButtons,
-            java.util.function.BiConsumer<T, fr.maxlego08.menu.api.context.BedrockRenderContext<C>> renderLogic) {
+            java.util.function.BiConsumer<T, BedrockRenderContext<C>> renderLogic) {
         List<C> result = new ArrayList<>();
-        fr.maxlego08.menu.api.context.BedrockRenderContext<C> context = new fr.maxlego08.menu.api.context.BedrockRenderContext<>(result, player, this, this.menuPlugin.getMetaUpdater(), placeholders, this.menuPlugin);
+        BedrockRenderContext<C> context = new BedrockRenderContext<>(result, player, this, this.menuPlugin.getMetaUpdater(), placeholders, this.menuPlugin);
 
         for (T button : buttons) {
             int beforeSize = result.size();
@@ -211,7 +259,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     public void setTargetPlayerNamePlaceholder(String targetPlaceholder) {
-        this.targetPlayerNamePlaceholder = targetPlaceholder;
+        this.targetPlayerName = TextService.text(targetPlaceholder);
     }
 
     public void setRequirements(List<Requirement> actions) {
@@ -224,7 +272,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @SuppressWarnings("unchecked")
-    protected <T extends Button> List<T> filterByViewRequirement(List<T> buttons, Player player, InventoryEngine inventoryEngine, Placeholders placeholders) {
+    protected <T extends Button> List<T> filterByViewRequirement(List<T> buttons, Player player, MenuView inventoryEngine, Placeholders placeholders) {
         List<T> visibleButtons = new ArrayList<>();
         for (T button : buttons) {
             Button masterParent = button.getMasterParentButton();
@@ -239,7 +287,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     }
 
     @SuppressWarnings("unchecked")
-    private <T extends Button> T getFirstVisibleButtonRecursive(T button, Player player, Placeholders placeholders, InventoryEngine inventoryEngine) {
+    private <T extends Button> T getFirstVisibleButtonRecursive(T button, Player player, Placeholders placeholders, MenuView inventoryEngine) {
         if (button.hasPermission()) {
             boolean hasPermission = button.checkPermission(player, inventoryEngine, placeholders);
             if (!hasPermission) {

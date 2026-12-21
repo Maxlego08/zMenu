@@ -15,6 +15,6 @@ repositories {
 }
 
 dependencies {
-    compileOnly(projects.common)
+    compileOnly(projects.core)
     compileOnly(libs.score)
 }

@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.hooks.bedrock.loader.builder;
 
-import fr.maxlego08.menu.api.button.dialogs.InputButton;
-import fr.maxlego08.menu.api.enums.dialog.DialogInputType;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.Placeholders;
+import fr.maxlego08.menu.api.dialog.button.InputButton;
+import fr.maxlego08.menu.api.dialog.DialogInputType;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.text.Placeholders;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.geysermc.cumulus.component.Component;

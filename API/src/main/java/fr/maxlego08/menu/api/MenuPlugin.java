@@ -1,29 +1,52 @@
 package fr.maxlego08.menu.api;
 
-import com.tcoded.folialib.impl.PlatformScheduler;
-import fr.maxlego08.menu.api.attribute.AttributApplier;
+import fr.maxlego08.menu.api.animation.title.TitleAnimationService;
+import fr.maxlego08.menu.api.bedrock.BedrockService;
+import fr.maxlego08.menu.api.button.ButtonService;
 import fr.maxlego08.menu.api.command.CommandManager;
-import fr.maxlego08.menu.api.dupe.DupeManager;
-import fr.maxlego08.menu.api.enchantment.Enchantments;
-import fr.maxlego08.menu.api.font.FontImage;
-import fr.maxlego08.menu.api.interfaces.ReturnBiConsumer;
-import fr.maxlego08.menu.api.pattern.PatternManager;
-import fr.maxlego08.menu.api.players.DataManager;
-import fr.maxlego08.menu.api.players.inventory.InventoriesPlayer;
+import fr.maxlego08.menu.api.configuration.Feature;
+import fr.maxlego08.menu.api.dialog.DialogService;
+import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
+import fr.maxlego08.menu.api.item.dupe.DupeManager;
+import fr.maxlego08.menu.api.item.enchantment.Enchantments;
+import fr.maxlego08.menu.api.item.ItemStackService;
+import fr.maxlego08.menu.api.item.attribute.AttributApplier;
+import fr.maxlego08.menu.api.item.component.ItemComponentService;
+import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.packet.PacketManager;
+import fr.maxlego08.menu.api.registry.AutoRegistration;
+import fr.maxlego08.menu.api.registry.RegistrationContext;
+import fr.maxlego08.menu.api.text.font.FontImage;
+import fr.maxlego08.menu.api.menu.pattern.PatternManager;
+import fr.maxlego08.menu.api.menu.saved.ClearedInventoryService;
+import fr.maxlego08.menu.api.settings.SettingsService;
+import fr.maxlego08.menu.api.scheduler.MenuScheduler;
+import fr.maxlego08.menu.api.sound.SoundService;
 import fr.maxlego08.menu.api.storage.StorageManager;
-import fr.maxlego08.menu.api.utils.MetaUpdater;
-import fr.maxlego08.menu.api.utils.toast.ToastHelper;
-import fr.maxlego08.menu.api.utils.version.ClientVersionManager;
+import fr.maxlego08.menu.api.text.MetaUpdater;
+import fr.maxlego08.menu.api.variable.VariableService;
+import fr.maxlego08.menu.api.version.ClientVersionManager;
+import fr.maxlego08.menu.api.text.toast.ToastHelper;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 
+/**
+ * The zMenu plugin, entry point of the API: gives access to zMenu's services and lets addons register what they add.
+ */
 public interface MenuPlugin extends Plugin {
 
     /**
@@ -32,7 +55,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @return the scheduler.
      */
-    PlatformScheduler getScheduler();
+    MenuScheduler getScheduler();
 
     /**
      * Retrieves the manager responsible for handling inventory-related operations.
@@ -40,7 +63,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @return the inventory manager.
      */
-    InventoryManager getInventoryManager();
+    MenuService getInventoryManager();
 
     /**
      * Retrieves the manager responsible for handling button-related operations.
@@ -48,7 +71,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @return the button manager.
      */
-    ButtonManager getButtonManager();
+    ButtonService getButtonManager();
 
     /**
      * Returns the instance of the pattern manager.
@@ -57,6 +80,11 @@ public interface MenuPlugin extends Plugin {
      */
     PatternManager getPatternManager();
 
+    /**
+     * Tells whether zMenu runs on a MockBukkit server, as in unit tests.
+     *
+     * @return true on a MockBukkit server
+     */
     boolean isMockBukkitServer();
 
     /**
@@ -64,6 +92,7 @@ public interface MenuPlugin extends Plugin {
      *
      * @param classPath the class type of the provider to retrieve.
      * @param <T>       the type of the service provider.
+     * @return the provider registered for that type
      */
     <T> T getProvider(Class<T> classPath);
 
@@ -112,13 +141,20 @@ public interface MenuPlugin extends Plugin {
     List<String> parse(OfflinePlayer offlinePlayer, List<String> strings);
 
     /**
-     * Retrieves the manager responsible for player inventory related operations.
-     * This manager provides methods for managing player inventory state,
-     * such as saving, loading, and clearing inventories.
+     * Returns the service emptying the player inventory for {@code clear-inventory} menus and giving it back.
      *
-     * @return The manager responsible for player inventory related operations.
+     * @return the service emptying the player inventory for {@code clear-inventory} menus and giving it back
+     * @since 1.2.0.0
      */
-    InventoriesPlayer getInventoriesPlayer();
+    ClearedInventoryService getClearedInventoryService();
+
+    /**
+     * Returns the settings service.
+     *
+     * @return the service registering the settings of plugins and checking who may change them
+     * @since 1.2.0.0
+     */
+    SettingsService getSettingsService();
 
     /**
      * Retrieves a map of global placeholders.
@@ -127,7 +163,8 @@ public interface MenuPlugin extends Plugin {
      * These placeholders are used for dynamic content replacement
      * throughout the plugin.
      *
-     * @return A map containing global placeholders and their values.
+     * @return A map containing global placeholders and their values, unmodifiable: copy it to add
+     * values of your own.
      */
     Map<String, Object> getGlobalPlaceholders();
 
@@ -138,16 +175,12 @@ public interface MenuPlugin extends Plugin {
      */
     FontImage getFontImage();
 
-    Optional<PacketManager> getPacketManager();
-
     /**
-     * Returns the data manager.
-     * This method returns the data manager, which is used for managing data related to players.
-     * The data manager is used for managing data related to players.
+     * Returns the packet manager, present when a packet library hook (such as PacketEvents) is loaded.
      *
-     * @return the data manager
+     * @return the packet manager, or empty
      */
-    DataManager getDataManager();
+    Optional<PacketManager> getPacketManager();
 
     /**
      * Returns the dupe manager.
@@ -188,7 +221,12 @@ public interface MenuPlugin extends Plugin {
      */
     CommandManager getCommandManager();
 
-    BedrockManager getBedrockManager();
+    /**
+     * Returns the service loading and opening the Bedrock forms.
+     *
+     * @return the Bedrock service
+     */
+    BedrockService getBedrockManager();
 
     /**
      * Returns the storage manager.
@@ -201,6 +239,15 @@ public interface MenuPlugin extends Plugin {
     StorageManager getStorageManager();
 
     /**
+     * Returns the variable service.
+     *
+     * @return the variables of every scope: player data, per-server values and values shared by
+     * every server
+     */
+    @ApiStatus.Experimental
+    VariableService getVariableService();
+
+    /**
      * Checks if the plugin is a Folia plugin.
      * This method returns a boolean indicating whether the plugin is a Folia plugin.
      * This method is useful for checking if the plugin is a Folia plugin before using any
@@ -211,46 +258,44 @@ public interface MenuPlugin extends Plugin {
     boolean isFolia();
 
     /**
-     * Checks if the plugin is a Paper plugin.
-     * @return true if the plugin is a Paper plugin, false otherwise
-     */
-    boolean isPaper();
-
-    /**
-     * Checks if the plugin is a Paper or Folia plugin.
-     * @return true if the plugin is a Paper or Folia plugin, false otherwise
-     */
-    boolean isPaperOrFolia();
-
-    /**
-     * Checks if the plugin is a Spigot plugin.
-     * @return true if the plugin is a Spigot plugin, false otherwise
-     */
-    boolean isSpigot();
-
-    /**
-     * Registers a placeholder that can be used globally in the plugin.
-     * This method allows you to register a placeholder that can be used in any menu item stack.
-     * The placeholder is specified by the given startWith string, and the biConsumer parameter
-     * is a function that takes an OfflinePlayer and returns a string. The return value of this
-     * function is the replacement string for the given placeholder.
+     * Registers a {@code %zmenu_<startWith>…%} placeholder of the first shape: a
+     * {@link fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder.Match#PREFIX prefix} whose function gets the
+     * player (null when there is none) and the rest of the key, and gives formatted text, or null to leave the
+     * placeholder as written. A name already registered keeps its first placeholder.
      *
-     * @param startWith  the startWith string for the placeholder.
-     * @param biConsumer the function that provides the replacement string for the placeholder.
+     * <p>The placeholder is owned by zMenu, so it stays when your plugin disables. New code registers a
+     * {@link fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder} (built with {@code ZMenuPlaceholder.exact} or
+     * {@code prefix}) in {@link fr.maxlego08.menu.api.registry.Registries#PLACEHOLDER} through
+     * {@link #registerAddon}, which also says whether it needs a player and whether its value is shown as written.</p>
+     *
+     * @param startWith  the name, written after {@code zmenu_}
+     * @param biConsumer gives the value from the player and the argument
      */
-    void registerPlaceholder(String startWith, ReturnBiConsumer<OfflinePlayer, String, String> biConsumer);
+    void registerPlaceholder(String startWith, BiFunction<OfflinePlayer, String, String> biConsumer);
 
     /**
-     * Loads a menu item stack from a YAML configuration and applies global placeholders.
-     * This method loads the item stack using the given configuration and path, and
-     * applies any global placeholders that have been registered.
+     * Gets the service that reads, converts and compares the items of zMenu.
      *
-     * @param configuration the YAML configuration containing the item stack settings.
-     * @param path          the path within the configuration to load from.
-     * @param file          the file from which the configuration was loaded, used for logging errors.
-     * @return the loaded menu item stack.
+     * @return the item stack service
      */
-    MenuItemStack loadItemStack(YamlConfiguration configuration, String path, File file);
+    ItemStackService getItemStackService();
+
+    /**
+     * Gets the service that creates the sounds of zMenu and reads them from files.
+     *
+     * @return the sound service
+     */
+    SoundService getSoundService();
+
+    /**
+     * Reads a YAML file through zMenu's file cache: a file read by several menus is parsed once, and
+     * read again when it changes on disk.
+     *
+     * @param path the file
+     * @return the configuration, or empty if the file does not exist
+     */
+    @NotNull
+    Optional<YamlConfiguration> readYamlFile(@NotNull Path path);
 
     /**
      * Returns the ToastHelper object for this plugin.
@@ -260,7 +305,22 @@ public interface MenuPlugin extends Plugin {
      */
     ToastHelper getToastHelper();
 
-    DialogManager getDialogManager();
+    /**
+     * Returns the service loading and opening the Paper dialogs.
+     *
+     * @return the dialog service
+     */
+    DialogService getDialogManager();
+
+    /**
+     * Returns the manager of dialog canvases, which draws images and text at pixel positions inside
+     * dialogs. Null when the server cannot show dialogs.
+     *
+     * @return the canvas manager, or null
+     */
+    default @Nullable CanvasManager getCanvasManager() {
+        return null;
+    }
 
     /**
      * Returns the client version manager, used to know which Minecraft version a player's
@@ -273,15 +333,102 @@ public interface MenuPlugin extends Plugin {
         return ClientVersionManager.SERVER_VERSION_ONLY;
     }
 
-    ItemManager getItemManager();
+    /**
+     * Returns the custom item manager. Never null: when {@link Feature#CUSTOM_ITEMS} is disabled it is
+     * a manager that knows no item and ignores every registration.
+     *
+     * @return the item manager
+     */
+    CustomItemService getItemManager();
 
+    /**
+     * Tells whether a feature is running. Features are read from {@code config.yml} once when zMenu
+     * enables, a change made afterwards only applies after a restart.
+     *
+     * @param feature the feature
+     * @return whether the feature is enabled
+     */
+    boolean isFeatureEnabled(@NotNull Feature feature);
+
+    /**
+     * Returns the helper applying attribute modifiers to items.
+     *
+     * @return the attribute applier
+     */
     AttributApplier getAttributApplier();
 
-    TitleAnimationManager getTitleAnimationManager();
+    /**
+     * Returns the service playing the animated titles of menus.
+     *
+     * @return the title animation service
+     */
+    TitleAnimationService getTitleAnimationManager();
 
-    ComponentsManager getComponentsManager();
+    /**
+     * Returns the service reading item components from the configuration.
+     *
+     * @return the item component service
+     */
+    ItemComponentService getComponentsManager();
 
-    VInvManager getVInventoryManager();
-
+    /**
+     * Returns the configuration path prefixes accepted for the click requirements of a button, such as
+     * {@code click_requirement.} or {@code click-requirements.}.
+     *
+     * @return the accepted prefixes, each ending with a dot
+     */
     String[] getClickRequirementKeys();
+
+    /**
+     * Registers the {@code @Auto*} classes of an addon, as zMenu registers its own: each class of the addon's
+     * compile-time index that passes its {@code @RequiresPlugin}, {@code @SinceVersion}, {@code @UntilVersion} and
+     * {@code @RequireSupport} filters is built and registered. Call it from your {@code onEnable}:
+     *
+     * <pre>
+     * AutoRegistration result = menuPlugin.registerAutoClasses(this);
+     * </pre>
+     *
+     * <p>The index is written by zMenu's annotation processor, so your build needs
+     * {@code annotationProcessor("fr.maxlego08.menu:zmenu-processor:<version>")}. Only your own jar's index is read,
+     * never zMenu's or another addon's.</p>
+     *
+     * <p>A class is built with its constructor taking the {@link MenuPlugin}, your plugin's own class, a
+     * {@link Plugin}, or none, plus the constructors zMenu allows for its own classes of that annotation (for
+     * example a {@link ButtonService} for a permissible loader).</p>
+     *
+     * <p>The entries are owned by your plugin and removed when it disables. {@code @AutoListener} classes are
+     * registered as Bukkit listeners of your plugin, so Bukkit unregisters them when it disables.
+     * {@code @AutoHook} and {@code @AutoFontImage} are not supported for addons, since zMenu's startup phases are
+     * over: they are reported in {@link AutoRegistration#failures()} and ignored, as
+     * are the name clashes; nothing is thrown for a class.</p>
+     *
+     * @param addon your plugin
+     * @return what was registered and what failed
+     * @throws IllegalArgumentException if {@code addon} is zMenu
+     */
+    @NotNull AutoRegistration registerAutoClasses(@NotNull Plugin addon);
+
+    /**
+     * Registers what an addon adds to zMenu through a {@link RegistrationContext} owned by the addon.
+     * <p>
+     * Called from the addon's {@code onLoad}, the callback runs once zMenu has registered its own types and before it reads
+     * its patterns, inventories, dialogs, Bedrock forms and commands, so those can use what the addon adds from their
+     * first load. Called later (from {@code onEnable}), it runs at once and the registries the addon gave a provider to
+     * are reloaded. Everything registered through the context is removed or undone when the addon disables.
+     * <pre>{@code
+     * @Override
+     * public void onLoad() {
+     *     MenuPlugin zMenu = (MenuPlugin) getServer().getPluginManager().getPlugin("zMenu");
+     *     zMenu.registerAddon(this, context -> {
+     *         context.registry(Registries.BUTTON).register(new MyButtonLoader(this));
+     *         context.registerAutoClasses();
+     *     });
+     * }
+     * }</pre>
+     *
+     * @param addon    your plugin
+     * @param callback what to register
+     * @throws IllegalArgumentException if {@code addon} is zMenu
+     */
+    void registerAddon(@NotNull Plugin addon, @NotNull Consumer<RegistrationContext> callback);
 }

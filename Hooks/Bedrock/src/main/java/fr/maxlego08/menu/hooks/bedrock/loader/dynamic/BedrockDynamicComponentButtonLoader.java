@@ -1,10 +1,10 @@
 package fr.maxlego08.menu.hooks.bedrock.loader.dynamic;
 
 import fr.maxlego08.menu.api.MenuPlugin;
-import fr.maxlego08.menu.api.annotations.AutoButtonLoader;
-import fr.maxlego08.menu.api.annotations.RequireSupport;
+import fr.maxlego08.menu.api.annotation.AutoButtonLoader;
+import fr.maxlego08.menu.api.annotation.RequireSupport;
 import fr.maxlego08.menu.api.button.Button;
-import fr.maxlego08.menu.api.button.buttons.bedrock.components.BasicBedrockComponentButton;
+import fr.maxlego08.menu.api.bedrock.button.component.BasicBedrockComponentButton;
 import fr.maxlego08.menu.hooks.bedrock.button.buttons.BedrockDynamicComponentButton;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockDynamicAbstractLoader;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +27,7 @@ public class BedrockDynamicComponentButtonLoader extends BedrockDynamicAbstractL
     protected @Nullable Button wrap(Button button, String buttonName, String start, String end) {
 
         if (button instanceof BasicBedrockComponentButton componentButton && !button.hasSpecialRender()) {
-            return new BedrockDynamicComponentButton(this.plugin, start, end, componentButton);
+            return new BedrockDynamicComponentButton(start, end, componentButton);
         }
         return null;
     }
