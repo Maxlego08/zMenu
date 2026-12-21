@@ -55,7 +55,7 @@ public class ZCustomBedrockInventory extends AbstractBedrockInventory<CustomForm
                 try {
                     Object rawValue = responseData.valueAt(i);
                     Component component = form.content().get(i);
-                    BedrockInputPlaceholders.register(submit, input.getKey(), rawValue, component);
+                    BedrockInputPlaceholders.register(submit, input.getKey(), rawValue, component, input.choiceIds());
                 } catch (Exception e) {
                     if (Configuration.enableDebug) {
                         Logger.info("Error processing input for button: " + input.getKey() + ". Error: " + e.getMessage());

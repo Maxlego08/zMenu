@@ -84,6 +84,11 @@ publishConfig {
     githubOwner.set("MaxLego08")
 }
 
+tasks.named("publish") {
+    description = "Publishes zmenu-api, and zmenu-processor with it: CI runs only this task."
+    dependsOn(":processor:publish")
+}
+
 publishing.publications.withType<MavenPublication>().configureEach {
     pom.withXml {
         val root = asNode()

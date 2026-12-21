@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.geysermc.cumulus.component.Component;
 import org.geysermc.cumulus.component.DropdownComponent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,5 +46,16 @@ public class BedrockDropDownInput extends VanillaBedrockInput {
             }
         }
         return DropdownComponent.of(this.legacyText(context), options, defaultOption);
+    }
+
+    @Override
+    public @Nullable List<String> choiceIds() {
+        if (this.options.stream().allMatch(option -> option.id() == null)) return null;
+        List<String> ids = new ArrayList<>(this.options.size());
+        for (int i = 0; i < this.options.size(); i++) {
+            String id = this.options.get(i).id();
+            ids.add(id == null ? String.valueOf(i) : id);
+        }
+        return ids;
     }
 }

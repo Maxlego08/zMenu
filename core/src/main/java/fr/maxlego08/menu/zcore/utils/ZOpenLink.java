@@ -75,8 +75,8 @@ public class ZOpenLink extends ZUtils implements OpenLink {
 
     /**
      * Sends the messages, each rendered for the player (PlaceholderAPI included). In a message holding the
-     * {@code replace} text, it is replaced by the clickable {@code message}, which opens {@code link} and shows
-     * {@code hover}; the parts before and after it are formatted on their own.
+     * {@code replace} text, it is replaced by the clickable {@code message}, which does {@code action} with
+     * {@code link} and shows {@code hover}; the parts before and after it are formatted on their own.
      */
     @Override
     public void send(@NonNull Player player, @NonNull List<String> messages) {
@@ -94,7 +94,7 @@ public class ZOpenLink extends ZUtils implements OpenLink {
                 continue;
             }
             Component click = this.messageTemplate.render(values, player)
-                    .clickEvent(ClickEvent.openUrl(this.link))
+                    .clickEvent(clickEvent(this.action, this.link))
                     .hoverEvent(HoverEvent.showText(Component.join(JoinConfiguration.newlines(), this.hoverTemplates.render(values, player))));
             player.sendMessage(Component.text()
                     .append(flow.format(message.substring(0, at), values, player))
@@ -102,6 +102,24 @@ public class ZOpenLink extends ZUtils implements OpenLink {
                     .append(flow.format(message.substring(at + this.replace.length()), values, player))
                     .build());
         }
+    }
+
+    /**
+     * Whether a click in the chat can do this action with a text value: open a link, run or suggest a command, or copy
+     * a text. The client refuses the others, or they need another kind of value.
+     */
+    public static boolean isSupported(@NonNull Action action) {
+        return action == Action.OPEN_URL || action == Action.RUN_COMMAND || action == Action.SUGGEST_COMMAND || action == Action.COPY_TO_CLIPBOARD;
+    }
+
+    /**
+     * The click event of an action, with {@code link} as its value; an unsupported action opens it as a URL.
+     */
+    static @NonNull ClickEvent clickEvent(@NonNull Action action, @NonNull String link) {
+        if (action == Action.RUN_COMMAND) return ClickEvent.runCommand(link);
+        if (action == Action.SUGGEST_COMMAND) return ClickEvent.suggestCommand(link);
+        if (action == Action.COPY_TO_CLIPBOARD) return ClickEvent.copyToClipboard(link);
+        return ClickEvent.openUrl(link);
     }
 
     @Override

@@ -237,7 +237,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     public void onLoad() {
         try {
             VersionedYamlFile.open(this.configFile, () -> this.getResource("config.yml"), this.getLogger(),
-                    Set.of("migration-database-configuration", "database-configuration.properties", "anti-dupe-actions"), false, Map.of());
+                    Set.of("migration-database-configuration", "database-configuration.properties", "anti-dupe-actions"), false, Map.of("1", DupeAlertService::migrateLegacyKeys));
         } catch (Exception exception) {
             this.getLogger().log(Level.SEVERE, "Unable to update config.yml", exception);
         }
@@ -261,7 +261,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
                 this.safeDisable(hook.getName(), () -> {
                     if (hook.isAvailable(phase)) hook.run(phase, this.hookContext);
                 });
-            } else {
+            } else if (!this.getFailedHooks().contains(hook.getName())) {
                 this.safeHook(hook.getName(), () -> {
                     if (hook.isAvailable(phase)) hook.run(phase, this.hookContext);
                 });
@@ -557,6 +557,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
             files.add("bedrock/custom-form.yml");
             files.add("bedrock/modal-form.yml");
             files.add("bedrock/simple-form.yml");
+            files.add("bedrock/dynamic-bedrock-example.yml");
+            files.add("bedrock/dynamic-simple-bedrock-example.yml");
         }
 
         if (this.isFeatureEnabled(Feature.CUSTOM_ITEMS)) files.add("items/default-items.yml");

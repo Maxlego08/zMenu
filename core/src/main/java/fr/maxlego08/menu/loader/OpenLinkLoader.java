@@ -5,6 +5,7 @@ import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.config.load.LoadContext;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.menu.option.OpenLink;
+import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.ZOpenLink;
 import net.kyori.adventure.text.event.ClickEvent.Action;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -27,7 +28,18 @@ public class OpenLinkLoader implements Loader<OpenLink> {
         YamlConfiguration configuration = context.configuration();
         String path = context.path();
 
-        Action action = Action.valueOf(configuration.getString(path + "action", "OPEN_URL").toUpperCase(Locale.ROOT));
+        String actionName = configuration.getString(path + "action", "OPEN_URL").trim().toUpperCase(Locale.ROOT);
+        Action action;
+        try {
+            action = Action.valueOf(actionName);
+        } catch (IllegalArgumentException exception) {
+            action = null;
+        }
+        if (action == null || !ZOpenLink.isSupported(action)) {
+            Logger.info(path + "action \"" + actionName + "\" in " + context.file().getName() + " is not a supported click action"
+                    + " (OPEN_URL, RUN_COMMAND, SUGGEST_COMMAND, COPY_TO_CLIPBOARD), OPEN_URL is used.", Logger.LogType.WARNING);
+            action = Action.OPEN_URL;
+        }
         String link = configuration.getString(path + "link");
         String message = configuration.getString(path + "message");
         String replace = configuration.getString(path + "replace");

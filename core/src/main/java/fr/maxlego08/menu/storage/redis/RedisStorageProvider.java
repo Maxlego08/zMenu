@@ -69,7 +69,7 @@ public final class RedisStorageProvider implements StorageProvider {
         this.inventoryLogs = this.connection.inventoryLogs();
         this.sessions = this.connection.sessions();
 
-        if (!context.configuration().getString("messaging-type", "AUTO").equalsIgnoreCase("NONE")) {
+        if (!context.configuration().getString("messaging-type", "NONE").equalsIgnoreCase("NONE")) {
             this.broker = this.connection.broker(settings.channel(), context.serverId(), context.logger());
             this.broker.start();
         }

@@ -39,7 +39,7 @@ zMenu is a powerful Minecraft **[Paper](https://github.com/PaperMC/Paper)** plug
 |----------|------|
 | Download | [Modrinth](https://modrinth.com/project/XPQ42u1g) |
 | Documentation | [docs.groupez.dev](https://docs.groupez.dev/zmenu/getting-started) |
-| JavaDocs | [API Reference](https://repo.groupez.dev/javadoc/releases/fr/maxlego08/menu/zmenu-api/1.1.0.8) |
+| JavaDocs | [API Reference](https://repo.groupez.dev/javadoc/releases/fr/maxlego08/menu/zmenu-api/latest) |
 | Discord | [discord.groupez.dev](https://discord.groupez.dev/) |
 | Inventory Builder | [minecraft-inventory-builder.com](https://minecraft-inventory-builder.com/) |
 
@@ -153,6 +153,7 @@ class Example {
 - Nova
 - Oraxen
 - PacketEvents
+- PhoenixPack
 - ProtocolSupport
 - Shopkeepers
 - SlimeFun

@@ -19,7 +19,7 @@ buttons:
         success:
           - type: message
             messages:
-              - "Thank you for your feedback! text : %content%"
+              - "Thank you for your feedback, %player%!"
   button2:
     type: "bedrock_modal_button"
     text: "Button 2"
@@ -28,4 +28,4 @@ buttons:
         success:
           - type: message
             messages:
-              - "We're sorry to hear that! Please let us know how we can improve. %content%"
+              - "We're sorry to hear that! Please let us know how we can improve."

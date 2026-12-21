@@ -173,7 +173,7 @@ public final class ZMenuSettings {
     /**
      * {@code main-menu}: name of the menu opened when no specific menu is given.
      */
-    public static final Setting<String> MAIN_MENU = Setting.text("main-menu").category(MENUS).defaultValue("example")
+    public static final Setting<String> MAIN_MENU = Setting.text("main-menu").category(MENUS).defaultValue("basic_inventory")
             .label("Main menu").description("<gray>Opened when no specific menu is given.").build();
     /**
      * {@code use-swap-item-off-hand-key-to-open-main-menu}: the swap-offhand key opens {@link #MAIN_MENU}.

@@ -49,6 +49,7 @@ public final class RealDatabases {
     public static YamlConfiguration sql(String storageType, String property) {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.set("storage-type", storageType);
+        configuration.set("messaging-type", "AUTO");
         configuration.set("database-configuration.host", host(property));
         configuration.set("database-configuration.port", port(property));
         configuration.set("database-configuration.user", "sarah");
@@ -79,6 +80,7 @@ public final class RealDatabases {
     public static YamlConfiguration redis() {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.set("storage-type", "REDIS");
+        configuration.set("messaging-type", "AUTO");
         configuration.set("redis.uri", "redis://" + System.getProperty(REDIS) + "/0");
         configuration.set("redis.key-prefix", "test-" + UUID.randomUUID());
         return configuration;
@@ -87,6 +89,7 @@ public final class RealDatabases {
     public static YamlConfiguration mongodb() {
         YamlConfiguration configuration = new YamlConfiguration();
         configuration.set("storage-type", "MONGODB");
+        configuration.set("messaging-type", "AUTO");
         configuration.set("mongodb.uri", "mongodb://" + System.getProperty(MONGODB));
         configuration.set("mongodb.database", "test_" + UUID.randomUUID().toString().replace("-", ""));
         configuration.set("messaging-poll-interval", 0.25);

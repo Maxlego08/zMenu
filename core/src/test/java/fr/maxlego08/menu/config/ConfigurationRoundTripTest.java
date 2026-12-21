@@ -159,7 +159,7 @@ public class ConfigurationRoundTripTest {
         Configuration.apply(ZMenuSettings.SCHEMA.read(new YamlConfiguration()).snapshot());
 
         assertEquals(600, Configuration.secondsSavePlayerData, "the one-arg getter used to read 0");
-        assertEquals("example", Configuration.mainMenu, "the one-arg getter used to read null");
+        assertEquals("basic_inventory", Configuration.mainMenu, "the one-arg getter used to read null");
         assertEquals(List.of(ClickType.MIDDLE, ClickType.RIGHT, ClickType.LEFT, ClickType.SHIFT_RIGHT, ClickType.SHIFT_LEFT), Configuration.allClicksType);
         assertEquals(List.of("minecraft-inventory-builder.com"), Configuration.allowedDownloadableWebsite);
     }

@@ -100,7 +100,7 @@ public class Configuration {
     /**
      * Name of the menu opened when none is given, {@link ZMenuSettings#MAIN_MENU}.
      */
-    public static String mainMenu = "example";
+    public static String mainMenu = "basic_inventory";
 
     /**
      * Whether the swap-offhand key opens the main menu, {@link ZMenuSettings#SWAP_KEY_OPENS_MAIN_MENU}.

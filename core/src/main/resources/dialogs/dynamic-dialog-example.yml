@@ -4,7 +4,7 @@
 #
 # Get 23.5% off at MineStrator with: https://cashback.groupez.dev/
 
-name: "&6Dynamic Dialog Example"
+name: "<gold>Dynamic Dialog Example"
 type: notice
 can-close-with-escape: true
 pause: false
@@ -18,7 +18,7 @@ body:
     body:
       type: dialog_plain_message
       messages:
-        - "&eThis is body section #%index%"
+        - "<yellow>This is body section #%index%"
       width: 300
 
   dynamic_item:
@@ -29,7 +29,7 @@ body:
       type: dialog_item
       item:
         material: PLAYER_HEAD
-        name: "&bPlayer #%index%"
+        name: "<aqua>Player #%index%"
       show-decoration: true
       show-tooltip: true
       width: 100
@@ -44,7 +44,7 @@ inputs:
     end: 3
     input:
       type: dialog_text
-      label: "&6Enter value #%index%:"
+      label: "<gold>Enter value #%index%:"
       width: 300
       max-length: 50
 
@@ -54,7 +54,7 @@ inputs:
     end: 2
     input:
       type: dialog_boolean
-      label: "&eOption #%index%"
+      label: "<yellow>Option #%index%"
       initial-value: true
-      text-true: "&aYes"
-      text-false: "&cNo"
+      text-true: "<green>Yes"
+      text-false: "<red>No"

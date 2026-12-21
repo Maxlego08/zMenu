@@ -5,10 +5,7 @@ what zMenu is now: a Paper-only plugin. This page lists every change that breaks
 `fr.maxlego08.menu:zmenu-api` 1.1.x, with what to write instead.
 
 Server owners: menus, commands, dialogs and other YAML files are not affected unless a section below says so.
-See `changelog.md` for the full list of changes.
-
-> [!NOTE]
-> 1.2.0.0 is in development on the `release/1.2.0.0` branch. This page grows with each change.
+See the [technical changelog](https://docs.groupez.dev/zmenu/changelog/v1-2-0-0) for the full list of changes.
 
 ## How to read this page
 
@@ -55,7 +52,7 @@ The deprecations added for the new text engine are listed in [Text and placehold
 | `registerItemStackVerification`, `getItemStackVerifications()` | `Registries.ITEM_VERIFICATION` |
 | `getItemStackVerification(String)` | `ItemStackService#getVerification(String)` |
 | `registerOption`, `unregisterOptions`, `getOptions`, `getOption` | `Registries.BUTTON_OPTION` (`ButtonOptionType.of(plugin, MyOption.class)`) |
-| `registerInventoryOption`, `unregisterInventoryOptions`, `getInventoryOptions`, `getInventoryOption` | `Registries.INVENTORY_OPTION` (`InventoryOptionType.of(plugin, MyOption.class)`) |
+| `registerInventoryOption`, `unregisterInventoryOptions`, `getInventoryOptions`, `getInventoryOption` | `Registries.MENU_OPTION`, which holds `MenuOption` instances (see [Immutable menus](#immutable-menus-containermenu-menutype-menuoption)) |
 | `loadItemStack(YamlConfiguration, String, File)`, `loadItemStack(File, String, Map)`, `loadItemStack(File, Map)` | `ItemStackService#load(…)` (`MenuPlugin#getItemStackService()`) |
 | `toMenuItemStack`, `serializeItemStack`, `deserializeItemStack` | `ItemStackService#fromItemStack`, `#serialize`, `#deserialize` |
 | `postProcessSkullItemStack(…)` | `ItemStackService#applyPlayerHead(ItemStack, Button, Player, Placeholders)` |
@@ -100,7 +97,7 @@ registries.writable(Registries.ACTION).register(this, actionLoader, actionLoader
 | `ButtonLoaderRegisterEvent#register(ButtonLoader)` | `Registries.BUTTON`, from your `onEnable`; the event still fires |
 | `ComponentsManager#registerComponent` | `Registries.ITEM_COMPONENT` |
 | `ItemManager#registerMechanicFactory` | `Registries.MECHANIC` |
-| `CommandManager#registerArgumentValidator`, `unregisterArgumentValidator`, `getArgumentValidators()` | `Registries.COMMAND_ARGUMENT_VALIDATOR` (`getArgumentValidator(String)` stays) |
+| `CommandManager#registerArgumentValidator`, `unregisterArgumentValidator`, `getArgumentValidators()` | `Registries.COMMAND_ARGUMENT_TYPE` of `CommandArgumentType` (see [Commands](#api)) |
 | `registry.Registry<T, R>`, `registry.RuleLoaderRegistry` | `RegistryType` + `RegistryManager`; rule types are in `Registries.RULE` |
 
 A name already taken now throws `RegistrationException` (the old methods logged a warning and ignored the second
@@ -341,7 +338,8 @@ changes types and imports only: method names stay as they are (for example `getI
 | `api.attribute.AttributApplier`, `AttributeEntry`, `AttributeMergeStrategy`, `AttributeWrapper`, `ModifierKey` | `api.item.attribute.*` |
 | `api.requirement.Action`, `ActionResult` | `api.action.*` |
 | `api.placeholder.LocalPlaceholder`, `AutoPlaceholder` | removed: `api.text.placeholder.ZMenuPlaceholder` and `PlaceholderService` (see [Text and placeholders](#text-and-placeholders)) |
-| `api.utils.ClearInvType`, `EnumInventory`, `InventoryReplacement`, `OpenWithItem`, `OpenLink`, `SwitchCaseButton`, `TextChange`, `TextChangeType`, `OpGrantMethod` | `api.menu.option.*` |
+| `api.utils.ClearInvType` | `api.menu.option.ClearInventoryMode` |
+| `api.utils.InventoryReplacement`, `OpenWithItem`, `OpenLink`, `SwitchCaseButton`, `TextChange`, `TextChangeType`, `OpGrantMethod` | `api.menu.option.*` |
 | `api.utils.Placeholders`, `MetaUpdater`, `MessageSender`, `LoreType` | `api.text.*` |
 | `api.utils.DialogFallback` | `api.dialog.option.DialogFallback` |
 | `api.utils.Loader`, `SectionSerializable`, `TypedMapAccessor`, `MapConfiguration` | `api.config.*` |
@@ -351,7 +349,7 @@ changes types and imports only: method names stay as they are (for example `getI
 | `api.enums.PlaceholderAction` | `api.requirement.PlaceholderAction` |
 | `api.loader.animation.slot.SlotAnimationLoader` | `api.animation.slot.SlotAnimationLoader` |
 | `api.animation.PlayerTitleAnimation`, `TitleAnimation`, `TitleAnimationLoader`, `TitleAnimationSettings` | `api.animation.title.*` |
-| package `api.engine` | `api.menu.engine` |
+| package `api.engine` | `api.menu.view` |
 | package `api.inventory` | `api.menu.type` |
 | package `api.inventory.dialog` | `api.dialog.inventory` |
 | package `api.inventory.bedrock` | `api.bedrock.inventory` |
@@ -399,7 +397,7 @@ logging) or your own copy.
 |---|---|
 | `CommandArgumentValidator#getErrorMessage()` | returned zMenu's `Message` → returns the message as text (`String`, MiniMessage or `&` codes; `%argument%` is replaced by the argument name) |
 | `MenuPlugin#registerPlaceholder` | `ReturnBiConsumer<OfflinePlayer, String, String>` → `java.util.function.BiFunction<OfflinePlayer, String, String>` (`ReturnBiConsumer` is removed) |
-| `ClearInvType#getRemoveItem()` / `setRemoveItem(…)` | `TriConsumer<Player, Integer, PlayerInventory>` → `ClearInvType.ItemRemover` (same `accept(Player, Integer, PlayerInventory)`; `TriConsumer` is removed) |
+| `ClearInvType#getRemoveItem()` / `setRemoveItem(…)` | implement `ClearInventoryMode#hideSlot` and `clearButtonSlot` in your own mode (`TriConsumer` is removed) |
 | `api.utils.Comparison` | → `RequiresPlugin.Comparison` (same constants) |
 | `api.utils.ColorUtils` | removed; `ResolvableColor.parseColor(Object)` reads a colour the same way |
 | `MenuPlugin#getVInventoryManager()` | removed |
@@ -425,6 +423,17 @@ inventoryManager.registerFastEvent(this, new FastEvent() {
 @EventHandler
 public void onOpen(MenuOpenEvent event) { ... }
 ```
+
+## Actions that stop the actions after them
+
+An action whose `executeChain` can return `ActionResult.STOP` (like `withdraw` and `take_item`) now says so with
+`Action#canStop()`. With a `delay`, such an action holds back the rest of its list until it has run, and the rest runs
+only if it did not stop: before, a delayed action always let the list go on. Override `canStop()` to return `true` in
+your own stopping actions.
+
+To run a list of actions, call `Action.runAll(actions, context)` (or `runAll(actions, context, filter, onError)`)
+instead of looping over `preExecuteChain`: only `runAll` holds the list back. It returns before a held-back list has
+run.
 
 ## Registries and registration
 

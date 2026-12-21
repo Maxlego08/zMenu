@@ -99,7 +99,8 @@ public final class ResolvableColor extends ParsableResolvable<Color> {
 
     /**
      * Parses a color from a hex string ({@code #RRGGBB}, {@code #AARRGGBB}, {@code 0x...}), a {@code r, g, b[, a]} string,
-     * a dye color name, an RGB integer, or a list or array of 3 or 4 components between 0 and 1.
+     * a dye color name, an RGB integer, an array of 3 or 4 components between 0 and 1, or a list of 3 or 4 components
+     * ({@code r, g, b[, a]}): between 0 and 255 when one of them is above 1, else between 0 and 1.
      *
      * @param obj the raw value
      * @return the color, or {@code null} when the value is not a color
@@ -115,14 +116,18 @@ public final class ResolvableColor extends ParsableResolvable<Color> {
             }
             case List<?> list when (list.size() == 3 || list.size() == 4) -> {
                 try {
-                    int r = (int) (((Number) list.get(0)).doubleValue() * 255);
-                    int g = (int) (((Number) list.get(1)).doubleValue() * 255);
-                    int b = (int) (((Number) list.get(2)).doubleValue() * 255);
+                    double scale = 255;
+                    for (Object component : list) {
+                        if (((Number) component).doubleValue() > 1) scale = 1;
+                    }
+                    int r = (int) Math.round(((Number) list.get(0)).doubleValue() * scale);
+                    int g = (int) Math.round(((Number) list.get(1)).doubleValue() * scale);
+                    int b = (int) Math.round(((Number) list.get(2)).doubleValue() * scale);
 
                     if (list.size() == 3) {
                         return Color.fromRGB(r, g, b);
                     } else {
-                        int a = (int) (((Number) list.get(3)).doubleValue() * 255);
+                        int a = (int) Math.round(((Number) list.get(3)).doubleValue() * scale);
                         return Color.fromARGB(a, r, g, b);
                     }
                 } catch (Exception ignored) {

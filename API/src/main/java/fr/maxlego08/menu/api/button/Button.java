@@ -2,7 +2,6 @@ package fr.maxlego08.menu.api.button;
 
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
-import fr.maxlego08.menu.api.action.ActionResult;
 import fr.maxlego08.menu.api.action.data.ActionPlayerData;
 import fr.maxlego08.menu.api.animation.slot.settings.ButtonAnimationSettings;
 import fr.maxlego08.menu.api.animation.slot.settings.idle.ButtonIdleAnimation;
@@ -415,11 +414,7 @@ public abstract class Button extends PlaceholderButton {
         }
 
         if (isSuccess.get()) {
-            for (Action action : this.actions) {
-                if (action.preExecuteChain(MenuContext.of(inventory, player, this, placeholders, MenuTrigger.CLICK)) == ActionResult.STOP) {
-                    break;
-                }
-            }
+            Action.runAll(this.actions, MenuContext.of(inventory, player, this, placeholders, MenuTrigger.CLICK));
         }
 
         return isSuccess;
