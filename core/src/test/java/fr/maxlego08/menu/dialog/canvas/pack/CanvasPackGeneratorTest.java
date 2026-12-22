@@ -117,7 +117,7 @@ public class CanvasPackGeneratorTest {
         BufferedImage texture = TextureMetrics.read(result.files().get("assets/zmenu/textures/font/canvas/hitbox/64x18.png"));
         assertNotNull(texture);
         assertEquals(64, TextureMetrics.inkWidth(texture, 0, 0, 64, 18));
-        assertEquals(1, texture.getRGB(63, 0) >>> 24);
+        assertEquals(TextureMetrics.WIDTH_MARKER, texture.getRGB(63, 0));
     }
 
     @Test

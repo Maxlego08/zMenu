@@ -51,9 +51,7 @@ public final class TileSheet {
         List<GlyphCell> cells = new ArrayList<>(columns * rows);
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
-                int markX = column * cellWidth + cellWidth - 1;
-                int markY = row * cellHeight;
-                if ((sheet.getRGB(markX, markY) >>> 24) == 0) sheet.setRGB(markX, markY, 0x01000000);
+                TextureMetrics.markFullWidth(sheet, column * cellWidth + cellWidth - 1, row * cellHeight);
                 cells.add(new GlyphCell(texture, columns, rows, column, row, cellWidth, cellHeight, cellHeight, cellWidth, null, null, 0));
             }
         }

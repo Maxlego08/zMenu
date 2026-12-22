@@ -16,6 +16,14 @@ import java.io.IOException;
  */
 public final class TextureMetrics {
 
+    /**
+     * The pixel that makes the client measure a glyph by its full width: black, with an alpha that is not fully
+     * transparent but under 0.1 (25.5), from which the client's text shader draws. It is not the smallest one:
+     * text shaders of resource packs that move interfaces read the alpha of a glyph's corner, and move or remove
+     * that corner when it is 1, 2 or 3, which cut a panel along its diagonal.
+     */
+    public static final int WIDTH_MARKER = 0x10000000;
+
     private TextureMetrics() {
     }
 
@@ -66,16 +74,15 @@ public final class TextureMetrics {
     }
 
     /**
-     * Makes the client measure an image by its full width, by giving its top-right pixel the smallest
-     * alpha that is not fully transparent when it is fully transparent. The client does not draw a pixel
-     * that faint.
+     * Makes the client measure a cell by its full width, by giving its top-right pixel the
+     * {@link #WIDTH_MARKER} when it is fully transparent.
      *
      * @param image The image, changed in place.
+     * @param x     The rightmost column of the cell.
+     * @param y     The top row of the cell.
      */
-    public static void markFullWidth(@NotNull BufferedImage image) {
-        int x = image.getWidth() - 1;
-        int argb = image.getRGB(x, 0);
-        if ((argb >>> 24) == 0) image.setRGB(x, 0, 0x01000000);
+    public static void markFullWidth(@NotNull BufferedImage image, int x, int y) {
+        if ((image.getRGB(x, y) >>> 24) == 0) image.setRGB(x, y, WIDTH_MARKER);
     }
 
     /**
