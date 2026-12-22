@@ -1,8 +1,11 @@
 package fr.maxlego08.menu.dialog.canvas.glyph;
 
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
+import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
+import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import fr.maxlego08.menu.dialog.canvas.CanvasTestSupport;
+import net.kyori.adventure.key.Key;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -12,7 +15,9 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,7 +64,7 @@ public class PanelAndProgressGlyphTest {
     @Test
     public void aWidePanelIsTiledAndMeasuredByItsFullWidth() throws IOException {
         this.texture("panels/frame", frame());
-        PanelGlyphProvider provider = new PanelGlyphProvider(this.folder);
+        PanelGlyphProvider provider = new PanelGlyphProvider(this.folder, () -> TextureMetrics.DEFAULT_MARKER_ALPHA);
         Optional<ResolvedGlyph> glyph = provider.resolve("panels/frame@300x40@2");
         assertTrue(glyph.isPresent());
         assertEquals(2, glyph.get().cells().size());
@@ -72,7 +77,7 @@ public class PanelAndProgressGlyphTest {
     @Test
     public void aTallPanelIsTiledInRows() throws IOException {
         this.texture("panels/frame", frame());
-        PanelGlyphProvider provider = new PanelGlyphProvider(this.folder);
+        PanelGlyphProvider provider = new PanelGlyphProvider(this.folder, () -> TextureMetrics.DEFAULT_MARKER_ALPHA);
         ResolvedGlyph glyph = provider.resolve("panels/frame@300x600@2").orElseThrow();
         assertEquals(6, glyph.cells().size());
         assertEquals(3, glyph.rows().size());
@@ -90,7 +95,7 @@ public class PanelAndProgressGlyphTest {
     @Test
     public void aBigTextureIsTiledAndScaledAsAWhole() throws IOException {
         this.texture("art/big", new BufferedImage(301, 513, BufferedImage.TYPE_INT_ARGB));
-        ZMenuGlyphProvider provider = new ZMenuGlyphProvider(this.folder);
+        ZMenuGlyphProvider provider = new ZMenuGlyphProvider(this.folder, () -> TextureMetrics.DEFAULT_MARKER_ALPHA);
         ResolvedGlyph glyph = provider.resolve("art/big").orElseThrow();
         assertEquals(2 * 3, glyph.cells().size());
         assertEquals(151, glyph.cells().getFirst().cellWidth());
@@ -101,11 +106,27 @@ public class PanelAndProgressGlyphTest {
     }
 
     @Test
+    public void aChangedMarkIsUsedAfterAReload() throws IOException {
+        this.texture("art/empty", new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB));
+        AtomicInteger alpha = new AtomicInteger(16);
+        for (GlyphProvider provider : List.of(new ZMenuGlyphProvider(this.folder, alpha::get), new PanelGlyphProvider(this.folder, alpha::get),
+                new ProgressGlyphProvider(this.folder, alpha::get))) {
+            String path = provider instanceof PanelGlyphProvider ? "art/empty@8x8@2" : provider instanceof ProgressGlyphProvider ? "art/empty@8" : "art/empty";
+            for (int value : new int[]{16, 20}) {
+                alpha.set(value);
+                provider.reload();
+                Key texture = provider.resolve(path).orElseThrow().cells().getFirst().texture();
+                assertEquals(value, provider.readTexture(texture).orElseThrow().getRGB(7, 0) >>> 24);
+            }
+        }
+    }
+
+    @Test
     public void aProgressBarIsCutToItsFilledWidth() throws IOException {
         BufferedImage bar = new BufferedImage(50, 5, BufferedImage.TYPE_INT_ARGB);
         for (int x = 0; x < 50; x++) bar.setRGB(x, 2, 0xFF00FF00);
         this.texture("bars/green", bar);
-        ProgressGlyphProvider provider = new ProgressGlyphProvider(this.folder);
+        ProgressGlyphProvider provider = new ProgressGlyphProvider(this.folder, () -> TextureMetrics.DEFAULT_MARKER_ALPHA);
 
         assertEquals(20, provider.resolve("bars/green@20").orElseThrow().cells().getFirst().cellWidth());
         assertEquals(50, provider.resolve("bars/green@" + Integer.MAX_VALUE).orElseThrow().cells().getFirst().cellWidth());

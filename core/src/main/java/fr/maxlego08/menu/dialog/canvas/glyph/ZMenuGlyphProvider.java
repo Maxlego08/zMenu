@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntSupplier;
 import java.util.regex.Pattern;
 
 /**
@@ -31,11 +32,17 @@ public final class ZMenuGlyphProvider implements GlyphProvider {
     private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
 
     private final Path folder;
+    private final IntSupplier markerAlpha;
     private final Map<String, Optional<Source>> sources = new ConcurrentHashMap<>();
     private final Map<Key, BufferedImage> slices = new ConcurrentHashMap<>();
 
-    public ZMenuGlyphProvider(@NotNull Path resourcePackFolder) {
+    /**
+     * @param resourcePackFolder The {@code resource-pack} folder.
+     * @param markerAlpha        The alpha of the pixel marking the width of a tile, read again after a reload.
+     */
+    public ZMenuGlyphProvider(@NotNull Path resourcePackFolder, @NotNull IntSupplier markerAlpha) {
         this.folder = resourcePackFolder.resolve("textures");
+        this.markerAlpha = markerAlpha;
     }
 
     @Override
@@ -73,7 +80,7 @@ public final class ZMenuGlyphProvider implements GlyphProvider {
             return Optional.empty();
         }
         Key texture = Key.key(ZMenuKeys.NAMESPACE, "font/canvas/" + path + ".png");
-        TileSheet.Result tiles = TileSheet.tile(image, texture);
+        TileSheet.Result tiles = TileSheet.tile(image, texture, this.markerAlpha.getAsInt());
         this.slices.put(texture, tiles.image());
         return Optional.of(new Source(tiles.cells()));
     }

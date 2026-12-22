@@ -667,6 +667,14 @@ dialog-canvas:
     #  "minecraft:item/light": "zmenu:canvas/light"
     #  "minecraft:item/old_name": "minecraft:item/new_name"
 
+    # The alpha (1 to 25) of the pixel zMenu adds in the top-right corner of its images, so the client
+    # measures them by their full width. The client does not draw a pixel that faint.
+    #
+    # Change it only when the text shader of another pack uses the same alpha as a marker of its own:
+    # images then lose half of their surface, move or disappear. Avoid 1, 2 and 3, which such shaders use.
+    # A value out of range is read as 16. Run /zm reload, then rebuild the pack.
+    width-marker-alpha: 16
+
     standalone:
 
       # Where you upload zmenu-pack.zip. zMenu does not host it, and sends it with its SHA-1,

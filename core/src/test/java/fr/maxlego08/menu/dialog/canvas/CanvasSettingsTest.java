@@ -1,7 +1,12 @@
 package fr.maxlego08.menu.dialog.canvas;
 
+import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,6 +41,36 @@ public class CanvasSettingsTest {
 
         CanvasSettings copy = settings("dialog-canvas:\n  resource-pack:\n    vanilla-textures: copy\n" + paths);
         assertEquals("minecraft:item/light", copy.texturePath("minecraft:item/light"));
+    }
+
+    private static int widthMarkerAlpha(String value) throws Exception {
+        return settings("dialog-canvas:\n  resource-pack:\n    width-marker-alpha: " + value + "\n").widthMarkerAlpha();
+    }
+
+    @Test
+    public void widthMarkerAlphaIsReadWhenTheClientMeasuresItWithoutDrawingIt() throws Exception {
+        assertEquals(16, settings("").widthMarkerAlpha());
+        assertEquals(1, widthMarkerAlpha("1"));
+        assertEquals(20, widthMarkerAlpha("20"));
+        assertEquals(25, widthMarkerAlpha("25"));
+    }
+
+    @Test
+    public void widthMarkerAlphaOutOfRangeIsTheDefault() throws Exception {
+        assertEquals(16, widthMarkerAlpha("0"));
+        assertEquals(16, widthMarkerAlpha("26"));
+        assertEquals(16, widthMarkerAlpha("-1"));
+        assertEquals(16, widthMarkerAlpha("many"));
+    }
+
+    @Test
+    public void theShippedConfigHasTheDefaultWidthMarkerAlpha() throws Exception {
+        try (InputStream stream = CanvasSettingsTest.class.getResourceAsStream("/config.yml")) {
+            assertNotNull(stream, "config.yml is not on the test classpath");
+            YamlConfiguration configuration = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            assertTrue(configuration.isInt("dialog-canvas.resource-pack.width-marker-alpha"));
+            assertEquals(TextureMetrics.DEFAULT_MARKER_ALPHA, CanvasSettings.read(configuration).widthMarkerAlpha());
+        }
     }
 
     @Test

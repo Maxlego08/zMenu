@@ -65,7 +65,7 @@ public class CanvasPackGeneratorTest {
     }
 
     private CanvasPackGenerator.Result generate(GlyphProvider provider, String reference, int y) throws IOException {
-        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider));
+        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider), TextureMetrics.DEFAULT_MARKER_ALPHA);
         ResolvedGlyph glyph = request.resolve(reference.substring(reference.indexOf(':') + 1));
         assertNotNull(glyph);
         request.glyph(glyph, y);
@@ -105,7 +105,7 @@ public class CanvasPackGeneratorTest {
 
     @Test
     public void anAreaGetsAnInvisibleTextureOfItsSize() throws IOException {
-        CanvasRequest request = new CanvasRequest(reference -> Optional.empty(), reference -> Optional.empty());
+        CanvasRequest request = new CanvasRequest(reference -> Optional.empty(), reference -> Optional.empty(), 20);
         request.area(20, 64, 18);
         TextFonts fonts = new TextFonts(new VanillaTextFont(new VanillaAssets(this.folder, "test")));
         CanvasPackGenerator.Result result = new CanvasPackGenerator(fonts).generate(request, CodepointLock.load(this.folder.resolve("codepoints.lock")));
@@ -117,7 +117,7 @@ public class CanvasPackGeneratorTest {
         BufferedImage texture = TextureMetrics.read(result.files().get("assets/zmenu/textures/font/canvas/hitbox/64x18.png"));
         assertNotNull(texture);
         assertEquals(64, TextureMetrics.inkWidth(texture, 0, 0, 64, 18));
-        assertEquals(TextureMetrics.WIDTH_MARKER, texture.getRGB(63, 0));
+        assertEquals(20, texture.getRGB(63, 0) >>> 24);
     }
 
     @Test
@@ -156,7 +156,7 @@ public class CanvasPackGeneratorTest {
 
     private CanvasPackGenerator.Result generateVanilla(boolean copied) throws IOException {
         GlyphProvider provider = vanillaProvider();
-        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider));
+        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider), TextureMetrics.DEFAULT_MARKER_ALPHA);
         request.glyph(request.resolve("item/light"), 0);
         TextFonts fonts = new TextFonts(new VanillaTextFont(new VanillaAssets(this.folder, "test")));
         return new CanvasPackGenerator(fonts).generate(request, CodepointLock.load(this.folder.resolve("codepoints.lock")), texture -> copied);

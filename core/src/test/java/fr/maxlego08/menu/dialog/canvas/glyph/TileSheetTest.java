@@ -20,7 +20,7 @@ public class TileSheetTest {
      */
     @Test
     public void everyTileIsMarkedOutsideTheAlphasTextShadersReserve() {
-        TileSheet.Result result = TileSheet.tile(new BufferedImage(300, 300, BufferedImage.TYPE_INT_ARGB), TEXTURE);
+        TileSheet.Result result = TileSheet.tile(new BufferedImage(300, 300, BufferedImage.TYPE_INT_ARGB), TEXTURE, TextureMetrics.DEFAULT_MARKER_ALPHA);
 
         assertEquals(4, result.cells().size());
         for (GlyphCell cell : result.cells()) {
@@ -34,10 +34,17 @@ public class TileSheetTest {
     }
 
     @Test
+    public void theMarkHasTheGivenAlpha() {
+        TileSheet.Result result = TileSheet.tile(new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB), TEXTURE, 20);
+
+        assertEquals(20, result.image().getRGB(7, 0) >>> 24);
+    }
+
+    @Test
     public void aVisibleCornerIsKept() {
         BufferedImage image = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
         image.setRGB(7, 0, 0xFF336699);
 
-        assertEquals(0xFF336699, TileSheet.tile(image, TEXTURE).image().getRGB(7, 0));
+        assertEquals(0xFF336699, TileSheet.tile(image, TEXTURE, TextureMetrics.DEFAULT_MARKER_ALPHA).image().getRGB(7, 0));
     }
 }

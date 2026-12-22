@@ -36,11 +36,12 @@ public final class TileSheet {
     /**
      * Cuts an image into tiles.
      *
-     * @param source  The image.
-     * @param texture The key the texture of the tiles is written under.
+     * @param source      The image.
+     * @param texture     The key the texture of the tiles is written under.
+     * @param markerAlpha The alpha of the pixel marking the width of a tile, see {@link TextureMetrics#markFullWidth}.
      * @return The tiles.
      */
-    public static @NotNull Result tile(@NotNull BufferedImage source, @NotNull Key texture) {
+    public static @NotNull Result tile(@NotNull BufferedImage source, @NotNull Key texture, int markerAlpha) {
         int max = CanvasPackGenerator.MAX_CELL_SIZE;
         int columns = Math.max(1, (int) Math.ceil(source.getWidth() / (double) max));
         int rows = Math.max(1, (int) Math.ceil(source.getHeight() / (double) max));
@@ -51,7 +52,7 @@ public final class TileSheet {
         List<GlyphCell> cells = new ArrayList<>(columns * rows);
         for (int row = 0; row < rows; row++) {
             for (int column = 0; column < columns; column++) {
-                TextureMetrics.markFullWidth(sheet, column * cellWidth + cellWidth - 1, row * cellHeight);
+                TextureMetrics.markFullWidth(sheet, column * cellWidth + cellWidth - 1, row * cellHeight, markerAlpha);
                 cells.add(new GlyphCell(texture, columns, rows, column, row, cellWidth, cellHeight, cellHeight, cellWidth, null, null, 0));
             }
         }

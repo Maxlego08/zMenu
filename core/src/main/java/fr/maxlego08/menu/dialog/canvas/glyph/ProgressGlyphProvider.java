@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -30,12 +31,18 @@ public final class ProgressGlyphProvider implements GlyphProvider {
     private static final Pattern REFERENCE = Pattern.compile("([a-z0-9_./-]+)@(\\d+)");
 
     private final Path folder;
+    private final IntSupplier markerAlpha;
     private final Map<String, Optional<ResolvedGlyph>> bars = new ConcurrentHashMap<>();
     private final Map<String, Optional<BufferedImage>> sources = new ConcurrentHashMap<>();
     private final Map<Key, BufferedImage> slices = new ConcurrentHashMap<>();
 
-    public ProgressGlyphProvider(@NotNull Path resourcePackFolder) {
+    /**
+     * @param resourcePackFolder The {@code resource-pack} folder.
+     * @param markerAlpha        The alpha of the pixel marking the width of a tile, read again after a reload.
+     */
+    public ProgressGlyphProvider(@NotNull Path resourcePackFolder, @NotNull IntSupplier markerAlpha) {
         this.folder = resourcePackFolder.resolve("textures");
+        this.markerAlpha = markerAlpha;
     }
 
     /**
@@ -70,7 +77,7 @@ public final class ProgressGlyphProvider implements GlyphProvider {
         if (filled < 1) return Optional.empty();
 
         Key key = Key.key(ZMenuKeys.NAMESPACE, "font/canvas/progress/" + texture + "_" + filled + ".png");
-        TileSheet.Result tiles = TileSheet.tile(TextureMetrics.copy(source, 0, 0, filled, source.getHeight()), key);
+        TileSheet.Result tiles = TileSheet.tile(TextureMetrics.copy(source, 0, 0, filled, source.getHeight()), key, this.markerAlpha.getAsInt());
         this.slices.put(key, tiles.image());
         return Optional.of(new ResolvedGlyph("progress:" + path, tiles.cells(), false));
     }

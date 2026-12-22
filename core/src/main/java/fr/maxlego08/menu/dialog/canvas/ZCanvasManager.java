@@ -68,6 +68,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
 /**
@@ -131,14 +132,15 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
         WritableRegistry<GlyphProvider> glyphProviderWritableRegistry = registries.writable(Registries.GLYPH_PROVIDER);
 
-        glyphProviderWritableRegistry.register(this.plugin, new ZMenuGlyphProvider(this.resourcePackFolder));
+        IntSupplier markerAlpha = () -> this.settings.widthMarkerAlpha();
+        glyphProviderWritableRegistry.register(this.plugin, new ZMenuGlyphProvider(this.resourcePackFolder, markerAlpha));
         glyphProviderWritableRegistry.register(this.plugin, new MinecraftGlyphProvider(this.vanillaAssets));
         glyphProviderWritableRegistry.register(this.plugin, new MinecraftItemGlyphProvider(this.vanillaAssets,
                 () -> this.settings.itemIcons() == CanvasSettings.ItemIcons.MODEL));
         glyphProviderWritableRegistry.register(this.plugin, new MaterialGlyphProvider(key -> this.registries().registry(Registries.MATERIAL_LOADER).get(key),
                 this::resolveGlyph));
-        glyphProviderWritableRegistry.register(this.plugin, new PanelGlyphProvider(this.resourcePackFolder));
-        glyphProviderWritableRegistry.register(this.plugin, new ProgressGlyphProvider(this.resourcePackFolder));
+        glyphProviderWritableRegistry.register(this.plugin, new PanelGlyphProvider(this.resourcePackFolder, markerAlpha));
+        glyphProviderWritableRegistry.register(this.plugin, new ProgressGlyphProvider(this.resourcePackFolder, markerAlpha));
 
         WritableRegistry<CanvasPackTarget> canvasPackTargetWritableRegistry = registries.writable(Registries.CANVAS_PACK_TARGET);
 
@@ -345,7 +347,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                         vanillaGlyph.set(true);
                     }
                     return this.resolveGlyph(reference);
-                }, this::providerFor);
+                }, this::providerFor, this.settings.widthMarkerAlpha());
                 CanvasChecker checker = new CanvasChecker(request, this.textFonts::get, this::formatForCheck);
                 this.canvasBodies().forEach((dialog, bodies) -> bodies.forEach(body -> checker.check(dialog, body)));
                 this.reportProblems(this.withoutPendingVanilla(checker.problems()));
