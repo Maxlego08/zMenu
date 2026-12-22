@@ -17,14 +17,6 @@ import java.io.IOException;
 public final class TextureMetrics {
 
     /**
-     * The alpha of the pixel that makes the client measure a glyph by its full width, unless {@code config.yml}
-     * gives another one. It is not the smallest one: text shaders of resource packs that move interfaces read the
-     * alpha of a glyph's corner, and move or remove that corner when it is 1, 2 or 3, which cut a panel along its
-     * diagonal.
-     */
-    public static final int DEFAULT_MARKER_ALPHA = 16;
-
-    /**
      * The highest alpha the client does not draw: its text shader discards a pixel under 0.1 (25.5).
      */
     public static final int MAX_MARKER_ALPHA = 25;
@@ -80,7 +72,9 @@ public final class TextureMetrics {
 
     /**
      * Makes the client measure a cell by its full width, by making its top-right pixel barely visible when it is
-     * fully transparent.
+     * fully transparent. The alpha is not the smallest one by default: text shaders of resource packs that move
+     * interfaces read the alpha of a glyph's corner, and move or remove that corner when it is 1, 2 or 3, which cut a
+     * panel along its diagonal.
      *
      * @param image The image, changed in place.
      * @param x     The rightmost column of the cell.

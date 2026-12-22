@@ -672,7 +672,7 @@ dialog-canvas:
     #
     # Change it only when the text shader of another pack uses the same alpha as a marker of its own:
     # images then lose half of their surface, move or disappear. Avoid 1, 2 and 3, which such shaders use.
-    # A value out of range is read as 16. Run /zm reload, then rebuild the pack.
+    # Run /zm reload after a change, then rebuild the pack.
     width-marker-alpha: 16
 
     standalone:

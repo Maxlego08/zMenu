@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas;
 
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import fr.maxlego08.menu.dialog.canvas.pack.PackVersions;
 import org.bukkit.configuration.ConfigurationSection;
@@ -28,8 +29,8 @@ import java.util.Map;
  * @param texturePaths          {@code resource-pack.texture-paths}: glyph references drawn with another texture, such as
  *                              {@code minecraft:item/light} to {@code zmenu:canvas/light}.
  * @param itemIcons             {@code dialog-canvas.item-icons}: how {@code minecraft-item:} icons are drawn.
- * @param widthMarkerAlpha      {@code resource-pack.width-marker-alpha}: the alpha of the pixel marking the width of a
- *                              glyph, 1 to {@link TextureMetrics#MAX_MARKER_ALPHA}.
+ * @param widthMarkerAlpha      {@link ZMenuSettings#DIALOG_CANVAS_WIDTH_MARKER_ALPHA}, brought back to 1 to
+ *                              {@link TextureMetrics#MAX_MARKER_ALPHA}: the client would draw or not measure another one.
  */
 public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNull RequirePack requirePack, boolean downloadVanillaAssets,
                              long clickLifetimeSeconds, @NotNull String standaloneUrl, boolean standaloneRequired, @NotNull String standalonePrompt,
@@ -112,14 +113,6 @@ public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNu
             paths.put(normalize(key), value.trim());
         }
         return Map.copyOf(paths);
-    }
-
-    /**
-     * An alpha the client would draw, or not count in the width of the glyph, is replaced by the default.
-     */
-    private static int readWidthMarkerAlpha(@NotNull ConfigurationSection configuration) {
-        int alpha = configuration.getInt("dialog-canvas.resource-pack.width-marker-alpha", TextureMetrics.DEFAULT_MARKER_ALPHA);
-        return alpha >= 1 && alpha <= TextureMetrics.MAX_MARKER_ALPHA ? alpha : TextureMetrics.DEFAULT_MARKER_ALPHA;
     }
 
     public static final String AUTO = "auto";
@@ -223,7 +216,7 @@ public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNu
                 VanillaTextures.read(configuration),
                 readTexturePaths(configuration),
                 ItemIcons.read(configuration),
-                readWidthMarkerAlpha(configuration)
+                Math.clamp(ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.read(configuration).value(), 1, TextureMetrics.MAX_MARKER_ALPHA)
         );
     }
 }

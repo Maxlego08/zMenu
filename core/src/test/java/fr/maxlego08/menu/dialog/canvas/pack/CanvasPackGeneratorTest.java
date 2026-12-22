@@ -2,6 +2,7 @@ package fr.maxlego08.menu.dialog.canvas.pack;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
@@ -65,7 +66,7 @@ public class CanvasPackGeneratorTest {
     }
 
     private CanvasPackGenerator.Result generate(GlyphProvider provider, String reference, int y) throws IOException {
-        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider), TextureMetrics.DEFAULT_MARKER_ALPHA);
+        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider), ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.defaultValue());
         ResolvedGlyph glyph = request.resolve(reference.substring(reference.indexOf(':') + 1));
         assertNotNull(glyph);
         request.glyph(glyph, y);
@@ -156,7 +157,7 @@ public class CanvasPackGeneratorTest {
 
     private CanvasPackGenerator.Result generateVanilla(boolean copied) throws IOException {
         GlyphProvider provider = vanillaProvider();
-        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider), TextureMetrics.DEFAULT_MARKER_ALPHA);
+        CanvasRequest request = new CanvasRequest(provider::resolve, ignored -> Optional.of(provider), ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.defaultValue());
         request.glyph(request.resolve("item/light"), 0);
         TextFonts fonts = new TextFonts(new VanillaTextFont(new VanillaAssets(this.folder, "test")));
         return new CanvasPackGenerator(fonts).generate(request, CodepointLock.load(this.folder.resolve("codepoints.lock")), texture -> copied);

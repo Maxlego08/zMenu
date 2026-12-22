@@ -1,12 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas;
 
-import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
-
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -56,21 +51,11 @@ public class CanvasSettingsTest {
     }
 
     @Test
-    public void widthMarkerAlphaOutOfRangeIsTheDefault() throws Exception {
-        assertEquals(16, widthMarkerAlpha("0"));
-        assertEquals(16, widthMarkerAlpha("26"));
-        assertEquals(16, widthMarkerAlpha("-1"));
+    public void widthMarkerAlphaStaysInTheRangeTheClientMeasuresWithoutDrawing() throws Exception {
+        assertEquals(1, widthMarkerAlpha("0"));
+        assertEquals(1, widthMarkerAlpha("-1"));
+        assertEquals(25, widthMarkerAlpha("26"));
         assertEquals(16, widthMarkerAlpha("many"));
-    }
-
-    @Test
-    public void theShippedConfigHasTheDefaultWidthMarkerAlpha() throws Exception {
-        try (InputStream stream = CanvasSettingsTest.class.getResourceAsStream("/config.yml")) {
-            assertNotNull(stream, "config.yml is not on the test classpath");
-            YamlConfiguration configuration = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
-            assertTrue(configuration.isInt("dialog-canvas.resource-pack.width-marker-alpha"));
-            assertEquals(TextureMetrics.DEFAULT_MARKER_ALPHA, CanvasSettings.read(configuration).widthMarkerAlpha());
-        }
     }
 
     @Test

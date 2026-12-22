@@ -1,9 +1,9 @@
 package fr.maxlego08.menu.dialog.canvas.glyph;
 
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphProvider;
 import fr.maxlego08.menu.api.dialog.canvas.ResolvedGlyph;
-import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import fr.maxlego08.menu.dialog.canvas.CanvasTestSupport;
 import net.kyori.adventure.key.Key;
 import org.junit.jupiter.api.BeforeAll;
@@ -64,7 +64,7 @@ public class PanelAndProgressGlyphTest {
     @Test
     public void aWidePanelIsTiledAndMeasuredByItsFullWidth() throws IOException {
         this.texture("panels/frame", frame());
-        PanelGlyphProvider provider = new PanelGlyphProvider(this.folder, () -> TextureMetrics.DEFAULT_MARKER_ALPHA);
+        PanelGlyphProvider provider = new PanelGlyphProvider(this.folder, () -> ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.defaultValue());
         Optional<ResolvedGlyph> glyph = provider.resolve("panels/frame@300x40@2");
         assertTrue(glyph.isPresent());
         assertEquals(2, glyph.get().cells().size());
@@ -77,7 +77,7 @@ public class PanelAndProgressGlyphTest {
     @Test
     public void aTallPanelIsTiledInRows() throws IOException {
         this.texture("panels/frame", frame());
-        PanelGlyphProvider provider = new PanelGlyphProvider(this.folder, () -> TextureMetrics.DEFAULT_MARKER_ALPHA);
+        PanelGlyphProvider provider = new PanelGlyphProvider(this.folder, () -> ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.defaultValue());
         ResolvedGlyph glyph = provider.resolve("panels/frame@300x600@2").orElseThrow();
         assertEquals(6, glyph.cells().size());
         assertEquals(3, glyph.rows().size());
@@ -95,7 +95,7 @@ public class PanelAndProgressGlyphTest {
     @Test
     public void aBigTextureIsTiledAndScaledAsAWhole() throws IOException {
         this.texture("art/big", new BufferedImage(301, 513, BufferedImage.TYPE_INT_ARGB));
-        ZMenuGlyphProvider provider = new ZMenuGlyphProvider(this.folder, () -> TextureMetrics.DEFAULT_MARKER_ALPHA);
+        ZMenuGlyphProvider provider = new ZMenuGlyphProvider(this.folder, () -> ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.defaultValue());
         ResolvedGlyph glyph = provider.resolve("art/big").orElseThrow();
         assertEquals(2 * 3, glyph.cells().size());
         assertEquals(151, glyph.cells().getFirst().cellWidth());
@@ -126,7 +126,7 @@ public class PanelAndProgressGlyphTest {
         BufferedImage bar = new BufferedImage(50, 5, BufferedImage.TYPE_INT_ARGB);
         for (int x = 0; x < 50; x++) bar.setRGB(x, 2, 0xFF00FF00);
         this.texture("bars/green", bar);
-        ProgressGlyphProvider provider = new ProgressGlyphProvider(this.folder, () -> TextureMetrics.DEFAULT_MARKER_ALPHA);
+        ProgressGlyphProvider provider = new ProgressGlyphProvider(this.folder, () -> ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.defaultValue());
 
         assertEquals(20, provider.resolve("bars/green@20").orElseThrow().cells().getFirst().cellWidth());
         assertEquals(50, provider.resolve("bars/green@" + Integer.MAX_VALUE).orElseThrow().cells().getFirst().cellWidth());

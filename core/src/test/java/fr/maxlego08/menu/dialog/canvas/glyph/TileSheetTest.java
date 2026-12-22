@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.glyph;
 
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.dialog.canvas.GlyphCell;
 import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import net.kyori.adventure.key.Key;
@@ -20,7 +21,7 @@ public class TileSheetTest {
      */
     @Test
     public void everyTileIsMarkedOutsideTheAlphasTextShadersReserve() {
-        TileSheet.Result result = TileSheet.tile(new BufferedImage(300, 300, BufferedImage.TYPE_INT_ARGB), TEXTURE, TextureMetrics.DEFAULT_MARKER_ALPHA);
+        TileSheet.Result result = TileSheet.tile(new BufferedImage(300, 300, BufferedImage.TYPE_INT_ARGB), TEXTURE, ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.defaultValue());
 
         assertEquals(4, result.cells().size());
         for (GlyphCell cell : result.cells()) {
@@ -45,6 +46,6 @@ public class TileSheetTest {
         BufferedImage image = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
         image.setRGB(7, 0, 0xFF336699);
 
-        assertEquals(0xFF336699, TileSheet.tile(image, TEXTURE, TextureMetrics.DEFAULT_MARKER_ALPHA).image().getRGB(7, 0));
+        assertEquals(0xFF336699, TileSheet.tile(image, TEXTURE, ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.defaultValue()).image().getRGB(7, 0));
     }
 }
