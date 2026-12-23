@@ -206,6 +206,18 @@ public interface ContainerMenu extends Menu {
     boolean isCenterName();
 
     /**
+     * Tells whether the menu is shown again to a player who closes its window with Escape or the inventory key. Their
+     * client always closes the window first, so they may see it flicker. Anything else still closes the menu: a button,
+     * an action, another menu, another plugin, a teleport, a death. So do the permission
+     * {@code zmenu.prevent-close.bypass}, and a player closing it many times in a few seconds.
+     *
+     * @return true when players cannot close the menu themselves
+     * @since 1.2.0.0
+     */
+    @Contract(pure = true)
+    boolean isPreventClose();
+
+    /**
      * Returns the open animation.
      *
      * @return the animation played when the menu opens, null to show it at once
@@ -305,6 +317,16 @@ public interface ContainerMenu extends Menu {
          * @return this builder
          */
         @NotNull Builder centerName(boolean centerName);
+
+        /**
+         * Sets whether players cannot close the menu themselves, see {@link ContainerMenu#isPreventClose()}. Give the
+         * menu a button that closes it or opens another one.
+         *
+         * @param preventClose true to show the menu again when its player closes it
+         * @return this builder
+         * @since 1.2.0.0
+         */
+        @NotNull Builder preventClose(boolean preventClose);
 
         /**
          * Sets the number of slots of the inventory.

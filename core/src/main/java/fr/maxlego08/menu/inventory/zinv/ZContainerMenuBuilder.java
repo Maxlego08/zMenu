@@ -42,6 +42,7 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
     private Map<String, String> translatedNames = Map.of();
     private final List<ConditionalName> conditionalNames = new ArrayList<>();
     private boolean centerName;
+    private boolean preventClose;
     private int size;
     private File file;
     private List<Button> buttons = List.of();
@@ -133,6 +134,16 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
     @Override
     public @NotNull ZContainerMenuBuilder centerName(boolean centerName) {
         this.centerName = centerName;
+        return this;
+    }
+
+    public boolean preventClose() {
+        return this.preventClose;
+    }
+
+    @Override
+    public @NotNull ZContainerMenuBuilder preventClose(boolean preventClose) {
+        this.preventClose = preventClose;
         return this;
     }
 

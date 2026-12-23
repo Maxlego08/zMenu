@@ -271,6 +271,11 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
         this.buttons.forEach(button -> button.onInventoryClose(player, this));
     }
 
+    @Override
+    protected boolean isPreventClose() {
+        return this.inventory != null && this.inventory.isPreventClose();
+    }
+
     private boolean centersTitle() {
         return this.inventory != null && this.inventory.isCenterName() && TitleCentering.supports(this.inventory.getType());
     }
@@ -345,6 +350,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
     @Override
     public void closeWithAnimation(@NotNull Runnable whenDone) {
+        this.allowClose();
         this.slotAnimator.closeWithAnimation(whenDone);
     }
 

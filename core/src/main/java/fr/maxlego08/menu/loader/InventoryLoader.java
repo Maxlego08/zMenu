@@ -99,6 +99,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
 
         builder.name(this.readName(configuration))
                 .centerName(this.readCenterName(configuration, path, inventoryType, file))
+                .preventClose(configuration.getBoolean(path + "prevent-close", false))
                 .size(size)
                 .file(file)
                 .buttons(this.loadButtons(context, size, matrix))
@@ -123,7 +124,15 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
             option.load(context, builder);
         }
 
-        return builder.build();
+        ContainerMenu menu = builder.build();
+        this.warnWithoutExit(menu, file);
+        return menu;
+    }
+
+    private void warnWithoutExit(ContainerMenu menu, File file) {
+        if (!menu.isPreventClose() || MenuExits.canClose(menu.getButtons())) return;
+        if (menu.getPatterns().stream().anyMatch(pattern -> MenuExits.canClose(pattern.buttons()))) return;
+        Logger.info("prevent-close is on in " + file.getAbsolutePath() + " but nothing in the menu closes it: add a button with a close, back or inventory action", Logger.LogType.WARNING);
     }
 
     private String readName(YamlConfiguration configuration) {
