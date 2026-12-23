@@ -14,6 +14,7 @@ import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.nms.ItemStackUtils;
 import fr.maxlego08.menu.storage.ZStorageManager;
 import fr.maxlego08.menu.view.BaseMenuView;
+import fr.maxlego08.menu.view.ShownMenus;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
@@ -27,8 +28,6 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -287,9 +286,7 @@ public class ZClearedInventoryService implements ClearedInventoryService, Listen
      * @return the zMenu view the player sees, if any
      */
     private static @Nullable BaseMenuView shownView(Player player) {
-        Inventory top = player.getOpenInventory().getTopInventory();
-        InventoryHolder holder = top == null ? null : top.getHolder();
-        return holder instanceof BaseMenuView view && !view.isClosed() ? view : null;
+        return ShownMenus.of(player) instanceof BaseMenuView view && !view.isClosed() ? view : null;
     }
 
     /**

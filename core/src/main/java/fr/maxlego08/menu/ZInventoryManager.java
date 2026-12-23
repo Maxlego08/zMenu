@@ -71,6 +71,7 @@ import fr.maxlego08.menu.inventory.zinv.AnvilMenuType;
 import fr.maxlego08.menu.inventory.zinv.ZContainerMenuBuilder;
 import fr.maxlego08.menu.inventory.zinv.ZMenuType;
 import fr.maxlego08.menu.registry.CoreRegistries;
+import fr.maxlego08.menu.view.ShownMenus;
 import fr.maxlego08.menu.view.ViewFactory;
 import fr.maxlego08.menu.loader.InventoryLoader;
 import fr.maxlego08.menu.loader.actions.BedrockLoader;
@@ -910,8 +911,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     }
 
     private boolean isAlreadyOpen(Player player, Menu inventory) {
-        Inventory top = player.getOpenInventory().getTopInventory();
-        return top != null && top.getHolder() instanceof MenuView inventoryDefault && inventoryDefault.getMenuInventory() == inventory;
+        return ShownMenus.of(player) instanceof MenuView inventoryDefault && inventoryDefault.getMenuInventory() == inventory;
     }
 
     @Override
