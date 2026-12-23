@@ -17,6 +17,7 @@ import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.font.FontImage;
+import fr.maxlego08.menu.common.utils.LoreWrapping;
 import fr.maxlego08.menu.common.utils.TooltipCentering;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
@@ -82,6 +83,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     private LeatherArmor leatherArmor;
     private boolean centerName;
     private boolean centerLore;
+    private int loreWrap;
     private LoreType loreType = LoreType.REPLACE;
     private int maxStackSize;
     private int maxDamage;
@@ -144,6 +146,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         copy.leatherArmor = this.leatherArmor;
         copy.centerName = this.centerName;
         copy.centerLore = this.centerLore;
+        copy.loreWrap = this.loreWrap;
         copy.loreType = this.loreType;
         copy.maxStackSize = this.maxStackSize;
         copy.maxDamage = this.maxDamage;
@@ -571,7 +574,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
             }
             TemplateList lore = this.getLoreTemplate(locale);
             if (!lore.isEmpty()) {
-                metaUpdater.updateLoreComponents(itemMeta, lore.render(placeholders.values(), player), this.loreType);
+                metaUpdater.updateLoreComponents(itemMeta, LoreWrapping.wrap(lore.render(placeholders.values(), player), this.loreWrap), this.loreType);
             }
             return;
         }
@@ -609,7 +612,8 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         }
 
         if (!itemLore.isEmpty()) {
-            this.inventoryManager.getPlugin().getMetaUpdater().updateLore(itemMeta, itemLore, this.loreType);
+            MetaUpdater metaUpdater = this.inventoryManager.getPlugin().getMetaUpdater();
+            metaUpdater.updateLoreComponents(itemMeta, LoreWrapping.wrap(metaUpdater.formatLore(itemLore), this.loreWrap), this.loreType);
         }
     }
 
@@ -1276,6 +1280,16 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         this.centerName = centerName;
     }
 
+    @Override
+    public int getLoreWrap() {
+        return this.loreWrap;
+    }
+
+    public void setLoreWrap(int loreWrap) {
+        this.invalidateCache();
+        this.loreWrap = Math.max(0, loreWrap);
+    }
+
     public LoreType getLoreType() {
         return this.loreType;
     }
@@ -1364,6 +1378,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         if (this.loreType != LoreType.REPLACE) section.set("lore-type", this.loreType.name());
         if (this.centerName) section.set("center-name", true);
         if (this.centerLore) section.set("center-lore", true);
+        if (this.loreWrap > 0) section.set("lore-wrap", this.loreWrap);
         this.serializeTranslations(section);
 
         if (this.isGlowing) section.set("glow", true);

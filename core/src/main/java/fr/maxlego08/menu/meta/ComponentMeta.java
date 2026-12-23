@@ -139,11 +139,16 @@ public class ComponentMeta implements MetaUpdater {
 
     @Override
     public void updateLore(@NonNull ItemMeta itemMeta, @NonNull List<String> lore, @NonNull LoreType loreType) {
+        this.updateLoreComponents(itemMeta, this.formatLore(lore), loreType);
+    }
+
+    @Override
+    public @NotNull List<Component> formatLore(@NotNull List<String> lore) {
         List<Component> components = new ArrayList<>(lore.size());
         for (String text : lore) {
             components.add(this.formatItemLine(text));
         }
-        this.updateLoreComponents(itemMeta, components, loreType);
+        return components;
     }
 
     @Override
