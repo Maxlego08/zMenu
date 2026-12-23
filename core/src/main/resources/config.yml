@@ -22,7 +22,7 @@
 #
 
 # Version of this file, zMenu uses it to add its new options. Do not change it.
-config-version: 1
+config-version: 2
 
 
 # ==================================================================================================
@@ -666,6 +666,14 @@ dialog-canvas:
     texture-paths: {}
     #  "minecraft:item/light": "zmenu:canvas/light"
     #  "minecraft:item/old_name": "minecraft:item/new_name"
+
+    # The alpha (1 to 25) of the pixel zMenu adds in the top-right corner of its images, so the client
+    # measures them by their full width. The client does not draw a pixel that faint.
+    #
+    # Change it only when the text shader of another pack uses the same alpha as a marker of its own:
+    # images then lose half of their surface, move or disappear. Avoid 1, 2 and 3, which such shaders use.
+    # Run /zm reload after a change, then rebuild the pack.
+    width-marker-alpha: 16
 
     standalone:
 

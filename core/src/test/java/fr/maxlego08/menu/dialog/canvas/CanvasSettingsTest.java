@@ -38,6 +38,26 @@ public class CanvasSettingsTest {
         assertEquals("minecraft:item/light", copy.texturePath("minecraft:item/light"));
     }
 
+    private static int widthMarkerAlpha(String value) throws Exception {
+        return settings("dialog-canvas:\n  resource-pack:\n    width-marker-alpha: " + value + "\n").widthMarkerAlpha();
+    }
+
+    @Test
+    public void widthMarkerAlphaIsReadWhenTheClientMeasuresItWithoutDrawingIt() throws Exception {
+        assertEquals(16, settings("").widthMarkerAlpha());
+        assertEquals(1, widthMarkerAlpha("1"));
+        assertEquals(20, widthMarkerAlpha("20"));
+        assertEquals(25, widthMarkerAlpha("25"));
+    }
+
+    @Test
+    public void widthMarkerAlphaStaysInTheRangeTheClientMeasuresWithoutDrawing() throws Exception {
+        assertEquals(1, widthMarkerAlpha("0"));
+        assertEquals(1, widthMarkerAlpha("-1"));
+        assertEquals(25, widthMarkerAlpha("26"));
+        assertEquals(16, widthMarkerAlpha("many"));
+    }
+
     @Test
     public void requirePackIsAutoByDefault() throws Exception {
         assertEquals(CanvasSettings.RequirePack.AUTO, requirePack(""));

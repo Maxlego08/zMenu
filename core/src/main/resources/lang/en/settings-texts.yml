@@ -2,7 +2,7 @@
 # /zm settings texts export <settings> writes the texts of a plugin's settings here, to translate them.
 
 # Version of this file, zMenu uses it to add its new texts. Do not change it.
-config-version: 1
+config-version: 2
 zmenu:zmenu:
   title: <gold>zMenu settings
   categories:
@@ -194,6 +194,9 @@ zmenu:zmenu:
     dialog-list-max-depth:
       label: Nested dialog lists
       description: <gray>Deeper lists make the packet bigger and can disconnect the player.
+    dialog-canvas.resource-pack.width-marker-alpha:
+      label: Canvas width marker alpha
+      description: <gray>Alpha of the invisible pixel that marks the width of canvas images. Change it when the text shader of another pack uses the same one, then rebuild the pack.
     enable-download-command:
       label: Download command
     allowed-downloadable-website:
