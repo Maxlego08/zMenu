@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.requirement;
 
+import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.players.Data;
 import fr.maxlego08.menu.api.action.data.ActionPlayerData;
@@ -158,6 +159,7 @@ public class ZActionPlayerData extends ZUtils implements ActionPlayerData {
 
         switch (this.type) {
             case REMOVE -> variables.delete(ref);
+            case TOGGLE -> ((ZMenuPlugin) this.plugin).getDataManager().toggle(ref, this.seconds(player, placeholders));
             case SET -> {
                 Data data = this.toData(player, placeholders);
                 variables.set(ref, data.getValue() == null ? "" : data.getValue().toString(), data.getExpiredAt());

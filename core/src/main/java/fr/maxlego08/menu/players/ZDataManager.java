@@ -35,6 +35,7 @@ public class ZDataManager implements DataManager {
 
     private final ZMenuPlugin plugin;
     private volatile Map<String, String> defaultValues = Map.of();
+    private final Object toggleLock = new Object();
 
     public ZDataManager(ZMenuPlugin plugin) {
         super();
@@ -72,6 +73,35 @@ public class ZDataManager implements DataManager {
     @Override
     public @NonNull Optional<Data> getData(@NonNull UUID uniqueId, @NonNull String key) {
         return this.variables().getCached(VariableRef.player(uniqueId, key)).map(ZPlayerData::toData);
+    }
+
+    @Override
+    public boolean isInMemory(@NotNull VariableRef ref) {
+        if (this.variables().isLoaded(ref.scope(), ref.owner())) return true;
+        this.variables().load(ref.scope(), ref.owner());
+        return false;
+    }
+
+    @Override
+    public @NotNull Optional<String> findValue(@NotNull VariableRef ref) {
+        return this.variables().getCached(ref).map(Variable::text).or(() -> Optional.ofNullable(this.defaultValues.get(ref.name())));
+    }
+
+    @Override
+    public void toggle(@NotNull VariableRef ref, long seconds) {
+        this.variables().get(ref).thenAccept(loaded -> {
+            synchronized (this.toggleLock) {
+                Optional<Variable> variable = this.variables().getCached(ref);
+                String current = variable.map(Variable::text).orElseGet(() -> this.defaultValues.getOrDefault(ref.name(), "false"));
+                boolean enabled = current.equalsIgnoreCase("true");
+                if (!enabled && !current.equalsIgnoreCase("false")) {
+                    Logger.info("Unable to toggle the data " + ref.name() + ": its value is " + current + ", not true or false", Logger.LogType.ERROR);
+                    return;
+                }
+                long expiresAt = seconds > 0 ? ZVariableService.expiresAfterSeconds(seconds) : variable.map(Variable::expiresAt).orElse(0L);
+                this.variables().set(ref, String.valueOf(!enabled), expiresAt);
+            }
+        });
     }
 
     public List<String> getKeys(String[] args) {

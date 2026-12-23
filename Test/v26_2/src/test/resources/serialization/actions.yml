@@ -96,6 +96,10 @@ actions:
     value: 1
     seconds: "3600"
   - type: data
+    action: TOGGLE
+    key: "maintenance"
+    scope: global
+  - type: data
     key: "last_claim"
     value: "%zmenu_time_unix_timestamp%"
   - type: canvas-set

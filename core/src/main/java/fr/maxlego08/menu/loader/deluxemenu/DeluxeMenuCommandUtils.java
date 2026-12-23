@@ -1,7 +1,11 @@
 package fr.maxlego08.menu.loader.deluxemenu;
 
 import com.cryptomorin.xseries.XSound;
+import com.google.common.primitives.Doubles;
+import com.google.common.primitives.Longs;
+import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.action.data.ActionPlayerDataType;
 import fr.maxlego08.menu.api.command.CommandManager;
 import fr.maxlego08.menu.api.item.ItemVerification;
 import fr.maxlego08.menu.api.item.MenuItem;
@@ -10,7 +14,9 @@ import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.requirement.PlaceholderAction;
 import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.sound.SoundOption;
+import fr.maxlego08.menu.api.variable.VariableScope;
 import fr.maxlego08.menu.common.utils.ZUtils;
+import fr.maxlego08.menu.requirement.ZActionPlayerData;
 import fr.maxlego08.menu.requirement.ZRequirement;
 import fr.maxlego08.menu.requirement.actions.*;
 import fr.maxlego08.menu.requirement.permissible.*;
@@ -41,7 +47,11 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
     private static final Pattern DELAY_PATTERN = Pattern.compile("<delay=([^<>]+)>");
     private static final Pattern CHANCE_PATTERN = Pattern.compile("<chance=([^<>]+)>");
 
+    private static final Pattern PLACEHOLDER_OR_TEXT_PATTERN = Pattern.compile("%[^%\\s]+%|[^%]+|%");
+    private static final String META_NAMESPACE = "deluxemenus:";
+
     protected final List<String> warnings;
+    private boolean metaReported;
 
     protected DeluxeMenuCommandUtils(List<String> warnings) {
         this.warnings = warnings;
@@ -92,6 +102,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
         value = value.trim();
 
         Action action = this.createAction(inventoryManager, commandManager, plugin, tag, value, command, file);
+        if (action == null) return null;
         if (delay != null && delay > 0) action.setDelay(delay);
         action.setChance(chance == null ? 100 : chance);
         return action;
@@ -124,6 +135,7 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
             }
             case "takemoney" -> new CurrencyWithdrawAction(value, Currencies.VAULT, null, "no reason");
             case "givemoney" -> new CurrencyDepositAction(value, Currencies.VAULT, null, "no reason");
+            case "meta" -> this.createMetaAction(plugin, value, command, file);
             case "giveexp", "takeexp" -> this.createExpAction(tag.equals("takeexp"), value, command, file);
             default -> {
                 this.warn(file, "the action \"" + command + "\" is not supported, the actions after it will not run");
@@ -142,6 +154,81 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
         }
         String signedAmount = take ? "-" + amount : amount;
         return new ConsoleCommandAction(List.of("xp add %player_name% " + signedAmount + (levels ? " levels" : " points")));
+    }
+
+    /**
+     * {@code [meta] <set|remove|add|subtract|switch> <key> <type> <value>}: DeluxeMenus' own values, saved on the
+     * player, become zMenu player data. DeluxeMenus does nothing for a line it cannot read and runs the next ones, so
+     * the line is left out.
+     */
+    private Action createMetaAction(Plugin plugin, String value, String command, File file) {
+        String[] arguments = value.split(" ", 4);
+        ActionPlayerDataType type = switch (arguments[0].toLowerCase(Locale.ROOT)) {
+            case "set" -> ActionPlayerDataType.SET;
+            case "remove" -> ActionPlayerDataType.REMOVE;
+            case "add" -> ActionPlayerDataType.ADD;
+            case "subtract" -> ActionPlayerDataType.SUBTRACT;
+            case "switch" -> ActionPlayerDataType.TOGGLE;
+            default -> null;
+        };
+        boolean changesNumber = type == ActionPlayerDataType.ADD || type == ActionPlayerDataType.SUBTRACT;
+        boolean needsValue = changesNumber || type == ActionPlayerDataType.SET;
+        MetaType metaType = arguments.length < 3 ? null : MetaType.parse(arguments[2]);
+        String newValue = arguments.length < 4 ? null : arguments[3];
+
+        boolean readable = type != null && arguments.length >= 2 && (type == ActionPlayerDataType.TOGGLE || metaType != null)
+                && (!changesNumber || metaType.isNumber()) && (!needsValue || newValue != null && (!isLiteral(newValue) || metaType.accepts(newValue)));
+        if (!readable) {
+            this.warn(file, "the command \"" + command + "\" is not a valid meta action, DeluxeMenus ignores it");
+            return null;
+        }
+
+        this.reportMeta(file);
+        MenuPlugin menuPlugin = (MenuPlugin) plugin;
+        return new DataAction(new ZActionPlayerData(menuPlugin, this.metaKey(arguments[1]), type, needsValue ? newValue : true, "0", false, VariableScope.PLAYER), menuPlugin);
+    }
+
+    /**
+     * The zMenu key of a meta: DeluxeMenus writes its own keys in lower case, with or without its namespace.
+     */
+    private String metaKey(String key) {
+        StringBuilder result = new StringBuilder();
+        Matcher matcher = PLACEHOLDER_OR_TEXT_PATTERN.matcher(key);
+        while (matcher.find()) {
+            String part = matcher.group();
+            result.append(part.startsWith("%") ? part : part.toLowerCase(Locale.ROOT));
+        }
+        return result.toString().startsWith(META_NAMESPACE) ? result.substring(META_NAMESPACE.length()) : result.toString();
+    }
+
+    private void reportMeta(File file) {
+        if (this.metaReported) return;
+        this.metaReported = true;
+        this.warn(file, "the meta values are zMenu player data now: the ones DeluxeMenus saved on players are not copied, and the %deluxemenus_meta_...% placeholders must be replaced by %zmenu_player_value_<key>%");
+    }
+
+    /**
+     * The types of a DeluxeMenus meta value.
+     */
+    private enum MetaType {
+        STRING, BOOLEAN, INTEGER, LONG, DOUBLE;
+
+        static MetaType parse(String name) {
+            return Arrays.stream(values()).filter(type -> type.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+        }
+
+        boolean isNumber() {
+            return this == INTEGER || this == LONG || this == DOUBLE;
+        }
+
+        boolean accepts(String value) {
+            return switch (this) {
+                case STRING -> true;
+                case BOOLEAN -> value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false");
+                case INTEGER, LONG -> Longs.tryParse(value) != null;
+                case DOUBLE -> Doubles.tryParse(value) != null;
+            };
+        }
     }
 
     private Integer parseTicks(String value, String command, File file) {
@@ -306,6 +393,16 @@ public abstract class DeluxeMenuCommandUtils extends ZUtils {
                 int min = section.getInt("min", 0);
                 String max = section.contains("max") ? String.valueOf(section.getInt("max")) : "";
                 if (!negated) return List.of(new ZRegexPermissible("(?s)^.{" + min + "," + max + "}$", input, denyActions, successActions));
+            }
+            case "has meta", "meta" -> {
+                String key = section.getString("key");
+                String value = section.getString("value");
+                MetaType metaType = MetaType.parse(section.getString("meta_type"));
+                if (key != null && value != null && metaType != null) {
+                    this.reportMeta(file);
+                    PlaceholderAction action = metaType.isNumber() ? PlaceholderAction.SUPERIOR_OR_EQUAL : PlaceholderAction.EQUALSIGNORECASE_STRING;
+                    return List.of(new ZDataPermissible(this.metaKey(key), action, value, VariableScope.PLAYER, null, negated, denyActions, successActions));
+                }
             }
             case "has money", "hasmoney", "money" -> {
                 String amount = section.getString("amount", section.getString("placeholder"));

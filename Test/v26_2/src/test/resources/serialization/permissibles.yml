@@ -16,6 +16,15 @@ requirements:
     action: SUPERIOR_OR_EQUAL
     value: "10"
     math: true
+  - type: data
+    key: "notifications"
+  - type: data
+    key: "points_%player_name%"
+    action: SUPERIOR_OR_EQUAL
+    value: "10"
+    scope: global
+    target: "%target%"
+    negate: true
   - type: regex
     input: "%player_name%"
     regex: "^[A-Z].*"
