@@ -118,8 +118,12 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
         List<ItemFlag> flags = new ArrayList<>(flagStrings.size());
         for (String flagName : flagStrings) {
             ItemFlag flag = this.getFlag(flagName);
-            if (flag != null)
+            if (flag != null) {
                 flags.add(flag);
+            } else {
+                Logger.info("Item flag " + flagName + " is not valid at " + path + "flags in " + file.getAbsolutePath()
+                        + ", expected one of " + Arrays.toString(ItemFlag.values()), Logger.LogType.ERROR);
+            }
         }
         menuItemStack.setFlags(flags);
 

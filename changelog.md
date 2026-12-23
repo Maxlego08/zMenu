@@ -25,6 +25,9 @@
 * An item whose `material` is a block without an item form (`NETHER_PORTAL`, `WATER`, `FIRE`...) shows stone and an error names the material, the item and the file: the whole menu failed to open (#198).
 * `&o`, `<i>`, `<em>` and `<italic>` in an item's name or lore make only their part of the line italic, not the whole line (#108). API: give `TextService.itemLineStyle` to `Template.defaultStyle` (MiniMessageFlow) instead of `Template.style`, which takes the italic off a line wholly in italic.
 * A `true` or `false` given to a pattern works in the options that expect one: `splash: '%splash%'` was read as text and ignored (#94).
+* `HIDE_ATTRIBUTES`, `attribute-show-in-tooltip: false` and `hide-additional-tooltip: true` hide the attributes of a sword, a tool or an armor piece on 1.21.4 too: the server dropped the flag of an item without attributes of its own, and of one with `attributes` (#157).
+* An unknown item flag is reported with the item, the file and the valid names: it was ignored without a word (#157). To hide what a bundle holds, the flag is `HIDE_ADDITIONAL_TOOLTIP`.
+* On Folia, a container closed from another region's thread (by another plugin opening its menu there) no longer prints an error from zMenu (#92). Moving, picking up items or taking damage with a container open no longer copies its content each time.
 
 # 1.2.0.0
 

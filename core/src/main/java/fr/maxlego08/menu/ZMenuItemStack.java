@@ -24,6 +24,7 @@ import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
 import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.itemstack.ZMenuItemBuilder;
 import fr.maxlego08.menu.meta.AttributeUtil;
+import fr.maxlego08.menu.meta.HiddenAttributes;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
@@ -259,6 +260,8 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
             }
         }
         performanceDebug.end();
+
+        if (this.hidesAttributes()) HiddenAttributes.apply(itemStack);
 
         performanceDebug.start("build.setStackSize");
         if (this.amountType == AmountType.ADD) {
@@ -506,6 +509,16 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         for (ItemFlag flag : this.flags) {
             itemMeta.addItemFlags(flag);
         }
+    }
+
+    /**
+     * @return true if the item asks to hide its attributes and has some: {@code clear-default-attributes} leaves none
+     */
+    private boolean hidesAttributes() {
+        if (this.clearDefaultAttributes && this.attributes.isEmpty()) return false;
+        return this.flags.contains(ItemFlag.HIDE_ATTRIBUTES)
+                || Boolean.TRUE.equals(this.hideAdditionalTooltip)
+                || Boolean.FALSE.equals(this.attributeShowInTooltip);
     }
 
     private void applyVersionSpecificMeta(ItemStack itemStack, ItemMeta itemMeta, Player player, Placeholders placeholders) {

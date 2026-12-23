@@ -32,6 +32,7 @@ import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.settings.MenuSettingsSupport;
+import fr.maxlego08.menu.view.ShownMenus;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
 import net.kyori.adventure.key.Key;
@@ -39,7 +40,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -388,9 +388,8 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         }
 
         ClearedInventoryService clearedInventories = view.getPlugin().getClearedInventoryService();
-        InventoryHolder holder = player.getOpenInventory().getTopInventory() == null ? null : player.getOpenInventory().getTopInventory().getHolder();
-
-        if (holder instanceof MenuView previous) {
+        MenuView previous = ShownMenus.of(player);
+        if (previous != null) {
             hidePlayerInventoryButtons(player, previous);
         }
         if (this.clearInventory) {
