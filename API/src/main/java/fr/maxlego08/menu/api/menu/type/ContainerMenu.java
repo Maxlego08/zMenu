@@ -196,6 +196,16 @@ public interface ContainerMenu extends Menu {
     @Nullable TitleAnimation getTitleAnimation();
 
     /**
+     * Tells whether the title is centered in the window, with spaces measured in the client's default font. Only
+     * chest-like and hopper inventories, whose title starts from the left. Each frame of a title animation is centered
+     * too.
+     *
+     * @return true when the title is centered
+     */
+    @Contract(pure = true)
+    boolean isCenterName();
+
+    /**
      * Returns the open animation.
      *
      * @return the animation played when the menu opens, null to show it at once
@@ -287,6 +297,14 @@ public interface ContainerMenu extends Menu {
 
         @Override
         @NotNull Builder conditionalName(@NotNull ConditionalName conditionalName);
+
+        /**
+         * Sets whether the inventory title is centered, see {@link ContainerMenu#isCenterName()}.
+         *
+         * @param centerName true to center the title
+         * @return this builder
+         */
+        @NotNull Builder centerName(boolean centerName);
 
         /**
          * Sets the number of slots of the inventory.

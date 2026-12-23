@@ -73,6 +73,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     private final List<Pattern> patterns;
     private final Map<String, String> translatedNames;
     private final List<ConditionalName> conditionalNames;
+    private final boolean centerName;
     private final FillItem fillItem;
     private final int updateInterval;
     private final boolean clearInventory;
@@ -104,6 +105,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         this.patterns = List.copyOf(builder.patterns());
         this.translatedNames = Map.copyOf(builder.translatedNames());
         this.conditionalNames = List.copyOf(builder.conditionalNames());
+        this.centerName = builder.centerName();
         this.fillItem = builder.fillItem();
         this.updateInterval = builder.updateInterval();
         this.clearInventory = builder.clearInventory();
@@ -129,6 +131,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
                 .key(this.key)
                 .name(this.name)
                 .translatedNames(this.translatedNames)
+                .centerName(this.centerName)
                 .size(this.size)
                 .file(this.file)
                 .buttons(this.buttons)
@@ -321,6 +324,11 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
+    public boolean isCenterName() {
+        return this.centerName;
+    }
+
+    @Override
     public @Nullable TitleAnimation getTitleAnimation() {
         return this.titleAnimation;
     }
@@ -453,6 +461,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
             });
             section.set("translated-name", names);
         }
+        if (this.centerName) section.set("center-name", true);
         if (this.getType() != InventoryType.CHEST) section.set("type", this.getType().name());
         else section.set("size", this.size);
         if (!this.menuType.key().equals(ZMenuType.defaultKey(this.getType()))) section.set("menu-type", this.menuType.key().asString());
