@@ -82,7 +82,7 @@ zmenu:zmenu:
       description: <gray>Save in the database the inventories players open.
     main-menu:
       label: Main menu
-      description: <gray>Opened when no specific menu is given.
+      description: <gray>Opened when no specific menu is given. Empty for none.
     use-swap-item-off-hand-key-to-open-main-menu:
       label: Swap key opens the main menu
     use-swap-item-off-hand-key-to-open-main-menu-needs-shift:
