@@ -24,6 +24,12 @@
 * On Minecraft 26.3 and later, the item component `swing-animation` (renamed `attack-animation` by Minecraft) is read again as `attack-animation`, with a warning: it was listed but ignored.
 * Panels and images of a dialog canvas are drawn whole when another resource pack brings a text shader that moves interfaces: such shaders remove the corner of a glyph whose pixel has an alpha of 1, 2 or 3, and zMenu marked the top-right corner of its textures with 1, so half of the panel was missing. The mark is now 16, still too faint to be drawn, and `dialog-canvas.resource-pack.width-marker-alpha` changes it (1 to 25) for a shader that uses 16 too. It is in `/zm settings` too. The pack is generated again with other textures.
 * `config.yml` is updated to `config-version` 2 to get this option (the previous file is saved as `config.yml.bak-v1`). The update keeps your entries of `dialog-canvas.resource-pack.texture-paths`.
+* An item whose `material` is a block without an item form (`NETHER_PORTAL`, `WATER`, `FIRE`...) shows stone and an error names the material, the item and the file: the whole menu failed to open (#198).
+* `&o`, `<i>`, `<em>` and `<italic>` in an item's name or lore make only their part of the line italic, not the whole line (#108). API: give `TextService.itemLineStyle` to `Template.defaultStyle` (MiniMessageFlow) instead of `Template.style`, which takes the italic off a line wholly in italic.
+* A `true` or `false` given to a pattern works in the options that expect one: `splash: '%splash%'` was read as text and ignored (#94).
+* `HIDE_ATTRIBUTES`, `attribute-show-in-tooltip: false` and `hide-additional-tooltip: true` hide the attributes of a sword, a tool or an armor piece on 1.21.4 too: the server dropped the flag of an item without attributes of its own, and of one with `attributes` (#157).
+* An unknown item flag is reported with the item, the file and the valid names: it was ignored without a word (#157). To hide what a bundle holds, the flag is `HIDE_ADDITIONAL_TOOLTIP`.
+* On Folia, a container closed from another region's thread (by another plugin opening its menu there) no longer prints an error from zMenu (#92). Moving, picking up items or taking damage with a container open no longer copies its content each time.
 
 # 1.2.0.0
 

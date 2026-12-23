@@ -72,16 +72,15 @@ public interface TextService {
     }
 
     /**
-     * The root style of a line of item text (a display name, a lore line): not italic, unless the text asks for italic
-     * itself ({@code &o}, {@code <i>}, {@code <em>}, {@code <italic>}), as the client shows item text in italic by
-     * default and zMenu always turned it off. Give it to {@code Template.style}.
+     * The default style of a line of item text (a display name, a lore line): not italic, as the client shows item text
+     * in italic by default. Give it to {@code Template.defaultStyle}, so that what asks for italic ({@code &o},
+     * {@code <i>}...), a part of the line or all of it, is italic; {@code Template.style} would set it over the text.
      *
      * @param text the line as written
      * @return the style
      */
     static @NotNull Style itemLineStyle(@NotNull String text) {
-        boolean italic = text.contains("&o") || text.contains("<i>") || text.contains("<em>") || text.contains("<italic>");
-        return italic ? TextServices.ITALIC : TextServices.NOT_ITALIC;
+        return TextServices.NOT_ITALIC;
     }
 
     /**
@@ -91,7 +90,7 @@ public interface TextService {
      * @return the template
      */
     static @NotNull Template compileItemLine(@NotNull String text) {
-        return get().flow().compile(text).style(itemLineStyle(text));
+        return get().flow().compile(text).defaultStyle(TextServices.NOT_ITALIC);
     }
 
     /**
@@ -109,7 +108,7 @@ public interface TextService {
                 Collections.addAll(split, line.split("\n"));
             }
         }
-        return get().flow().compileList(split).style(template -> itemLineStyle(template.source()));
+        return get().flow().compileList(split).defaultStyle(TextServices.NOT_ITALIC);
     }
 
     /**

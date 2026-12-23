@@ -24,6 +24,7 @@ import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
 import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.itemstack.ZMenuItemBuilder;
 import fr.maxlego08.menu.meta.AttributeUtil;
+import fr.maxlego08.menu.meta.HiddenAttributes;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
@@ -54,6 +55,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     private final String path;
     private final List<ItemComponent> itemComponents = new ArrayList<>();
     private @Nullable TextTemplate material;
+    private @Nullable Material reportedMaterial;
     private @Nullable TextTemplate targetPlayer;
     private @Nullable TextTemplate amount;
     private AmountType amountType = AmountType.SET;
@@ -259,6 +261,8 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         }
         performanceDebug.end();
 
+        if (this.hidesAttributes()) HiddenAttributes.apply(itemStack);
+
         performanceDebug.start("build.setStackSize");
         if (this.amountType == AmountType.ADD) {
             itemStack.setAmount(Math.max(1, itemStack.getAmount() + amount));
@@ -397,10 +401,24 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     }
 
     private ItemStack createDefaultItemStack(Player player, Material material, int amount, Placeholders placeholders) {
+        if (material != null && !material.isLegacy() && !material.isItem()) {
+            this.reportNotAnItem(material);
+            material = null;
+        }
         if (material == null) {
             material = Material.STONE;
         }
         return this.data != null && !source(this.data).isEmpty() ? new ItemStack(material, amount, Byte.parseByte(this.dataText(this.data, placeholders, player))) : new ItemStack(material);
+    }
+
+    /**
+     * Says once per material that a block without an item form (a nether portal, water, fire...) cannot be shown.
+     */
+    private void reportNotAnItem(@NotNull Material material) {
+        if (material == this.reportedMaterial) return;
+        this.reportedMaterial = material;
+        Logger.info("The material " + material + " at " + this.path + "material in " + this.filePath + " is a block without an item form, stone is shown instead",
+                Logger.LogType.ERROR);
     }
 
     private ItemStack applySpecialItemStack(Player player, OfflinePlayer offlinePlayer, Placeholders placeholders, int amount, ItemStack itemStack) {
@@ -491,6 +509,16 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         for (ItemFlag flag : this.flags) {
             itemMeta.addItemFlags(flag);
         }
+    }
+
+    /**
+     * @return true if the item asks to hide its attributes and has some: {@code clear-default-attributes} leaves none
+     */
+    private boolean hidesAttributes() {
+        if (this.clearDefaultAttributes && this.attributes.isEmpty()) return false;
+        return this.flags.contains(ItemFlag.HIDE_ATTRIBUTES)
+                || Boolean.TRUE.equals(this.hideAdditionalTooltip)
+                || Boolean.FALSE.equals(this.attributeShowInTooltip);
     }
 
     private void applyVersionSpecificMeta(ItemStack itemStack, ItemMeta itemMeta, Player player, Placeholders placeholders) {
@@ -840,7 +868,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     public void setLoreTemplate(@NotNull TemplateList lore) {
         this.invalidateCache();
-        this.lore = lore.style(template -> TextService.itemLineStyle(template.source()));
+        this.lore = lore.defaultStyle(TextService.itemLineStyle(""));
     }
 
     /**
@@ -868,7 +896,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     public void setDisplayNameTemplate(@Nullable Template displayName) {
         this.invalidateCache();
-        this.displayName = displayName == null ? null : displayName.style(TextService.itemLineStyle(displayName.source()));
+        this.displayName = displayName == null ? null : displayName.defaultStyle(TextService.itemLineStyle(displayName.source()));
     }
 
     /**
