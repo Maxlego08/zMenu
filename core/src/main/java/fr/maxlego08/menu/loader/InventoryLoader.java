@@ -30,6 +30,7 @@ import fr.maxlego08.menu.api.menu.type.FillItem;
 import fr.maxlego08.menu.api.menu.type.MenuType;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.requirement.Requirement;
+import fr.maxlego08.menu.common.utils.TitleCentering;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.inventory.zinv.ZContainerMenuBuilder;
 import fr.maxlego08.menu.itemstack.FullSimilar;
@@ -97,6 +98,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
         if (this.key != null) builder.key(this.key);
 
         builder.name(this.readName(configuration))
+                .centerName(this.readCenterName(configuration, path, inventoryType, file))
                 .size(size)
                 .file(file)
                 .buttons(this.loadButtons(context, size, matrix))
@@ -130,6 +132,14 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
             return String.join("", list.stream().map(String::valueOf).toList());
         }
         return nameObject instanceof String string ? string : "";
+    }
+
+    private boolean readCenterName(YamlConfiguration configuration, String path, InventoryType inventoryType, File file) {
+        boolean centerName = configuration.getBoolean(path + "center-name", false);
+        if (centerName && !TitleCentering.supports(inventoryType)) {
+            Logger.info("center-name does nothing in " + file.getAbsolutePath() + ": the game places the title of a " + inventoryType + " inventory itself", Logger.LogType.WARNING);
+        }
+        return centerName;
     }
 
     private InventoryType readInventoryType(YamlConfiguration configuration, File file) throws InventoryTypeException {
