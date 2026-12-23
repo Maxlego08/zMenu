@@ -16,6 +16,7 @@ import fr.maxlego08.menu.variables.ZVariableService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
@@ -109,6 +110,45 @@ public class PlaceholderCompatibilityTest extends MenuRuntimeTestBase {
     public void theTestPlaceholderGivesItsColouredText() {
         PlayerMock player = this.player();
         assertAll(same(player, "test", "&ctest"));
+    }
+
+    /**
+     * Blocks and chunks are rounded down, below zero too: -0.5 is in block -1, itself in chunk -1.
+     */
+    @Test
+    public void thePositionOfThePlayer() {
+        PlayerMock player = this.player();
+        String world = player.getWorld().getName();
+        player.setLocation(new Location(player.getWorld(), 100.9, 64.5, 15.99));
+        assertAll(
+                same(player, "player_x", "100"),
+                same(player, "player_y", "64"),
+                same(player, "player_z", "15"),
+                same(player, "player_chunk_x", "6"),
+                same(player, "player_chunk_z", "0"),
+                same(player, "player_world", world));
+
+        player.setLocation(new Location(player.getWorld(), -0.5, -60, -16.01));
+        assertAll(
+                same(player, "player_x", "-1"),
+                same(player, "player_y", "-60"),
+                same(player, "player_z", "-17"),
+                same(player, "player_chunk_x", "-1"),
+                same(player, "player_chunk_z", "-2"),
+                same(player, "math_{zmenu_player_x}+10", "9.0"),
+                unresolved(player, "player_xyz"));
+    }
+
+    @Test
+    public void anOfflinePlayerHasNoPosition() {
+        OfflinePlayer offline = offline();
+        assertAll(
+                same(offline, "player_x", "0"),
+                same(offline, "player_y", "0"),
+                same(offline, "player_z", "0"),
+                same(offline, "player_chunk_x", "0"),
+                same(offline, "player_chunk_z", "0"),
+                same(offline, "player_world", ""));
     }
 
     @Test

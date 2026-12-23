@@ -1,5 +1,6 @@
 # Unreleased
 
+* `%zmenu_player_x%`, `%zmenu_player_y%`, `%zmenu_player_z%` and `%zmenu_player_world%`: the block and the world an online player is in; `%zmenu_player_chunk_x%` and `%zmenu_player_chunk_z%`: their chunk (#175). An offline player gives `0`, and an empty world.
 * `prevent-close: true` in a menu shows it again when its player closes it with Escape or the inventory key (#87). Their client closes the window first, so it may flicker. A button, an action, another menu, another plugin, a teleport or a death still closes it, and so do `zmenu.prevent-close.bypass` (given to nobody by default) and more than 10 closes in 5 seconds. A warning says when nothing in the menu closes it. API: `ContainerMenu#isPreventClose`, `ContainerMenu.Builder#preventClose`.
 * A player who dies, or a server that stops, in the tick after a menu's window closed closes the menu at once, and `cancel-item-pickup` holds until then.
 * `type: data` requirement (#103): checks a value written by the `data` action, without a placeholder. `value` is optional (without it the data only has to exist), `action` takes the comparisons of the `placeholder` requirement, `scope` is `player`, `server` or `global`, `target` reads another player and `negate: true` inverts the check. API: `DataPermissible`.

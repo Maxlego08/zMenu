@@ -11,6 +11,7 @@ import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.builder.TimerBuilder;
 import net.objecthunter.exp4j.ExpressionBuilder;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
@@ -21,11 +22,12 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
 
 /**
- * zMenu's menu, pagination, math, statistic, global, time and player inventory placeholders. Every name is a prefix,
- * as before the placeholder rewrite: {@code player_page} also answers
- * {@code player_pageXYZ}.
+ * zMenu's menu, pagination, math, statistic, global, time, player inventory and player position placeholders. Every
+ * name is a prefix, as before the placeholder rewrite: {@code player_page} also answers {@code player_pageXYZ}. The
+ * position ones, newer, answer their name only.
  */
 public class MenuPlaceholders extends ZUtils {
 
@@ -102,8 +104,28 @@ public class MenuPlaceholders extends ZUtils {
                         if (itemStack != null && itemStack.getType() == material) count += itemStack.getAmount();
                     }
                     return String.valueOf(count);
+                }),
+
+                position("player_x", Location::getBlockX),
+                position("player_y", Location::getBlockY),
+                position("player_z", Location::getBlockZ),
+                position("player_chunk_x", location -> location.getBlockX() >> 4),
+                position("player_chunk_z", location -> location.getBlockZ() >> 4),
+                ZMenuPlaceholder.exact("player_world").withoutPlayer("").plain(context -> {
+                    Player player = context.onlinePlayer();
+                    return player == null ? "" : player.getWorld().getName();
                 })
         );
+    }
+
+    /**
+     * A coordinate of an online player, 0 for an offline one: their last position would be read from their data file.
+     */
+    private static ZMenuPlaceholder position(String name, ToIntFunction<Location> coordinate) {
+        return ZMenuPlaceholder.exact(name).withoutPlayer("0").text(context -> {
+            Player player = context.onlinePlayer();
+            return player == null ? "0" : String.valueOf(coordinate.applyAsInt(player.getLocation()));
+        });
     }
 
     private static UUID id(PlaceholderContext context) {
