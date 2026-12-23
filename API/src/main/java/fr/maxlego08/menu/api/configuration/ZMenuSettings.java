@@ -171,10 +171,10 @@ public final class ZMenuSettings {
             .label("Log opened inventories").description("<gray>Save in the database the inventories players open.").build();
 
     /**
-     * {@code main-menu}: name of the menu opened when no specific menu is given.
+     * {@code main-menu}: name of the menu opened when no specific menu is given, empty for no main menu.
      */
     public static final Setting<String> MAIN_MENU = Setting.text("main-menu").category(MENUS).defaultValue("basic_inventory")
-            .label("Main menu").description("<gray>Opened when no specific menu is given.").build();
+            .label("Main menu").description("<gray>Opened when no specific menu is given. Empty for none.").build();
     /**
      * {@code use-swap-item-off-hand-key-to-open-main-menu}: the swap-offhand key opens {@link #MAIN_MENU}.
      */

@@ -98,7 +98,7 @@ public class Configuration {
     public static int secondsSavePlayerInventories = 600;
 
     /**
-     * Name of the menu opened when none is given, {@link ZMenuSettings#MAIN_MENU}.
+     * Name of the menu opened when none is given, empty for no main menu, {@link ZMenuSettings#MAIN_MENU}.
      */
     public static String mainMenu = "basic_inventory";
 

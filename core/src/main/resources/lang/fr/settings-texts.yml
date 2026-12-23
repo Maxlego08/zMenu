@@ -82,7 +82,7 @@ zmenu:zmenu:
       description: <gray>Enregistre dans la base de données les inventaires que les joueurs ouvrent.
     main-menu:
       label: Menu principal
-      description: <gray>Ouvert quand aucun menu n'est précisé.
+      description: <gray>Ouvert quand aucun menu n'est précisé. Vide pour aucun.
     use-swap-item-off-hand-key-to-open-main-menu:
       label: La touche d'échange ouvre le menu principal
     use-swap-item-off-hand-key-to-open-main-menu-needs-shift:

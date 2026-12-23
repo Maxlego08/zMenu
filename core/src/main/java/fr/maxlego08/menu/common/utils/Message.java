@@ -64,6 +64,7 @@ public enum Message {
     INVENTORY_OPEN_OTHER("&aYou have just opened the inventory &f%name%&a to the &3%player%&a."),
     INVENTORY_OPEN_SUCCESS("&aYou have just opened the inventory &f%name%&a."),
     INVENTORY_OPEN_ERROR_INVENTORY("&cImpossible to find the inventory &f%name%&c."),
+    INVENTORY_OPEN_ERROR_NO_MAIN_MENU("&cThis server has no main menu."),
     INVENTORY_OPEN_ERROR_COMMAND("&cImpossible to find the command &f%name%&c."),
     INVENTORY_OPEN_ERROR_PLAYER("&cUnable to find the player, please specify."),
     INVENTORY_OPEN_ERROR_CONSOLE("&cOnly one player can open an inventory."),

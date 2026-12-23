@@ -42,6 +42,7 @@ inventory-not-found: '&cUnable to find the &f%toName% &cinventory in the &f%name
 inventory-open-other: '&aYou have just opened the inventory &f%name%&a to the &3%player%&a.'
 inventory-open-success: '&aYou have just opened the inventory &f%name%&a.'
 inventory-open-error-inventory: '&cImpossible to find the inventory &f%name%&c.'
+inventory-open-error-no-main-menu: '&cThis server has no main menu.'
 inventory-open-error-command: '&cImpossible to find the command &f%name%&c.'
 inventory-open-error-player: '&cUnable to find the player, please specify.'
 inventory-open-error-console: '&cOnly one player can open an inventory.'

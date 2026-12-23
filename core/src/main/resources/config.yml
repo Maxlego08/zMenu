@@ -310,7 +310,7 @@ session-handoff-timeout: 3000
 #  5. MENUS
 # ==================================================================================================
 
-# Name of the default menu, opened when no specific one is defined.
+# Name of the default menu, opened when no specific one is defined. Leave empty ("") to have no main menu.
 main-menu: "basic_inventory"
 
 

@@ -18,7 +18,7 @@ import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 public class SwapKeyListener implements Listener {
     @EventHandler
     public void onPressKey(PlayerSwapHandItemsEvent event) {
-        if (Configuration.useSwapItemOffHandKeyToOpenMainMenu) {
+        if (Configuration.useSwapItemOffHandKeyToOpenMainMenu && !Configuration.mainMenu.isBlank()) {
             MenuService inventoryManager = ZMenuPlugin.getInstance().getInventoryManager();
             Player player = event.getPlayer();
 
