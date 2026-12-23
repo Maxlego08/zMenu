@@ -74,6 +74,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     private final Map<String, String> translatedNames;
     private final List<ConditionalName> conditionalNames;
     private final boolean centerName;
+    private final boolean preventClose;
     private final FillItem fillItem;
     private final int updateInterval;
     private final boolean clearInventory;
@@ -106,6 +107,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         this.translatedNames = Map.copyOf(builder.translatedNames());
         this.conditionalNames = List.copyOf(builder.conditionalNames());
         this.centerName = builder.centerName();
+        this.preventClose = builder.preventClose();
         this.fillItem = builder.fillItem();
         this.updateInterval = builder.updateInterval();
         this.clearInventory = builder.clearInventory();
@@ -132,6 +134,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
                 .name(this.name)
                 .translatedNames(this.translatedNames)
                 .centerName(this.centerName)
+                .preventClose(this.preventClose)
                 .size(this.size)
                 .file(this.file)
                 .buttons(this.buttons)
@@ -329,6 +332,11 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
     }
 
     @Override
+    public boolean isPreventClose() {
+        return this.preventClose;
+    }
+
+    @Override
     public @Nullable TitleAnimation getTitleAnimation() {
         return this.titleAnimation;
     }
@@ -470,6 +478,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         if (this.clearInventory) section.set("clear-inventory", true);
         if (this.clearInventoryMode != ClearInventoryMode.DEFAULT) section.set("clear-inventory-type", this.clearInventoryMode.key().asString());
         if (this.cancelItemPickup) section.set("cancel-item-pickup", true);
+        if (this.preventClose) section.set("prevent-close", true);
         if (!"%player_name%".equals(this.getTargetPlayerNamePlaceholder())) {
             section.set("target-player-name-placeholder", this.getTargetPlayerNamePlaceholder());
         }

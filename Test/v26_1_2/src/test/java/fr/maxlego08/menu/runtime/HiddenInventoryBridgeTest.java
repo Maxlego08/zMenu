@@ -11,7 +11,9 @@ import fr.maxlego08.menu.inventory.hidden.HiddenClearInventoryMode;
 import fr.maxlego08.menu.inventory.hidden.HiddenInventoryBridge;
 import fr.maxlego08.menu.inventory.hidden.HiddenInventoryState;
 import net.kyori.adventure.key.Key;
+import fr.maxlego08.menu.api.menu.view.MenuView;
 import org.bukkit.Material;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -88,6 +90,30 @@ public class HiddenInventoryBridgeTest extends MenuRuntimeTestBase {
         HiddenInventoryState<String> state = hiddenInventory.state(player.getUniqueId());
         assertNotNull(state, "the player has a hidden inventory state");
         return state;
+    }
+
+    @Test
+    public void aMenuShownAgainAfterEscapeStillHidesTheInventory() throws IOException {
+        Menu loaded = this.hidingMenu("hidden_prevent_close");
+        Menu menu = ((ContainerMenu) loaded).toBuilder().preventClose(true).build();
+        PlayerMock player = this.playerWithRealItems();
+        this.open(player, menu);
+        MenuView view = view(player);
+        hiddenInventory.sent.clear();
+
+        player.closeInventory(InventoryCloseEvent.Reason.PLAYER);
+        this.ticks(3L);
+
+        assertEquals(view, view(player));
+        assertRealItemsUntouched(player, "once shown again");
+        assertEquals(37, state(player).hiddenSlots().size());
+        assertEquals("GOLD_INGOT", state(player).hidden(BUTTON_SLOT));
+        assertEquals(List.of("GOLD_INGOT"), hiddenInventory.sentTo(BUTTON_SLOT));
+
+        player.closeInventory();
+        this.ticks(3L);
+        assertFalse(state(player).isHiding());
+        assertRealItemsUntouched(player, "once closed");
     }
 
     @Test

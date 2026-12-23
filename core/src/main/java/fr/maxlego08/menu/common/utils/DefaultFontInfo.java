@@ -120,11 +120,25 @@ public enum DefaultFontInfo{
 		return this.length + 1;
 	}
 	
-	public static DefaultFontInfo getDefaultFontInfo(char c){
+	private static final DefaultFontInfo[] BY_CHARACTER = new DefaultFontInfo[128];
+
+	static {
 		for(DefaultFontInfo dFI : DefaultFontInfo.values()){
-			if(dFI.getCharacter() == c) return dFI;
+			if(BY_CHARACTER[dFI.getCharacter()] == null) BY_CHARACTER[dFI.getCharacter()] = dFI;
 		}
-		return DefaultFontInfo.DEFAULT;
+	}
+
+	public static DefaultFontInfo getDefaultFontInfo(char c){
+		DefaultFontInfo dFI = c < BY_CHARACTER.length ? BY_CHARACTER[c] : null;
+		return dFI == null ? DefaultFontInfo.DEFAULT : dFI;
+	}
+
+	/**
+	 * How far a character moves the text after it: its width and the pixel that follows it.
+	 */
+	static int advance(int codepoint, boolean bold){
+		DefaultFontInfo dFI = codepoint < BY_CHARACTER.length ? getDefaultFontInfo((char) codepoint) : DefaultFontInfo.DEFAULT;
+		return (bold ? dFI.getBoldLength() : dFI.getLength()) + 1;
 	}
 	
 }

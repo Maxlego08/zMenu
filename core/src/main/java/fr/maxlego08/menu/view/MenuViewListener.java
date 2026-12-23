@@ -34,13 +34,18 @@ import java.util.function.Predicate;
 
 public class MenuViewListener extends ListenerAdapter {
 
+    /**
+     * Lets a player close the menus with {@code prevent-close}.
+     */
+    public static final String BYPASS_PREVENT_CLOSE_PERMISSION = "zmenu.prevent-close.bypass";
+
     private final ZMenuPlugin plugin;
     private static final Key UNKNOWN_MENU = ZMenuKeys.key("unknown");
     private final ClickCooldowns clickCooldowns = new ClickCooldowns();
 
     /**
-     * The views closed by their player and closed for good one tick later, by player: a player who leaves within that
-     * tick still gets them closed.
+     * The views whose window closed, closed for good or shown again one tick later, by player: a player who leaves
+     * within that tick still gets them closed.
      */
     private final Map<UUID, BaseMenuView> closing = new ConcurrentHashMap<>();
     private static final int OUTSIDE_RAW_SLOT = -999;
@@ -54,7 +59,7 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onInventoryOpen(InventoryOpenEvent event, Player player) {
-        if (ShownMenus.of(event.getInventory()) instanceof BaseMenuView inventory) {
+        if (ShownMenus.of(event.getInventory()) instanceof BaseMenuView inventory && inventory.getOpenLocation() == null) {
             inventory.setOpenLocation(player.getLocation().clone());
         }
     }
@@ -194,6 +199,7 @@ public class MenuViewListener extends ListenerAdapter {
             this.closeView(player, oldView, CloseReason.CLOSED);
             return;
         }
+        boolean shownAgain = event.getReason() == InventoryCloseEvent.Reason.PLAYER && oldView.refusesClose(player);
         this.closing.put(player.getUniqueId(), oldView);
         this.plugin.getScheduler().runAtEntityLater(player, () -> {
             this.closing.remove(player.getUniqueId(), oldView);
@@ -202,10 +208,20 @@ public class MenuViewListener extends ListenerAdapter {
             if (newView != null) {
                 this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onSwitch(oldView, newView));
                 oldView.close(CloseReason.SWITCH);
-            } else {
+            } else if (!shownAgain || !this.canShowAgain(player, oldView) || !oldView.showAgain(player)) {
                 this.closeView(player, oldView, CloseReason.CLOSED);
             }
         }, 1);
+    }
+
+    /**
+     * Whether the player still has no window open and no other menu is being opened for them: their session shows that
+     * menu as soon as it is built.
+     */
+    private boolean canShowAgain(Player player, BaseMenuView view) {
+        InventoryType shown = player.getOpenInventory().getType();
+        if (shown != InventoryType.CRAFTING && shown != InventoryType.CREATIVE) return false;
+        return this.plugin.getInventoryManager().session(player).currentView().orElse(null) == view;
     }
 
     /**
@@ -229,7 +245,8 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     public void onPickUp(EntityPickupItemEvent event, Player player) {
-        MenuView view = ShownMenus.of(player);
+        MenuView shown = ShownMenus.of(player);
+        MenuView view = shown == null ? this.closing.get(player.getUniqueId()) : shown;
         if (view != null) {
             if (view.getMenuInventory() instanceof ContainerMenu containerInventory && (containerInventory.shouldCancelItemPickup() || containerInventory.clearInventory())) {
                 event.setCancelled(true);
@@ -239,6 +256,8 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onDeath(PlayerDeathEvent event, Player player) {
+        BaseMenuView closingView = this.closing.remove(player.getUniqueId());
+        if (closingView != null) this.closeView(player, closingView, CloseReason.DEATH);
         if (ShownMenus.of(player) instanceof BaseMenuView view) {
             this.closeView(player, view, CloseReason.DEATH);
         }
@@ -304,6 +323,11 @@ public class MenuViewListener extends ListenerAdapter {
     }
 
     private void needClose(Player player, Predicate<MenuView> predicate) {
+        BaseMenuView closingView = this.closing.get(player.getUniqueId());
+        if (closingView != null && predicate.test(closingView)) {
+            closingView.allowClose();
+            if (!this.plugin.isEnabled()) this.closeView(player, closingView, CloseReason.CLOSED);
+        }
         if (!(ShownMenus.of(player) instanceof BaseMenuView view) || !predicate.test(view)) return;
         if (player.isOnline()) player.closeInventory();
         if (!this.plugin.isEnabled() && !view.isClosed()) {

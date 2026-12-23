@@ -314,6 +314,15 @@ public interface MenuItemStackContext {
     boolean isCenterName();
 
     /**
+     * Returns the width the lore lines are wrapped at: a wider line is broken between words. Measured in the client's
+     * default font.
+     *
+     * @return the width in pixels, 0 when the lore is not wrapped
+     * @since 1.2.0.0
+     */
+    int getLoreWrap();
+
+    /**
      * Retrieves how lore should be merged when applied.
      *
      * @return the lore merge strategy.
