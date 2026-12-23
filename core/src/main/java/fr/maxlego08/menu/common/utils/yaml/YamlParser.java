@@ -70,7 +70,7 @@ public class YamlParser {
             switch (value) {
                 case ConfigurationSection section -> parseSection(section, destination.createSection(key), fullPath, placeholders);
                 case List<?> list -> destination.set(key, parseList(list, placeholders));
-                case String string -> destination.set(key, parseStringValue(string, placeholders));
+                case String string -> destination.set(key, parseScalarValue(string, placeholders));
                 case null, default -> destination.set(key, value);
             }
         }
@@ -100,7 +100,7 @@ public class YamlParser {
                             destination.put(key, expandedStrings);
                         }
                     } else {
-                        destination.put(key, parseStringValue(string, placeholders));
+                        destination.put(key, parseScalarValue(string, placeholders));
                     }
                 }
                 case Map<?,?> nestedMap -> {
@@ -147,6 +147,19 @@ public class YamlParser {
         return result;
     }
 
+
+    /**
+     * The value of a key: a text that is only a placeholder of a boolean gives the boolean itself, which
+     * {@code getBoolean} reads (it ignores the text {@code "true"}). Entries of a list stay texts.
+     */
+    @Nullable
+    private static Object parseScalarValue(@NotNull String value, @NotNull Map<String, Object> placeholders) {
+        if (value.length() > 2 && value.startsWith("%") && value.endsWith("%")
+                && placeholders.get(value.substring(1, value.length() - 1)) instanceof Boolean bool) {
+            return bool;
+        }
+        return parseStringValue(value, placeholders);
+    }
 
     @Nullable
     private static Object parseStringValue(@NotNull String value, @NotNull Map<String, Object> placeholders) {

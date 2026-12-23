@@ -54,6 +54,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     private final String path;
     private final List<ItemComponent> itemComponents = new ArrayList<>();
     private @Nullable TextTemplate material;
+    private @Nullable Material reportedMaterial;
     private @Nullable TextTemplate targetPlayer;
     private @Nullable TextTemplate amount;
     private AmountType amountType = AmountType.SET;
@@ -397,10 +398,24 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     }
 
     private ItemStack createDefaultItemStack(Player player, Material material, int amount, Placeholders placeholders) {
+        if (material != null && !material.isLegacy() && !material.isItem()) {
+            this.reportNotAnItem(material);
+            material = null;
+        }
         if (material == null) {
             material = Material.STONE;
         }
         return this.data != null && !source(this.data).isEmpty() ? new ItemStack(material, amount, Byte.parseByte(this.dataText(this.data, placeholders, player))) : new ItemStack(material);
+    }
+
+    /**
+     * Says once per material that a block without an item form (a nether portal, water, fire...) cannot be shown.
+     */
+    private void reportNotAnItem(@NotNull Material material) {
+        if (material == this.reportedMaterial) return;
+        this.reportedMaterial = material;
+        Logger.info("The material " + material + " at " + this.path + "material in " + this.filePath + " is a block without an item form, stone is shown instead",
+                Logger.LogType.ERROR);
     }
 
     private ItemStack applySpecialItemStack(Player player, OfflinePlayer offlinePlayer, Placeholders placeholders, int amount, ItemStack itemStack) {
@@ -840,7 +855,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     public void setLoreTemplate(@NotNull TemplateList lore) {
         this.invalidateCache();
-        this.lore = lore.style(template -> TextService.itemLineStyle(template.source()));
+        this.lore = lore.defaultStyle(TextService.itemLineStyle(""));
     }
 
     /**
@@ -868,7 +883,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     public void setDisplayNameTemplate(@Nullable Template displayName) {
         this.invalidateCache();
-        this.displayName = displayName == null ? null : displayName.style(TextService.itemLineStyle(displayName.source()));
+        this.displayName = displayName == null ? null : displayName.defaultStyle(TextService.itemLineStyle(displayName.source()));
     }
 
     /**

@@ -22,6 +22,9 @@
 * `main-menu` is `basic_inventory` by default, a menu zMenu ships: the default `example` did not exist, so the main menu button, `/zm mainmenu` and the swap-hand key opened nothing. A warning is printed after the menus load when `main-menu` names no menu. An existing `config.yml` keeps its value.
 * Updating a 1.1.x `config.yml` keeps its Discord anti-dupe alert: `enable-anti-dupe-discord-notification`, `anti-dupe-discord-webhook-url` and `anti-dupe-message` are written as a `discord` action in `anti-dupe-actions` (when it is empty) before the update removes them. They were deleted, and the alert stopped without a warning.
 * On Minecraft 26.3 and later, the item component `swing-animation` (renamed `attack-animation` by Minecraft) is read again as `attack-animation`, with a warning: it was listed but ignored.
+* An item whose `material` is a block without an item form (`NETHER_PORTAL`, `WATER`, `FIRE`...) shows stone and an error names the material, the item and the file: the whole menu failed to open (#198).
+* `&o`, `<i>`, `<em>` and `<italic>` in an item's name or lore make only their part of the line italic, not the whole line (#108). API: give `TextService.itemLineStyle` to `Template.defaultStyle` (MiniMessageFlow) instead of `Template.style`, which takes the italic off a line wholly in italic.
+* A `true` or `false` given to a pattern works in the options that expect one: `splash: '%splash%'` was read as text and ignored (#94).
 
 # 1.2.0.0
 
