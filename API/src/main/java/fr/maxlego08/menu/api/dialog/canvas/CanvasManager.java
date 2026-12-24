@@ -242,9 +242,21 @@ public interface CanvasManager {
     void reportResourcePack(@NotNull UUID player, @Nullable UUID pack, boolean loaded);
 
     /**
+     * Forgets the answer of a player's client for a pack the server removes. The client answers nothing to a
+     * removal, so without this a pack that failed would keep the player on the fallback after another pack
+     * replaced it. The packet hooks call it for the removals they see.
+     *
+     * @param player The player.
+     * @param pack   The id of the removed pack, or null when every pack is removed.
+     * @since 1.2.0.0
+     */
+    void forgetResourcePack(@NotNull UUID player, @Nullable UUID pack);
+
+    /**
      * The answer of a player's client, kept per pack so the order of the answers does not matter. When zMenu
      * sends its own pack, only the answer for that pack counts; otherwise zMenu cannot tell which pack holds
-     * its files, so one declined or failed pack is enough to show the fallback.
+     * its files, so one declined or failed pack is enough to show the fallback, until the server removes that
+     * pack ({@link #forgetResourcePack(UUID, UUID)}).
      *
      * @param player The player.
      * @return True if the packs were reported loaded, false if one was declined or failed, or an empty result

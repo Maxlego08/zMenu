@@ -1275,6 +1275,8 @@ implementation):
 - `DialogService#name(dialog)`, `#handlers(plugin)`, `#register(plugin, name, supplier)` and
   `#registerDefault(plugin, name, supplier)`
 - `CanvasManager#condition(raw)`: reads a condition written like `visible` (`CanvasCondition`).
+- `CanvasManager#forgetResourcePack(player, pack)`: forgets the answer of a client for a pack the server removed (every
+  pack when it is null). zMenu calls it itself for each removal sent to a player.
 
 Widgets have a base in the API, `api.dialog.canvas.widget`: `CanvasWidget`, `AbstractCanvasWidget`,
 `AbstractPagedCanvasWidget`, `CanvasWidgetSettings`, `CanvasWidgetPart` and `PageNavigation`, with `CanvasSections`
