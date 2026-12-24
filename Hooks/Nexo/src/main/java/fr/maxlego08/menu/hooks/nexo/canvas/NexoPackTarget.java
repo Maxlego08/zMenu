@@ -62,12 +62,17 @@ public final class NexoPackTarget implements CanvasPackTarget, Listener {
 
     @EventHandler
     public void onPackGenerate(NexoPostPackGenerateEvent event) {
-        this.nexoBuilt = true;
         NexoPackAccess.remember(event);
         CanvasManager canvasManager = this.plugin.getCanvasManager();
-        if (canvasManager == null || !canvasManager.getActiveTarget().map(target -> target.key().equals(this.key())).orElse(false)) return;
+        if (canvasManager == null || !canvasManager.getActiveTarget().map(target -> target.key().equals(this.key())).orElse(false)) {
+            this.nexoBuilt = true;
+            return;
+        }
 
-        canvasManager.generateForPackBuild("Nexo is building its resource pack").ifPresent(pack -> {
+        Optional<GeneratedPack> generated = canvasManager.generateForPackBuild("Nexo is building its resource pack");
+        // Only now: this waits for a generation still running, whose files are in this build too
+        this.nexoBuilt = true;
+        generated.ifPresent(pack -> {
             if (pack.isEmpty()) {
                 this.state(canvasManager).built(pack);
                 return;
