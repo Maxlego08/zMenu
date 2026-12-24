@@ -62,6 +62,52 @@ class PackAnswersTest {
     }
 
     @Test
+    void aPackDeclinedBeforeAnyLoadedIsDeclined() {
+        this.answers.decline(PLAYER, FIRST, false);
+        assertEquals(Optional.of(false), this.answers.status(PLAYER));
+    }
+
+    @Test
+    void aPackDeclinedByTheProxyAfterItsRemovalIsStillLoaded() {
+        this.answers.report(PLAYER, FIRST, true);
+        this.answers.forget(PLAYER, null);
+        assertEquals(Optional.empty(), this.answers.status(PLAYER));
+        this.answers.decline(PLAYER, FIRST, false);
+        assertEquals(Optional.of(true), this.answers.status(PLAYER));
+    }
+
+    @Test
+    void anotherPackDeclinedByTheProxyIsStillLoaded() {
+        this.answers.report(PLAYER, FIRST, true);
+        this.answers.forget(PLAYER, FIRST);
+        this.answers.decline(PLAYER, SECOND, false);
+        assertEquals(Optional.of(true), this.answers.status(PLAYER));
+    }
+
+    @Test
+    void aRequiredPackIsOnlyDeclinedByTheProxy() {
+        this.answers.decline(PLAYER, FIRST, true);
+        assertEquals(Optional.of(true), this.answers.status(PLAYER));
+        this.answers.decline(PLAYER, FIRST, false);
+        assertEquals(Optional.of(true), this.answers.status(PLAYER));
+    }
+
+    @Test
+    void aPackThatFailsAfterOneLoadedStillFails() {
+        this.answers.report(PLAYER, FIRST, true);
+        this.answers.report(PLAYER, SECOND, false);
+        assertEquals(Optional.of(false), this.answers.status(PLAYER));
+    }
+
+    @Test
+    void aPlayerWhoCameBackCanDecline() {
+        this.answers.report(PLAYER, FIRST, true);
+        this.answers.remove(PLAYER);
+        this.answers.decline(PLAYER, FIRST, false);
+        assertEquals(Optional.of(false), this.answers.status(PLAYER));
+    }
+
+    @Test
     void pruneKeepsOnlinePlayersAndRecentAnswers() {
         this.answers.report(PLAYER, FIRST, false);
         this.answers.prune(60_000L, player -> false);

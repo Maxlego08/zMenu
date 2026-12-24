@@ -75,6 +75,8 @@ Your menus, player data and `config.yml` keep working.
 * A `true` or `false` given to a pattern now works, for example with `splash` (#94).
 * Images of dialogs are no longer cut in half when another resource pack changes how texts are drawn. If it still happens, change `width-marker-alpha` in `config.yml`.
 * A drawn dialog no longer stays on its `fallback` text until the player reconnects, when a resource pack failed once and a new one was then sent and loaded.
+* A drawn dialog no longer stays on its `fallback` text after `/nexo reload`, or after a change of server, behind a Velocity proxy with NexoProxy.
+* zMenu no longer asks Nexo to rebuild its resource pack while Nexo builds it at startup.
 * With the obfuscation of Nexo, `/zm reload` no longer says that the dialog files changed, or rebuilds the pack with `auto-rebuild`, when nothing changed.
 * The `action` of `open-link` works: it can run a command, suggest one or copy a text.
 * Colours written as `[255, 128, 0]` work.

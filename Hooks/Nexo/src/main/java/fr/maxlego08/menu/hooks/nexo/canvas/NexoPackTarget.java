@@ -31,6 +31,7 @@ public final class NexoPackTarget implements CanvasPackTarget, Listener {
 
     private final MenuPlugin plugin;
     private BuiltPackState state;
+    private volatile boolean nexoBuilt;
 
     public NexoPackTarget(MenuPlugin plugin) {
         this.plugin = plugin;
@@ -53,12 +54,15 @@ public final class NexoPackTarget implements CanvasPackTarget, Listener {
 
     @Override
     public boolean install(@NotNull GeneratedPack pack) {
+        // Nexo builds its pack at startup and takes the files then: a rebuild asked before would only cancel that build
+        if (!this.nexoBuilt) return false;
         CanvasManager canvasManager = this.plugin.getCanvasManager();
         return canvasManager != null && this.state(canvasManager).isOutdated(pack);
     }
 
     @EventHandler
     public void onPackGenerate(NexoPostPackGenerateEvent event) {
+        this.nexoBuilt = true;
         NexoPackAccess.remember(event);
         CanvasManager canvasManager = this.plugin.getCanvasManager();
         if (canvasManager == null || !canvasManager.getActiveTarget().map(target -> target.key().equals(this.key())).orElse(false)) return;

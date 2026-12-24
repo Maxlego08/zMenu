@@ -30,8 +30,22 @@ final class PackAnswers {
         this.players.compute(player, (uuid, current) -> {
             Map<UUID, Boolean> packs = new HashMap<>(current == null ? Map.of() : current.packs());
             packs.put(pack == null ? UNKNOWN_PACK : pack, loaded);
-            return new Answers(Map.copyOf(packs), System.currentTimeMillis());
+            return new Answers(Map.copyOf(packs), loaded || current != null && current.allowed(), System.currentTimeMillis());
         });
+    }
+
+    /**
+     * A client asks its player once: after a pack loaded it accepts every other one, and declining a required pack
+     * disconnects it. Any other refusal comes from the proxy: Velocity answers it for the client when a plugin such as
+     * NexoProxy does not send again a pack the client still has, so that pack counts as loaded.
+     *
+     * @param player   The player.
+     * @param pack     The declined pack, or null when the client sent no id.
+     * @param required True if the pack is known to be required.
+     */
+    void decline(@NotNull UUID player, @Nullable UUID pack, boolean required) {
+        Answers answers = this.players.get(player);
+        this.report(player, pack, required || answers != null && answers.allowed());
     }
 
     /**
@@ -39,16 +53,19 @@ final class PackAnswers {
      * @param pack   The pack removed from the client, or null when all of them are.
      */
     void forget(@NotNull UUID player, @Nullable UUID pack) {
-        if (pack == null) {
-            this.players.remove(player);
-            return;
-        }
         this.players.computeIfPresent(player, (uuid, current) -> {
-            if (!current.packs().containsKey(pack)) return current;
             Map<UUID, Boolean> packs = new HashMap<>(current.packs());
-            packs.remove(pack);
-            return packs.isEmpty() ? null : new Answers(Map.copyOf(packs), current.reportedAt());
+            if (pack == null) packs.clear();
+            else packs.remove(pack);
+            return new Answers(Map.copyOf(packs), current.allowed(), current.reportedAt());
         });
+    }
+
+    /**
+     * @param player The player who left.
+     */
+    void remove(@NotNull UUID player) {
+        this.players.remove(player);
     }
 
     /**
@@ -59,7 +76,7 @@ final class PackAnswers {
     @NotNull
     Optional<Boolean> status(@NotNull UUID player) {
         Answers answers = this.players.get(player);
-        return answers == null ? Optional.empty() : Optional.of(!answers.packs().containsValue(false));
+        return answers == null || answers.packs().isEmpty() ? Optional.empty() : Optional.of(!answers.packs().containsValue(false));
     }
 
     /**
@@ -87,8 +104,9 @@ final class PackAnswers {
 
     /**
      * @param packs      By pack id, true if the pack loaded, false if it was declined or failed.
+     * @param allowed    True once a pack loaded: the player accepted resource packs.
      * @param reportedAt When the last answer was reported.
      */
-    private record Answers(@NotNull Map<UUID, Boolean> packs, long reportedAt) {
+    private record Answers(@NotNull Map<UUID, Boolean> packs, boolean allowed, long reportedAt) {
     }
 }

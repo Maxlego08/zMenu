@@ -799,6 +799,11 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     }
 
     @Override
+    public void declineResourcePack(@NotNull UUID player, @Nullable UUID pack, boolean required) {
+        this.packAnswers.decline(player, pack, required);
+    }
+
+    @Override
     public void forgetResourcePack(@NotNull UUID player, @Nullable UUID pack) {
         this.packAnswers.forget(player, pack);
     }
@@ -854,7 +859,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         }
         switch (event.getStatus()) {
             case SUCCESSFULLY_LOADED -> this.reportResourcePack(event.getPlayer().getUniqueId(), event.getID(), true);
-            case DECLINED, FAILED_DOWNLOAD, INVALID_URL, FAILED_RELOAD, DISCARDED -> this.reportResourcePack(event.getPlayer().getUniqueId(), event.getID(), false);
+            case DECLINED -> this.declineResourcePack(event.getPlayer().getUniqueId(), event.getID(), false);
+            case FAILED_DOWNLOAD, INVALID_URL, FAILED_RELOAD, DISCARDED -> this.reportResourcePack(event.getPlayer().getUniqueId(), event.getID(), false);
             default -> {
             }
         }
@@ -862,7 +868,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        this.packAnswers.forget(event.getPlayer().getUniqueId(), null);
+        this.packAnswers.remove(event.getPlayer().getUniqueId());
         this.stateService.clear(event.getPlayer().getUniqueId());
         this.packAnswers.prune(STALE_PACK_STATUS_MILLIS, player -> Bukkit.getPlayer(player) != null);
     }

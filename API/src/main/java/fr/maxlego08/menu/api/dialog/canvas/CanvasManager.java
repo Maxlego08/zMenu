@@ -237,9 +237,22 @@ public interface CanvasManager {
      *
      * @param player The player.
      * @param pack   The id of the pack the client answered for, or null when the client sent none.
-     * @param loaded True if the pack loaded, false if it was declined or failed.
+     * @param loaded True if the pack loaded, false if it failed.
      */
     void reportResourcePack(@NotNull UUID player, @Nullable UUID pack, boolean loaded);
+
+    /**
+     * Reports that a resource pack was declined. Behind a proxy the refusal may not come from the client: Velocity
+     * answers it when a proxy plugin such as NexoProxy does not send again a pack the client still has. The refusal
+     * of a required pack, which disconnects a client, or of a player who already loaded a pack, which a client no
+     * longer sends, therefore counts as a loaded pack.
+     *
+     * @param player   The player.
+     * @param pack     The id of the declined pack, or null when the client sent none.
+     * @param required True if the pack is known to be required.
+     * @since 1.2.0.0
+     */
+    void declineResourcePack(@NotNull UUID player, @Nullable UUID pack, boolean required);
 
     /**
      * Forgets the answer of a player's client for a pack the server removes. The client answers nothing to a
