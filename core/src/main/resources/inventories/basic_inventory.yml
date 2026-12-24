@@ -192,6 +192,8 @@ items:
 #  target: both
 #  # The hand that holds the item: main, off or any
 #  hand: any
+#  # The seconds to wait between two openings, 0 for none
+#  cooldown: 0
 #  # How the item is recognized:
 #  # - full -> the whole item must be the same
 #  # - material, name, lore, modelid -> only this part of the item is compared

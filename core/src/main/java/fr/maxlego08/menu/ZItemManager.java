@@ -1,6 +1,5 @@
 package fr.maxlego08.menu;
 
-import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.ZMenuItemsLoad;
@@ -44,7 +43,7 @@ import java.util.stream.Stream;
 public class ZItemManager implements CustomItemService {
     private final NamespacedKey itemIdKey;
     private final NamespacedKey ownerKey;
-    private final MenuPlugin menuPlugin;
+    private final ZMenuPlugin menuPlugin;
 
     private final Map<String, MechanicListener> mechanicListeners = new ConcurrentHashMap<>();
     private final Map<String, Plugin> mechanicOwners = new ConcurrentHashMap<>();
@@ -220,6 +219,7 @@ public class ZItemManager implements CustomItemService {
             }
             itemStack.setItemMeta(itemMeta);
         }
+        this.menuPlugin.getInventoryManager().getOpenItems().prepare(itemStack, itemId);
         return itemStack;
     }
 
@@ -289,6 +289,7 @@ public class ZItemManager implements CustomItemService {
                 builtMeta.getPersistentDataContainer().set(this.ownerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
             }
             built.setItemMeta(builtMeta);
+            this.menuPlugin.getInventoryManager().getOpenItems().prepare(built, itemId);
 
             if (!built.isSimilar(itemStack)) {
                 player.getInventory().setItem(i, built);

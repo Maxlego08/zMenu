@@ -1,11 +1,13 @@
 package fr.maxlego08.menu.click;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.item.StaticCheck;
 import fr.maxlego08.menu.api.item.click.ClickItem;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.menu.MenuService;
+import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.text.Placeholders;
@@ -89,7 +91,13 @@ final class OpenItem implements ItemUse {
         MenuItem menuItem = this.clickItem.item();
         if (menuItem == null) return this.index.customItems().createItem(player, this.clickItem.itemId());
         ItemStack built = menuItem.build(player);
-        return built == null || built.isEmpty() ? null : OpenItemTag.tagged(built, this.menu.key());
+        return built == null || built.isEmpty() ? null : this.tag(built);
+    }
+
+    private ItemStack tag(ItemStack itemStack) {
+        ItemStack tagged = OpenItemTag.tagged(itemStack, this.menu.key());
+        if (this.showsCooldown()) CooldownGroup.set(tagged, this.menu.key());
+        return tagged;
     }
 
     /**
@@ -128,7 +136,29 @@ final class OpenItem implements ItemUse {
 
     @Override
     public long cooldownMillis() {
-        return 0;
+        return this.clickItem.cooldown().toMillis();
+    }
+
+    @Override
+    public void onCooldown(@NotNull ItemClick click, long remaining) {
+        if (this.clickItem.cooldownActions().isEmpty()) return;
+        Placeholders placeholders = new Placeholders().withNumber("cooldown", Math.ceilDiv(remaining, 1000L));
+        Action.runAll(this.clickItem.cooldownActions(), this.menuService.context(click.player(), this.menu, placeholders, MenuTrigger.ITEM));
+    }
+
+    @Override
+    public boolean showsCooldown() {
+        return this.clickItem.showCooldown() && this.cooldownMillis() > 0;
+    }
+
+    /**
+     * Not shown on an ordinary item, whose whole material would turn grey, unless the material is what opens the menu.
+     */
+    @Override
+    public void showCooldown(@NotNull ItemClick click) {
+        ItemStack item = this.converts ? this.tag(click.item()) : click.item();
+        if (!CooldownGroup.isSet(item) && !this.clickItem.comparison().getName().equals("material")) return;
+        click.player().setCooldown(item, (int) Math.min(Integer.MAX_VALUE, Math.ceilDiv(this.cooldownMillis(), 50L)));
     }
 
     @Override
@@ -171,6 +201,6 @@ final class OpenItem implements ItemUse {
         if (!this.converts) return;
         PlayerInventory inventory = click.player().getInventory();
         ItemStack held = inventory.getItem(click.hand());
-        if (held.equals(click.item())) inventory.setItem(click.hand(), OpenItemTag.tagged(held, this.menu.key()));
+        if (held.equals(click.item())) inventory.setItem(click.hand(), this.tag(held));
     }
 }

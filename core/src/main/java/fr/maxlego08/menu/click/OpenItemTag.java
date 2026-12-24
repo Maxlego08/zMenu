@@ -39,11 +39,12 @@ final class OpenItemTag {
     }
 
     /**
-     * @return a copy of the item without the tag, equal to the item before it was tagged
+     * @return a copy of the item without the tag and the cooldown group of zMenu, equal to the item before it was tagged
      */
     static @NotNull ItemStack untagged(@NotNull ItemStack itemStack) {
         ItemStack copy = itemStack.clone();
         copy.editPersistentDataContainer(container -> container.remove(KEY));
+        CooldownGroup.remove(copy);
         return copy;
     }
 }

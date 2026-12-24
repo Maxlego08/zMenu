@@ -40,6 +40,7 @@ Your menus, player data and `config.yml` keep working.
 * **Choose which items open a menu** with `type: rule` and the item rules of `item_drag`, or `type: tag` for the items given by zMenu only.
 * **More options for the items that open a menu.** Choose the `clicks`, the `target` (air, block, entity), the `hand`, the `page` to open and the values given to the menu with `data`. `priority` decides when the same item opens several menus. Your old `actions` still work.
 * **Open a menu with a custom item.** `item-id` uses an item of the `items` folder, with all its mechanics.
+* **Wait between two openings.** `cooldown` in `open-with-item` sets the seconds, `cooldown-actions` runs actions when a player clicks too soon (`%cooldown%` is the time left), and `show-cooldown: true` greys the item like an ender pearl.
 * The `on-click` mechanic can be used with the off hand (`hand`) and on entities (`click-target: entity`).
 * **PhoenixPack support.** Use its items with `phoenixpack:<item id>`, and its glyphs in every text.
 

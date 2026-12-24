@@ -20,6 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -33,6 +34,8 @@ import java.util.stream.Stream;
 public final class ClickItemLoader {
 
     private static final List<Action> CLICK_ACTIONS = Arrays.stream(Action.values()).filter(action -> action != Action.PHYSICAL).toList();
+
+    private static final double MAXIMUM_COOLDOWN = Duration.ofDays(365).toSeconds();
 
     private final ZMenuPlugin plugin;
     private final YamlConfiguration configuration;
@@ -85,7 +88,23 @@ public final class ClickItemLoader {
                 .liveText(this.section.getBoolean("live-text", true))
                 .page(this.section.getInt("page", 1))
                 .data(OpenDataTemplate.of(this.section.get("data")).values())
+                .cooldown(this.cooldown())
+                .cooldownActions(this.plugin.getButtonManager().loadActions(this.configuration, this.path + ".cooldown-actions", this.file))
+                .showCooldown(this.section.getBoolean("show-cooldown", false))
                 .build();
+    }
+
+    private Duration cooldown() {
+        Object value = this.section.get("cooldown");
+        double seconds = value instanceof Number number ? number.doubleValue() : 0;
+        if (value != null && (!(value instanceof Number) || !(seconds >= 0) || seconds > MAXIMUM_COOLDOWN)) {
+            this.warn("The cooldown " + value + " at " + this.path + ".cooldown" + this.where() + " is not a number of seconds: the item has no cooldown");
+            return Duration.ZERO;
+        }
+        if (seconds == 0 && (this.section.contains("cooldown-actions") || this.section.getBoolean("show-cooldown"))) {
+            this.warn("cooldown-actions and show-cooldown at " + this.path + this.where() + " do nothing without a cooldown");
+        }
+        return Duration.ofMillis(Math.round(seconds * 1000));
     }
 
     private ClickFilter filter() {

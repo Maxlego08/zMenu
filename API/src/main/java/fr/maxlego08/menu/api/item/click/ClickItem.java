@@ -1,8 +1,10 @@
 package fr.maxlego08.menu.api.item.click;
 
+import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.config.SectionSerializable;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.requirement.Permissible;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.robie.minimessageflow.TextTemplate;
 import org.bukkit.configuration.ConfigurationSection;
@@ -11,8 +13,10 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -56,6 +60,9 @@ public final class ClickItem {
     private final boolean liveText;
     private final int page;
     private final Map<String, TextTemplate> data;
+    private final Duration cooldown;
+    private final List<Action> cooldownActions;
+    private final boolean showCooldown;
 
     private ClickItem(Builder builder) {
         this.item = builder.item;
@@ -68,6 +75,9 @@ public final class ClickItem {
         this.liveText = builder.liveText;
         this.page = builder.page;
         this.data = Collections.unmodifiableMap(new LinkedHashMap<>(builder.data));
+        this.cooldown = builder.cooldown;
+        this.cooldownActions = builder.cooldownActions;
+        this.showCooldown = builder.showCooldown;
     }
 
     /**
@@ -196,6 +206,39 @@ public final class ClickItem {
     }
 
     /**
+     * Returns the time a player waits before the item opens the menu again. It starts when the menu opens, and is
+     * forgotten when the player leaves the server.
+     *
+     * @return the time, zero by default
+     */
+    @Contract(pure = true)
+    public @NotNull Duration cooldown() {
+        return this.cooldown;
+    }
+
+    /**
+     * Returns the actions run when the player clicks before the end of the {@link #cooldown()}. They read the seconds left
+     * with {@code %cooldown%}.
+     *
+     * @return the actions, unmodifiable
+     */
+    @Contract(pure = true)
+    public @NotNull List<Action> cooldownActions() {
+        return this.cooldownActions;
+    }
+
+    /**
+     * Tells whether the item turns grey during its {@link #cooldown()}, as an ender pearl does. Seen on the items zMenu gave
+     * or converted, and on any item with the comparison {@code material}.
+     *
+     * @return false by default
+     */
+    @Contract(pure = true)
+    public boolean showCooldown() {
+        return this.showCooldown;
+    }
+
+    /**
      * Writes this item to a section: {@code item} or {@code item-id}, {@code clicks}, and the other options when they are
      * not the default.
      *
@@ -213,6 +256,10 @@ public final class ClickItem {
         if (!this.liveText) section.set("live-text", false);
         if (this.page != 1) section.set("page", this.page);
         this.data.forEach((key, value) -> section.set("data." + key, TextService.source(value)));
+        long millis = this.cooldown.toMillis();
+        if (millis > 0) section.set("cooldown", millis % 1000 == 0 ? (Object) (millis / 1000) : (Object) (millis / 1000.0));
+        if (!this.cooldownActions.isEmpty()) section.set("cooldown-actions", Permissible.serializeActions(this.cooldownActions));
+        if (this.showCooldown) section.set("show-cooldown", true);
     }
 
     /**
@@ -230,6 +277,9 @@ public final class ClickItem {
         private boolean usable;
         private boolean liveText = true;
         private int page = 1;
+        private Duration cooldown = Duration.ZERO;
+        private List<Action> cooldownActions = List.of();
+        private boolean showCooldown;
 
         private Builder(@Nullable MenuItem item, @Nullable String itemId) {
             this.item = item;
@@ -334,6 +384,41 @@ public final class ClickItem {
          */
         public @NotNull Builder data(@NotNull Map<String, TextTemplate> data) {
             this.data.putAll(data);
+            return this;
+        }
+
+        /**
+         * Sets the time a player waits before the item opens the menu again.
+         *
+         * @param cooldown the time, zero or less for none
+         * @return this builder
+         * @see ClickItem#cooldown()
+         */
+        public @NotNull Builder cooldown(@NotNull Duration cooldown) {
+            this.cooldown = cooldown.isNegative() ? Duration.ZERO : cooldown;
+            return this;
+        }
+
+        /**
+         * Sets the actions run when the player clicks before the end of the cooldown.
+         *
+         * @param actions the actions, which read the seconds left with {@code %cooldown%}
+         * @return this builder
+         */
+        public @NotNull Builder cooldownActions(@NotNull List<Action> actions) {
+            this.cooldownActions = List.copyOf(actions);
+            return this;
+        }
+
+        /**
+         * Sets whether the item turns grey during its cooldown.
+         *
+         * @param showCooldown true to show it
+         * @return this builder
+         * @see ClickItem#showCooldown()
+         */
+        public @NotNull Builder showCooldown(boolean showCooldown) {
+            this.showCooldown = showCooldown;
             return this;
         }
 

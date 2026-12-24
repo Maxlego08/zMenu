@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -24,6 +25,9 @@ class ClickCooldownsTest {
         assertFalse(cooldowns.isRunning(player, MAIN, 1_200));
         assertFalse(cooldowns.isRunning(UUID.randomUUID(), SHOP, 1_200));
         assertFalse(cooldowns.isRunning(player, SHOP, 1_500));
+        assertEquals(300, cooldowns.remaining(player, SHOP, 1_200));
+        assertEquals(0, cooldowns.remaining(player, SHOP, 2_000));
+        assertEquals(0, cooldowns.remaining(player, MAIN, 1_200));
     }
 
     @Test

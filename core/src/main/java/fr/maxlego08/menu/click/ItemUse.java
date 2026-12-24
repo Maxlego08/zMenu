@@ -42,4 +42,28 @@ public interface ItemUse {
      * @return true when it was used, false when the player was refused: the cooldown does not start then
      */
     boolean use(@NotNull ItemClick click);
+
+    /**
+     * Called instead of {@link #use} when the cooldown is not over.
+     *
+     * @param click     the click
+     * @param remaining the time left, in milliseconds
+     */
+    default void onCooldown(@NotNull ItemClick click, long remaining) {
+    }
+
+    /**
+     * @return whether the player sees the cooldown on the item
+     */
+    default boolean showsCooldown() {
+        return false;
+    }
+
+    /**
+     * Shows the cooldown that just started on the item. Only called when {@link #showsCooldown()}.
+     *
+     * @param click the click that used the item
+     */
+    default void showCooldown(@NotNull ItemClick click) {
+    }
 }

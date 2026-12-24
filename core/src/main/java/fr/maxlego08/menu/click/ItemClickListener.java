@@ -17,11 +17,13 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
@@ -40,6 +42,7 @@ public final class ItemClickListener implements Listener {
 
     private final List<ItemUseSource> sources;
     private final ClickCooldowns<String> cooldowns = new ClickCooldowns<>();
+    private final Set<UUID> refusedByServer = ConcurrentHashMap.newKeySet();
     private final Map<UUID, LastUse> lastUses = new ConcurrentHashMap<>();
 
     /**
@@ -59,11 +62,24 @@ public final class ItemClickListener implements Listener {
         }
     }
 
+    /**
+     * While an item shows its cooldown, the server refuses it before any plugin sees the click on a block. Seen first here,
+     * to tell it from an item another plugin refuses.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onServerRefusal(PlayerInteractEvent event) {
+        ItemStack item = event.getItem();
+        if (event.useItemInHand() == Event.Result.DENY && item != null && event.getPlayer().hasCooldown(item)) {
+            this.refusedByServer.add(event.getPlayer().getUniqueId());
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteract(PlayerInteractEvent event) {
+        boolean byServer = this.refusedByServer.remove(event.getPlayer().getUniqueId());
         if (event.getAction() == Action.PHYSICAL) return;
-        boolean refused = event.useItemInHand() == Event.Result.DENY;
-        this.click(event, event.getPlayer(), event.getAction().isLeftClick(), () -> refused ? null : ItemClick.of(event));
+        boolean refused = event.useItemInHand() == Event.Result.DENY && !byServer;
+        this.click(event, event.getPlayer(), event.getAction().isLeftClick(), byServer, () -> refused ? null : ItemClick.of(event));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -81,18 +97,19 @@ public final class ItemClickListener implements Listener {
     }
 
     private void clickEntity(PlayerInteractEntityEvent event) {
-        this.click(event, event.getPlayer(), false, () -> ItemClick.onEntity(event.getPlayer(), event.getHand(), false));
+        this.click(event, event.getPlayer(), false, false, () -> ItemClick.onEntity(event.getPlayer(), event.getHand(), false));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onAttack(PrePlayerAttackEntityEvent event) {
-        this.click(event, event.getPlayer(), true, () -> ItemClick.onEntity(event.getPlayer(), EquipmentSlot.HAND, true));
+        this.click(event, event.getPlayer(), true, false, () -> ItemClick.onEntity(event.getPlayer(), EquipmentSlot.HAND, true));
     }
 
     /**
-     * @param clicked gives the click, or null when no item clicked or another plugin refused it
+     * @param shownCooldown true when the server refused the item because it shows a cooldown
+     * @param clicked       gives the click, or null when no item clicked or another plugin refused it
      */
-    private void click(Cancellable event, Player player, boolean left, Supplier<@Nullable ItemClick> clicked) {
+    private void click(Cancellable event, Player player, boolean left, boolean shownCooldown, Supplier<@Nullable ItemClick> clicked) {
         int tick = Bukkit.getCurrentTick();
         LastUse last = this.lastUses.get(player.getUniqueId());
         if (last != null && last.isSameClick(tick, left)) {
@@ -102,16 +119,21 @@ public final class ItemClickListener implements Listener {
 
         ItemClick click = clicked.get();
         ItemUse use = click == null ? null : this.find(click);
-        if (use == null) return;
+        if (use == null || shownCooldown && !use.showsCooldown()) return;
 
         this.lastUses.put(player.getUniqueId(), new LastUse(tick, left, use.cancelsClick()));
         if (use.cancelsClick()) event.setCancelled(true);
 
         long now = System.currentTimeMillis();
-        if (use.cooldownMillis() > 0 && this.cooldowns.isRunning(player.getUniqueId(), use.cooldownId(), now)) return;
+        long remaining = use.cooldownMillis() > 0 ? this.cooldowns.remaining(player.getUniqueId(), use.cooldownId(), now) : 0;
+        if (remaining > 0) {
+            use.onCooldown(click, remaining);
+            return;
+        }
         if (!new ClickItemUseEvent(player, click.item(), click.hand(), click.type(), click.target(), use.menu(), use.itemId()).callEvent()) return;
         if (use.use(click) && use.cooldownMillis() > 0) {
             this.cooldowns.start(player.getUniqueId(), use.cooldownId(), now, use.cooldownMillis());
+            if (use.showsCooldown()) use.showCooldown(click);
         }
     }
 
@@ -128,5 +150,6 @@ public final class ItemClickListener implements Listener {
         UUID uniqueId = event.getPlayer().getUniqueId();
         this.cooldowns.forget(uniqueId);
         this.lastUses.remove(uniqueId);
+        this.refusedByServer.remove(uniqueId);
     }
 }

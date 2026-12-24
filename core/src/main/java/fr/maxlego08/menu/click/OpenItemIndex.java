@@ -120,6 +120,17 @@ public final class OpenItemIndex implements ItemUseSource, ClickItemService {
         return Optional.ofNullable(this.owner(itemStack)).map(OpenItem::menu);
     }
 
+    /**
+     * Gives a custom item just built the cooldown group of the menu it opens, when the menu shows its cooldown.
+     *
+     * @param itemStack the item, changed
+     * @param itemId    the id of the custom item
+     */
+    public void prepare(@NotNull ItemStack itemStack, @NotNull String itemId) {
+        OpenItem openItem = this.snapshot().byItemId().get(itemId);
+        if (openItem != null && openItem.showsCooldown()) CooldownGroup.set(itemStack, openItem.menu().key());
+    }
+
     @NotNull CustomItemService customItems() {
         return this.customItems.get();
     }

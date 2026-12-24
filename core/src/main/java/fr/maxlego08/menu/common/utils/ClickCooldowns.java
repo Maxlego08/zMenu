@@ -20,10 +20,16 @@ public final class ClickCooldowns<K> {
      * @return whether the cooldown the player started for it is still running
      */
     public boolean isRunning(@NotNull UUID player, @NotNull K clicked, long now) {
+        return this.remaining(player, clicked, now) > 0;
+    }
+
+    /**
+     * @return the milliseconds left of the cooldown the player started for it, 0 when none is running
+     */
+    public long remaining(@NotNull UUID player, @NotNull K clicked, long now) {
         Map<K, Long> menus = this.ends.get(player);
-        if (menus == null) return false;
-        Long end = menus.get(clicked);
-        return end != null && end > now;
+        Long end = menus == null ? null : menus.get(clicked);
+        return end == null ? 0 : Math.max(0, end - now);
     }
 
     /**
