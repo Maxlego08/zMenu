@@ -77,6 +77,9 @@ Your menus, player data and `config.yml` keep working.
 * The `action` of `open-link` works: it can run a command, suggest one or copy a text.
 * Colours written as `[255, 128, 0]` work.
 * `inventory-replacement.mode` can be written in lower case, and `clear-inventory-type` with `-`.
+* The item of an `open-with-item` no longer opens its menu when another plugin denies the click, such as in a protected area, and opens it once when it is in both hands. A click with it no longer uses the item of the other hand.
+* An unknown `type`, an empty `actions` list or `PHYSICAL` in an `open-with-item` is reported in the console, and so are two menus with the same item.
+* The cooldown of the `on-click` mechanic starts only when its `click-requirements` accept the player, and `cancel-event` applies during the cooldown too. A click another plugin denies no longer runs it.
 * The old name `swing-animation` still works on Minecraft 26.3.
 * A `data` action keeps its `scope` when its menu is saved to a file.
 * Servers no longer exchange messages through the database when `messaging-type` is missing from `config.yml`.

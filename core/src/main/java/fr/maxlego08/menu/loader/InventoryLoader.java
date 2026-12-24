@@ -60,6 +60,8 @@ import java.util.Optional;
  */
 public class InventoryLoader extends ZUtils implements Loader<Menu> {
 
+    private static final List<Action> CLICK_ACTIONS = Arrays.stream(Action.values()).filter(action -> action != Action.PHYSICAL).toList();
+
     private final ZMenuPlugin plugin;
     private final @Nullable Key key;
 
@@ -296,15 +298,27 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
             List<Action> actions = new ArrayList<>(actionStrings.size());
             for (String string : actionStrings) {
                 try {
-                    actions.add(Action.valueOf(string.toUpperCase(Locale.ROOT)));
+                    Action action = Action.valueOf(string.toUpperCase(Locale.ROOT));
+                    if (action == Action.PHYSICAL) {
+                        Logger.info("Action PHYSICAL at " + loadString + ".actions in " + file.getAbsolutePath() + " does nothing: walking on a block is not a click with an item", Logger.LogType.WARNING);
+                        continue;
+                    }
+                    actions.add(action);
                 } catch (IllegalArgumentException exception) {
                     Logger.info("Action " + string + " is not valid at " + loadString + ".actions in " + file.getAbsolutePath()
-                            + ", expected one of " + Arrays.toString(Action.values()), Logger.LogType.ERROR);
+                            + ", expected one of " + CLICK_ACTIONS, Logger.LogType.ERROR);
                 }
+            }
+            if (actions.isEmpty()) {
+                Logger.info("No click opens the menu with its item: " + loadString + ".actions in " + file.getAbsolutePath() + " needs at least one of " + CLICK_ACTIONS, Logger.LogType.WARNING);
             }
 
             String type = configuration.getString(loadString + ".type", "full");
-            ItemStackSimilar itemStackSimilar = this.plugin.getItemStackService().getVerification(type).orElseGet(FullSimilar::new);
+            ItemStackSimilar itemStackSimilar = this.plugin.getItemStackService().getVerification(type).orElseGet(() -> {
+                Logger.info("Unknown type " + type + " at " + loadString + ".type in " + file.getAbsolutePath() + ", using full. Available types: "
+                        + this.plugin.getInventoryManager().getRegistries().registry(Registries.ITEM_VERIFICATION).stream().map(ItemStackSimilar::getName).sorted().toList(), Logger.LogType.WARNING);
+                return new FullSimilar();
+            });
             return new OpenWithItem(loadedItem, actions, itemStackSimilar);
         } catch (Exception exception) {
             Logger.info("Unable to load the open with item of " + file.getAbsolutePath() + ": " + exception.getMessage(), Logger.LogType.ERROR);

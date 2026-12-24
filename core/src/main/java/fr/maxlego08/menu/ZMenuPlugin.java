@@ -47,6 +47,8 @@ import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.api.version.ClientVersionProvider;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.api.website.WebsiteManager;
+import fr.maxlego08.menu.click.ItemClickListener;
+import fr.maxlego08.menu.mechanics.onclick.OnClickSource;
 import fr.maxlego08.menu.command.commands.CommandMenu;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.hook.HookContext;
@@ -428,6 +430,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         Bukkit.getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
 
         this.addListener(new DupeListener(this.dupeManager, this.dupeAlertService));
+        this.addListener(new ItemClickListener(List.of(new OnClickSource(this.itemManager), this.inventoryManager.getOpenItems())));
 
         if (!this.isActive(Plugins.ZMENUPLUS)) {
             Logger.info("");

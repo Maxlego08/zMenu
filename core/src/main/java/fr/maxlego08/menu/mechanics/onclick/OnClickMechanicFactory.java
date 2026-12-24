@@ -11,8 +11,7 @@ import java.io.File;
 public class OnClickMechanicFactory extends MechanicFactory<OnClickMechanic> {
 
     public OnClickMechanicFactory(MenuPlugin plugin) {
-        super(plugin, "on-click");
-        plugin.getItemManager().registerListeners(plugin, "on-click", new OnClickMechanicListener(this, plugin));
+        super(plugin, OnClickMechanic.ID);
     }
 
     @Override

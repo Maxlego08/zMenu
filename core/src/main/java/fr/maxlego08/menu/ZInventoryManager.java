@@ -41,7 +41,6 @@ import fr.maxlego08.menu.api.loader.NoneLoader;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuListener;
 import fr.maxlego08.menu.api.menu.MenuService;
-import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pagination.PaginationManager;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
@@ -52,6 +51,8 @@ import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
+import fr.maxlego08.menu.api.registry.reload.ReloadableRegistry;
+import fr.maxlego08.menu.click.OpenItemIndex;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
 import fr.maxlego08.menu.registry.AutoRegistrar;
@@ -92,8 +93,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -112,6 +111,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -128,6 +128,11 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private final Map<UUID, ZMenuSession> sessions = new ConcurrentHashMap<>();
 
     private final Map<Key, Menu> otherInventories = new ConcurrentHashMap<>();
+    /**
+     * Grows with every menu another plugin loads or removes, see {@link #menusRevision()}.
+     */
+    private final AtomicLong otherInventoriesRevision = new AtomicLong();
+    private final OpenItemIndex openItems = new OpenItemIndex(this, this::getInventories, this::menusRevision);
 
     /**
      * The value of {@code enable-inventory-paths} the inventories of zMenu were loaded with. It only
@@ -330,6 +335,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         inventories.removeIf(other -> other.key().equals(inventory.key()));
         inventories.add(inventory);
         this.otherInventories.put(inventory.key(), inventory);
+        this.otherInventoriesRevision.incrementAndGet();
         this.inventoryLoaded(plugin, file, inventory);
 
         return inventory;
@@ -484,6 +490,21 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         return loader.load(ZLoadContext.of(this.plugin, plugin, file, configuration));
     }
 
+    /**
+     * @return the menus that open with an item
+     */
+    public @NotNull OpenItemIndex getOpenItems() {
+        return this.openItems;
+    }
+
+    /**
+     * @return a number that grows with every menu loaded or removed, of zMenu or of another plugin
+     */
+    private long menusRevision() {
+        long own = this.inventoryRegistry() instanceof ReloadableRegistry<Menu> registry ? registry.generation() : 0;
+        return own + this.otherInventoriesRevision.get();
+    }
+
     private KeyedRegistry<Menu> inventoryRegistry() {
         return this.registries.registry(Registries.INVENTORY);
     }
@@ -588,6 +609,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         List<Menu> inventories = this.inventories.get(inventory.getPlugin().getName());
         if (inventories != null) inventories.remove(inventory);
         this.otherInventories.remove(inventory.key(), inventory);
+        this.otherInventoriesRevision.incrementAndGet();
     }
 
     /**
@@ -628,6 +650,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             for (Menu inventory : removed) {
                 this.otherInventories.remove(inventory.key(), inventory);
             }
+            this.otherInventoriesRevision.incrementAndGet();
         }
     }
 
@@ -765,6 +788,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
         this.logReport(this.registries.reload(Registries.INVENTORY));
         if (this.serverLoaded) this.reportWaitingInventories();
+        this.openItems.reload();
 
         if (!Configuration.mainMenu.isBlank() && this.findInventory(Configuration.mainMenu).isEmpty()) {
             Logger.info("main-menu in config.yml is \"" + Configuration.mainMenu + "\", but no menu has this name: the main menu button, /zm openMainMenu and the swap-hand key open nothing until it exists (an addon may still load it).", LogType.WARNING);
@@ -985,21 +1009,6 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     public void onQuid(PlayerQuitEvent event) {
         UUID uniqueId = event.getPlayer().getUniqueId();
         this.removeSession(uniqueId);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onPlayerInteract(PlayerInteractEvent event) {
-        if (event.getItem() == null) return;
-
-        for (Menu inventory : this.getInventories()) {
-            if (!(inventory instanceof ContainerMenu containerMenu)) continue;
-            OpenWithItem openWithItem = containerMenu.getOpenWithItem();
-            if (openWithItem != null && openWithItem.shouldTrigger(event)) {
-                event.setCancelled(true);
-                this.open(event.getPlayer(), inventory);
-                return;
-            }
-        }
     }
 
     @Override

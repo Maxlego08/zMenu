@@ -13,6 +13,7 @@ import fr.maxlego08.menu.api.menu.view.PlacedItem;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.listener.ListenerAdapter;
+import fr.maxlego08.menu.common.utils.ClickCooldowns;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
@@ -41,7 +42,7 @@ public class MenuViewListener extends ListenerAdapter {
 
     private final ZMenuPlugin plugin;
     private static final Key UNKNOWN_MENU = ZMenuKeys.key("unknown");
-    private final ClickCooldowns clickCooldowns = new ClickCooldowns();
+    private final ClickCooldowns<Key> clickCooldowns = new ClickCooldowns<>();
 
     /**
      * The views whose window closed, closed for good or shown again one tick later, by player: a player who leaves

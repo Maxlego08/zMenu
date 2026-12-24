@@ -16,6 +16,7 @@ import fr.maxlego08.menu.mechanics.itemjoin.ItemJoinMechanicFactory;
 import fr.maxlego08.menu.mechanics.onclick.OnClickMechanicFactory;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -149,19 +150,13 @@ public class ZItemManager implements CustomItemService {
 
     @Override
     public boolean isCustomItem(ItemStack itemStack) {
-        if (itemStack == null || !itemStack.hasItemMeta() || !itemStack.getItemMeta().getPersistentDataContainer().has(this.itemIdKey)) {
-            return false;
-        }
-        String itemId = itemStack.getItemMeta().getPersistentDataContainer().get(this.itemIdKey, PersistentDataType.STRING);
-        return this.isCustomItem(itemId);
+        return this.getItemId(itemStack).isPresent();
     }
 
     @Override
     public Optional<String> getItemId(ItemStack itemStack) {
-        if (itemStack == null || !itemStack.hasItemMeta() || !itemStack.getItemMeta().getPersistentDataContainer().has(this.itemIdKey)) {
-            return Optional.empty();
-        }
-        String itemId = itemStack.getItemMeta().getPersistentDataContainer().get(this.itemIdKey, PersistentDataType.STRING);
+        if (itemStack == null || itemStack.isEmpty()) return Optional.empty();
+        String itemId = text(itemStack.getPersistentDataContainer(), this.itemIdKey);
         if (itemId == null || !this.isCustomItem(itemId)) {
             return Optional.empty();
         }
@@ -257,7 +252,7 @@ public class ZItemManager implements CustomItemService {
             ItemMeta meta = itemStack.getItemMeta();
             if (meta == null || !meta.getPersistentDataContainer().has(this.itemIdKey)) continue;
 
-            String itemId = text(meta, this.itemIdKey);
+            String itemId = text(meta.getPersistentDataContainer(), this.itemIdKey);
             if (itemId == null) continue;
 
             CustomItemData itemData = this.customItems.get(itemId);
@@ -266,7 +261,7 @@ public class ZItemManager implements CustomItemService {
             MenuItem menuItemStack = itemData.menuItemStack();
             Player owner;
             if (itemData.saveOwnerInPDC()){
-                UUID ownerId = uuid(text(meta, this.ownerKey));
+                UUID ownerId = uuid(text(meta.getPersistentDataContainer(), this.ownerKey));
                 if (ownerId == null) continue;
                 owner = this.menuPlugin.getServer().getPlayer(ownerId);
             } else {
@@ -295,9 +290,9 @@ public class ZItemManager implements CustomItemService {
      * @return a text stored on an item, or null when it is missing or stored as another type, so one
      * item tagged by hand or by another plugin never stops the check of the others
      */
-    private static @Nullable String text(ItemMeta meta, NamespacedKey key) {
+    private static @Nullable String text(PersistentDataContainerView container, NamespacedKey key) {
         try {
-            return meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+            return container.get(key, PersistentDataType.STRING);
         } catch (IllegalArgumentException exception) {
             return null;
         }

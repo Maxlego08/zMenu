@@ -54,6 +54,17 @@ public class OpenWithItem {
     }
 
     /**
+     * Returns how the held item is compared to the item of this menu.
+     *
+     * @return the comparison
+     * @since 1.2.0.0
+     */
+    @NotNull
+    public ItemStackSimilar getItemStackSimilar() {
+        return this.itemStackSimilar;
+    }
+
+    /**
      * Tells whether an interaction opens the menu: its action is one of {@link #getActions()} and the held item is
      * similar to the item built for the player.
      *

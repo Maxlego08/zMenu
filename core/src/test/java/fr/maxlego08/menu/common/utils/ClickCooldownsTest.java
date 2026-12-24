@@ -1,4 +1,4 @@
-package fr.maxlego08.menu.view;
+package fr.maxlego08.menu.common.utils;
 
 import net.kyori.adventure.key.Key;
 import org.junit.jupiter.api.Test;
@@ -15,7 +15,7 @@ class ClickCooldownsTest {
 
     @Test
     void aCooldownOnlyAppliesToItsMenuAndEnds() {
-        ClickCooldowns cooldowns = new ClickCooldowns();
+        ClickCooldowns<Key> cooldowns = new ClickCooldowns<>();
         UUID player = UUID.randomUUID();
 
         cooldowns.start(player, SHOP, 1_000, 500);
@@ -28,7 +28,7 @@ class ClickCooldownsTest {
 
     @Test
     void aZeroCooldownStartsNothingAndForgetClearsThePlayer() {
-        ClickCooldowns cooldowns = new ClickCooldowns();
+        ClickCooldowns<Key> cooldowns = new ClickCooldowns<>();
         UUID player = UUID.randomUUID();
 
         cooldowns.start(player, SHOP, 1_000, 0);
