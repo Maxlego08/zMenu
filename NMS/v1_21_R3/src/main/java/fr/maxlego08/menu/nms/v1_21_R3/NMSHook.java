@@ -1,11 +1,13 @@
 package fr.maxlego08.menu.nms.v1_21_R3;
 
+import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.annotation.AutoHook;
 import fr.maxlego08.menu.inventory.zinv.ZMenuType;
 import fr.maxlego08.menu.view.ViewFactory;
 import fr.maxlego08.menu.common.hook.HookContext;
 import fr.maxlego08.menu.common.hook.HookPhase;
 import fr.maxlego08.menu.common.hook.PluginHook;
+import fr.maxlego08.menu.nms.v1_21_R3.inventory.LiveItemTextRewrite;
 import fr.maxlego08.menu.nms.v1_21_R3.inventory.hidden.NmsHiddenInventorySupport;
 import fr.maxlego08.menu.nms.v1_21_R3.inventory.inventories.NmsAnvilMenuView;
 import fr.maxlego08.menu.nms.v1_21_R3.network.ConfigurationResourcePackListener;
@@ -16,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Installs the packet listeners, the anvil inventory engine and {@code clear-inventory-type: nms}, which need the
- * server internals; not run on MockBukkit.
+ * server internals, and the text with placeholders on the items that open a menu; not run on MockBukkit.
  */
 @AutoHook
 public class NMSHook implements PluginHook {
@@ -43,6 +45,11 @@ public class NMSHook implements PluginHook {
         if (context.getPlugin().isMockBukkitServer()) return;
         NMSMenuPacketListener.init(context.getPlugin());
         ConfigurationResourcePackListener.register(context.getPlugin());
+        if (context.getPlugin() instanceof ZMenuPlugin zMenuPlugin) {
+            LiveItemTextRewrite liveItemText = LiveItemTextRewrite.forServer(zMenuPlugin.getInventoryManager().getLiveItemText());
+            if (liveItemText != null) NMSMenuPacketListener.get().addRewriter(liveItemText);
+            else Logger.info("The placeholders of the open-with-item items stay as they were when given: this server version is not supported.", Logger.LogType.WARNING);
+        }
         try {
             this.hiddenInventory = NmsHiddenInventorySupport.install(context.getPlugin(), NMSMenuPacketListener.get());
         } catch (RuntimeException | LinkageError exception) {

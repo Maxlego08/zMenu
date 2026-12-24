@@ -36,6 +36,8 @@ Your menus, player data and `config.yml` keep working.
 * **Tidy item texts.** `lore-wrap` cuts the lore lines that are too long, between two words (#117). `center-name` and `center-lore` center the name and lore of an item.
 * **Check a stored value** with the new `data` requirement, without a placeholder, and switch it between `true` and `false` with `action: TOGGLE` (#103).
 * **Position placeholders.** `%zmenu_player_x%`, `%zmenu_player_y%`, `%zmenu_player_z%`, `%zmenu_player_world%`, `%zmenu_player_chunk_x%` and `%zmenu_player_chunk_z%` (#175).
+* **Items that open a menu keep working.** An `open-with-item` item now has a hidden tag: it still opens its menu when a placeholder of its name changes or when you edit it in the file, and players get its new look when they join or after a reload. The placeholders of its name and lore stay up to date without changing the real item; `live-text: false` reads them only once, when the item is given. The items players already have get the tag on their first click; `convert: false` turns this off.
+* **Choose which items open a menu** with `type: rule` and the item rules of `item_drag`, or `type: tag` for the items given by zMenu only.
 * **PhoenixPack support.** Use its items with `phoenixpack:<item id>`, and its glyphs in every text.
 
 ## Improvements
@@ -78,6 +80,8 @@ Your menus, player data and `config.yml` keep working.
 * Colours written as `[255, 128, 0]` work.
 * `inventory-replacement.mode` can be written in lower case, and `clear-inventory-type` with `-`.
 * The item of an `open-with-item` no longer opens its menu when another plugin denies the click, such as in a protected area, and opens it once when it is in both hands. A click with it no longer uses the item of the other hand.
+* A tagged `open-with-item` item can no longer be placed, eaten, thrown, crafted or put in a composter by mistake. `usable: true` allows it again.
+* A custom item, or the item of `/zm giveopenitem`, is no longer lost when the inventory is full: what does not fit is dropped at the player's feet.
 * An unknown `type`, an empty `actions` list or `PHYSICAL` in an `open-with-item` is reported in the console, and so are two menus with the same item.
 * The cooldown of the `on-click` mechanic starts only when its `click-requirements` accept the player, and `cancel-event` applies during the cooldown too. A click another plugin denies no longer runs it.
 * The old name `swing-animation` still works on Minecraft 26.3.

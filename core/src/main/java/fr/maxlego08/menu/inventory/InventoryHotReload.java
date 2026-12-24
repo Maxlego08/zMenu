@@ -511,6 +511,7 @@ public class InventoryHotReload {
         if (optional.isPresent()) {
             Menu oldInventory = optional.get();
             inventoryManager.deleteInventory(oldInventory);
+            if (inventoryManager instanceof ZInventoryManager zInventoryManager) zInventoryManager.updateOpenItems();
             if (newInventory != null) {
                 int viewers = this.reopenInventory(oldInventory, newInventory);
                 Logger.info(PREFIX + "Inventory " + fileName + " reloaded in " + duration + "ms" + (viewers > 0 ? ", reopened for " + viewers + " player(s)." : "."), Logger.LogType.SUCCESS);

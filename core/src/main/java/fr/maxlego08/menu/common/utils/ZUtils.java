@@ -124,9 +124,11 @@ public abstract class ZUtils extends MessageUtils {
         return slot == 0;
     }
 
+    /**
+     * Gives an item to a player. What does not fit in the inventory is dropped at their feet.
+     */
     public static void give(Player player, ItemStack item) {
-        if (hasInventoryFull(player)) player.getWorld().dropItem(player.getLocation(), item);
-        else player.getInventory().addItem(item);
+        player.getInventory().addItem(item).values().forEach(leftover -> player.getWorld().dropItemNaturally(player.getLocation(), leftover));
     }
 
     /**

@@ -19,6 +19,7 @@ import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -64,7 +65,10 @@ public class CommandMenuGiveOpenItem extends SubCommand<ZMenuPlugin> {
             return CommandResultType.SUCCESS;
         } else {
             Player target = player;
-            this.plugin.getScheduler().runAtEntity(target, task -> ZUtils.give(target, inventory.getOpenWithItem().getItemStack().build(target)));
+            this.plugin.getScheduler().runAtEntity(target, task -> {
+                ItemStack itemStack = this.plugin.getInventoryManager().getOpenItems().create(target, inventory);
+                if (itemStack != null) ZUtils.give(target, itemStack);
+            });
             MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_SUCCESS, Placeholders.raw("name", player.getName()));
         }
 

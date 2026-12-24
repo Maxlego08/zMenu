@@ -52,6 +52,7 @@ import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
 import fr.maxlego08.menu.api.registry.reload.ReloadableRegistry;
+import fr.maxlego08.menu.click.LiveItemText;
 import fr.maxlego08.menu.click.OpenItemIndex;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
@@ -133,6 +134,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
      */
     private final AtomicLong otherInventoriesRevision = new AtomicLong();
     private final OpenItemIndex openItems = new OpenItemIndex(this, this::getInventories, this::menusRevision);
+    private final LiveItemText liveItemText = new LiveItemText(this.openItems);
 
     /**
      * The value of {@code enable-inventory-paths} the inventories of zMenu were loaded with. It only
@@ -498,6 +500,25 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     }
 
     /**
+     * Gives the online players the current look of the items that open a menu, after the files changed.
+     */
+    public void updateOpenItems() {
+        for (Player player : this.plugin.getServer().getOnlinePlayers()) {
+            this.plugin.getScheduler().runAtEntity(player, task -> {
+                this.openItems.update(player);
+                this.liveItemText.refresh(player);
+            });
+        }
+    }
+
+    /**
+     * @return the text with placeholders of the items that open a menu, as each player is shown it
+     */
+    public @NotNull LiveItemText getLiveItemText() {
+        return this.liveItemText;
+    }
+
+    /**
      * @return a number that grows with every menu loaded or removed, of zMenu or of another plugin
      */
     private long menusRevision() {
@@ -789,6 +810,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         this.logReport(this.registries.reload(Registries.INVENTORY));
         if (this.serverLoaded) this.reportWaitingInventories();
         this.openItems.reload();
+        this.updateOpenItems();
 
         if (!Configuration.mainMenu.isBlank() && this.findInventory(Configuration.mainMenu).isEmpty()) {
             Logger.info("main-menu in config.yml is \"" + Configuration.mainMenu + "\", but no menu has this name: the main menu button, /zm openMainMenu and the swap-hand key open nothing until it exists (an addon may still load it).", LogType.WARNING);
@@ -846,6 +868,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
         try {
             this.loadInventory(inventory.getPlugin(), inventory.getFile());
+            this.updateOpenItems();
         } catch (InventoryException | RuntimeException e) {
             Logger.error(e);
         }

@@ -48,6 +48,8 @@ import fr.maxlego08.menu.api.version.ClientVersionProvider;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.api.website.WebsiteManager;
 import fr.maxlego08.menu.click.ItemClickListener;
+import fr.maxlego08.menu.click.LiveItemTextListener;
+import fr.maxlego08.menu.click.OpenItemListener;
 import fr.maxlego08.menu.mechanics.onclick.OnClickSource;
 import fr.maxlego08.menu.command.commands.CommandMenu;
 import fr.maxlego08.menu.common.enums.Permission;
@@ -431,6 +433,8 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
 
         this.addListener(new DupeListener(this.dupeManager, this.dupeAlertService));
         this.addListener(new ItemClickListener(List.of(new OnClickSource(this.itemManager), this.inventoryManager.getOpenItems())));
+        this.addListener(new OpenItemListener(this.inventoryManager.getOpenItems()));
+        this.addListener(new LiveItemTextListener(this.scheduler, this.inventoryManager.getLiveItemText()));
 
         if (!this.isActive(Plugins.ZMENUPLUS)) {
             Logger.info("");

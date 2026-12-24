@@ -11,6 +11,7 @@ import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
+import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.item.CustomItemData;
 import fr.maxlego08.menu.mechanics.itemjoin.ItemJoinMechanicFactory;
 import fr.maxlego08.menu.mechanics.onclick.OnClickMechanicFactory;
@@ -234,7 +235,7 @@ public class ZItemManager implements CustomItemService {
         }
 
         if (shouldCancel) return;
-        player.getInventory().addItem(itemStack);
+        ZUtils.give(player, itemStack);
     }
 
     @Override

@@ -20,7 +20,7 @@ import java.util.function.Function;
  * @param <P> the packet type
  * @param <I> the item type
  */
-final class ContentPacketAccess<P, I> {
+public final class ContentPacketAccess<P, I> {
 
     private final String shape;
     private final MethodHandle containerId;
@@ -45,7 +45,7 @@ final class ContentPacketAccess<P, I> {
      * @return the access to {@link ClientboundContainerSetContentPacket} of the running server, or null when it has
      * neither shape
      */
-    static @Nullable ContentPacketAccess<ClientboundContainerSetContentPacket, ItemStack> forServer() {
+    public static @Nullable ContentPacketAccess<ClientboundContainerSetContentPacket, ItemStack> forServer() {
         return resolve(ClientboundContainerSetContentPacket.class, ItemStack.class, NonNullList.class, items -> {
             NonNullList<ItemStack> list = NonNullList.withSize(items.size(), ItemStack.EMPTY);
             for (int index = 0; index < items.size(); index++) list.set(index, items.get(index));
@@ -103,7 +103,7 @@ final class ContentPacketAccess<P, I> {
         return this.shape;
     }
 
-    int containerId(@NotNull P packet) {
+    public int containerId(@NotNull P packet) {
         try {
             return (int) this.containerId.invokeExact((Object) packet);
         } catch (Throwable throwable) {
@@ -111,7 +111,7 @@ final class ContentPacketAccess<P, I> {
         }
     }
 
-    int stateId(@NotNull P packet) {
+    public int stateId(@NotNull P packet) {
         try {
             return (int) this.stateId.invokeExact((Object) packet);
         } catch (Throwable throwable) {
@@ -120,7 +120,7 @@ final class ContentPacketAccess<P, I> {
     }
 
     @SuppressWarnings("unchecked")
-    @NotNull List<I> items(@NotNull P packet) {
+    public @NotNull List<I> items(@NotNull P packet) {
         try {
             return (List<I>) this.items.invokeExact((Object) packet);
         } catch (Throwable throwable) {
@@ -129,7 +129,7 @@ final class ContentPacketAccess<P, I> {
     }
 
     @SuppressWarnings("unchecked")
-    @NotNull I carriedItem(@NotNull P packet) {
+    public @NotNull I carriedItem(@NotNull P packet) {
         try {
             return (I) this.carriedItem.invokeExact((Object) packet);
         } catch (Throwable throwable) {
@@ -138,7 +138,7 @@ final class ContentPacketAccess<P, I> {
     }
 
     @SuppressWarnings("unchecked")
-    @NotNull P create(int containerId, int stateId, @NotNull List<I> items, @NotNull I carriedItem) {
+    public @NotNull P create(int containerId, int stateId, @NotNull List<I> items, @NotNull I carriedItem) {
         List<I> list = this.constructorList.apply(items);
         try {
             return (P) this.constructor.invokeExact(containerId, stateId, (List<?>) list, (Object) carriedItem);
