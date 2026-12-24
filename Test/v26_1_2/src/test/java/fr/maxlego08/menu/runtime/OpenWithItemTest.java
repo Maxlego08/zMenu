@@ -57,7 +57,7 @@ public class OpenWithItemTest extends ItemClickTestBase {
     }
 
     private static ItemStack itemOf(Menu menu, Player player) {
-        return ((ContainerMenu) menu).getOpenWithItem().getItemStack().build(player);
+        return ((ContainerMenu) menu).openItem().item().build(player);
     }
 
     private void assertOpens(Menu menu, PlayerMock player) {

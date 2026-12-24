@@ -13,15 +13,12 @@ import fr.maxlego08.menu.api.configuration.ZMenuSettings;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.exception.InventorySizeException;
 import fr.maxlego08.menu.api.exception.InventoryTypeException;
-import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuOption;
-import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.MenuSettings;
-import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.ActionPattern;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.pattern.PatternManager;
@@ -33,39 +30,30 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.common.utils.TitleCentering;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.inventory.zinv.ZContainerMenuBuilder;
-import fr.maxlego08.menu.itemstack.FullSimilar;
 import fr.maxlego08.menu.loader.context.ZLoadContext;
 import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import fr.maxlego08.menu.zcore.logger.Logger;
-import fr.maxlego08.menu.api.rule.Rule;
-import fr.maxlego08.menu.click.RuleSimilar;
-import fr.maxlego08.menu.click.TagSimilar;
-import fr.maxlego08.menu.registry.ZRuleLoaderRegistry;
+import fr.maxlego08.menu.click.ClickItemLoader;
 import net.kyori.adventure.key.Key;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
  * Reads a zMenu menu file into a {@link ContainerMenu}: zMenu's keys, then the keys of its {@link MenuType}, then the
  * ones of every {@link MenuOption}.
  */
 public class InventoryLoader extends ZUtils implements Loader<Menu> {
-
-    private static final List<Action> CLICK_ACTIONS = Arrays.stream(Action.values()).filter(action -> action != Action.PHYSICAL).toList();
 
     private final ZMenuPlugin plugin;
     private final @Nullable Key key;
@@ -120,7 +108,7 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
                 .titleAnimation(this.loadTitleAnimation(configuration, file))
                 .fillItem(this.loadFillItem(configuration, file))
                 .patterns(this.loadPatterns(configuration))
-                .openWithItem(this.loadOpenWithItem(configuration, file))
+                .openItem(ClickItemLoader.load(this.plugin, configuration, file))
                 .openRequirement(this.loadOpenRequirement(configuration, file))
                 .openActions(this.plugin.getButtonManager().loadActions(configuration, "open-actions", file))
                 .closeActions(this.plugin.getButtonManager().loadActions(configuration, "close-actions", file))
@@ -286,67 +274,6 @@ public class InventoryLoader extends ZUtils implements Loader<Menu> {
             patternManager.getActionPattern(patternName).ifPresent(actionPatterns::add);
         }
         return actionPatterns;
-    }
-
-    /**
-     * Reads the {@code open-with-item} section: the {@code item} that opens the menu when used, the {@code actions}
-     * (Bukkit click actions) that count, the {@code type} of comparison ({@code full} by default, see
-     * {@link FullSimilar}), {@code convert}, {@code usable} and {@code live-text}.
-     */
-    private @Nullable OpenWithItem loadOpenWithItem(YamlConfiguration configuration, File file) {
-        String loadString = configuration.contains("openWithItem") ? "openWithItem" : configuration.contains("open-with-item") ? "open-with-item" : null;
-        if (loadString == null) return null;
-        try {
-            MenuItem loadedItem = new MenuItemStackLoader(this.plugin.getInventoryManager()).load(ZLoadContext.of(this.plugin, this.plugin, file, configuration).at(loadString + ".item."));
-
-            List<String> actionStrings = configuration.getStringList(loadString + ".actions");
-            List<Action> actions = new ArrayList<>(actionStrings.size());
-            for (String string : actionStrings) {
-                try {
-                    Action action = Action.valueOf(string.toUpperCase(Locale.ROOT));
-                    if (action == Action.PHYSICAL) {
-                        Logger.info("Action PHYSICAL at " + loadString + ".actions in " + file.getAbsolutePath() + " does nothing: walking on a block is not a click with an item", Logger.LogType.WARNING);
-                        continue;
-                    }
-                    actions.add(action);
-                } catch (IllegalArgumentException exception) {
-                    Logger.info("Action " + string + " is not valid at " + loadString + ".actions in " + file.getAbsolutePath()
-                            + ", expected one of " + CLICK_ACTIONS, Logger.LogType.ERROR);
-                }
-            }
-            if (actions.isEmpty()) {
-                Logger.info("No click opens the menu with its item: " + loadString + ".actions in " + file.getAbsolutePath() + " needs at least one of " + CLICK_ACTIONS, Logger.LogType.WARNING);
-            }
-
-            return new OpenWithItem(loadedItem, actions, this.loadOpenItemType(configuration, file, loadString),
-                    configuration.getBoolean(loadString + ".convert", true), configuration.getBoolean(loadString + ".usable", false),
-                    configuration.getBoolean(loadString + ".live-text", true));
-        } catch (Exception exception) {
-            Logger.info("Unable to load the open with item of " + file.getAbsolutePath() + ": " + exception.getMessage(), Logger.LogType.ERROR);
-            return null;
-        }
-    }
-
-    /**
-     * Reads how an item without the tag of zMenu is recognised: {@code tag} for never, {@code rule} with a {@code rule}
-     * section, or an {@link ItemStackSimilar} of the registry.
-     */
-    private ItemStackSimilar loadOpenItemType(YamlConfiguration configuration, File file, String loadString) {
-        String type = configuration.getString(loadString + ".type", "full");
-        if (type.equalsIgnoreCase(TagSimilar.NAME)) return new TagSimilar();
-        if (type.equalsIgnoreCase(RuleSimilar.NAME)) {
-            ConfigurationSection section = configuration.getConfigurationSection(loadString + ".rule");
-            Rule rule = section == null ? null : ZRuleLoaderRegistry.loadRule(section.getValues(true));
-            if (rule != null && rule.isValid()) return new RuleSimilar(rule);
-            Logger.info("The rule at " + loadString + ".rule in " + file.getAbsolutePath() + " is missing or invalid: only the items given by zMenu open the menu", Logger.LogType.WARNING);
-            return new TagSimilar();
-        }
-        return this.plugin.getItemStackService().getVerification(type).orElseGet(() -> {
-            Stream<String> names = this.plugin.getInventoryManager().getRegistries().registry(Registries.ITEM_VERIFICATION).stream().map(ItemStackSimilar::getName);
-            Logger.info("Unknown type " + type + " at " + loadString + ".type in " + file.getAbsolutePath() + ", using full. Available types: "
-                    + Stream.concat(names, Stream.of(RuleSimilar.NAME, TagSimilar.NAME)).sorted().toList(), Logger.LogType.WARNING);
-            return new FullSimilar();
-        });
     }
 
     private @Nullable Requirement loadOpenRequirement(YamlConfiguration configuration, File file) throws InventoryException {

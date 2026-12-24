@@ -29,6 +29,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -206,15 +207,10 @@ public class ZItemManager implements CustomItemService {
     }
 
     @Override
-    public void giveItem(Player player, String itemId) {
-        if (!this.isCustomItem(itemId)) {
-            Logger.info("Item " + itemId + " is not a custom item.", Logger.LogType.WARNING);
-            return;
-        }
-
+    public @Nullable ItemStack createItem(@NotNull Player player, @NotNull String itemId) {
         CustomItemData itemData = this.customItems.get(itemId);
-        MenuItem menuItemStack = itemData.menuItemStack();
-        ItemStack itemStack = menuItemStack.build(player).clone();
+        if (itemData == null) return null;
+        ItemStack itemStack = itemData.menuItemStack().build(player).clone();
         ItemMeta itemMeta = itemStack.getItemMeta();
         if (itemMeta != null) {
             PersistentDataContainer persistentDataContainer = itemMeta.getPersistentDataContainer();
@@ -224,6 +220,19 @@ public class ZItemManager implements CustomItemService {
             }
             itemStack.setItemMeta(itemMeta);
         }
+        return itemStack;
+    }
+
+    @Override
+    public void giveItem(Player player, String itemId) {
+        if (!this.isCustomItem(itemId)) {
+            Logger.info("Item " + itemId + " is not a custom item.", Logger.LogType.WARNING);
+            return;
+        }
+
+        CustomItemData itemData = this.customItems.get(itemId);
+        ItemStack itemStack = this.createItem(player, itemId);
+        if (itemStack == null) return;
 
         boolean shouldCancel = false;
         for (String mechanicId : itemData.mechanicIds()) {

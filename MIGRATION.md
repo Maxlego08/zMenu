@@ -339,7 +339,8 @@ changes types and imports only: method names stay as they are (for example `getI
 | `api.requirement.Action`, `ActionResult` | `api.action.*` |
 | `api.placeholder.LocalPlaceholder`, `AutoPlaceholder` | removed: `api.text.placeholder.ZMenuPlaceholder` and `PlaceholderService` (see [Text and placeholders](#text-and-placeholders)) |
 | `api.utils.ClearInvType` | `api.menu.option.ClearInventoryMode` |
-| `api.utils.InventoryReplacement`, `OpenWithItem`, `OpenLink`, `SwitchCaseButton`, `TextChange`, `TextChangeType`, `OpGrantMethod` | `api.menu.option.*` |
+| `api.utils.OpenWithItem` | replaced by `api.item.click.ClickItem` (see [The item that opens a menu](#the-item-that-opens-a-menu-clickitem)) |
+| `api.utils.InventoryReplacement`, `OpenLink`, `SwitchCaseButton`, `TextChange`, `TextChangeType`, `OpGrantMethod` | `api.menu.option.*` |
 | `api.utils.Placeholders`, `MetaUpdater`, `MessageSender`, `LoreType` | `api.text.*` |
 | `api.utils.DialogFallback` | `api.dialog.option.DialogFallback` |
 | `api.utils.Loader`, `SectionSerializable`, `TypedMapAccessor`, `MapConfiguration` | `api.config.*` |
@@ -987,7 +988,8 @@ and Bedrock forms no longer stub them:
 
 | Before (`Menu`) | After (`ContainerMenu`) |
 |---|---|
-| `getButtons()`, `getButtons(Class)`, `getPatterns()`, `getUpdateInterval()`, `getOpenWithItem()` | the same |
+| `getButtons()`, `getButtons(Class)`, `getPatterns()`, `getUpdateInterval()` | the same |
+| `getOpenWithItem()` | `openItem()`, a [`ClickItem`](#the-item-that-opens-a-menu-clickitem) |
 | `getMaxPage(Collection<Pattern>, Player)` | `maxPage(Player)` |
 | `sortButtons(int)`, `sortPatterns(Pattern, int)` | `buttonsOn(int)`, `patternButtonsOn(Pattern, int)` |
 | `openInventory`, `postOpenInventory`, `closeInventory` | the same (called by the chest view) |
@@ -997,7 +999,7 @@ and Bedrock forms no longer stub them:
 if (menu.getOpenWithItem() != null) { ... }
 
 // After
-if (menu instanceof ContainerMenu container && container.getOpenWithItem() != null) { ... }
+if (menu instanceof ContainerMenu container && container.openItem() != null) { ... }
 ```
 
 Building a menu from code:
@@ -1047,6 +1049,33 @@ public void load(LoadContext context, MenuOptionTarget target) {
     if (target instanceof ContainerMenu.Builder builder) builder.openAnimation(...);
 }
 ```
+
+## The item that opens a menu: `ClickItem`
+
+`OpenWithItem` is replaced by `ClickItem` (`api.item.click`), built with a builder and set with
+`ContainerMenu.Builder#openItem`. `ClickItemService` (`MenuPlugin#getClickItemService()`, also a Bukkit service) builds
+and gives the item, and finds the menu of an item.
+
+| Before (`OpenWithItem`) | After |
+|---|---|
+| `new OpenWithItem(item, actions, similar)` | `ClickItem.builder(item).filter(ClickFilter.ofActions(actions)).comparison(similar).build()` |
+| `ContainerMenu#getOpenWithItem()` | `ContainerMenu#openItem()` |
+| `getItemStack()` | `item()`, null for a custom item (`itemId()`) |
+| `getActions()` | `filter()`, a `ClickFilter`: the clicks, what is clicked (`ClickTarget`) and the hand (`ClickHand`) |
+| `getItemStackSimilar()` | `comparison()` |
+| `shouldTrigger(event)` | removed: zMenu finds the menu of a click itself, by the tag of the item first. Listen to `ClickItemUseEvent`, or use `ClickItemService#find(ItemStack)` |
+
+```java
+// Before
+ItemStack item = container.getOpenWithItem().getItemStack().build(player);
+player.getInventory().addItem(item);
+
+// After: the item has the tag of zMenu, and what does not fit is dropped
+menuPlugin.getClickItemService().give(player, menu);
+```
+
+`ClickItemUseEvent` is called when a player clicks with an item that opens a menu or has the `on-click` mechanic, and
+can be cancelled. A class that implements `CustomItemService` must add `createItem(Player, String)`.
 
 ## The view of an open menu: `MenuView`
 

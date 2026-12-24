@@ -1,12 +1,24 @@
 package fr.maxlego08.menu.click;
 
+import fr.maxlego08.menu.api.menu.Menu;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * An item that does something when a player clicks with it: it opens a menu ({@code open-with-item}) or runs actions
  * (the {@code on-click} mechanic of a custom item). Used by {@link ItemClickListener}.
  */
-public interface ClickItem {
+public interface ItemUse {
+
+    /**
+     * @return the menu it opens, or null when it runs actions
+     */
+    @Nullable Menu menu();
+
+    /**
+     * @return the id of the custom item, or null when it is not one
+     */
+    @Nullable String itemId();
 
     /**
      * @return the name its cooldown is kept under, by player

@@ -197,10 +197,6 @@ recipeList:
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.option.InventoryReplacement
       ignoreDefinition: false
   - org.openrewrite.java.ChangeType:
-      oldFullyQualifiedTypeName: fr.maxlego08.menu.api.utils.OpenWithItem
-      newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.option.OpenWithItem
-      ignoreDefinition: false
-  - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: fr.maxlego08.menu.api.utils.OpenLink
       newFullyQualifiedTypeName: fr.maxlego08.menu.api.menu.option.OpenLink
       ignoreDefinition: false

@@ -9,6 +9,8 @@ import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.util.Optional;
@@ -68,6 +70,11 @@ public class DisabledItemManager implements CustomItemService {
     @Override
     public Optional<MechanicFactory<?>> getMechanicFactory(String mechanicId) {
         return Optional.empty();
+    }
+
+    @Override
+    public @Nullable ItemStack createItem(@NotNull Player player, @NotNull String itemId) {
+        return null;
     }
 
     @Override

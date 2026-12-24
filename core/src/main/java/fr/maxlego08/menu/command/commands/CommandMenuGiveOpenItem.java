@@ -10,7 +10,6 @@ import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.MessageUtils;
-import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
@@ -19,7 +18,6 @@ import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -60,15 +58,12 @@ public class CommandMenuGiveOpenItem extends SubCommand<ZMenuPlugin> {
             return CommandResultType.SUCCESS;
         }
 
-        if (!(optional.get() instanceof ContainerMenu inventory) || inventory.getOpenWithItem() == null) {
+        if (!(optional.get() instanceof ContainerMenu inventory) || inventory.openItem() == null) {
             MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_ERROR, Placeholders.raw("name", inventoryName));
             return CommandResultType.SUCCESS;
         } else {
             Player target = player;
-            this.plugin.getScheduler().runAtEntity(target, task -> {
-                ItemStack itemStack = this.plugin.getInventoryManager().getOpenItems().create(target, inventory);
-                if (itemStack != null) ZUtils.give(target, itemStack);
-            });
+            this.plugin.getScheduler().runAtEntity(target, task -> this.plugin.getClickItemService().give(target, inventory));
             MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ITEM_SUCCESS, Placeholders.raw("name", player.getName()));
         }
 

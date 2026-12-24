@@ -11,10 +11,10 @@ import fr.maxlego08.menu.api.menu.MenuOptionTarget;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
+import fr.maxlego08.menu.api.item.click.ClickItem;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.MenuSettings;
-import fr.maxlego08.menu.api.menu.option.OpenWithItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
 import fr.maxlego08.menu.api.requirement.Requirement;
@@ -135,7 +135,7 @@ public interface ContainerMenu extends Menu {
      * @return the item that opens this menu when used, null for none
      */
     @Contract(pure = true)
-    @Nullable OpenWithItem getOpenWithItem();
+    @Nullable ClickItem openItem();
 
     /**
      * Tells whether the player inventory is cleared while the menu is open.
@@ -441,10 +441,10 @@ public interface ContainerMenu extends Menu {
         /**
          * Sets the item that opens the menu when used.
          *
-         * @param openWithItem the item, null for none
+         * @param openItem the item, null for none
          * @return this builder
          */
-        @NotNull Builder openWithItem(@Nullable OpenWithItem openWithItem);
+        @NotNull Builder openItem(@Nullable ClickItem openItem);
 
         /**
          * Sets the actions run when the menu opens.

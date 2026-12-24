@@ -17,6 +17,7 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasManager;
 import fr.maxlego08.menu.api.item.ItemStackService;
 import fr.maxlego08.menu.api.item.attribute.AttributApplier;
 import fr.maxlego08.menu.api.item.component.ItemComponentService;
+import fr.maxlego08.menu.api.item.click.ClickItemService;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import fr.maxlego08.menu.api.item.enchantment.Enchantments;
@@ -331,6 +332,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         ServicesManager servicesManager = this.getServer().getServicesManager();
         servicesManager.register(TextService.class, TextService.get(), this, ServicePriority.Highest);
         servicesManager.register(MenuService.class, this.inventoryManager, this, ServicePriority.Highest);
+        servicesManager.register(ClickItemService.class, this.inventoryManager.getOpenItems(), this, ServicePriority.Highest);
         servicesManager.register(ButtonService.class, this.buttonManager, this, ServicePriority.Highest);
         servicesManager.register(CommandManager.class, this.commandManager, this, ServicePriority.Highest);
         servicesManager.register(WebsiteManager.class, this.websiteManager, this, ServicePriority.Highest);
@@ -407,6 +409,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.messageLoader.load();
         this.dataManager.loadPlayers();
         this.itemManager.loadAll();
+        this.inventoryManager.getOpenItems().reportCustomItems();
 
         Bukkit.getOnlinePlayers().forEach(this.inventoryManager.getAnimationManager().getHistory()::load);
 
@@ -755,6 +758,11 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     @Override
     public CustomItemService getItemManager() {
         return this.itemManager;
+    }
+
+    @Override
+    public @NotNull ClickItemService getClickItemService() {
+        return this.inventoryManager.getOpenItems();
     }
 
     @Override

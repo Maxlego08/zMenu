@@ -133,7 +133,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
      * Grows with every menu another plugin loads or removes, see {@link #menusRevision()}.
      */
     private final AtomicLong otherInventoriesRevision = new AtomicLong();
-    private final OpenItemIndex openItems = new OpenItemIndex(this, this::getInventories, this::menusRevision);
+    private final OpenItemIndex openItems = new OpenItemIndex(this, this::getInventories, () -> this.getPlugin().getItemManager(), this::menusRevision);
     private final LiveItemText liveItemText = new LiveItemText(this.openItems);
 
     /**

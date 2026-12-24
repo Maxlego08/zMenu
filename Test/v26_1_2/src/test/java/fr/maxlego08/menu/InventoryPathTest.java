@@ -514,7 +514,7 @@ public class InventoryPathTest {
         Menu admin = this.find("paths_admin/paths_shop").orElseThrow();
         Menu player = this.find("paths_player/paths_shop").orElseThrow();
 
-        assertTrue(((ContainerMenu) admin).getOpenWithItem() != null, "what /zmenu giveopenitem paths_admin/paths_shop gives");
+        assertTrue(((ContainerMenu) admin).openItem() != null, "what /zmenu giveopenitem paths_admin/paths_shop gives");
         assertTrue(this.inventoryManager.matches(admin, "paths_admin/paths_shop"));
         assertFalse(this.inventoryManager.matches(admin, "paths_shop"));
         assertFalse(this.inventoryManager.matches(admin, "paths_player/paths_shop"));

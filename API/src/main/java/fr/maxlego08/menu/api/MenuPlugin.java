@@ -12,6 +12,7 @@ import fr.maxlego08.menu.api.item.enchantment.Enchantments;
 import fr.maxlego08.menu.api.item.ItemStackService;
 import fr.maxlego08.menu.api.item.attribute.AttributApplier;
 import fr.maxlego08.menu.api.item.component.ItemComponentService;
+import fr.maxlego08.menu.api.item.click.ClickItemService;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.packet.PacketManager;
@@ -340,6 +341,14 @@ public interface MenuPlugin extends Plugin {
      * @return the item manager
      */
     CustomItemService getItemManager();
+
+    /**
+     * Returns the service of the items that open a menu ({@code open-with-item}).
+     *
+     * @return the click item service
+     * @since 1.2.0.0
+     */
+    @NotNull ClickItemService getClickItemService();
 
     /**
      * Tells whether a feature is running. Features are read from {@code config.yml} once when zMenu

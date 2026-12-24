@@ -4,6 +4,8 @@ import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.bukkit.plugin.Plugin;
 
 import java.io.File;
@@ -90,6 +92,16 @@ public interface CustomItemService {
      * @return the factory, if one has this id
      */
     Optional<MechanicFactory<?>> getMechanicFactory(String mechanicId);
+
+    /**
+     * Builds a custom item for a player, without giving it.
+     *
+     * @param player the player who gets it, stored on the item as its owner unless the item says not to
+     * @param itemId the custom item id
+     * @return the item, or null when no custom item has this id
+     * @since 1.2.0.0
+     */
+    @Nullable ItemStack createItem(@NotNull Player player, @NotNull String itemId);
 
     /**
      * Builds a custom item for a player and adds it to their inventory, unless a mechanic listener cancels it.

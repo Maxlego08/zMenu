@@ -49,6 +49,21 @@ public final class OpenDataTemplate {
     }
 
     /**
+     * @param values the values, already compiled
+     * @return the values of an opening
+     */
+    public static @NotNull OpenDataTemplate ofTemplates(@NotNull Map<String, TextTemplate> values) {
+        return values.isEmpty() ? EMPTY : new OpenDataTemplate(values);
+    }
+
+    /**
+     * @return the values, by key, unmodifiable
+     */
+    public @NotNull Map<String, TextTemplate> values() {
+        return this.values;
+    }
+
+    /**
      * @param placeholders the placeholders of the action
      * @param player       the player
      * @return the values for this opening

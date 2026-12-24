@@ -2,8 +2,10 @@ package fr.maxlego08.menu.runtime;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.EntityType;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -78,6 +80,35 @@ public class OnClickMechanicTest extends ItemClickTestBase {
         click(player, Action.RIGHT_CLICK_AIR, wand(player), EquipmentSlot.HAND);
         click(player, Action.RIGHT_CLICK_AIR, wand(player), EquipmentSlot.OFF_HAND);
         assertEquals(1, uses(player));
+    }
+
+    @Test
+    public void theHandIsRead() throws IOException {
+        PlayerMock player = this.playerWith("wand_off", "hand: off");
+        click(player, Action.RIGHT_CLICK_AIR, wand(player), EquipmentSlot.HAND);
+        assertEquals(0, uses(player));
+        click(player, Action.RIGHT_CLICK_AIR, wand(player), EquipmentSlot.OFF_HAND);
+        assertEquals(1, uses(player));
+    }
+
+    @Test
+    public void theKeysOfOpenWithItemAreReadToo() throws IOException {
+        PlayerMock player = this.playerWith("wand_keys", "clicks: LEFT\ntarget: air");
+        rightClick(player, wand(player));
+        click(player, Action.LEFT_CLICK_BLOCK, wand(player), EquipmentSlot.HAND);
+        assertEquals(0, uses(player));
+        click(player, Action.LEFT_CLICK_AIR, wand(player), EquipmentSlot.HAND);
+        assertEquals(1, uses(player));
+    }
+
+    @Test
+    public void anEntityIsATarget() throws IOException {
+        for (String target : List.of("both", "entity")) {
+            PlayerMock player = this.playerWith("wand_" + target, "click-target: " + target);
+            player.getInventory().setItemInMainHand(wand(player).clone());
+            new PlayerInteractEntityEvent(player, player.getWorld().spawnEntity(player.getLocation(), EntityType.COW), EquipmentSlot.HAND).callEvent();
+            assertEquals(target.equals("entity") ? 1 : 0, uses(player), target);
+        }
     }
 
     @Test

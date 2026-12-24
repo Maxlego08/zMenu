@@ -63,6 +63,8 @@ public class CommandMenuReload extends SubCommand<ZMenuPlugin> {
             }
         }
 
+        this.plugin.getInventoryManager().getOpenItems().reportCustomItems();
+
         this.plugin.getDataManager().loadDefaultValues();
 
         MessageUtils.message(commandDispatch.getSender(), Message.RELOAD, new Placeholders().withNumber("inventories", inventoryManager.getInventories(this.plugin).size()));

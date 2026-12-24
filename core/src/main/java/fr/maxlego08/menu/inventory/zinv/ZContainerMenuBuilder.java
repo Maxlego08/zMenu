@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.menu.MenuAttribute;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.MenuSettings;
-import fr.maxlego08.menu.api.menu.option.OpenWithItem;
+import fr.maxlego08.menu.api.item.click.ClickItem;
 import fr.maxlego08.menu.api.menu.pattern.Pattern;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.type.FillItem;
@@ -55,7 +55,7 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
     private MenuSettings settings = MenuSettings.EMPTY;
     private String targetPlayerNamePlaceholder = "%player_name%";
     private Requirement openRequirement;
-    private OpenWithItem openWithItem;
+    private ClickItem openItem;
     private List<Action> openActions = List.of();
     private List<Action> closeActions = List.of();
     private InventoryReplacement replacement;
@@ -269,13 +269,13 @@ public class ZContainerMenuBuilder implements ContainerMenu.Builder {
         return this;
     }
 
-    public @Nullable OpenWithItem openWithItem() {
-        return this.openWithItem;
+    public @Nullable ClickItem openItem() {
+        return this.openItem;
     }
 
     @Override
-    public @NotNull ZContainerMenuBuilder openWithItem(@Nullable OpenWithItem openWithItem) {
-        this.openWithItem = openWithItem;
+    public @NotNull ZContainerMenuBuilder openItem(@Nullable ClickItem openItem) {
+        this.openItem = openItem;
         return this;
     }
 

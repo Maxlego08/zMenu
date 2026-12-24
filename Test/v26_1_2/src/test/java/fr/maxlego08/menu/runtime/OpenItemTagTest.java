@@ -2,7 +2,7 @@ package fr.maxlego08.menu.runtime;
 
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.menu.Menu;
-import fr.maxlego08.menu.api.menu.option.OpenWithItem;
+import fr.maxlego08.menu.api.item.click.ClickItem;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.text.placeholder.ZMenuPlaceholder;
@@ -79,7 +79,7 @@ public class OpenItemTagTest extends ItemClickTestBase {
     }
 
     private static ItemStack look(Menu menu, Player player) {
-        return ((ContainerMenu) menu).getOpenWithItem().getItemStack().build(player);
+        return ((ContainerMenu) menu).openItem().item().build(player);
     }
 
     private ItemStack given(Menu menu, Player player) {
@@ -343,10 +343,10 @@ public class OpenItemTagTest extends ItemClickTestBase {
         YamlConfiguration written = new YamlConfiguration();
         ((ContainerMenu) menu).serialize(written);
         Menu read = this.load("tag_write_again", written.saveToString());
-        OpenWithItem openWithItem = ((ContainerMenu) read).getOpenWithItem();
-        assertFalse(openWithItem.isConvert());
-        assertTrue(openWithItem.isUsable());
-        ItemStackSimilar similar = openWithItem.getItemStackSimilar();
+        ClickItem openItem = ((ContainerMenu) read).openItem();
+        assertFalse(openItem.convert());
+        assertTrue(openItem.usable());
+        ItemStackSimilar similar = openItem.comparison();
         ItemStack clock = new ItemStack(Material.CLOCK);
         assertEquals("rule", similar.getName());
         assertTrue(similar.isSimilar(clock, clock));

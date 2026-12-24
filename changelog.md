@@ -38,6 +38,9 @@ Your menus, player data and `config.yml` keep working.
 * **Position placeholders.** `%zmenu_player_x%`, `%zmenu_player_y%`, `%zmenu_player_z%`, `%zmenu_player_world%`, `%zmenu_player_chunk_x%` and `%zmenu_player_chunk_z%` (#175).
 * **Items that open a menu keep working.** An `open-with-item` item now has a hidden tag: it still opens its menu when a placeholder of its name changes or when you edit it in the file, and players get its new look when they join or after a reload. The placeholders of its name and lore stay up to date without changing the real item; `live-text: false` reads them only once, when the item is given. The items players already have get the tag on their first click; `convert: false` turns this off.
 * **Choose which items open a menu** with `type: rule` and the item rules of `item_drag`, or `type: tag` for the items given by zMenu only.
+* **More options for the items that open a menu.** Choose the `clicks`, the `target` (air, block, entity), the `hand`, the `page` to open and the values given to the menu with `data`. `priority` decides when the same item opens several menus. Your old `actions` still work.
+* **Open a menu with a custom item.** `item-id` uses an item of the `items` folder, with all its mechanics.
+* The `on-click` mechanic can be used with the off hand (`hand`) and on entities (`click-target: entity`).
 * **PhoenixPack support.** Use its items with `phoenixpack:<item id>`, and its glyphs in every text.
 
 ## Improvements
@@ -95,6 +98,7 @@ Your menus, player data and `config.yml` keep working.
 * The API was reorganized: packages moved, main classes renamed, and everything deprecated was removed.
 * Start with `MIGRATION.md`. The OpenRewrite recipe in `rewrite.yml` does most of the renaming for you.
 * `fr.maxlego08.menu:zmenu-processor`, needed to register your `@Auto*` classes, is now published with `zmenu-api`.
+* New `ClickItemService` to give the item that opens a menu, and `ClickItemUseEvent` when a player uses one. They replace `OpenWithItem`.
 * Every changed method is listed here: https://docs.groupez.dev/zmenu/changelog/v1-2-0-0-api
 
 # 1.1.2.1

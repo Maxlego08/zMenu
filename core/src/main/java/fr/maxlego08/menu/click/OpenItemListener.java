@@ -26,7 +26,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Keeps the tagged items that open a menu for that use: they are not placed, eaten, thrown, given to a block or a mob, or
+ * Keeps the items zMenu gave to open a menu for that use: they are not placed, eaten, thrown, given to a block or a mob, or
  * used in a craft. A chest or a villager clicked with one still opens. An old item gets its tag here when its first click
  * opens nothing. Also gives the items their current look on join.
  *
@@ -51,7 +51,7 @@ public final class OpenItemListener implements Listener {
         ItemClick click = ItemClick.of(event);
         if (click == null) return;
         OpenItem owner = event.useItemInHand() == Event.Result.DENY ? this.openItems.owner(click.item()) : this.openItems.claim(click);
-        if (owner == null || owner.openWithItem().isUsable() || !click.action().isRightClick()) return;
+        if (owner == null || owner.clickItem().usable() || click.type().isLeftClick()) return;
         event.setUseItemInHand(Event.Result.DENY);
         if (event.getClickedBlock() != null && takes(event.getClickedBlock(), click.item())) event.setUseInteractedBlock(Event.Result.DENY);
     }
@@ -115,11 +115,11 @@ public final class OpenItemListener implements Listener {
     }
 
     /**
-     * @return whether the item only opens its menu: tagged, for a loaded menu whose item is not {@code usable}
+     * @return whether the item only opens its menu: tagged or the custom item of one, for a loaded menu whose item is not {@code usable}
      */
     private boolean isKept(@Nullable ItemStack item) {
         if (item == null || item.isEmpty()) return false;
         OpenItem owner = this.openItems.owner(item);
-        return owner != null && !owner.openWithItem().isUsable();
+        return owner != null && !owner.clickItem().usable();
     }
 }
