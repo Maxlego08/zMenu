@@ -437,6 +437,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.addListener(new DupeListener(this.dupeManager, this.dupeAlertService));
         this.addListener(new ItemClickListener(List.of(new OnClickSource(this.itemManager), this.inventoryManager.getOpenItems())));
         this.addListener(new OpenItemListener(this.inventoryManager.getOpenItems()));
+        this.addListener(this.inventoryManager.getPendingUses());
         this.addListener(new LiveItemTextListener(this.scheduler, this.inventoryManager.getLiveItemText()));
 
         if (!this.isActive(Plugins.ZMENUPLUS)) {
@@ -663,6 +664,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         this.preDisable();
 
         this.safeDisable("player inventories", () -> this.clearedInventoryService.leaveAll(LeaveReason.SHUTDOWN));
+        this.safeDisable("uses of the items", () -> this.inventoryManager.getPendingUses().giveBackAll());
         if (this.menuViewListener != null) this.safeDisable("inventories", this.menuViewListener::close);
 
         if (this.inventoryHotReload != null) this.inventoryHotReload.stop();

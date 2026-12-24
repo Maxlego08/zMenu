@@ -192,6 +192,9 @@ items:
 #  target: both
 #  # The hand that holds the item: main, off or any
 #  hand: any
+#  # How many times the item opens the inventory before it disappears, no limit without this line.
+#  # Show it in the name or the lore with %uses% and %max-uses%
+#  uses: 3
 #  # The seconds to wait between two openings, 0 for none
 #  cooldown: 0
 #  # How the item is recognized:

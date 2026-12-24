@@ -32,6 +32,7 @@ import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.settings.MenuSettingsSupport;
+import fr.maxlego08.menu.view.ContainerMenuView;
 import fr.maxlego08.menu.view.ShownMenus;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.TextTemplate;
@@ -402,6 +403,7 @@ public class ZContainerMenu extends ZUtils implements ContainerMenu {
         if (this.openRequirement != null && !this.openRequirement.execute(MenuContext.of(view, player, null, new Placeholders(), MenuTrigger.OPEN))) {
             return InventoryResult.PERMISSION;
         }
+        if (view instanceof ContainerMenuView containerView && !containerView.takeUse()) return InventoryResult.CLOSE;
 
         ClearedInventoryService clearedInventories = view.getPlugin().getClearedInventoryService();
         MenuView previous = ShownMenus.of(player);

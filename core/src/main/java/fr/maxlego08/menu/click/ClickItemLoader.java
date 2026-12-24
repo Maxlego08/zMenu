@@ -88,10 +88,23 @@ public final class ClickItemLoader {
                 .liveText(this.section.getBoolean("live-text", true))
                 .page(this.section.getInt("page", 1))
                 .data(OpenDataTemplate.of(this.section.get("data")).values())
+                .uses(this.uses())
+                .lastUseActions(this.plugin.getButtonManager().loadActions(this.configuration, this.path + ".last-use-actions", this.file))
                 .cooldown(this.cooldown())
                 .cooldownActions(this.plugin.getButtonManager().loadActions(this.configuration, this.path + ".cooldown-actions", this.file))
                 .showCooldown(this.section.getBoolean("show-cooldown", false))
                 .build();
+    }
+
+    private int uses() {
+        Object value = this.section.get("uses");
+        if (value == null) {
+            if (this.section.contains("last-use-actions")) this.warn("last-use-actions at " + this.path + this.where() + " does nothing without uses");
+            return 0;
+        }
+        if (value instanceof Integer uses && uses > 0) return uses;
+        this.warn("The uses " + value + " at " + this.path + ".uses" + this.where() + " is not a number from 1: the item has no limit");
+        return 0;
     }
 
     private Duration cooldown() {

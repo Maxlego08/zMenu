@@ -12,6 +12,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -33,8 +34,8 @@ import java.util.function.Supplier;
  * alone.
  *
  * <p>One click of a player can reach the server several times: once per hand, and once more in the air after a block or an
- * entity.
- * Only the first one that uses an item counts.</p>
+ * entity. Only the first one that uses an item counts. The arm also swings after a right click or a dropped item, which
+ * the server takes for a left click: it is none.</p>
  */
 public final class ItemClickListener implements Listener {
 
@@ -44,6 +45,7 @@ public final class ItemClickListener implements Listener {
     private final ClickCooldowns<String> cooldowns = new ClickCooldowns<>();
     private final Set<UUID> refusedByServer = ConcurrentHashMap.newKeySet();
     private final Map<UUID, LastUse> lastUses = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> armSwings = new ConcurrentHashMap<>();
 
     /**
      * @param sources asked in order, the first one that knows the item wins
@@ -78,6 +80,8 @@ public final class ItemClickListener implements Listener {
     public void onInteract(PlayerInteractEvent event) {
         boolean byServer = this.refusedByServer.remove(event.getPlayer().getUniqueId());
         if (event.getAction() == Action.PHYSICAL) return;
+        if (!event.getAction().isLeftClick()) this.armSwings(event.getPlayer());
+        else if (this.isArmSwing(event.getPlayer())) return;
         boolean refused = event.useItemInHand() == Event.Result.DENY && !byServer;
         this.click(event, event.getPlayer(), event.getAction().isLeftClick(), byServer, () -> refused ? null : ItemClick.of(event));
     }
@@ -96,7 +100,26 @@ public final class ItemClickListener implements Listener {
         if (event.getRightClicked() instanceof ArmorStand) this.clickEntity(event);
     }
 
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onDrop(PlayerDropItemEvent event) {
+        this.armSwings(event.getPlayer());
+    }
+
+    /**
+     * The client swings the arm of the player right after this.
+     */
+    private void armSwings(Player player) {
+        this.armSwings.put(player.getUniqueId(), Bukkit.getCurrentTick());
+    }
+
+    private boolean isArmSwing(Player player) {
+        Integer tick = this.armSwings.get(player.getUniqueId());
+        int ticks = tick == null ? -1 : Bukkit.getCurrentTick() - tick;
+        return ticks >= 0 && ticks <= SAME_CLICK_TICKS;
+    }
+
     private void clickEntity(PlayerInteractEntityEvent event) {
+        this.armSwings(event.getPlayer());
         this.click(event, event.getPlayer(), false, false, () -> ItemClick.onEntity(event.getPlayer(), event.getHand(), false));
     }
 
@@ -150,6 +173,7 @@ public final class ItemClickListener implements Listener {
         UUID uniqueId = event.getPlayer().getUniqueId();
         this.cooldowns.forget(uniqueId);
         this.lastUses.remove(uniqueId);
+        this.armSwings.remove(uniqueId);
         this.refusedByServer.remove(uniqueId);
     }
 }

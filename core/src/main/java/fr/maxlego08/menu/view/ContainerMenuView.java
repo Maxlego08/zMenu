@@ -27,6 +27,7 @@ import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.type.FillItem;
 import fr.maxlego08.menu.api.menu.view.*;
 import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.click.PendingUse;
 import fr.maxlego08.menu.common.utils.TitleCentering;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
@@ -64,6 +65,8 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     volatile RenderPlan renderPlan;
     private volatile Runnable whenRendered;
     private volatile Runnable whenFailed;
+    private @Nullable PendingUse pendingUse;
+
     /**
      * What animations drew in the player inventory through a listener (a mode that only hides it), by player slot: the
      * real inventory does not hold it, the animations read it from here. Null when an animation emptied the slot. Only
@@ -163,6 +166,22 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
      */
     void whenFailed(@NotNull Runnable whenFailed) {
         this.whenFailed = whenFailed;
+    }
+
+    /**
+     * Sets the use the opening costs, when an item opens the menu.
+     */
+    void pendingUse(@Nullable PendingUse pendingUse) {
+        this.pendingUse = pendingUse;
+    }
+
+    /**
+     * Takes the use, once the menu accepted the player and before their inventory is emptied.
+     *
+     * @return false when it cannot be taken: the menu must not open
+     */
+    public boolean takeUse() {
+        return this.pendingUse == null || this.pendingUse.take();
     }
 
     private void failOpening(Player player) {

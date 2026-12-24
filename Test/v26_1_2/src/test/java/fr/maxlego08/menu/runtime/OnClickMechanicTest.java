@@ -58,6 +58,7 @@ public class OnClickMechanicTest extends ItemClickTestBase {
         assertEquals(1, uses(player));
         click(player, Action.LEFT_CLICK_AIR, wand(player), EquipmentSlot.HAND);
         assertEquals(0, uses(player));
+        this.ticks(2L);
         player.setSneaking(true);
         click(player, Action.LEFT_CLICK_AIR, wand(player), EquipmentSlot.HAND);
         assertEquals(1, uses(player));
@@ -95,6 +96,7 @@ public class OnClickMechanicTest extends ItemClickTestBase {
     public void theKeysOfOpenWithItemAreReadToo() throws IOException {
         PlayerMock player = this.playerWith("wand_keys", "clicks: LEFT\ntarget: air");
         rightClick(player, wand(player));
+        this.ticks(2L);
         click(player, Action.LEFT_CLICK_BLOCK, wand(player), EquipmentSlot.HAND);
         assertEquals(0, uses(player));
         click(player, Action.LEFT_CLICK_AIR, wand(player), EquipmentSlot.HAND);

@@ -46,6 +46,13 @@ public final class LiveItemText {
         }
     }
 
+    /**
+     * @return what the text of an item depends on, besides the player: the menu, and the uses left
+     */
+    private static String key(String menu, ItemStack itemStack) {
+        return ItemUses.isUsed(itemStack) ? menu + " " + ItemUses.left(itemStack, Integer.MAX_VALUE) : menu;
+    }
+
     static @NotNull ItemStack withTextOf(@NotNull ItemStack itemStack, @NotNull ItemStack other) {
         return Text.of(other.getItemMeta()).on(itemStack);
     }
@@ -66,7 +73,7 @@ public final class LiveItemText {
         Map<String, Text> texts = this.shown.get(playerUniqueId);
         if (texts == null || itemStack.isEmpty()) return null;
         String menu = OpenItemTag.read(itemStack);
-        Text text = menu == null ? null : texts.get(menu);
+        Text text = menu == null ? null : texts.get(key(menu, itemStack));
         return text == null || text.equals(Text.of(itemStack.getItemMeta())) ? null : text.on(itemStack);
     }
 
@@ -124,9 +131,9 @@ public final class LiveItemText {
         if (item == null || item.isEmpty()) return;
         OpenItem owner = this.openItems.owner(item);
         if (owner == null || !owner.hasLiveText()) return;
-        String menu = owner.menu().key().asString();
-        if (texts.containsKey(menu)) return;
-        ItemStack built = owner.create(player);
-        if (built != null) texts.put(menu, Text.of(built.getItemMeta()));
+        String key = key(owner.menu().key().asString(), item);
+        if (texts.containsKey(key)) return;
+        ItemStack built = owner.createLike(player, item);
+        if (built != null) texts.put(key, Text.of(built.getItemMeta()));
     }
 }

@@ -34,6 +34,7 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
+import fr.maxlego08.menu.click.PendingUse;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockLoader;
@@ -230,11 +231,13 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
             targetPlayer = player;
         }
 
+        PendingUse pendingUse = ((ZInventoryManager) this.inventoryManager).getPendingUses().offered(player);
         try {
             boolean canOpen = this.checkRequirement(bedrockInventory.getOpenRequirement(), player);
             if (!canOpen){
                 return;
             }
+            if (pendingUse != null && !pendingUse.take()) return;
 
             MenuView fakeInventory = this.inventoryManager.detachedView();
             FormBuilder formBuilder = bedrockInventory.buildForm(targetPlayer, this.metaUpdater, fakeInventory);
@@ -242,11 +245,14 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
 
             ((ZInventoryManager) this.inventoryManager).session(player).opened(bedrockInventory, null, 1, 1, history, OpenData.empty());
             FloodgateApi.getInstance().sendForm(player.getUniqueId(), form);
+            if (pendingUse != null) pendingUse.shown();
 
             Action.runAll(bedrockInventory.getOpenActions(), this.inventoryManager.context(player, bedrockInventory, new Placeholders(), MenuTrigger.OPEN));
 
             this.activeBedrockInventory.put(player.getUniqueId(), bedrockInventory);
+            if (pendingUse != null) pendingUse.runLastUse();
         } catch (Exception e) {
+            if (pendingUse != null) pendingUse.giveBack();
             if (Configuration.enableInformationMessage){
                 Logger.info("Failed to open bedrock inventory for player: " + player.getName()+" error :"+ e.getMessage(), Logger.LogType.ERROR);
                 if (Configuration.enableDebug){

@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.mechanics.onclick;
 
+import fr.maxlego08.menu.ZItemManager;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.item.custom.mechanic.Mechanic;
@@ -14,8 +15,11 @@ import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.click.ClickFilterLoader;
 import fr.maxlego08.menu.click.ItemUse;
 import fr.maxlego08.menu.click.ItemClick;
+import fr.maxlego08.menu.click.SpentUse;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,7 +29,7 @@ import java.util.List;
 /**
  * {@code on-click}: runs actions when the player clicks with the custom item, in the main hand unless {@code hand} says otherwise.
  */
-public class OnClickMechanic extends Mechanic<OnClickMechanicFactory> implements ItemUse {
+public class OnClickMechanic extends Mechanic<OnClickMechanicFactory> implements ItemUse, SpentUse.Limited {
 
     public static final String ID = "on-click";
 
@@ -34,6 +38,8 @@ public class OnClickMechanic extends Mechanic<OnClickMechanicFactory> implements
     private final ClickFilter filter;
     private final List<Requirement> clickRequirements;
     private final List<Action> actions;
+    private final int uses;
+    private final List<Action> lastUseActions;
 
     public OnClickMechanic(String itemId, OnClickMechanicFactory factory, ConfigurationSection section,
                            YamlConfiguration configuration, File file, String path) {
@@ -57,6 +63,8 @@ public class OnClickMechanic extends Mechanic<OnClickMechanicFactory> implements
         }
 
         this.actions = plugin.getButtonManager().loadActions(configuration, path + "actions", file);
+        this.uses = Math.max(0, section.getInt("uses", 0));
+        this.lastUseActions = plugin.getButtonManager().loadActions(configuration, path + "last-use-actions", file);
     }
 
     @Override
@@ -79,13 +87,32 @@ public class OnClickMechanic extends Mechanic<OnClickMechanicFactory> implements
         return this.cooldown * 1000L;
     }
 
+    /**
+     * An item with a limited number of uses is changed by the click, so the server must not place or use it too.
+     */
     @Override
     public boolean cancelsClick() {
-        return this.cancelEvent;
+        return this.cancelEvent || this.uses > 0;
+    }
+
+    @Override
+    public int maxUses() {
+        return this.uses;
+    }
+
+    @Override
+    public boolean owns(@NonNull ItemStack itemStack) {
+        return this.getMechanicFactory().getPlugin().getItemManager().getItemId(itemStack).filter(this.getItemId()::equals).isPresent();
+    }
+
+    @Override
+    public @NonNull ItemStack withUses(@NonNull Player player, @NonNull ItemStack itemStack, int left) {
+        return this.getMechanicFactory().getPlugin().getItemManager() instanceof ZItemManager items ? items.withUses(player, itemStack, this.getItemId(), left) : itemStack.clone();
     }
 
     /**
-     * Runs the requirements of this click, each with its own success and deny actions, then the actions when all pass.
+     * Runs the requirements of this click, each with its own success and deny actions, then the actions when all pass and
+     * the use is taken from the item.
      */
     @Override
     public boolean use(@NonNull ItemClick click) {
@@ -94,8 +121,12 @@ public class OnClickMechanic extends Mechanic<OnClickMechanicFactory> implements
         for (Requirement requirement : this.clickRequirements) {
             if (requirement.getClickTypes().contains(click.type())) success &= requirement.execute(context);
         }
-        if (success) Action.runAll(this.actions, context);
-        return success;
+        if (!success) return false;
+        SpentUse spent = this.uses == 0 ? null : SpentUse.take(this, click.player(), click.hand());
+        if (this.uses > 0 && spent == null) return false;
+        Action.runAll(this.actions, context);
+        if (spent != null && spent.isLast()) Action.runAll(this.lastUseActions, context);
+        return true;
     }
 
     public int getCooldown() {

@@ -26,7 +26,7 @@ import java.util.Set;
  * recognised by its look gets the tag on its first click, see {@link #canConvert(ClickItem)}. A custom item is only
  * recognised by its id: {@link CustomItemService} builds it and keeps its look up to date.
  */
-final class OpenItem implements ItemUse {
+final class OpenItem implements ItemUse, SpentUse.Limited {
 
     private static final Set<String> TYPES_READING_THE_MATERIAL = Set.of("full", "material");
 
@@ -90,8 +90,41 @@ final class OpenItem implements ItemUse {
     @Nullable ItemStack create(@NotNull Player player) {
         MenuItem menuItem = this.clickItem.item();
         if (menuItem == null) return this.index.customItems().createItem(player, this.clickItem.itemId());
-        ItemStack built = menuItem.build(player);
+        return this.build(menuItem, player, this.maxUses());
+    }
+
+    /**
+     * @return the item as {@code itemStack} has to be now: with the same uses left. Null when it cannot be built, or for a custom item
+     */
+    @Nullable ItemStack createLike(@NotNull Player player, @NotNull ItemStack itemStack) {
+        MenuItem menuItem = this.clickItem.item();
+        ItemStack built = menuItem == null ? null : this.build(menuItem, player, ItemUses.left(itemStack, this.maxUses()));
+        if (built != null) ItemUses.copy(itemStack, built);
+        return built;
+    }
+
+    private @Nullable ItemStack build(MenuItem menuItem, Player player, int left) {
+        ItemStack built = menuItem.build(player, true, ItemUses.placeholders(left, this.maxUses()));
         return built == null || built.isEmpty() ? null : this.tag(built);
+    }
+
+    @Override
+    public int maxUses() {
+        return this.clickItem.uses();
+    }
+
+    @Override
+    public boolean owns(@NotNull ItemStack itemStack) {
+        return this.index.owner(itemStack) == this;
+    }
+
+    @Override
+    public @NotNull ItemStack withUses(@NotNull Player player, @NotNull ItemStack itemStack, int left) {
+        if (this.itemId() != null) return this.index.customItemWithUses(player, itemStack, this.itemId(), left);
+        ItemStack copy = itemStack.clone();
+        ItemUses.set(copy, left, this.maxUses());
+        ItemStack built = this.placeholders ? this.build(this.clickItem.item(), player, left) : null;
+        return built == null ? copy : LiveItemText.withTextOf(copy, built);
     }
 
     private ItemStack tag(ItemStack itemStack) {
@@ -118,12 +151,12 @@ final class OpenItem implements ItemUse {
         MenuItem menuItem = this.clickItem.item();
         if (menuItem == null) return this.clickItem.itemId().equals(this.index.customItems().getItemId(item).orElse(null));
         ItemStackSimilar similar = this.clickItem.comparison();
-        if (similar instanceof TagSimilar) return false;
+        if (similar instanceof TagSimilar || !this.acceptsUntagged()) return false;
         if (similar instanceof RuleSimilar rule) return rule.matches(item);
         Material known = this.material;
         if (known != null && known != item.getType()) return false;
 
-        ItemStack built = menuItem.build(player);
+        ItemStack built = menuItem.build(player, true, ItemUses.placeholders(this.maxUses(), this.maxUses()));
         if (built == null) return false;
         if (known == null && built.getType() == this.expectedMaterial) this.material = this.expectedMaterial;
         return similar.isSimilar(built, item);
@@ -168,9 +201,26 @@ final class OpenItem implements ItemUse {
 
     @Override
     public boolean use(@NotNull ItemClick click) {
+        Player player = click.player();
+        boolean limited = this.maxUses() > 0;
+        if (limited && this.index.pendingUses().isWaiting(player)) return false;
         if (this.index.owner(click.item()) == null) this.convert(click);
-        return this.menuService.open(MenuOpenRequest.builder(click.player(), this.menu).page(this.clickItem.page())
-                .data(this.data.render(new Placeholders(), click.player())).build()).isSuccess();
+        PendingUse pendingUse = new PendingUse(this.index.pendingUses(), player, click.hand(), limited ? this : null, () -> this.runLastUseActions(player));
+        return this.index.open(MenuOpenRequest.builder(player, this.menu).page(this.clickItem.page())
+                .data(this.data.render(new Placeholders(), player)).build(), pendingUse).isSuccess();
+    }
+
+    private void runLastUseActions(Player player) {
+        Action.runAll(this.clickItem.lastUseActions(), this.menuService.context(player, this.menu, new Placeholders(), MenuTrigger.ITEM));
+    }
+
+    /**
+     * An item with a limited number of uses must carry the tag: an ordinary one would be a new one each time.
+     *
+     * @return whether an item without the tag may open the menu
+     */
+    boolean acceptsUntagged() {
+        return this.maxUses() == 0 || this.converts;
     }
 
     /**

@@ -4,15 +4,18 @@ import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.configuration.Configuration;
 import fr.maxlego08.menu.api.event.ZMenuItemsLoad;
 import fr.maxlego08.menu.api.item.MenuItem;
+import fr.maxlego08.menu.api.item.StaticCheck;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicFactory;
 import fr.maxlego08.menu.api.item.custom.mechanic.MechanicListener;
 import fr.maxlego08.menu.api.registry.KeyedRegistry;
 import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
+import fr.maxlego08.menu.click.ItemUses;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.item.CustomItemData;
 import fr.maxlego08.menu.mechanics.itemjoin.ItemJoinMechanicFactory;
+import fr.maxlego08.menu.mechanics.onclick.OnClickMechanic;
 import fr.maxlego08.menu.mechanics.onclick.OnClickMechanicFactory;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
@@ -209,7 +212,8 @@ public class ZItemManager implements CustomItemService {
     public @Nullable ItemStack createItem(@NotNull Player player, @NotNull String itemId) {
         CustomItemData itemData = this.customItems.get(itemId);
         if (itemData == null) return null;
-        ItemStack itemStack = itemData.menuItemStack().build(player).clone();
+        int maxUses = this.maxUses(itemId);
+        ItemStack itemStack = itemData.menuItemStack().build(player, true, ItemUses.placeholders(maxUses, maxUses)).clone();
         ItemMeta itemMeta = itemStack.getItemMeta();
         if (itemMeta != null) {
             PersistentDataContainer persistentDataContainer = itemMeta.getPersistentDataContainer();
@@ -221,6 +225,39 @@ public class ZItemManager implements CustomItemService {
         }
         this.menuPlugin.getInventoryManager().getOpenItems().prepare(itemStack, itemId);
         return itemStack;
+    }
+
+    /**
+     * @return the uses of a new custom item, by its {@code on-click} mechanic, else by the menu it opens; 0 when it has no limit
+     */
+    public int maxUses(@NotNull String itemId) {
+        int uses = this.getMechanicFactory(OnClickMechanic.ID).map(factory -> factory.getMechanic(itemId)).filter(OnClickMechanic.class::isInstance)
+                .map(mechanic -> ((OnClickMechanic) mechanic).maxUses()).orElse(0);
+        return uses > 0 ? uses : this.menuPlugin.getInventoryManager().getOpenItems().maxUses(itemId);
+    }
+
+    /**
+     * @param itemStack a custom item
+     * @param left      the uses to write on it
+     * @return a copy with these uses, and the name and the lore that go with them
+     */
+    public @NotNull ItemStack withUses(@NotNull Player player, @NotNull ItemStack itemStack, @NotNull String itemId, int left) {
+        ItemStack copy = itemStack.clone();
+        int maxUses = this.maxUses(itemId);
+        ItemUses.set(copy, left, maxUses);
+        CustomItemData itemData = this.customItems.get(itemId);
+        if (itemData == null) return copy;
+        MenuItem menuItem = itemData.menuItemStack();
+        if (StaticCheck.isStatic(menuItem.getDisplayNameTemplate(null)) && StaticCheck.isStatic(menuItem.getLoreTemplate(null))) return copy;
+        UUID ownerId = itemData.saveOwnerInPDC() ? uuid(text(copy.getPersistentDataContainer(), this.ownerKey)) : null;
+        Player owner = ownerId == null ? player : this.menuPlugin.getServer().getPlayer(ownerId);
+        if (owner == null) return copy;
+        ItemMeta built = menuItem.build(owner, true, ItemUses.placeholders(left, maxUses)).getItemMeta();
+        copy.editMeta(meta -> {
+            meta.displayName(built.displayName());
+            meta.lore(built.lore());
+        });
+        return copy;
     }
 
     @Override
@@ -279,7 +316,8 @@ public class ZItemManager implements CustomItemService {
             }
             if (owner == null) continue;
 
-            ItemStack built = menuItemStack.build(owner).clone();
+            int maxUses = this.maxUses(itemId);
+            ItemStack built = menuItemStack.build(owner, true, ItemUses.placeholders(ItemUses.left(itemStack, maxUses), maxUses)).clone();
             built.setAmount(itemStack.getAmount());
 
             ItemMeta builtMeta = built.getItemMeta();
@@ -290,6 +328,7 @@ public class ZItemManager implements CustomItemService {
             }
             built.setItemMeta(builtMeta);
             this.menuPlugin.getInventoryManager().getOpenItems().prepare(built, itemId);
+            ItemUses.copy(itemStack, built);
 
             if (!built.isSimilar(itemStack)) {
                 player.getInventory().setItem(i, built);

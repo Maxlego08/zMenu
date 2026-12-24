@@ -1,10 +1,13 @@
 package fr.maxlego08.menu.click;
 
+import fr.maxlego08.menu.ZItemManager;
 import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.item.click.ClickItem;
 import fr.maxlego08.menu.api.item.click.ClickItemService;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -24,8 +27,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -37,6 +42,8 @@ import java.util.function.Supplier;
 public final class OpenItemIndex implements ItemUseSource, ClickItemService {
 
     private final MenuService menuService;
+    private final BiFunction<MenuOpenRequest, PendingUse, OpenResult> opener;
+    private final PendingUses pendingUses;
     private final Supplier<Collection<Menu>> menus;
     private final Supplier<CustomItemService> customItems;
     private final LongSupplier revision;
@@ -44,14 +51,19 @@ public final class OpenItemIndex implements ItemUseSource, ClickItemService {
     private volatile Snapshot snapshot = new Snapshot(Long.MIN_VALUE, List.of(), Map.of(), Map.of(), false);
 
     /**
-     * @param menuService opens the menus
+     * @param menuService makes what the actions read
+     * @param opener      opens a menu with the use of an item
+     * @param pendingUses the menus being opened with an item
      * @param menus       the loaded menus
      * @param customItems the custom items, which a menu may open with
      * @param revision    changes with every menu loaded or removed
      */
-    public OpenItemIndex(@NotNull MenuService menuService, @NotNull Supplier<Collection<Menu>> menus, @NotNull Supplier<CustomItemService> customItems,
+    public OpenItemIndex(@NotNull MenuService menuService, @NotNull BiFunction<MenuOpenRequest, PendingUse, OpenResult> opener, @NotNull PendingUses pendingUses,
+                         @NotNull Supplier<Collection<Menu>> menus, @NotNull Supplier<CustomItemService> customItems,
                          @NotNull LongSupplier revision) {
         this.menuService = menuService;
+        this.opener = opener;
+        this.pendingUses = pendingUses;
         this.menus = menus;
         this.customItems = customItems;
         this.revision = revision;
@@ -95,7 +107,7 @@ public final class OpenItemIndex implements ItemUseSource, ClickItemService {
         ItemStack created = openItem == null ? null : openItem.create(player);
         if (created == null || !openItem.hasLiveText()) return created;
         for (ItemStack item : player.getInventory().getContents()) {
-            if (item != null && !item.isEmpty() && this.owner(item) == openItem) return LiveItemText.withTextOf(created, item);
+            if (item != null && !item.isEmpty() && this.owner(item) == openItem && !ItemUses.isUsed(item)) return LiveItemText.withTextOf(created, item);
         }
         return created;
     }
@@ -131,6 +143,40 @@ public final class OpenItemIndex implements ItemUseSource, ClickItemService {
         if (openItem != null && openItem.showsCooldown()) CooldownGroup.set(itemStack, openItem.menu().key());
     }
 
+    /**
+     * @param itemId the id of a custom item
+     * @return the uses of a new one, by the menu it opens, or 0 when it has no limit
+     */
+    public int maxUses(@NotNull String itemId) {
+        OpenItem openItem = this.snapshot().byItemId().get(itemId);
+        return openItem == null ? 0 : openItem.maxUses();
+    }
+
+    @NotNull ItemStack customItemWithUses(Player player, ItemStack itemStack, String itemId, int left) {
+        return this.customItems.get() instanceof ZItemManager items ? items.withUses(player, itemStack, itemId, left) : itemStack.clone();
+    }
+
+    @Override
+    public @NotNull OptionalInt usesLeft(@NotNull ItemStack itemStack) {
+        OpenItem owner = this.owner(itemStack);
+        return owner == null || owner.maxUses() == 0 ? OptionalInt.empty() : OptionalInt.of(ItemUses.left(itemStack, owner.maxUses()));
+    }
+
+    @Override
+    public @NotNull ItemStack withUses(@NotNull Player player, @NotNull ItemStack itemStack, int uses) {
+        OpenItem owner = this.owner(itemStack);
+        if (owner == null || owner.maxUses() == 0) return itemStack.clone();
+        return owner.withUses(player, itemStack, Math.clamp(uses, 1, owner.maxUses()));
+    }
+
+    @NotNull PendingUses pendingUses() {
+        return this.pendingUses;
+    }
+
+    @NotNull OpenResult open(MenuOpenRequest request, PendingUse pendingUse) {
+        return this.opener.apply(request, pendingUse);
+    }
+
     @NotNull CustomItemService customItems() {
         return this.customItems.get();
     }
@@ -148,7 +194,7 @@ public final class OpenItemIndex implements ItemUseSource, ClickItemService {
             if (item == null || item.isEmpty()) continue;
             OpenItem owner = this.owner(item);
             if (owner == null || owner.itemId() != null || owner.clickItem().usable() || holdsItems(item)) continue;
-            ItemStack current = owner.create(player);
+            ItemStack current = owner.createLike(player, item);
             if (current == null) continue;
             if (owner.hasPlaceholders()) current = LiveItemText.withTextOf(current, item);
             if (current.isSimilar(item)) continue;
@@ -212,6 +258,7 @@ public final class OpenItemIndex implements ItemUseSource, ClickItemService {
         }
         items.sort(Comparator.<OpenItem>comparingInt(openItem -> openItem.clickItem().priority()).reversed().thenComparing(openItem -> openItem.menu().key().asString()));
         this.reportSharedItems(items);
+        this.reportUntaggedLimitedItems(items);
         Map<String, OpenItem> byKey = new HashMap<>();
         Map<String, OpenItem> byItemId = new HashMap<>();
         for (OpenItem openItem : items) {
@@ -233,6 +280,15 @@ public final class OpenItemIndex implements ItemUseSource, ClickItemService {
             if (itemId == null || this.customItems.get().isCustomItem(itemId)) continue;
             Logger.info("No item opens the menu " + openItem.menu().key().asString() + ": the item-id " + itemId
                     + " of its open-with-item is not a custom item of the items folder, or the custom items are disabled in config.yml", Logger.LogType.WARNING);
+        }
+    }
+
+    private void reportUntaggedLimitedItems(List<OpenItem> items) {
+        for (OpenItem openItem : items) {
+            String key = openItem.menu().key().asString();
+            if (openItem.itemId() != null || openItem.acceptsUntagged() || openItem.clickItem().comparison() instanceof TagSimilar || !this.reported.add("uses " + key)) continue;
+            Logger.info("The open-with-item of the menu " + key + " has a limited number of uses, so only the items given by zMenu open it. To accept the other ones too,"
+                    + " it needs the type full, convert, and a name, a lore or a model", Logger.LogType.WARNING);
         }
     }
 

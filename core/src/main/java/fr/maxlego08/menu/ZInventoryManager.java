@@ -69,6 +69,8 @@ import fr.maxlego08.menu.view.ContainerMenuView;
 import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.option.ClearInventoryMode;
 import fr.maxlego08.menu.api.menu.type.MenuType;
+import fr.maxlego08.menu.click.PendingUse;
+import fr.maxlego08.menu.click.PendingUses;
 import fr.maxlego08.menu.inventory.zinv.AnvilMenuType;
 import fr.maxlego08.menu.inventory.zinv.ZContainerMenuBuilder;
 import fr.maxlego08.menu.inventory.zinv.ZMenuType;
@@ -133,7 +135,8 @@ public class ZInventoryManager extends ZUtils implements MenuService {
      * Grows with every menu another plugin loads or removes, see {@link #menusRevision()}.
      */
     private final AtomicLong otherInventoriesRevision = new AtomicLong();
-    private final OpenItemIndex openItems = new OpenItemIndex(this, this::getInventories, () -> this.getPlugin().getItemManager(), this::menusRevision);
+    private final PendingUses pendingUses = new PendingUses(() -> this.getPlugin().getClearedInventoryService());
+    private final OpenItemIndex openItems = new OpenItemIndex(this, this::open, this.pendingUses, this::getInventories, () -> this.getPlugin().getItemManager(), this::menusRevision);
     private final LiveItemText liveItemText = new LiveItemText(this.openItems);
 
     /**
@@ -500,6 +503,13 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     }
 
     /**
+     * @return the menus being opened with an item
+     */
+    public @NotNull PendingUses getPendingUses() {
+        return this.pendingUses;
+    }
+
+    /**
      * Gives the online players the current look of the items that open a menu, after the files changed.
      */
     public void updateOpenItems() {
@@ -677,19 +687,26 @@ public class ZInventoryManager extends ZUtils implements MenuService {
 
     @Override
     public @NotNull OpenResult open(@NotNull MenuOpenRequest request) {
+        return this.open(request, this.pendingUses.offered(request.player()));
+    }
+
+    /**
+     * Opens a menu with an item. Its use goes to what a listener of the open event shows instead, if any.
+     */
+    private OpenResult open(MenuOpenRequest request, @Nullable PendingUse pendingUse) {
 
         if (!request.player().isOnline()) return OpenResult.FAILED;
 
         MenuOpenEvent event = new MenuOpenEvent(request);
-        event.call();
-        if (event.isCancelled()) return OpenResult.CANCELLED;
+        this.pendingUses.offerDuring(pendingUse, event::call);
+        if (event.isCancelled()) return pendingUse != null && pendingUse.isTaken() ? OpenResult.OPENED : OpenResult.CANCELLED;
 
         MenuOpenRequest opened = event.getRequest();
         if (opened.cause().equals(OpenCause.OPEN) && this.isAlreadyOpen(opened.player(), opened.menu())) {
             opened = opened.withCause(OpenCause.REFRESH);
         }
 
-        return this.plugin.getMenuOpener().open(opened);
+        return this.plugin.getMenuOpener().open(opened, pendingUse);
     }
 
     @Override

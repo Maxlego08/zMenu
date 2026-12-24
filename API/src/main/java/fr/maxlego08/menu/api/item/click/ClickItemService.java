@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * The items that open a menu ({@code open-with-item}). Get it with {@code MenuPlugin#getClickItemService()} or from the
@@ -46,4 +47,23 @@ public interface ClickItemService {
      * @return the menu, when it is loaded
      */
     @NotNull Optional<Menu> find(@NotNull ItemStack itemStack);
+
+    /**
+     * Returns how many times an item still opens its menu.
+     *
+     * @param itemStack an item, or a stack: each of its items has this number of uses
+     * @return the uses left, empty when the item has no limit or opens no menu
+     * @see ClickItem#uses()
+     */
+    @NotNull OptionalInt usesLeft(@NotNull ItemStack itemStack);
+
+    /**
+     * Changes the uses left of an item, and its name and lore when they show them.
+     *
+     * @param player    the player its name and lore are read for
+     * @param itemStack the item, not changed
+     * @param uses      the uses left, kept between 1 and those of a new item
+     * @return a copy with these uses, the same item when it has no limit
+     */
+    @NotNull ItemStack withUses(@NotNull Player player, @NotNull ItemStack itemStack, int uses);
 }

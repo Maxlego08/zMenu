@@ -19,6 +19,7 @@ import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.view.CloseReason;
 import fr.maxlego08.menu.api.menu.view.InventoryResult;
 import fr.maxlego08.menu.api.menu.view.MenuView;
+import fr.maxlego08.menu.click.PendingUse;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.registry.CoreRegistries;
@@ -55,10 +56,11 @@ public final class MenuOpener {
     }
 
     /**
-     * @param request what to open; its menu must be a {@link ContainerMenu}
+     * @param request    what to open; its menu must be a {@link ContainerMenu}
+     * @param pendingUse the use the opening costs, or null when no item opens the menu
      * @return what came of it
      */
-    public @NotNull OpenResult open(@NotNull MenuOpenRequest request) {
+    public @NotNull OpenResult open(@NotNull MenuOpenRequest request, @Nullable PendingUse pendingUse) {
         Player player = request.player();
         if (!(request.menu() instanceof ContainerMenu menu)) {
             Logger.info(request.menu().key().asString() + " is not a chest-like menu, open it with its own service", Logger.LogType.ERROR);
@@ -70,12 +72,19 @@ public final class MenuOpener {
         ZMenuSession session = ((ZInventoryManager) this.plugin.getInventoryManager()).session(player);
         SessionBefore before = new SessionBefore(session.currentMenu().orElse(null), session.currentView().orElse(null), session.page(), session.maxPage(), session.history(),
                 session.data());
-        Runnable failed = () -> this.openFailed(player, view, before);
+        view.pendingUse(pendingUse);
+        Runnable failed = () -> {
+            try {
+                this.openFailed(player, view, before);
+            } finally {
+                if (pendingUse != null) pendingUse.giveBack();
+            }
+        };
         try {
             listeners.forEach(listener -> listener.onPreOpen(view, request));
 
             Runnable show = () -> {
-                if (view.isClosed() || !player.isOnline()) {
+                if (view.isClosed() || !player.isOnline() || player.isDead()) {
                     failed.run();
                     return;
                 }
@@ -85,10 +94,12 @@ public final class MenuOpener {
                     failed.run();
                     return;
                 }
+                if (pendingUse != null) pendingUse.shown();
                 if (menu.clearInventory()) this.emptyAgainIfGivenBack(player, view, menu);
                 view.onPostOpen(this.plugin, request);
                 listeners.forEach(listener -> listener.onOpened(view));
                 new MenuOpenedEvent(view).call();
+                if (pendingUse != null) pendingUse.runLastUse();
             };
             view.whenRendered(show);
             view.whenFailed(failed);

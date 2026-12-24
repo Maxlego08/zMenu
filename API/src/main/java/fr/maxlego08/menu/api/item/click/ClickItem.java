@@ -60,6 +60,8 @@ public final class ClickItem {
     private final boolean liveText;
     private final int page;
     private final Map<String, TextTemplate> data;
+    private final int uses;
+    private final List<Action> lastUseActions;
     private final Duration cooldown;
     private final List<Action> cooldownActions;
     private final boolean showCooldown;
@@ -75,6 +77,8 @@ public final class ClickItem {
         this.liveText = builder.liveText;
         this.page = builder.page;
         this.data = Collections.unmodifiableMap(new LinkedHashMap<>(builder.data));
+        this.uses = builder.uses;
+        this.lastUseActions = builder.lastUseActions;
         this.cooldown = builder.cooldown;
         this.cooldownActions = builder.cooldownActions;
         this.showCooldown = builder.showCooldown;
@@ -206,6 +210,28 @@ public final class ClickItem {
     }
 
     /**
+     * Returns how many times a new item opens the menu. The item goes with its last use. A use is only spent when the
+     * menu is shown.
+     *
+     * @return the number of uses, 0 by default: no limit
+     * @see ClickItemService#usesLeft(ItemStack)
+     */
+    @Contract(pure = true)
+    public int uses() {
+        return this.uses;
+    }
+
+    /**
+     * Returns the actions run when the item opened the menu for the last time.
+     *
+     * @return the actions, unmodifiable
+     */
+    @Contract(pure = true)
+    public @NotNull List<Action> lastUseActions() {
+        return this.lastUseActions;
+    }
+
+    /**
      * Returns the time a player waits before the item opens the menu again. It starts when the menu opens, and is
      * forgotten when the player leaves the server.
      *
@@ -256,6 +282,8 @@ public final class ClickItem {
         if (!this.liveText) section.set("live-text", false);
         if (this.page != 1) section.set("page", this.page);
         this.data.forEach((key, value) -> section.set("data." + key, TextService.source(value)));
+        if (this.uses > 0) section.set("uses", this.uses);
+        if (!this.lastUseActions.isEmpty()) section.set("last-use-actions", Permissible.serializeActions(this.lastUseActions));
         long millis = this.cooldown.toMillis();
         if (millis > 0) section.set("cooldown", millis % 1000 == 0 ? (Object) (millis / 1000) : (Object) (millis / 1000.0));
         if (!this.cooldownActions.isEmpty()) section.set("cooldown-actions", Permissible.serializeActions(this.cooldownActions));
@@ -277,6 +305,8 @@ public final class ClickItem {
         private boolean usable;
         private boolean liveText = true;
         private int page = 1;
+        private int uses;
+        private List<Action> lastUseActions = List.of();
         private Duration cooldown = Duration.ZERO;
         private List<Action> cooldownActions = List.of();
         private boolean showCooldown;
@@ -384,6 +414,29 @@ public final class ClickItem {
          */
         public @NotNull Builder data(@NotNull Map<String, TextTemplate> data) {
             this.data.putAll(data);
+            return this;
+        }
+
+        /**
+         * Sets how many times a new item opens the menu. Its name and lore read {@code %uses%} and {@code %max-uses%}.
+         *
+         * @param uses the number of uses, 0 or less for no limit
+         * @return this builder
+         * @see ClickItem#uses()
+         */
+        public @NotNull Builder uses(int uses) {
+            this.uses = Math.max(0, uses);
+            return this;
+        }
+
+        /**
+         * Sets the actions run when the item opened the menu for the last time.
+         *
+         * @param actions the actions
+         * @return this builder
+         */
+        public @NotNull Builder lastUseActions(@NotNull List<Action> actions) {
+            this.lastUseActions = List.copyOf(actions);
             return this;
         }
 
