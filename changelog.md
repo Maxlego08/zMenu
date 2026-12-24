@@ -42,6 +42,8 @@ Your menus, player data and `config.yml` keep working.
 * **Open a menu with a custom item.** `item-id` uses an item of the `items` folder, with all its mechanics.
 * **Wait between two openings.** `cooldown` in `open-with-item` sets the seconds, `cooldown-actions` runs actions when a player clicks too soon (`%cooldown%` is the time left), and `show-cooldown: true` greys the item like an ender pearl.
 * **Items with a limited number of uses.** `uses: 3` in `open-with-item` makes a ticket that opens the menu three times, then disappears. `%uses%` and `%max-uses%` show the count in its name and lore, and `last-use-actions` runs actions at the end. A use is spent only when the player sees the menu. The `on-click` mechanic has `uses` too.
+* **Open dialogs and Bedrock forms with an item.** `open-with-item` works in the files of the `dialogs` and `bedrock` folders too, with the same options.
+* **Give these items from a button** with the new `open_item` action. It and `/zm giveopenitem <menu> [player] [amount] [uses]` can give several items, with fewer uses.
 * The `on-click` mechanic can be used with the off hand (`hand`) and on entities (`click-target: entity`).
 * **PhoenixPack support.** Use its items with `phoenixpack:<item id>`, and its glyphs in every text.
 

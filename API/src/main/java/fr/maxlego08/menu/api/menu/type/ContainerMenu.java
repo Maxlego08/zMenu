@@ -130,14 +130,6 @@ public interface ContainerMenu extends Menu {
     int getUpdateInterval();
 
     /**
-     * Returns the item that opens this menu.
-     *
-     * @return the item that opens this menu when used, null for none
-     */
-    @Contract(pure = true)
-    @Nullable ClickItem openItem();
-
-    /**
      * Tells whether the player inventory is cleared while the menu is open.
      *
      * @return true when the player's inventory is stored while the menu is open

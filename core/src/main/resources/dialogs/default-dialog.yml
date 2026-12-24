@@ -33,6 +33,13 @@ after-action: CLOSE         # What to do after dialog: CLOSE, NONE, or WAIT_FOR_
 #     messages:
 #       - "<gray>See you soon!"
 
+# Item that opens this dialog, given by /zm giveopenitem default-dialog or the open_item action. It has the same options
+# as in an inventory: clicks, hand, cooldown, uses...
+# open-with-item:
+#   item:
+#     material: BOOK
+#     name: "<gold>Server information"
+
 # Dialog body content - can contain multiple sections
 body:
   plain_message:

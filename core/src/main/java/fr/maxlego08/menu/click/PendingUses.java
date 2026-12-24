@@ -31,28 +31,31 @@ public final class PendingUses implements Listener {
     }
 
     /**
-     * Lets what replaces the menu take the use, while the open event is called: a listener may cancel the event and
+     * Offers the use to the menu opened meanwhile. Also done while an open event is called: a listener may cancel it and
      * show something else, such as a Bedrock form.
      */
-    public void offerDuring(@Nullable PendingUse pendingUse, @NotNull Runnable event) {
+    public void offerDuring(@Nullable PendingUse pendingUse, @NotNull Runnable opening) {
         if (pendingUse == null) {
-            event.run();
+            opening.run();
             return;
         }
         UUID uniqueId = pendingUse.player().getUniqueId();
         this.offered.put(uniqueId, pendingUse);
         try {
-            event.run();
+            opening.run();
         } finally {
             this.offered.remove(uniqueId, pendingUse);
         }
     }
 
     /**
-     * @return the use of the menu whose open event is being called for the player, or null
+     * Hands over the offered use to the menu that starts opening. Nothing else is offered it any more, such as a menu its
+     * requirement opens when it refuses the player.
+     *
+     * @return the use the opening costs, or null
      */
-    public @Nullable PendingUse offered(@NotNull Player player) {
-        return this.offered.get(player.getUniqueId());
+    public @Nullable PendingUse accept(@NotNull Player player) {
+        return this.offered.remove(player.getUniqueId());
     }
 
     /**

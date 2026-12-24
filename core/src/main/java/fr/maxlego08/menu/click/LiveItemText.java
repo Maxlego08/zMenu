@@ -131,7 +131,7 @@ public final class LiveItemText {
         if (item == null || item.isEmpty()) return;
         OpenItem owner = this.openItems.owner(item);
         if (owner == null || !owner.hasLiveText()) return;
-        String key = key(owner.menu().key().asString(), item);
+        String key = key(owner.id(), item);
         if (texts.containsKey(key)) return;
         ItemStack built = owner.createLike(player, item);
         if (built != null) texts.put(key, Text.of(built.getItemMeta()));

@@ -267,9 +267,16 @@ public class ZItemManager implements CustomItemService {
             return;
         }
 
-        CustomItemData itemData = this.customItems.get(itemId);
         ItemStack itemStack = this.createItem(player, itemId);
-        if (itemStack == null) return;
+        if (itemStack != null) this.giveItem(player, itemId, itemStack);
+    }
+
+    /**
+     * Gives a custom item already built, with its mechanics.
+     */
+    public void giveItem(@NotNull Player player, @NotNull String itemId, @NotNull ItemStack itemStack) {
+        CustomItemData itemData = this.customItems.get(itemId);
+        if (itemData == null) return;
 
         boolean shouldCancel = false;
         for (String mechanicId : itemData.mechanicIds()) {

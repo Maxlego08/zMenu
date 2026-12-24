@@ -9,6 +9,13 @@
 type: simple # Available: modal, simple, custom
 name: "Simple Form"
 
+# Item that opens this form for a Bedrock player, given by /zm giveopenitem simple-form or the open_item action. It has
+# the same options as in an inventory: clicks, hand, cooldown, uses...
+# open-with-item:
+#   item:
+#     material: BOOK
+#     name: "&6Simple Form"
+
 buttons:
   button1:
     type: "bedrock_button"

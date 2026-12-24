@@ -69,6 +69,7 @@ public enum Message {
     INVENTORY_OPEN_ERROR_PLAYER("&cUnable to find the player, please specify."),
     INVENTORY_OPEN_ERROR_CONSOLE("&cOnly one player can open an inventory."),
     INVENTORY_OPEN_ITEM_ERROR("&cInventory &f%name%&c doesn't have open item."),
+    INVENTORY_OPEN_ITEM_NO_USES("&cThe open item of &f%name%&c has no limited number of uses."),
     INVENTORY_OPEN_ITEM_SUCCESS("&aYou have just given the open item to the player &f%name%&a."),
 
     DIALOG_OPEN_SUCCESS("&aYou have just opened the dialog &f%name%&a."),

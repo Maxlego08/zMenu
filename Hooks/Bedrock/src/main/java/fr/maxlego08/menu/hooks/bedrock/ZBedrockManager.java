@@ -24,7 +24,6 @@ import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.ZInventoryManager;
 import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
-import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.exception.DialogFileNotFound;
@@ -35,6 +34,8 @@ import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.click.PendingUse;
+import fr.maxlego08.menu.click.PendingUses;
+import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.hooks.bedrock.loader.BedrockLoader;
@@ -49,6 +50,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.util.FormBuilder;
 import org.geysermc.cumulus.response.FormResponse;
@@ -190,7 +192,9 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
     private BedrockInventory<?,?,?> parse(Plugin plugin, File file, Class<? extends BedrockInventory<?, ?, ?>> dialogClass) throws InventoryException {
         YamlConfiguration configuration = YamlConfiguration.loadConfiguration(file);
         Loader<AbstractBedrockInventory<?,?,?>> loader = new BedrockLoader(this.menuPlugin, this);
-        return loader.load(ZLoadContext.of(this.menuPlugin, plugin, file, configuration));
+        AbstractBedrockInventory<?, ?, ?> form = loader.load(ZLoadContext.of(this.menuPlugin, plugin, file, configuration));
+        if (!plugin.getName().equals(this.menuPlugin.getName())) form.setKey(ZMenuKeys.fileKey(plugin.getName(), form.getFileName()));
+        return form;
     }
 
     @Override
@@ -198,29 +202,29 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
         this.activeBedrockInventory.clear();
 
         this.loadBedrockInventory();
+        ((ZInventoryManager) this.inventoryManager).updateOpenItems();
+        ((ZInventoryManager) this.inventoryManager).getOpenItems().reportCustomItems();
 
         Logger.info("Bedrock Inventory reloaded successfully!");
     }
 
-    /**
-     * Opens a specific dialog for the specified player
-     */
-
     @Override
-    public void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory) {
-        this.openBedrockInventory(player, bedrockInventory, MenuHistory.empty());
-    }
-
-    @Override
-    public void openBedrockInventory(Player player, BedrockInventory<?,?,?> requestedInventory, MenuHistory requestedHistory) {
+    public @NotNull OpenResult open(@NotNull MenuOpenRequest request) {
+        Player player = request.player();
+        if (!(request.menu() instanceof BedrockInventory<?, ?, ?> requestedInventory)) {
+            Logger.info(request.menu().key().asString() + " is not a Bedrock inventory, open it with its own service", Logger.LogType.ERROR);
+            return OpenResult.FAILED;
+        }
+        PendingUses pendingUses = ((ZInventoryManager) this.inventoryManager).getPendingUses();
+        PendingUse pendingUse = pendingUses.accept(player);
         if (!this.isBedrockPlayer(player)){
             MessageUtils.message(player, Message.BEDROCK_OPEN_ERROR_NOT_BEDROCK_PLAYER);
-            return;
+            return OpenResult.FAILED;
         }
 
-        MenuOpenEvent openEvent = new MenuOpenEvent(MenuOpenRequest.builder(player, requestedInventory).history(requestedHistory).build());
-        openEvent.call();
-        if (openEvent.isCancelled()) return;
+        MenuOpenEvent openEvent = new MenuOpenEvent(request);
+        pendingUses.offerDuring(pendingUse, openEvent::call);
+        if (openEvent.isCancelled()) return pendingUse != null && pendingUse.isTaken() ? OpenResult.OPENED : OpenResult.CANCELLED;
 
         BedrockInventory<?, ?, ?> bedrockInventory = openEvent.getMenu() instanceof BedrockInventory<?, ?, ?> changed ? changed : requestedInventory;
         MenuHistory history = openEvent.getHistory();
@@ -231,26 +235,26 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
             targetPlayer = player;
         }
 
-        PendingUse pendingUse = ((ZInventoryManager) this.inventoryManager).getPendingUses().offered(player);
         try {
             boolean canOpen = this.checkRequirement(bedrockInventory.getOpenRequirement(), player);
             if (!canOpen){
-                return;
+                return OpenResult.DENIED;
             }
-            if (pendingUse != null && !pendingUse.take()) return;
+            if (pendingUse != null && !pendingUse.take()) return OpenResult.DENIED;
 
+            ((ZInventoryManager) this.inventoryManager).session(player).opened(bedrockInventory, null, 1, 1, history, openEvent.getRequest().data());
             MenuView fakeInventory = this.inventoryManager.detachedView();
             FormBuilder formBuilder = bedrockInventory.buildForm(targetPlayer, this.metaUpdater, fakeInventory);
             Form form = this.withDefaultResultHandler(formBuilder, player, bedrockInventory);
 
-            ((ZInventoryManager) this.inventoryManager).session(player).opened(bedrockInventory, null, 1, 1, history, OpenData.empty());
-            FloodgateApi.getInstance().sendForm(player.getUniqueId(), form);
+            if (!FloodgateApi.getInstance().sendForm(player.getUniqueId(), form)) throw new IllegalStateException("Floodgate did not send the form");
             if (pendingUse != null) pendingUse.shown();
 
             Action.runAll(bedrockInventory.getOpenActions(), this.inventoryManager.context(player, bedrockInventory, new Placeholders(), MenuTrigger.OPEN));
 
             this.activeBedrockInventory.put(player.getUniqueId(), bedrockInventory);
             if (pendingUse != null) pendingUse.runLastUse();
+            return OpenResult.OPENED;
         } catch (Exception e) {
             if (pendingUse != null) pendingUse.giveBack();
             if (Configuration.enableInformationMessage){
@@ -259,6 +263,7 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
                     Logger.info("Error details: "+e, Logger.LogType.ERROR);
                 }
             }
+            return OpenResult.FAILED;
         }
     }
 

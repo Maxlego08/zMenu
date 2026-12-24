@@ -397,7 +397,7 @@ public class OpenItemUsesTest extends ItemClickTestBase {
         assertNotNull(holder(player));
         this.leave(player);
         assertEquals(2, uses(player));
-        assertTrue(this.manager.getPendingUses().offered(player) == null);
+        assertTrue(this.manager.getPendingUses().accept(player) == null);
     }
 
     @Test
@@ -447,7 +447,7 @@ public class OpenItemUsesTest extends ItemClickTestBase {
             @EventHandler
             public void onOpen(MenuOpenEvent event) {
                 event.setCancelled(true);
-                PendingUse pendingUse = manager.getPendingUses().offered(event.getPlayer());
+                PendingUse pendingUse = manager.getPendingUses().accept(event.getPlayer());
                 assertTrue(pendingUse.take());
                 pendingUse.shown();
                 pendingUse.runLastUse();
@@ -456,7 +456,7 @@ public class OpenItemUsesTest extends ItemClickTestBase {
         assertFalse(this.opens(player));
         assertEquals(0, uses(player));
         assertEquals(List.of("last use"), messages(player));
-        assertNull(manager.getPendingUses().offered(player));
+        assertNull(manager.getPendingUses().accept(player));
     }
 
     @Test

@@ -11,6 +11,7 @@ import fr.maxlego08.menu.api.registry.reload.ReloadReport;
 import fr.maxlego08.menu.api.registry.reload.ReloadReporter;
 import fr.maxlego08.menu.api.registry.reload.ReloadValidator;
 import fr.maxlego08.menu.api.registry.reload.ReloadableProvider;
+import fr.maxlego08.menu.api.registry.reload.ReloadableRegistry;
 import fr.maxlego08.menu.api.registry.WritableRegistry;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 public final class ZRegistryManager implements RegistryManager {
@@ -37,6 +39,25 @@ public final class ZRegistryManager implements RegistryManager {
     private final Map<Key, List<Validator<?>>> validators = new LinkedHashMap<>();
     private final Map<Key, List<RegistryListener<?>>> reloadListeners = new ConcurrentHashMap<>();
     private final Map<Key, String> creators = new ConcurrentHashMap<>();
+    private final AtomicLong otherMenusRevision = new AtomicLong();
+
+    /**
+     * To call when another plugin loads or removes a menu: they are not in the registries.
+     */
+    public void otherMenusChanged() {
+        this.otherMenusRevision.incrementAndGet();
+    }
+
+    /**
+     * @return a number that grows with every inventory, dialog or Bedrock form loaded or removed, of zMenu or of another plugin
+     */
+    public long menusRevision() {
+        long revision = this.otherMenusRevision.get();
+        for (RegistryType<?> type : List.of(Registries.INVENTORY, Registries.DIALOG, Registries.BEDROCK_INVENTORY)) {
+            if (this.registries.get(type.key()) instanceof ReloadableRegistry<?> registry) revision += registry.generation();
+        }
+        return revision;
+    }
 
     /**
      * Logs the issues of a reload, and its rejection.

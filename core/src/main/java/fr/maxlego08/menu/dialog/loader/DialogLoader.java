@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.dialog.loader;
 
+import fr.maxlego08.menu.ZMenuPlugin;
+import fr.maxlego08.menu.click.ClickItemLoader;
 import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import org.jetbrains.annotations.NotNull;
 import fr.maxlego08.menu.api.config.load.LoadContext;
@@ -92,6 +94,7 @@ public class DialogLoader implements Loader<AbstractDialogInventory> {
         }
         dialogInventory.setOpenActions(this.menuPlugin.getButtonManager().loadActions(configuration, "open-actions", file));
         dialogInventory.setCloseActions(this.menuPlugin.getButtonManager().loadActions(configuration, "close-actions", file));
+        dialogInventory.setOpenItem(ClickItemLoader.load((ZMenuPlugin) this.menuPlugin, configuration, file));
         try {
             dialogInventory.setSettings(MenuSettingsSupport.readFormSettings(configuration));
         } catch (IllegalArgumentException exception) {

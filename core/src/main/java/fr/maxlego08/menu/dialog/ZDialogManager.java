@@ -14,6 +14,8 @@ import fr.maxlego08.menu.api.dialog.canvas.CanvasStateService;
 import fr.maxlego08.menu.api.dialog.option.DialogFallback;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.ZInventoryManager;
+import fr.maxlego08.menu.click.PendingUse;
+import fr.maxlego08.menu.click.PendingUses;
 import fr.maxlego08.menu.api.event.MenuOpenEvent;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
@@ -371,7 +373,9 @@ public class ZDialogManager implements DialogService, Listener {
      */
     private AbstractDialogInventory parse(Plugin plugin, File file, YamlConfiguration configuration) throws InventoryException {
         Loader<AbstractDialogInventory> loader = new DialogLoader(this.menuPlugin, this);
-        return loader.load(ZLoadContext.of(this.menuPlugin, plugin, file, configuration));
+        AbstractDialogInventory dialog = loader.load(ZLoadContext.of(this.menuPlugin, plugin, file, configuration));
+        if (!plugin.getName().equals(this.menuPlugin.getName())) dialog.setKey(ZMenuKeys.fileKey(plugin.getName(), dialog.getFileName()));
+        return dialog;
     }
 
     @Override
@@ -380,6 +384,8 @@ public class ZDialogManager implements DialogService, Listener {
         this.clicks.clearAll();
 
         this.loadDialogs();
+        ((ZInventoryManager) this.menuPlugin.getInventoryManager()).updateOpenItems();
+        ((ZInventoryManager) this.menuPlugin.getInventoryManager()).getOpenItems().reportCustomItems();
 
         Logger.info("Dialogs reloaded successfully!");
     }
@@ -391,14 +397,18 @@ public class ZDialogManager implements DialogService, Listener {
             Logger.info(request.menu().key().asString() + " is not a dialog, open it with its own service", Logger.LogType.ERROR);
             return OpenResult.FAILED;
         }
+        PendingUses pendingUses = ((ZInventoryManager) this.menuPlugin.getInventoryManager()).getPendingUses();
+        PendingUse pendingUse = pendingUses.accept(player);
         if (!this.menuPlugin.getClientVersionManager().supportsDialogs(player)) {
             if (!this.checkRequirement(requestedDialog.getOpenRequirement(), player)) return OpenResult.DENIED;
-            return this.openFallbackInventory(player, requestedDialog, request.history(), request.data());
+            OpenResult[] result = {OpenResult.FAILED};
+            pendingUses.offerDuring(pendingUse, () -> result[0] = this.openFallbackInventory(player, requestedDialog, request.history(), request.data()));
+            return result[0];
         }
 
         MenuOpenEvent openEvent = new MenuOpenEvent(request);
-        openEvent.call();
-        if (openEvent.isCancelled()) return OpenResult.CANCELLED;
+        pendingUses.offerDuring(pendingUse, openEvent::call);
+        if (openEvent.isCancelled()) return pendingUse != null && pendingUse.isTaken() ? OpenResult.OPENED : OpenResult.CANCELLED;
 
         MenuOpenRequest opened = openEvent.getRequest();
         DialogInventory dialogInventory = opened.menu() instanceof DialogInventory changed ? changed : requestedDialog;
@@ -416,6 +426,7 @@ public class ZDialogManager implements DialogService, Listener {
             if (!canOpen){
                 return OpenResult.DENIED;
             }
+            if (pendingUse != null && !pendingUse.take()) return OpenResult.DENIED;
 
             MenuView fakeInventory = this.menuPlugin.getInventoryManager().detachedView();
             Placeholders placeholders = new Placeholders();
@@ -436,14 +447,19 @@ public class ZDialogManager implements DialogService, Listener {
             Player builtFor = targetPlayer;
             ((ZInventoryManager) this.menuPlugin.getInventoryManager()).session(player).opened(dialogInventory, null, 1, 1, history, data);
             this.clicks.open(player.getUniqueId(), () -> player.showDialog(dialogInventory.buildDialog(builtFor, this.paperComponent, fakeInventory, placeholders)));
+            if (pendingUse != null) pendingUse.shown();
 
             Shown shown = new Shown(dialogInventory, closesOnClick(dialogInventory, builtFor, placeholders));
             Shown previous = this.activeDialogs.put(player.getUniqueId(), shown);
-            if (previous != null && previous.dialog == dialogInventory && previous.onScreen) return OpenResult.OPENED;
-            if (previous != null) this.runCloseActions(player, previous);
-            Action.runAll(dialogInventory.getOpenActions(), this.menuPlugin.getInventoryManager().context(player, dialogInventory, placeholders, MenuTrigger.OPEN));
+            boolean refreshed = previous != null && previous.dialog == dialogInventory && previous.onScreen;
+            if (!refreshed) {
+                if (previous != null) this.runCloseActions(player, previous);
+                Action.runAll(dialogInventory.getOpenActions(), this.menuPlugin.getInventoryManager().context(player, dialogInventory, placeholders, MenuTrigger.OPEN));
+            }
+            if (pendingUse != null) pendingUse.runLastUse();
             return OpenResult.OPENED;
         } catch (Exception e) {
+            if (pendingUse != null) pendingUse.giveBack();
             if (Configuration.enableInformationMessage){
                 Logger.info("Failed to open dialog for player: " + player.getName()+" error :"+ e.getMessage(), Logger.LogType.ERROR);
                 if (Configuration.enableDebug){

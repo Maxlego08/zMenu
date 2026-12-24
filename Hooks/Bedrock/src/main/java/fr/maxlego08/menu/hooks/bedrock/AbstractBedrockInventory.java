@@ -14,6 +14,7 @@ import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.menu.view.MenuView;
 import fr.maxlego08.menu.api.bedrock.BedrockType;
 import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
+import fr.maxlego08.menu.api.item.click.ClickItem;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.MenuSettings;
 import fr.maxlego08.menu.api.requirement.ConditionalName;
@@ -55,6 +56,7 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
     private @Nullable TextTemplate targetPlayerName;
     private Requirement openRequirement;
     private InventoryReplacement inventoryReplacement;
+    private @Nullable ClickItem openItem;
     private @Nullable Key key;
 
     /**
@@ -68,6 +70,15 @@ public abstract class AbstractBedrockInventory<B extends FormBuilder<B, F, R>, F
 
     public void setKey(@Nullable Key key) {
         this.key = key;
+    }
+
+    @Override
+    public @Nullable ClickItem openItem() {
+        return this.openItem;
+    }
+
+    public void setOpenItem(@Nullable ClickItem openItem) {
+        this.openItem = openItem;
     }
 
     private MenuSettings settings = MenuSettings.EMPTY;

@@ -10,6 +10,7 @@ import fr.maxlego08.menu.api.dialog.button.DialogButton;
 import fr.maxlego08.menu.api.dialog.button.InputButton;
 import fr.maxlego08.menu.api.dialog.inventory.DialogInventory;
 import fr.maxlego08.menu.api.dialog.option.DialogFallback;
+import fr.maxlego08.menu.api.item.click.ClickItem;
 import fr.maxlego08.menu.api.menu.MenuAttribute;
 import fr.maxlego08.menu.api.menu.MenuOptionTarget;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
@@ -63,6 +64,7 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
     private MenuSettings settings = MenuSettings.EMPTY;
     private List<Action> openActions = List.of();
     private List<Action> closeActions = List.of();
+    private @Nullable ClickItem openItem;
     private @Nullable Key key;
 
     /**
@@ -76,6 +78,15 @@ public abstract class AbstractDialogInventory implements DialogInventory, MenuOp
 
     public void setKey(@Nullable Key key) {
         this.key = key;
+    }
+
+    @Override
+    public @Nullable ClickItem openItem() {
+        return this.openItem;
+    }
+
+    public void setOpenItem(@Nullable ClickItem openItem) {
+        this.openItem = openItem;
     }
 
     public AbstractDialogInventory(@NotNull MenuPlugin plugin, @NotNull String name, @NotNull String fileName, @NotNull String externalTitle, DialogType dialogType) {

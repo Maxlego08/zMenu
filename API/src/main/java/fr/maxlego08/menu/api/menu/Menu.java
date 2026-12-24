@@ -3,6 +3,7 @@ package fr.maxlego08.menu.api.menu;
 import fr.maxlego08.menu.api.ZMenuKeys;
 import fr.maxlego08.menu.api.action.Action;
 import fr.maxlego08.menu.api.config.SectionSerializable;
+import fr.maxlego08.menu.api.item.click.ClickItem;
 import fr.maxlego08.menu.api.menu.context.MenuContext;
 import fr.maxlego08.menu.api.menu.option.InventoryReplacement;
 import fr.maxlego08.menu.api.menu.option.MenuSettings;
@@ -15,6 +16,7 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -104,6 +106,17 @@ public interface Menu extends Keyed, SectionSerializable {
      * @return The opening requirement.
      */
     Requirement getOpenRequirement();
+
+    /**
+     * Returns the item that opens this menu.
+     *
+     * @return the item that opens this menu when used, null for none
+     * @since 1.2.0.0
+     */
+    @Contract(pure = true)
+    default @Nullable ClickItem openItem() {
+        return null;
+    }
 
     /**
      * Returns the translated name of the inventory.

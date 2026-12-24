@@ -999,7 +999,7 @@ and Bedrock forms no longer stub them:
 if (menu.getOpenWithItem() != null) { ... }
 
 // After
-if (menu instanceof ContainerMenu container && container.openItem() != null) { ... }
+if (menu.openItem() != null) { ... }
 ```
 
 Building a menu from code:
@@ -1059,7 +1059,7 @@ and gives the item, and finds the menu of an item.
 | Before (`OpenWithItem`) | After |
 |---|---|
 | `new OpenWithItem(item, actions, similar)` | `ClickItem.builder(item).filter(ClickFilter.ofActions(actions)).comparison(similar).build()` |
-| `ContainerMenu#getOpenWithItem()` | `ContainerMenu#openItem()` |
+| `ContainerMenu#getOpenWithItem()` | `Menu#openItem()`: a dialog or a Bedrock form can have one too |
 | `getItemStack()` | `item()`, null for a custom item (`itemId()`) |
 | `getActions()` | `filter()`, a `ClickFilter`: the clicks, what is clicked (`ClickTarget`) and the hand (`ClickHand`) |
 | `getItemStackSimilar()` | `comparison()` |
@@ -1076,6 +1076,12 @@ menuPlugin.getClickItemService().give(player, menu);
 
 `ClickItemUseEvent` is called when a player clicks with an item that opens a menu or has the `on-click` mechanic, and
 can be cancelled. A class that implements `CustomItemService` must add `createItem(Player, String)`.
+
+`BedrockService#open(MenuOpenRequest)` opens a form with `OpenData` and returns an `OpenResult`, as `DialogService#open`
+does. The `openBedrockInventory` methods call it, so a class that implements `BedrockService` only has to add `open`.
+
+The key of a dialog or a Bedrock form loaded for another plugin has the name of that plugin (`zessentials:homes`), no
+longer `zmenu`.
 
 ## The view of an open menu: `MenuView`
 

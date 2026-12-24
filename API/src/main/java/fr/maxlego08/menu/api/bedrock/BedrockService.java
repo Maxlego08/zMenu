@@ -4,8 +4,11 @@ import fr.maxlego08.menu.api.exception.DialogException;
 import fr.maxlego08.menu.api.exception.InventoryException;
 import fr.maxlego08.menu.api.bedrock.inventory.BedrockInventory;
 import fr.maxlego08.menu.api.menu.Menu;
+import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
+import fr.maxlego08.menu.api.menu.open.OpenResult;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.jetbrains.annotations.NotNull;
 
 import fr.maxlego08.menu.api.menu.session.MenuHistory;
 
@@ -129,7 +132,9 @@ public interface BedrockService {
      * @param player           the player
      * @param bedrockInventory the inventory to open
      */
-    void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory);
+    default void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory) {
+        this.open(MenuOpenRequest.of(player, bedrockInventory));
+    }
 
     /**
      * Opens a Bedrock inventory for a player. Players who are not on Bedrock get an error message instead.
@@ -138,7 +143,19 @@ public interface BedrockService {
      * @param bedrockInventory the inventory to open
      * @param history          the menus opened before, used to go back
      */
-    void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory, MenuHistory history);
+    default void openBedrockInventory(Player player, BedrockInventory<?,?,?> bedrockInventory, MenuHistory history) {
+        this.open(MenuOpenRequest.builder(player, bedrockInventory).history(history).build());
+    }
+
+    /**
+     * Opens a Bedrock inventory, as {@link fr.maxlego08.menu.api.dialog.DialogService#open(MenuOpenRequest)} opens a
+     * dialog. Its page is not used. Players who are not on Bedrock get an error message instead.
+     *
+     * @param request the inventory to open, and for whom
+     * @return whether it was sent to the player
+     * @since 1.2.0.0
+     */
+    @NotNull OpenResult open(@NotNull MenuOpenRequest request);
 
     /**
      * Returns every loaded Bedrock inventory.

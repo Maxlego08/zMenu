@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.click;
 
-import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -17,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CooldownGroupTest {
 
-    private static final Key MENU = Key.key("zmenu", "folder/shop");
+    private static final String MENU = "zmenu:folder/shop";
     private static final NamespacedKey OWN = new NamespacedKey("shop", "tickets");
 
     @BeforeEach

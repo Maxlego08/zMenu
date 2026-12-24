@@ -37,7 +37,21 @@ public interface ClickItemService {
      * @param menu   the menu
      * @return false when there is no item to give, see {@link #create(Player, Menu)}
      */
-    boolean give(@NotNull Player player, @NotNull Menu menu);
+    default boolean give(@NotNull Player player, @NotNull Menu menu) {
+        return this.give(player, menu, 0, 0);
+    }
+
+    /**
+     * Gives several items of a menu, as {@link #give(Player, Menu)} does.
+     *
+     * @param player the player
+     * @param menu   the menu
+     * @param amount how many items, 0 for the amount of its file
+     * @param uses   the uses left of each one, at most those of its file, 0 for all of them. An item without a limit keeps none
+     * @return false when there is no item to give, see {@link #create(Player, Menu)}
+     * @throws IllegalArgumentException if a number is negative
+     */
+    boolean give(@NotNull Player player, @NotNull Menu menu, int amount, int uses);
 
     /**
      * Finds the menu an item was made for, by its tag or the id of its custom item. An item only recognised by its look

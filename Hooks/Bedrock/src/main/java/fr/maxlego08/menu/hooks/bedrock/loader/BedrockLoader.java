@@ -1,4 +1,6 @@
 package fr.maxlego08.menu.hooks.bedrock.loader;
+import fr.maxlego08.menu.ZMenuPlugin;
+import fr.maxlego08.menu.click.ClickItemLoader;
 import fr.maxlego08.menu.settings.MenuSettingsSupport;
 import org.jetbrains.annotations.NotNull;
 import fr.maxlego08.menu.api.config.load.LoadContext;
@@ -66,6 +68,7 @@ public class BedrockLoader implements Loader<AbstractBedrockInventory<?,?,?>> {
 
         bedrockInventory.setOpenActions(this.menuPlugin.getButtonManager().loadActions(configuration, "open-actions", file));
         bedrockInventory.setCloseActions(this.menuPlugin.getButtonManager().loadActions(configuration, "close-actions", file));
+        bedrockInventory.setOpenItem(ClickItemLoader.load((ZMenuPlugin) this.menuPlugin, configuration, file));
         try {
             bedrockInventory.setSettings(MenuSettingsSupport.readFormSettings(configuration));
         } catch (IllegalArgumentException exception) {

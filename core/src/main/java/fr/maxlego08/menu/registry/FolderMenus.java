@@ -152,6 +152,7 @@ public final class FolderMenus<T extends Menu> {
             List<T> menus = this.others.computeIfAbsent(plugin.getName(), name -> new CopyOnWriteArrayList<>());
             menus.removeIf(other -> other.key().equals(menu.key()) || (file != null && file.equals(other.getFile())));
             menus.add(menu);
+            this.registries.otherMenusChanged();
             return true;
         }
         if (file != null) this.applyPathKey(menu, file);
@@ -207,7 +208,7 @@ public final class FolderMenus<T extends Menu> {
     public void removeIf(@NotNull Plugin plugin, @NotNull Predicate<T> test) {
         if (!plugin.getName().equals(this.owner.getName())) {
             List<T> menus = this.others.get(plugin.getName());
-            if (menus != null) menus.removeIf(test);
+            if (menus != null && menus.removeIf(test)) this.registries.otherMenusChanged();
             return;
         }
         ZRegistryManager.logReport(this.registries.update(this.type, ZMenuKeys.NAMESPACE,
@@ -220,6 +221,7 @@ public final class FolderMenus<T extends Menu> {
     public void removeEverywhereIf(@NotNull Predicate<T> test) {
         this.removeIf(this.owner, test);
         this.others.values().forEach(menus -> menus.removeIf(test));
+        this.registries.otherMenusChanged();
     }
 
     /**
@@ -227,6 +229,6 @@ public final class FolderMenus<T extends Menu> {
      */
     public void removeAll(@NotNull Plugin plugin) {
         this.removeIf(plugin, menu -> true);
-        this.others.remove(plugin.getName());
+        if (this.others.remove(plugin.getName()) != null) this.registries.otherMenusChanged();
     }
 }

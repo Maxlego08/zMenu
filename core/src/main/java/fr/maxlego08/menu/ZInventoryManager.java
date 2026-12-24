@@ -51,9 +51,9 @@ import fr.maxlego08.menu.api.registry.RegistryListener;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
-import fr.maxlego08.menu.api.registry.reload.ReloadableRegistry;
 import fr.maxlego08.menu.click.LiveItemText;
 import fr.maxlego08.menu.click.OpenItemIndex;
+import fr.maxlego08.menu.click.OpenItemMenus;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
 import fr.maxlego08.menu.registry.AutoRegistrar;
@@ -114,7 +114,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -131,12 +130,9 @@ public class ZInventoryManager extends ZUtils implements MenuService {
     private final Map<UUID, ZMenuSession> sessions = new ConcurrentHashMap<>();
 
     private final Map<Key, Menu> otherInventories = new ConcurrentHashMap<>();
-    /**
-     * Grows with every menu another plugin loads or removes, see {@link #menusRevision()}.
-     */
-    private final AtomicLong otherInventoriesRevision = new AtomicLong();
     private final PendingUses pendingUses = new PendingUses(() -> this.getPlugin().getClearedInventoryService());
-    private final OpenItemIndex openItems = new OpenItemIndex(this, this::open, this.pendingUses, this::getInventories, () -> this.getPlugin().getItemManager(), this::menusRevision);
+    private final OpenItemIndex openItems = new OpenItemIndex(this, new OpenItemMenus(this::getPlugin, this.pendingUses), this.pendingUses,
+            () -> this.getPlugin().getItemManager(), () -> this.getRegistries().menusRevision());
     private final LiveItemText liveItemText = new LiveItemText(this.openItems);
 
     /**
@@ -243,6 +239,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         if (bedrockManager != null) {
             bedrockManager.loadBedrockInventory();
         }
+        this.updateOpenItems();
         this.startOfflineTask(this.plugin.getConfig().getInt("cache-offline-player", 300));
     }
 
@@ -340,7 +337,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         inventories.removeIf(other -> other.key().equals(inventory.key()));
         inventories.add(inventory);
         this.otherInventories.put(inventory.key(), inventory);
-        this.otherInventoriesRevision.incrementAndGet();
+        this.registries.otherMenusChanged();
         this.inventoryLoaded(plugin, file, inventory);
 
         return inventory;
@@ -528,14 +525,6 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         return this.liveItemText;
     }
 
-    /**
-     * @return a number that grows with every menu loaded or removed, of zMenu or of another plugin
-     */
-    private long menusRevision() {
-        long own = this.inventoryRegistry() instanceof ReloadableRegistry<Menu> registry ? registry.generation() : 0;
-        return own + this.otherInventoriesRevision.get();
-    }
-
     private KeyedRegistry<Menu> inventoryRegistry() {
         return this.registries.registry(Registries.INVENTORY);
     }
@@ -640,7 +629,7 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         List<Menu> inventories = this.inventories.get(inventory.getPlugin().getName());
         if (inventories != null) inventories.remove(inventory);
         this.otherInventories.remove(inventory.key(), inventory);
-        this.otherInventoriesRevision.incrementAndGet();
+        this.registries.otherMenusChanged();
     }
 
     /**
@@ -681,20 +670,13 @@ public class ZInventoryManager extends ZUtils implements MenuService {
             for (Menu inventory : removed) {
                 this.otherInventories.remove(inventory.key(), inventory);
             }
-            this.otherInventoriesRevision.incrementAndGet();
+            this.registries.otherMenusChanged();
         }
     }
 
     @Override
     public @NotNull OpenResult open(@NotNull MenuOpenRequest request) {
-        return this.open(request, this.pendingUses.offered(request.player()));
-    }
-
-    /**
-     * Opens a menu with an item. Its use goes to what a listener of the open event shows instead, if any.
-     */
-    private OpenResult open(MenuOpenRequest request, @Nullable PendingUse pendingUse) {
-
+        PendingUse pendingUse = this.pendingUses.accept(request.player());
         if (!request.player().isOnline()) return OpenResult.FAILED;
 
         MenuOpenEvent event = new MenuOpenEvent(request);

@@ -1,6 +1,5 @@
 package fr.maxlego08.menu.click;
 
-import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -22,8 +21,8 @@ final class CooldownGroup {
     private CooldownGroup() {
     }
 
-    private static NamespacedKey of(Key menu) {
-        return new NamespacedKey("zmenu", PREFIX + menu.namespace() + "/" + menu.value());
+    private static NamespacedKey of(String menu) {
+        return new NamespacedKey("zmenu", PREFIX + menu.replace(':', '/'));
     }
 
     /**
@@ -39,8 +38,10 @@ final class CooldownGroup {
 
     /**
      * Gives the item the group of the menu, unless the server owner set one.
+     *
+     * @param menu the name of the menu, see {@link OpenItemMenus#id}
      */
-    static void set(@NotNull ItemStack itemStack, @NotNull Key menu) {
+    static void set(@NotNull ItemStack itemStack, @NotNull String menu) {
         itemStack.editMeta(meta -> {
             if (isSet(meta)) return;
             boolean hasSeconds = meta.hasUseCooldown();

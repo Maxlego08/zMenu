@@ -9,7 +9,7 @@ import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.menu.context.MenuTrigger;
 import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
-import fr.maxlego08.menu.api.menu.type.ContainerMenu;
+import fr.maxlego08.menu.api.menu.Menu;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.requirement.actions.OpenDataTemplate;
 import org.bukkit.Material;
@@ -32,7 +32,8 @@ final class OpenItem implements ItemUse, SpentUse.Limited {
 
     private final OpenItemIndex index;
     private final MenuService menuService;
-    private final ContainerMenu menu;
+    private final Menu menu;
+    private final String id;
     private final ClickItem clickItem;
     private final OpenDataTemplate data;
     private final boolean converts;
@@ -44,10 +45,11 @@ final class OpenItem implements ItemUse, SpentUse.Limited {
      */
     private volatile @Nullable Material material;
 
-    OpenItem(@NotNull OpenItemIndex index, @NotNull MenuService menuService, @NotNull ContainerMenu menu, @NotNull ClickItem clickItem) {
+    OpenItem(@NotNull OpenItemIndex index, @NotNull MenuService menuService, @NotNull Menu menu, @NotNull ClickItem clickItem) {
         this.index = index;
         this.menuService = menuService;
         this.menu = menu;
+        this.id = OpenItemMenus.id(menu);
         this.clickItem = clickItem;
         this.data = OpenDataTemplate.ofTemplates(clickItem.data());
         this.converts = canConvert(clickItem);
@@ -59,8 +61,15 @@ final class OpenItem implements ItemUse, SpentUse.Limited {
     }
 
     @Override
-    public @NotNull ContainerMenu menu() {
+    public @NotNull Menu menu() {
         return this.menu;
+    }
+
+    /**
+     * @return what names the menu on its item, see {@link OpenItemMenus#id(Menu)}
+     */
+    @NotNull String id() {
+        return this.id;
     }
 
     @Override
@@ -128,8 +137,8 @@ final class OpenItem implements ItemUse, SpentUse.Limited {
     }
 
     private ItemStack tag(ItemStack itemStack) {
-        ItemStack tagged = OpenItemTag.tagged(itemStack, this.menu.key());
-        if (this.showsCooldown()) CooldownGroup.set(tagged, this.menu.key());
+        ItemStack tagged = OpenItemTag.tagged(itemStack, this.id);
+        if (this.showsCooldown()) CooldownGroup.set(tagged, this.id);
         return tagged;
     }
 
@@ -164,7 +173,7 @@ final class OpenItem implements ItemUse, SpentUse.Limited {
 
     @Override
     public @NotNull String cooldownId() {
-        return "menu/" + this.menu.key().asString();
+        return "menu/" + this.id;
     }
 
     @Override
