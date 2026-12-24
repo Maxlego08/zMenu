@@ -1040,6 +1040,16 @@ public class ZInventoryManager extends ZUtils implements MenuService {
         return inventoryDefault;
     }
 
+    /**
+     * @param request the opening of a menu that is not an inventory, such as a form
+     * @return a view that shows nothing and knows this opening
+     */
+    public ContainerMenuView detachedView(@NotNull MenuOpenRequest request) {
+        ContainerMenuView view = this.detachedView();
+        view.setOpenRequest(request);
+        return view;
+    }
+
     public void loadElement(InventoryRequirementType type, String value) {
 
         List<InventoryLoadRequirement> ready = new ArrayList<>();

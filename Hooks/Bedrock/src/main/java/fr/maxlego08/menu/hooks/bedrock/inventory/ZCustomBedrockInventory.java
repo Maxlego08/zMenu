@@ -31,7 +31,7 @@ public class ZCustomBedrockInventory extends AbstractBedrockInventory<CustomForm
 
     @Override
     public CustomForm.Builder buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull MenuView inventoryEngine) {
-        Placeholders placeholders = this.createPlaceholders(player);
+        Placeholders placeholders = this.createPlaceholders(player, inventoryEngine);
         CustomForm.Builder builder = CustomForm.builder()
                 .title(this.getLegacyTitle(player, inventoryEngine, placeholders));
 

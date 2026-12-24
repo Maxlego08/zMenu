@@ -22,7 +22,7 @@ public class ZModalBedrockInventory extends AbstractBedrockComponentInventory<Mo
 
     @Override
     public ModalForm.Builder buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull MenuView inventoryEngine) {
-        Placeholders placeholders = this.createPlaceholders(player);
+        Placeholders placeholders = this.createPlaceholders(player, inventoryEngine);
         List<BasicBedrockComponentButton> buttons = this.filterByViewRequirement(this.bodyButtons, player, inventoryEngine, placeholders);
 
         return ModalForm.builder()

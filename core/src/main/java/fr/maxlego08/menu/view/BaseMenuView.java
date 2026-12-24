@@ -444,6 +444,10 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
         return this.request;
     }
 
+    public void setOpenRequest(@NotNull MenuOpenRequest request) {
+        this.request = request;
+    }
+
     public @NotNull Component getTitle() {
         return this.title;
     }

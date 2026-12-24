@@ -24,7 +24,7 @@ public class ZSimpleBedrockInventory extends AbstractBedrockComponentInventory<S
 
     @Override
     public SimpleForm.Builder buildForm(@NotNull Player player, @NotNull MetaUpdater metaUpdater, @NotNull MenuView inventoryEngine) {
-        Placeholders placeholders = this.createPlaceholders(player);
+        Placeholders placeholders = this.createPlaceholders(player, inventoryEngine);
         SimpleForm.Builder builder = SimpleForm.builder()
                 .title(this.getLegacyTitle(player, inventoryEngine, placeholders))
                 .content(TextService.legacy(this.contentTemplate, placeholders, player));

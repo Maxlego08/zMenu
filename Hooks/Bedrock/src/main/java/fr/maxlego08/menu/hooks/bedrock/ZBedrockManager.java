@@ -35,6 +35,7 @@ import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.click.PendingUse;
 import fr.maxlego08.menu.click.PendingUses;
+import fr.maxlego08.menu.api.menu.open.OpenData;
 import fr.maxlego08.menu.api.menu.open.OpenResult;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
@@ -243,14 +244,15 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
             if (pendingUse != null && !pendingUse.take()) return OpenResult.DENIED;
 
             ((ZInventoryManager) this.inventoryManager).session(player).opened(bedrockInventory, null, 1, 1, history, openEvent.getRequest().data());
-            MenuView fakeInventory = this.inventoryManager.detachedView();
+            OpenData data = openEvent.getRequest().data();
+            MenuView fakeInventory = ((ZInventoryManager) this.inventoryManager).detachedView(openEvent.getRequest());
             FormBuilder formBuilder = bedrockInventory.buildForm(targetPlayer, this.metaUpdater, fakeInventory);
-            Form form = this.withDefaultResultHandler(formBuilder, player, bedrockInventory);
+            Form form = this.withDefaultResultHandler(formBuilder, player, bedrockInventory, data);
 
             if (!FloodgateApi.getInstance().sendForm(player.getUniqueId(), form)) throw new IllegalStateException("Floodgate did not send the form");
             if (pendingUse != null) pendingUse.shown();
 
-            Action.runAll(bedrockInventory.getOpenActions(), this.inventoryManager.context(player, bedrockInventory, new Placeholders(), MenuTrigger.OPEN));
+            Action.runAll(bedrockInventory.getOpenActions(), this.inventoryManager.context(player, bedrockInventory, AbstractBedrockInventory.createPlaceholders(data), MenuTrigger.OPEN));
 
             this.activeBedrockInventory.put(player.getUniqueId(), bedrockInventory);
             if (pendingUse != null) pendingUse.runLastUse();
@@ -267,11 +269,11 @@ public class ZBedrockManager extends BedrockBuilderManager implements BedrockSer
         }
     }
 
-    protected  <B extends FormBuilder<B, F, R>, F extends Form, R extends FormResponse> Form withDefaultResultHandler(B builder, Player player, BedrockInventory inventory) {
+    protected  <B extends FormBuilder<B, F, R>, F extends Form, R extends FormResponse> Form withDefaultResultHandler(B builder, Player player, BedrockInventory inventory, OpenData data) {
         builder.closedResultHandler((form) -> {
             this.activeBedrockInventory.remove(player.getUniqueId(), inventory);
 
-            Action.runAll(inventory.getCloseActions(), this.inventoryManager.context(player, inventory, new Placeholders(), MenuTrigger.CLOSE));
+            Action.runAll(inventory.getCloseActions(), this.inventoryManager.context(player, inventory, AbstractBedrockInventory.createPlaceholders(data), MenuTrigger.CLOSE));
         });
         builder.invalidResultHandler(() -> this.activeBedrockInventory.remove(player.getUniqueId(), inventory));
         return builder.build();

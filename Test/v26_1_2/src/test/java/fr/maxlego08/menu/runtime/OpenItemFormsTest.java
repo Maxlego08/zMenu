@@ -16,6 +16,9 @@ import fr.maxlego08.menu.api.version.ClientVersionProvider;
 import fr.maxlego08.menu.api.version.MinecraftVersion;
 import fr.maxlego08.menu.dialog.ZDialogManager;
 import fr.maxlego08.menu.hooks.bedrock.ZBedrockManager;
+import fr.maxlego08.menu.hooks.bedrock.button.loader.BedrockButtonLoader;
+import org.geysermc.cumulus.form.Form;
+import org.geysermc.cumulus.form.SimpleForm;
 import fr.maxlego08.menu.hooks.bedrock.listener.BedrockReplacementListener;
 import io.papermc.paper.dialog.Dialog;
 import org.bukkit.Material;
@@ -74,6 +77,7 @@ public class OpenItemFormsTest extends ItemClickTestBase {
     private static final Set<UUID> OLD_CLIENTS = new HashSet<>();
     private static final List<UUID> FORMS_SENT = new ArrayList<>();
     private static boolean formsAreSent = true;
+    private static Form lastForm;
     private static ZBedrockManager bedrock;
     private static Plugin addon;
 
@@ -86,12 +90,14 @@ public class OpenItemFormsTest extends ItemClickTestBase {
             case "isFloodgatePlayer" -> BEDROCK_PLAYERS.contains((UUID) arguments[0]);
             case "sendForm" -> {
                 if (formsAreSent) FORMS_SENT.add((UUID) arguments[0]);
+                lastForm = (Form) arguments[1];
                 yield formsAreSent;
             }
             default -> null;
         });
         InstanceHolder.set(floodgate, null, null, null, null, null, UUID.randomUUID());
         bedrock = new ZBedrockManager(plugin);
+        plugin.getInventoryManager().getRegistries().writable(Registries.BUTTON).register(plugin, new BedrockButtonLoader(plugin));
         Field field = ZMenuPlugin.class.getDeclaredField("bedrockManager");
         field.setAccessible(true);
         field.set(plugin, bedrock);
@@ -364,6 +370,19 @@ public class OpenItemFormsTest extends ItemClickTestBase {
         this.use(player);
         assertTrue(player.getInventory().getItemInMainHand().isEmpty());
         assertEquals(List.of("opened", "opened", "last use"), messages(player));
+    }
+
+    @Test
+    public void aFormReadsTheDataOfItsItem() throws Exception {
+        String button = "buttons:\n  ok:\n    type: bedrock_button\n    text: \"Button %open_from%\"\n    actions:\n      - type: message\n        messages: [\"clicked %open_from%\"]\n";
+        BedrockInventory<?, ?, ?> form = this.form("of_data", "content: \"From %open_from%\"\n" + button + openItem("PAPER", "Form", "data:\n  from: \"%player%\"\n")
+                + message("open-actions", "opened %open_from%") + message("close-actions", "closed %open_from%"));
+        PlayerMock player = this.bedrockHolding(form);
+        this.use(player);
+        SimpleForm sent = (SimpleForm) lastForm;
+        assertEquals("From " + player.getName(), sent.content());
+        assertEquals("Button " + player.getName(), sent.buttons().getFirst().text());
+        assertEquals(List.of("opened " + player.getName()), messages(player));
     }
 
     @Test
