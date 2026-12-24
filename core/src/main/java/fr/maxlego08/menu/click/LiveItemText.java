@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The name and the lore each player is shown on the tagged items whose text has placeholders. Only the packets carry this
+ * The names and the lore each player is shown on the tagged items whose text has placeholders. Only the packets carry this
  * text: the item in the inventory never changes, so two of them still go in one stack.
  *
  * <p>The client does not tell the server when a player looks at an item. The text is read when the player may be about to,
@@ -30,16 +30,17 @@ public final class LiveItemText {
         this.openItems = openItems;
     }
 
-    private record Text(@Nullable Component name, @Nullable List<Component> lore) {
+    private record Text(@Nullable Component name, @Nullable Component itemName, @Nullable List<Component> lore) {
 
         private static Text of(ItemMeta meta) {
-            return new Text(meta.displayName(), meta.lore());
+            return new Text(meta.displayName(), meta.hasItemName() ? meta.itemName() : null, meta.lore());
         }
 
         private ItemStack on(ItemStack itemStack) {
             ItemStack copy = itemStack.clone();
             copy.editMeta(meta -> {
                 meta.displayName(this.name);
+                meta.itemName(this.itemName);
                 meta.lore(this.lore);
             });
             return copy;

@@ -1,10 +1,14 @@
 package fr.maxlego08.menu.click;
 
 import fr.maxlego08.menu.api.action.Action;
+import fr.maxlego08.menu.api.item.ItemComponent;
 import fr.maxlego08.menu.api.item.ItemStackSimilar;
 import fr.maxlego08.menu.api.item.MenuItem;
 import fr.maxlego08.menu.api.item.StaticCheck;
 import fr.maxlego08.menu.api.item.click.ClickItem;
+import fr.maxlego08.menu.api.item.component.builtin.CustomNameComponent;
+import fr.maxlego08.menu.api.item.component.builtin.ItemNameComponent;
+import fr.maxlego08.menu.api.item.component.builtin.LoreComponent;
 import fr.maxlego08.menu.api.item.custom.CustomItemService;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.menu.context.MenuTrigger;
@@ -54,10 +58,19 @@ final class OpenItem implements ItemUse, SpentUse.Limited {
         this.data = OpenDataTemplate.ofTemplates(clickItem.data());
         this.converts = canConvert(clickItem);
         MenuItem menuItem = clickItem.item();
-        this.placeholders = menuItem != null && (!StaticCheck.isStatic(menuItem.getDisplayNameTemplate(null)) || !StaticCheck.isStatic(menuItem.getLoreTemplate(null)));
+        this.placeholders = menuItem != null && hasPlaceholders(menuItem);
         String written = menuItem == null ? null : menuItem.getMaterial();
         boolean readsMaterial = TYPES_READING_THE_MATERIAL.contains(clickItem.comparison().getName());
         this.expectedMaterial = readsMaterial && written != null ? Material.matchMaterial(written) : null;
+    }
+
+    private static boolean hasPlaceholders(MenuItem menuItem) {
+        return !StaticCheck.isStatic(menuItem.getDisplayNameTemplate(null)) || !StaticCheck.isStatic(menuItem.getLoreTemplate(null))
+                || menuItem.getItemComponents().stream().anyMatch(component -> isText(component) && !component.isStatic());
+    }
+
+    private static boolean isText(ItemComponent component) {
+        return component instanceof ItemNameComponent || component instanceof CustomNameComponent || component instanceof LoreComponent;
     }
 
     @Override

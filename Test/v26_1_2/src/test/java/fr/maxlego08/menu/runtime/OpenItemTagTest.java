@@ -39,6 +39,8 @@ import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.io.IOException;
@@ -481,6 +483,27 @@ public class OpenItemTagTest extends ItemClickTestBase {
         ItemStack copy = item.clone();
         copy.removeEnchantments();
         return copy;
+    }
+
+    /**
+     * The names and the lore written as components are read again too. The mock server does not show a component in the
+     * meta of its item, so only the reading is checked here.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"item-name: \"%s\"", "custom-name: \"%s\"", "lore: [\"%s\"]"})
+    public void theTextOfAComponentIsLive(String component) throws Exception {
+        value = "1";
+        String name = "tag_live_" + component.substring(0, 4).replace('-', '_');
+        PlayerMock player = this.holding(new ItemStack(Material.DIRT));
+        Menu fixed = this.menu(name + "_fixed", "material: PAPER\ncomponents:\n  " + component.formatted("Level"), "");
+        player.getInventory().setItem(10, this.given(fixed, player));
+        input(player, false);
+        assertFalse(this.plugin.getInventoryManager().getLiveItemText().isShownTo(player.getUniqueId()));
+
+        Menu live = this.menu(name, "material: PAPER\ncomponents:\n  " + component.formatted("Level %zmenu_open_item_value%"), "");
+        player.getInventory().setItem(11, this.given(live, player));
+        input(player, false);
+        assertTrue(this.plugin.getInventoryManager().getLiveItemText().isShownTo(player.getUniqueId()));
     }
 
     @Test
