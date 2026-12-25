@@ -23,6 +23,9 @@ java {
 tasks.test {
     // Each test class boots zMenu with MockBukkit, and some of its helpers can only be set up once per JVM.
     forkEvery = 1
+    // Booting is most of the run: several JVMs at once (Gradle caps them at its workers), which skip the slow C2 compiler.
+    maxParallelForks = 4
+    jvmArgs("-XX:TieredStopAtLevel=1")
 }
 
 paperweight {
