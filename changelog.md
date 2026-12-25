@@ -74,6 +74,7 @@ Your menus, player data and `config.yml` keep working.
 * Italic text in a name or a lore no longer makes the whole line italic (#108).
 * A `true` or `false` given to a pattern now works, for example with `splash` (#94).
 * Images of dialogs are no longer cut in half when another resource pack changes how texts are drawn. If it still happens, change `width-marker-alpha` in `config.yml`.
+* The console no longer says at startup that a text of a drawn dialog is cut, or that a glyph is not found, when the plugin adding that tag or glyph is enabled after zMenu.
 * The `action` of `open-link` works: it can run a command, suggest one or copy a text.
 * Colours written as `[255, 128, 0]` work.
 * `inventory-replacement.mode` can be written in lower case, and `clear-inventory-type` with `-`.

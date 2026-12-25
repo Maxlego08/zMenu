@@ -56,6 +56,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
+import org.bukkit.event.server.ServerLoadEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -109,6 +110,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     private volatile Set<String> reportedRealItemFailures = Set.of();
     private volatile boolean sentByZMenu;
     private volatile Map<String, List<String>> problems = Map.of();
+    private volatile Map<String, List<String>> loggedProblems = Map.of();
+    private volatile boolean serverLoaded;
 
     public ZCanvasManager(@NotNull MenuPlugin plugin, @NotNull DialogClicks clicks) {
         this.plugin = plugin;
@@ -335,6 +338,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
             long start = System.nanoTime();
             try {
                 this.settings = CanvasSettings.read(this.plugin.getConfig());
+                boolean afterStartup = this.serverLoaded;
                 this.glyphs.clear();
                 Optional<CanvasPackTarget> target = this.getActiveTarget();
                 this.vanillaAssets.useOverrides(path -> path.startsWith("assets/zmenu/") ? Optional.empty() : target.flatMap(value -> value.readPackFile(path)));
@@ -350,7 +354,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                 }, this::providerFor, this.settings.widthMarkerAlpha());
                 CanvasChecker checker = new CanvasChecker(request, this.textFonts::get, this::formatForCheck);
                 this.canvasBodies().forEach((dialog, bodies) -> bodies.forEach(body -> checker.check(dialog, body)));
-                this.reportProblems(this.withoutPendingVanilla(checker.problems()));
+                this.reportProblems(this.withoutPendingVanilla(checker.problems()), afterStartup);
 
                 CodepointLock lock = CodepointLock.load(this.resourcePackFolder.resolve("codepoints.lock"));
                 List<String> textureVersions = this.textureVersions();
@@ -688,7 +692,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     /**
      * Warns about the real items drawn as icons, each once: generating the pack again with the same failures
-     * reports nothing, like {@link #reportProblems(Map)}.
+     * reports nothing, like {@link #reportProblems(Map, boolean)}.
      */
     private void reportRealItemFailures(@NotNull Map<RealItemModels.RealItem, String> failures) {
         Set<String> messages = new LinkedHashSet<>();
@@ -700,13 +704,29 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         }
     }
 
-    private void reportProblems(@NotNull Map<String, List<String>> found) {
-        if (found.equals(this.problems)) return;
+    /**
+     * Logs the problems found, once. Those found while the server starts are not logged: the plugins enabled after
+     * zMenu may still add the tags and glyphs they miss, so the canvases are checked again once it has started.
+     *
+     * @param found        The problems by dialog.
+     * @param afterStartup True if the server had started before the canvases were checked.
+     */
+    private void reportProblems(@NotNull Map<String, List<String>> found, boolean afterStartup) {
         this.problems = found;
+        if (!afterStartup) {
+            if (this.serverLoaded) this.checkAgainAfterStartup(); // it started during this check
+            return;
+        }
+        if (found.equals(this.loggedProblems)) return;
+        this.loggedProblems = found;
         found.forEach((dialog, list) -> {
             Logger.info("The canvases of the dialog " + dialog + " have " + list.size() + (list.size() == 1 ? " problem:" : " problems:"), Logger.LogType.WARNING);
             for (String problem : list) Logger.info("  - " + problem, Logger.LogType.WARNING);
         });
+    }
+
+    private void checkAgainAfterStartup() {
+        if (!this.problems.isEmpty()) this.regenerate("the server has started");
     }
 
     private static void collect(@Nullable Button button, @NotNull List<DialogCanvasBody> bodies) {
@@ -858,6 +878,12 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     @Override
     public @NotNull Path getResourcePackFolder() {
         return this.resourcePackFolder;
+    }
+
+    @EventHandler
+    public void onServerLoad(ServerLoadEvent event) {
+        this.serverLoaded = true;
+        this.checkAgainAfterStartup();
     }
 
     @EventHandler
