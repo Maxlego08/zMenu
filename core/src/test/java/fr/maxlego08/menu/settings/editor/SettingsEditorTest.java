@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.settings.ApplyMode;
 import fr.maxlego08.menu.api.settings.Setting;
 import fr.maxlego08.menu.api.settings.SettingCategory;
 import fr.maxlego08.menu.api.settings.SettingsSchema;
+import fr.maxlego08.menu.api.version.ClientVersionManager;
 import fr.maxlego08.menu.registry.ZRegistryManager;
 import fr.maxlego08.menu.settings.SettingsFileStore;
 import fr.maxlego08.menu.settings.SettingsTestSupport;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -129,6 +131,29 @@ public class SettingsEditorTest {
         assertEquals(List.of("Security", "Close"), this.labels());
 
         assertFalse(this.editor.open(SettingsTestSupport.player("Nobody"), this.settings, null));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T answering(Class<T> type, String methodName, Object answer) {
+        return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (instance, method, arguments) -> {
+            if (method.getName().equals(methodName)) return answer;
+            throw new UnsupportedOperationException(method.getName());
+        });
+    }
+
+    @Test
+    public void theServiceOpensTheEditorOnTheHomePageOrACategory() {
+        ClientVersionManager versions = answering(ClientVersionManager.class, "supportsDialogs", true);
+        MenuPlugin menuPlugin = answering(MenuPlugin.class, "getClientVersionManager", versions);
+        ZSettingsService opening = new ZSettingsService(menuPlugin, new ZRegistryManager(), this.texts);
+        opening.setEditor(this.editor);
+
+        assertTrue(opening.openEditor(this.admin, this.settings, null));
+        assertEquals("Test settings", plain(this.page().title()));
+
+        assertTrue(opening.openEditor(this.admin, this.settings, GENERAL));
+        assertFalse(this.page().inputs().isEmpty());
+        assertEquals(2, this.pages.size());
     }
 
     private List<String> labels() {
