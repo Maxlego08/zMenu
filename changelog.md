@@ -78,6 +78,7 @@ Your menus, player data and `config.yml` keep working.
 * A drawn dialog no longer stays on its `fallback` text after `/nexo reload`, or after a change of server, behind a Velocity proxy with NexoProxy.
 * zMenu no longer asks Nexo to rebuild its resource pack while Nexo builds it at startup.
 * With the obfuscation of Nexo, `/zm reload` no longer says that the dialog files changed, or rebuilds the pack with `auto-rebuild`, when nothing changed.
+* The console no longer says at startup that a text of a drawn dialog is cut, or that a glyph is not found, when the plugin adding that tag or glyph is enabled after zMenu.
 * The `action` of `open-link` works: it can run a command, suggest one or copy a text.
 * Colours written as `[255, 128, 0]` work.
 * `inventory-replacement.mode` can be written in lower case, and `clear-inventory-type` with `-`.
