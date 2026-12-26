@@ -121,6 +121,15 @@ public interface MetaUpdater extends MessageSender {
     void updateLore(@NotNull ItemMeta itemMeta, @NotNull List<String> lore, @NotNull LoreType loreType);
 
     /**
+     * Formats lore lines as {@link #updateLore} does: not italic, except the parts that ask for it.
+     *
+     * @param lore the lines
+     * @return one component per line, to change before {@link #updateLoreComponents}
+     * @since 1.2.0.0
+     */
+    @NotNull List<Component> formatLore(@NotNull List<String> lore);
+
+    /**
      * Sets an item's lore, already formatted.
      *
      * @param itemMeta the meta to update

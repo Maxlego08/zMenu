@@ -368,6 +368,14 @@ public interface MenuItemBuilder {
     @NotNull MenuItemBuilder centerName(boolean centerName);
 
     /**
+     * Sets the width the lore lines are wrapped at, see {@link MenuItemStackContext#getLoreWrap()}.
+     *
+     * @param width the width in pixels, 0 to leave the lines as they are
+     * @return this builder
+     */
+    @NotNull MenuItemBuilder loreWrap(int width);
+
+    /**
      * Sets how the lore is combined with the lore of the base item.
      *
      * @param loreType the lore type

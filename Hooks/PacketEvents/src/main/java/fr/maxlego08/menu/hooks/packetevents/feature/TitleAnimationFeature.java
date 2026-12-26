@@ -11,10 +11,10 @@ import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.hooks.packetevents.animation.PacketPlayerTitleAnimation;
 import fr.maxlego08.menu.hooks.packetevents.animation.PacketTitleAnimation;
 import fr.maxlego08.menu.hooks.packetevents.session.PacketSession;
+import fr.maxlego08.menu.view.ShownMenus;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,9 +52,9 @@ public class TitleAnimationFeature {
                 this.release(player, session, containerId);
                 return;
             }
-            Inventory topInventory = player.getOpenInventory().getTopInventory();
+            MenuView baseInventory = ShownMenus.of(player);
             boolean started = false;
-            if (topInventory != null && topInventory.getHolder() instanceof MenuView baseInventory && baseInventory.getTitleAnimation() != null) {
+            if (baseInventory != null && baseInventory.getTitleAnimation() != null) {
                 TitleAnimation titleAnimation = baseInventory.getTitleAnimation();
                 Inventory inventory = baseInventory.getInventory();
                 PlayerTitleAnimation playerTitleAnimation = titleAnimation.playTitleAnimation(this.plugin, containerId, inventory.getType(), inventory.getSize(), wrapper);
@@ -85,9 +85,7 @@ public class TitleAnimationFeature {
 
     public void onCloseWindow(@NotNull Player player, @NotNull PacketSession session) {
         this.runInventoryTask(player, () -> {
-            Inventory topInventory = player.getOpenInventory().getTopInventory();
-            if (topInventory == null) return;
-            if (topInventory.getHolder() instanceof MenuView) {
+            if (ShownMenus.of(player) != null) {
                 session.clearAnimation();
             }
         });
@@ -107,10 +105,8 @@ public class TitleAnimationFeature {
         session.setAnimationWindowId(windowId);
 
         this.runInventoryTask(player, () -> {
-            Inventory topInventory = player.getOpenInventory().getTopInventory();
-            if (topInventory == null) return;
-            InventoryHolder holder = topInventory.getHolder();
-            if (holder instanceof MenuView baseInventory && baseInventory.getPlayerTitleAnimation() instanceof PacketPlayerTitleAnimation playerTitleAnimation) {
+            MenuView baseInventory = ShownMenus.of(player);
+            if (baseInventory != null && baseInventory.getPlayerTitleAnimation() instanceof PacketPlayerTitleAnimation playerTitleAnimation) {
                 playerTitleAnimation.setWrapperPlayServerWindowItems(wrapper);
             }
         });

@@ -98,7 +98,20 @@ public class ZPlaceholderPermissible extends PlaceholderPermissible {
             resultAsString = plugin.parse(parsedFor, placeholders.parse(TextService.source(this.value)));
         }
 
-        if (this.action.equals(PlaceholderAction.BOOLEAN)) {
+        return compare(this.action, valueAsString, resultAsString, this.enableMathExpression);
+    }
+
+    /**
+     * Compares two texts.
+     *
+     * @param action         how they are compared
+     * @param valueAsString  the current value
+     * @param resultAsString the value it is compared to
+     * @param mathExpression whether numbers are written as math expressions
+     * @return the outcome, false when a number is expected and one of them is not
+     */
+    static boolean compare(PlaceholderAction action, String valueAsString, String resultAsString, boolean mathExpression) {
+        if (action.equals(PlaceholderAction.BOOLEAN)) {
 
             try {
                 return Boolean.parseBoolean(valueAsString) == Boolean.parseBoolean(resultAsString);
@@ -106,9 +119,9 @@ public class ZPlaceholderPermissible extends PlaceholderPermissible {
                 return false;
             }
 
-        } else if (this.action.isString()) {
+        } else if (action.isString()) {
 
-            return switch (this.action) {
+            return switch (action) {
                 case EQUALS_STRING -> valueAsString.equals(resultAsString);
                 case DIFFERENT_STRING -> !valueAsString.equals(resultAsString);
                 case EQUALSIGNORECASE_STRING -> valueAsString.equalsIgnoreCase(resultAsString);
@@ -123,7 +136,7 @@ public class ZPlaceholderPermissible extends PlaceholderPermissible {
                 double value;
                 double currentValue;
 
-                if (this.enableMathExpression) {
+                if (mathExpression) {
                     value = new ExpressionBuilder(valueAsString).build().evaluate();
                     currentValue = new ExpressionBuilder(resultAsString).build().evaluate();
                 } else {
@@ -131,7 +144,7 @@ public class ZPlaceholderPermissible extends PlaceholderPermissible {
                     currentValue = Double.parseDouble(resultAsString.replace(",", "."));
                 }
 
-                return switch (this.action) {
+                return switch (action) {
                     case EQUAL_TO -> value == currentValue;
                     case LOWER -> value < currentValue;
                     case LOWER_OR_EQUAL -> value <= currentValue;

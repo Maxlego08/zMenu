@@ -12,6 +12,7 @@ import fr.maxlego08.menu.api.menu.open.MenuOpenRequest;
 import fr.maxlego08.menu.api.menu.open.OpenCause;
 import fr.maxlego08.menu.session.ZMenuSession;
 import fr.maxlego08.menu.common.utils.cache.YamlFileCache;
+import fr.maxlego08.menu.view.ShownMenus;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -589,8 +590,7 @@ public class InventoryHotReload {
 
     private Object getViewedInventory(Player player) {
         try {
-            org.bukkit.inventory.Inventory topInventory = player.getOpenInventory().getTopInventory();
-            return topInventory == null ? null : topInventory.getHolder();
+            return ShownMenus.of(player);
         } catch (Exception exception) {
             // Not readable from this thread (Folia)
             return null;

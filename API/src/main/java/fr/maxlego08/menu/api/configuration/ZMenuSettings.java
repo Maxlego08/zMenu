@@ -22,7 +22,7 @@ import java.util.Map;
  * them for the code that reads those.
  * <p>
  * Only the options of zMenu's own engine are here: the storage, multi-server, anti-dupe actions and dialog canvas
- * sections are read by their own services.
+ * sections are read by their own services, except {@link #DIALOG_CANVAS_WIDTH_MARKER_ALPHA}.
  *
  * @since 1.2.0.0
  */
@@ -171,10 +171,10 @@ public final class ZMenuSettings {
             .label("Log opened inventories").description("<gray>Save in the database the inventories players open.").build();
 
     /**
-     * {@code main-menu}: name of the menu opened when no specific menu is given.
+     * {@code main-menu}: name of the menu opened when no specific menu is given, empty for no main menu.
      */
     public static final Setting<String> MAIN_MENU = Setting.text("main-menu").category(MENUS).defaultValue("basic_inventory")
-            .label("Main menu").description("<gray>Opened when no specific menu is given.").build();
+            .label("Main menu").description("<gray>Opened when no specific menu is given. Empty for none.").build();
     /**
      * {@code use-swap-item-off-hand-key-to-open-main-menu}: the swap-offhand key opens {@link #MAIN_MENU}.
      */
@@ -364,6 +364,14 @@ public final class ZMenuSettings {
      */
     public static final Setting<Integer> DIALOG_LIST_MAX_DEPTH = Setting.integer("dialog-list-max-depth").category(DIALOGS).defaultValue(4)
             .min(1).label("Nested dialog lists").description("<gray>Deeper lists make the packet bigger and can disconnect the player.").build();
+    /**
+     * {@code dialog-canvas.resource-pack.width-marker-alpha}: alpha of the pixel that makes the client measure an image of a
+     * dialog canvas by its full width; from 26 the client would draw it. Applied at reload.
+     */
+    public static final Setting<Integer> DIALOG_CANVAS_WIDTH_MARKER_ALPHA = Setting.integer("dialog-canvas.resource-pack.width-marker-alpha").category(DIALOGS)
+            .defaultValue(16).range(1, 25).label("Canvas width marker alpha")
+            .description("<gray>Alpha of the invisible pixel that marks the width of canvas images. Change it when the text shader of another pack uses the same one, then rebuild the pack.")
+            .apply(ApplyMode.RELOAD).build();
 
     /**
      * {@code enable-download-command}: enable {@code /zm download}; sensitive.
@@ -401,7 +409,7 @@ public final class ZMenuSettings {
                     PLAYER_COMMANDS_AS_OP, OP_GRANT_METHOD, ALLOW_SENSITIVE_IN_GAME)
             .settings(CACHE_ITEM_STACK, COMPONENT_CACHE_MAX_SIZE, COMPONENT_CACHE_EXPIRE_MINUTES, FIX_COMPONENT_CACHE_KEY_COLLISIONS, NUMBER_STYLE,
                     CACHE_PLACEHOLDER_API, CACHE_PLACEHOLDER_API_MILLISECONDS)
-            .settings(DIALOG_LIST_MAX_DEPTH)
+            .settings(DIALOG_LIST_MAX_DEPTH, DIALOG_CANVAS_WIDTH_MARKER_ALPHA)
             .settings(DOWNLOAD_COMMAND, ALLOWED_DOWNLOADABLE_WEBSITE, WEBSITE_AUTO_CONNECT)
             .build();
 

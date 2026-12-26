@@ -19,7 +19,8 @@ public class ZMenuSettingsTest {
 
     @Test
     public void onlyWhatMenusReadWhileLoadingNeedsAReload() {
-        assertEquals(Set.of("specify-path-menus", "enable-inventory-paths", "all-clicks-type"), paths(ApplyMode.RELOAD));
+        assertEquals(Set.of("specify-path-menus", "enable-inventory-paths", "all-clicks-type",
+                "dialog-canvas.resource-pack.width-marker-alpha"), paths(ApplyMode.RELOAD));
     }
 
     @Test

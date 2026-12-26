@@ -12,7 +12,6 @@ import java.util.Objects;
  */
 final class TextServices {
 
-    static final Style ITALIC = Style.style(TextDecoration.ITALIC.withState(true));
     static final Style NOT_ITALIC = Style.style(TextDecoration.ITALIC.withState(false));
 
     private static volatile TextService installed;

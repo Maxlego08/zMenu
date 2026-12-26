@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.hooks.mythicmobs;
 
+import fr.maxlego08.menu.ZMenuPlugin;
 import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.action.data.ActionPlayerDataType;
 import fr.maxlego08.menu.api.variable.Variable;
@@ -55,6 +56,7 @@ public class DataMechanic implements ITargetedEntitySkill {
             VariableRef ref = VariableRef.player(player.getUniqueId(), this.key.get(abstractEntity));
             switch (this.actionPlayerDataType){
                 case REMOVE -> variables.delete(ref);
+                case TOGGLE -> ((ZMenuPlugin) this.plugin).getDataManager().toggle(ref, this.seconds);
                 case ADD, SUBTRACT -> {
                     BigDecimal amount = this.number(this.value.get(abstractEntity));
                     if (amount == null) return SkillResult.ERROR;

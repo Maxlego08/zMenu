@@ -2,7 +2,6 @@ package fr.maxlego08.menu.test;
 
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
-import fr.maxlego08.menu.meta.ComponentMeta;
 import fr.maxlego08.menu.text.MiniMessageColorUtils;
 import fr.robie.minimessageflow.MiniMessageFlow;
 import fr.robie.minimessageflow.Placeholder;
@@ -85,15 +84,14 @@ class TextEngineParityTest extends MiniMessageColorUtils {
     }
 
     @Test
-    @DisplayName("Every bundled text as an item line (root style, italic off unless asked) shows as before")
+    @DisplayName("Every bundled text as an item line (root style, italic off except where asked) shows as before")
     void bundledItemLines() throws IOException {
         Set<String> texts = this.texts();
         Component reset = Component.empty().decoration(TextDecoration.ITALIC, false);
         List<String> different = new ArrayList<>();
         for (String text : texts) {
-            TextDecoration.State italic = ComponentMeta.italicState(text);
-            Component old = reset.append(this.miniMessage.deserialize(this.colorMiniMessage(text)).decoration(TextDecoration.ITALIC, italic));
-            Template line = this.flow.compile(text).style(Style.style(TextDecoration.ITALIC.withState(italic)));
+            Component old = reset.append(this.miniMessage.deserialize(this.colorMiniMessage(text)).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+            Template line = TextService.compileItemLine(text);
             List<Run> expected = runs(old);
             List<Run> actual = runs(line.render());
             if (!expected.equals(actual)) {
@@ -101,6 +99,34 @@ class TextEngineParityTest extends MiniMessageColorUtils {
             }
         }
         Assertions.assertTrue(different.isEmpty(), different.size() + " of " + texts.size() + " lines differ:\n" + String.join("\n", different));
+    }
+
+    @Test
+    @DisplayName("Italic in an item line applies only to the part that asks for it")
+    void partlyItalicItemLines() {
+        for (String text : List.of("Hello, this is <i>an example</i> of text", "Hello, this is &oan example&r of text",
+                "Hello, this is <em>an example</em> of text", "Hello, this is <italic>an example</italic> of text")) {
+            for (Component line : List.of(TextService.compileItemLine(text).render(), TextService.compileItemLines(List.of(text)).render().getFirst())) {
+                List<Run> runs = runs(line);
+                Assertions.assertEquals(List.of("Hello, this is ", "an example", " of text"), runs.stream().map(Run::text).toList(), text);
+                Assertions.assertEquals(List.of(TextDecoration.State.FALSE, TextDecoration.State.TRUE, TextDecoration.State.FALSE),
+                        runs.stream().map(run -> run.style().decoration(TextDecoration.ITALIC)).toList(), text);
+            }
+        }
+        for (String text : List.of("&oAll italic", "&7&oAll italic", "<i>All italic</i>", "<gray><i>All italic", "&o%unknown% italic")) {
+            Assertions.assertTrue(runs(TextService.compileItemLine(text).render()).stream()
+                    .allMatch(run -> run.style().decoration(TextDecoration.ITALIC) == TextDecoration.State.TRUE), text);
+        }
+    }
+
+    @Test
+    @DisplayName("An italic item line stays italic when a placeholder before it is empty")
+    void italicAfterAnEmptyValue() {
+        Placeholders placeholders = new Placeholders();
+        placeholders.register("prefix", "");
+        List<Run> runs = runs(TextService.compileItemLine("%prefix%&oText").render(placeholders.values(), null));
+        Assertions.assertEquals(List.of("Text"), runs.stream().map(Run::text).toList());
+        Assertions.assertEquals(TextDecoration.State.TRUE, runs.getFirst().style().decoration(TextDecoration.ITALIC));
     }
 
     @Test

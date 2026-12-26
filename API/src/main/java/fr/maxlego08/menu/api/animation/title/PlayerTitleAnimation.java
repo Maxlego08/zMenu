@@ -14,6 +14,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.function.UnaryOperator;
 
 /**
  * A title animation playing for one player in one open inventory: it sends the frames of its
@@ -64,6 +66,8 @@ public abstract class PlayerTitleAnimation {
      */
     protected MenuTask task;
 
+    private volatile UnaryOperator<Component> frameTransformer = UnaryOperator.identity();
+
     /**
      * Creates the animation.
      *
@@ -108,7 +112,7 @@ public abstract class PlayerTitleAnimation {
                 }
             }
             Template frame = this.settings.frames().templates().get(this.currentIndex++);
-            this.sendTitle(player, frame.render(Placeholder.empty(), player));
+            this.sendTitle(player, this.frameTransformer.apply(frame.render(Placeholder.empty(), player)));
             if (!this.settings.showItemsAfterAnimation()) {
                 if (this.settings.itemUpdateInterval() > 0 && this.currentIndex % this.settings.itemUpdateInterval() == 0) {
                     this.sendInventoryContent(player, inventoryContents);
@@ -116,6 +120,18 @@ public abstract class PlayerTitleAnimation {
             }
         }, this.settings.initialDelay(), this.settings.interval(), this.settings.timeUnit());
         this.isStarted = true;
+    }
+
+    /**
+     * Sets a change made to every frame once it is rendered, before it is sent. The view of a menu whose title is
+     * centered uses it to center the frames, when the animation is given to
+     * {@link fr.maxlego08.menu.api.menu.view.MenuView#setPlayerTitleAnimation}.
+     *
+     * @param frameTransformer gives the frame to send from the rendered one
+     * @since 1.2.0.0
+     */
+    public void setFrameTransformer(@NotNull UnaryOperator<Component> frameTransformer) {
+        this.frameTransformer = Objects.requireNonNull(frameTransformer, "frameTransformer");
     }
 
     /**

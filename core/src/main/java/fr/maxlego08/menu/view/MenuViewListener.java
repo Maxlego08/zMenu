@@ -26,8 +26,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -36,13 +34,18 @@ import java.util.function.Predicate;
 
 public class MenuViewListener extends ListenerAdapter {
 
+    /**
+     * Lets a player close the menus with {@code prevent-close}.
+     */
+    public static final String BYPASS_PREVENT_CLOSE_PERMISSION = "zmenu.prevent-close.bypass";
+
     private final ZMenuPlugin plugin;
     private static final Key UNKNOWN_MENU = ZMenuKeys.key("unknown");
     private final ClickCooldowns clickCooldowns = new ClickCooldowns();
 
     /**
-     * The views closed by their player and closed for good one tick later, by player: a player who leaves within that
-     * tick still gets them closed.
+     * The views whose window closed, closed for good or shown again one tick later, by player: a player who leaves
+     * within that tick still gets them closed.
      */
     private final Map<UUID, BaseMenuView> closing = new ConcurrentHashMap<>();
     private static final int OUTSIDE_RAW_SLOT = -999;
@@ -56,7 +59,7 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onInventoryOpen(InventoryOpenEvent event, Player player) {
-        if (event.getInventory().getHolder() instanceof BaseMenuView inventory) {
+        if (ShownMenus.of(event.getInventory()) instanceof BaseMenuView inventory && inventory.getOpenLocation() == null) {
             inventory.setOpenLocation(player.getLocation().clone());
         }
     }
@@ -77,9 +80,7 @@ public class MenuViewListener extends ListenerAdapter {
             return;
         }
 
-        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-
-        if (holder instanceof BaseMenuView inventory) {
+        if (ShownMenus.of(player) instanceof BaseMenuView inventory) {
 
             if (inventory.isFrozen()) {
                 event.setCancelled(true);
@@ -183,7 +184,7 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onInventoryClose(InventoryCloseEvent event, Player player) {
-        if (!(event.getView().getTopInventory().getHolder() instanceof BaseMenuView oldView)) return;
+        if (!(ShownMenus.of(event.getView().getTopInventory()) instanceof BaseMenuView oldView)) return;
         oldView.markLeaving();
         oldView.removePlayerInventoryItems();
         if (player.isDead()) {
@@ -198,19 +199,29 @@ public class MenuViewListener extends ListenerAdapter {
             this.closeView(player, oldView, CloseReason.CLOSED);
             return;
         }
+        boolean shownAgain = event.getReason() == InventoryCloseEvent.Reason.PLAYER && oldView.refusesClose(player);
         this.closing.put(player.getUniqueId(), oldView);
         this.plugin.getScheduler().runAtEntityLater(player, () -> {
             this.closing.remove(player.getUniqueId(), oldView);
             if (oldView.isClosed()) return;
-            Inventory newTop = player.getOpenInventory().getTopInventory();
-            InventoryHolder newHolder = newTop == null ? null : newTop.getHolder();
-            if (newHolder instanceof MenuView newView) {
+            MenuView newView = ShownMenus.of(player);
+            if (newView != null) {
                 this.plugin.getInventoryManager().getInventoryListeners().forEach(listener -> listener.onSwitch(oldView, newView));
                 oldView.close(CloseReason.SWITCH);
-            } else {
+            } else if (!shownAgain || !this.canShowAgain(player, oldView) || !oldView.showAgain(player)) {
                 this.closeView(player, oldView, CloseReason.CLOSED);
             }
         }, 1);
+    }
+
+    /**
+     * Whether the player still has no window open and no other menu is being opened for them: their session shows that
+     * menu as soon as it is built.
+     */
+    private boolean canShowAgain(Player player, BaseMenuView view) {
+        InventoryType shown = player.getOpenInventory().getType();
+        if (shown != InventoryType.CRAFTING && shown != InventoryType.CREATIVE) return false;
+        return this.plugin.getInventoryManager().session(player).currentView().orElse(null) == view;
     }
 
     /**
@@ -225,8 +236,7 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onInventoryDrag(InventoryDragEvent event, Player player) {
-        InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (holder instanceof BaseMenuView inventory) {
+        if (ShownMenus.of(event.getView().getTopInventory()) instanceof BaseMenuView inventory) {
             event.setCancelled(true);
             if (inventory.isFrozen()) return;
             inventory.onDrag(event, this.plugin, player);
@@ -235,9 +245,10 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     public void onPickUp(EntityPickupItemEvent event, Player player) {
-        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-        if (holder instanceof MenuView inventoryEngine) {
-            if (inventoryEngine.getMenuInventory() instanceof ContainerMenu containerInventory && (containerInventory.shouldCancelItemPickup() || containerInventory.clearInventory())) {
+        MenuView shown = ShownMenus.of(player);
+        MenuView view = shown == null ? this.closing.get(player.getUniqueId()) : shown;
+        if (view != null) {
+            if (view.getMenuInventory() instanceof ContainerMenu containerInventory && (containerInventory.shouldCancelItemPickup() || containerInventory.clearInventory())) {
                 event.setCancelled(true);
             }
         }
@@ -245,8 +256,9 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onDeath(PlayerDeathEvent event, Player player) {
-        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-        if (holder instanceof BaseMenuView view) {
+        BaseMenuView closingView = this.closing.remove(player.getUniqueId());
+        if (closingView != null) this.closeView(player, closingView, CloseReason.DEATH);
+        if (ShownMenus.of(player) instanceof BaseMenuView view) {
             this.closeView(player, view, CloseReason.DEATH);
         }
     }
@@ -263,7 +275,7 @@ public class MenuViewListener extends ListenerAdapter {
 
     @Override
     protected void onDamage(EntityDamageEvent event, Player player) {
-        if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseMenuView inventory && inventory.setting(ZMenuSettings.CLOSE_ON_DAMAGE)) {
+        if (ShownMenus.of(player) instanceof BaseMenuView inventory && inventory.setting(ZMenuSettings.CLOSE_ON_DAMAGE)) {
             this.closeGhostInventory(player);
         }
     }
@@ -272,7 +284,7 @@ public class MenuViewListener extends ListenerAdapter {
      * Closes the open menu when the player left the location where it was opened.
      */
     private void checkDistance(Player player) {
-        if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseMenuView inventory && this.hasMovedTooFar(player, inventory)) {
+        if (ShownMenus.of(player) instanceof BaseMenuView inventory && this.hasMovedTooFar(player, inventory)) {
             this.closeGhostInventory(player);
         }
     }
@@ -311,18 +323,16 @@ public class MenuViewListener extends ListenerAdapter {
     }
 
     private void needClose(Player player, Predicate<MenuView> predicate) {
-        var inventory = player.getOpenInventory().getTopInventory();
-        if (inventory != null && inventory.getHolder() != null) {
-            InventoryHolder holder = inventory.getHolder();
-            if (holder instanceof BaseMenuView vInventory && predicate.test(vInventory)) {
-                if (player.isOnline()) {
-                    player.closeInventory();
-                }
-                if (!this.plugin.isEnabled() && !vInventory.isClosed()) {
-                    vInventory.removePlayerInventoryItems();
-                    this.closeView(player, vInventory, CloseReason.CLOSED);
-                }
-            }
+        BaseMenuView closingView = this.closing.get(player.getUniqueId());
+        if (closingView != null && predicate.test(closingView)) {
+            closingView.allowClose();
+            if (!this.plugin.isEnabled()) this.closeView(player, closingView, CloseReason.CLOSED);
+        }
+        if (!(ShownMenus.of(player) instanceof BaseMenuView view) || !predicate.test(view)) return;
+        if (player.isOnline()) player.closeInventory();
+        if (!this.plugin.isEnabled() && !view.isClosed()) {
+            view.removePlayerInventoryItems();
+            this.closeView(player, view, CloseReason.CLOSED);
         }
     }
 
@@ -340,8 +350,7 @@ public class MenuViewListener extends ListenerAdapter {
     protected void onQuit(PlayerQuitEvent event, Player player) {
         BaseMenuView closingView = this.closing.remove(player.getUniqueId());
         if (closingView != null) this.closeView(player, closingView, CloseReason.QUIT);
-        Inventory topInventory = player.getOpenInventory().getTopInventory();
-        if (topInventory != null && topInventory.getHolder() instanceof BaseMenuView view) {
+        if (ShownMenus.of(player) instanceof BaseMenuView view) {
             this.closeView(player, view, CloseReason.QUIT);
         }
         this.clickCooldowns.forget(player.getUniqueId());

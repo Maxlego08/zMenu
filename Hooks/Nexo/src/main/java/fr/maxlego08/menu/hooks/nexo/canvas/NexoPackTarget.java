@@ -31,6 +31,7 @@ public final class NexoPackTarget implements CanvasPackTarget, Listener {
 
     private final MenuPlugin plugin;
     private BuiltPackState state;
+    private volatile boolean nexoBuilt;
 
     public NexoPackTarget(MenuPlugin plugin) {
         this.plugin = plugin;
@@ -53,6 +54,8 @@ public final class NexoPackTarget implements CanvasPackTarget, Listener {
 
     @Override
     public boolean install(@NotNull GeneratedPack pack) {
+        // Nexo builds its pack at startup and takes the files then: a rebuild asked before would only cancel that build
+        if (!this.nexoBuilt) return false;
         CanvasManager canvasManager = this.plugin.getCanvasManager();
         return canvasManager != null && this.state(canvasManager).isOutdated(pack);
     }
@@ -61,9 +64,15 @@ public final class NexoPackTarget implements CanvasPackTarget, Listener {
     public void onPackGenerate(NexoPostPackGenerateEvent event) {
         NexoPackAccess.remember(event);
         CanvasManager canvasManager = this.plugin.getCanvasManager();
-        if (canvasManager == null || !canvasManager.getActiveTarget().map(target -> target.key().equals(this.key())).orElse(false)) return;
+        if (canvasManager == null || !canvasManager.getActiveTarget().map(target -> target.key().equals(this.key())).orElse(false)) {
+            this.nexoBuilt = true;
+            return;
+        }
 
-        canvasManager.generateForPackBuild("Nexo is building its resource pack").ifPresent(pack -> {
+        Optional<GeneratedPack> generated = canvasManager.generateForPackBuild("Nexo is building its resource pack");
+        // Only now: this waits for a generation still running, whose files are in this build too
+        this.nexoBuilt = true;
+        generated.ifPresent(pack -> {
             if (pack.isEmpty()) {
                 this.state(canvasManager).built(pack);
                 return;

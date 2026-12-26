@@ -1,5 +1,7 @@
 package fr.maxlego08.menu.dialog.canvas;
 
+import fr.maxlego08.menu.api.configuration.ZMenuSettings;
+import fr.maxlego08.menu.common.canvas.TextureMetrics;
 import fr.maxlego08.menu.dialog.canvas.pack.PackVersions;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
@@ -27,11 +29,14 @@ import java.util.Map;
  * @param texturePaths          {@code resource-pack.texture-paths}: glyph references drawn with another texture, such as
  *                              {@code minecraft:item/light} to {@code zmenu:canvas/light}.
  * @param itemIcons             {@code dialog-canvas.item-icons}: how {@code minecraft-item:} icons are drawn.
+ * @param widthMarkerAlpha      {@link ZMenuSettings#DIALOG_CANVAS_WIDTH_MARKER_ALPHA}, brought back to 1 to
+ *                              {@link TextureMetrics#MAX_MARKER_ALPHA}: the client would draw or not measure another one.
  */
 public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNull RequirePack requirePack, boolean downloadVanillaAssets,
                              long clickLifetimeSeconds, @NotNull String standaloneUrl, boolean standaloneRequired, @NotNull String standalonePrompt,
                              @NotNull FocusOutline focusOutline, @NotNull String versionMin, @NotNull String versionMax,
-                             @NotNull VanillaTextures vanillaTextures, @NotNull Map<String, String> texturePaths, @NotNull ItemIcons itemIcons) {
+                             @NotNull VanillaTextures vanillaTextures, @NotNull Map<String, String> texturePaths, @NotNull ItemIcons itemIcons,
+                             int widthMarkerAlpha) {
 
     /**
      * {@code dialog-canvas.item-icons}.
@@ -210,7 +215,8 @@ public record CanvasSettings(@NotNull String target, boolean autoRebuild, @NotNu
                 configuration.getString("dialog-canvas.resource-pack.versions.max", PackVersions.NEWEST),
                 VanillaTextures.read(configuration),
                 readTexturePaths(configuration),
-                ItemIcons.read(configuration)
+                ItemIcons.read(configuration),
+                Math.clamp(ZMenuSettings.DIALOG_CANVAS_WIDTH_MARKER_ALPHA.read(configuration).value(), 1, TextureMetrics.MAX_MARKER_ALPHA)
         );
     }
 }

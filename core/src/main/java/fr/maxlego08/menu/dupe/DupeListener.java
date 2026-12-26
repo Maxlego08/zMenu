@@ -3,6 +3,7 @@ package fr.maxlego08.menu.dupe;
 import fr.maxlego08.menu.api.item.dupe.DupeManager;
 import fr.maxlego08.menu.api.item.dupe.RemovalSource;
 import fr.maxlego08.menu.view.BaseMenuView;
+import fr.maxlego08.menu.view.ShownMenus;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,8 +23,6 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.Nullable;
@@ -67,9 +66,7 @@ public class DupeListener implements Listener {
         if (itemStack == null || itemStack.getType().isAir() || !this.dupeManager.isDupeItem(itemStack)) return Marker.REAL;
         OptionalInt owner = this.dupeManager.getOwner(itemStack);
         if (owner.isEmpty()) return Marker.STALE;
-        Inventory top = player.getOpenInventory().getTopInventory();
-        InventoryHolder holder = top == null ? null : top.getHolder();
-        if (holder instanceof BaseMenuView view && !view.isClosed() && view.getMarker() == owner.getAsInt()) return Marker.LIVE;
+        if (ShownMenus.of(player) instanceof BaseMenuView view && !view.isClosed() && view.getMarker() == owner.getAsInt()) return Marker.LIVE;
         return Marker.STALE;
     }
 

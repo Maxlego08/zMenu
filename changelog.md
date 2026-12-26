@@ -1,28 +1,3 @@
-# Unreleased
-
-* PhoenixPack support: `material: phoenixpack:<item id>` gives a PhoenixPack custom item, the `phoenixpack` item rule matches its items by id, and `<phoenixpack:glyph_id>` (or `<phoenixpack:glyph_id:index>` for one cell) writes a glyph in any text. Cached texts are refreshed when PhoenixPack loads or reloads its content.
-* `fr.maxlego08.menu:zmenu-processor`, the annotation processor addons use for `@Auto*` registration, is published with `zmenu-api`: it was described to addon developers but never published.
-* A menu that still waits once the server has started (a typo in a button, action or requirement type, or a plugin that is not installed) is reported as an error with the names it waits for, also after `/zm reload`, even without `enable-information-message`. Before, it stayed unloaded without a word.
-* `zmenu.antidupe.bypass` is declared in `paper-plugin.yml` with `default: false`: operators no longer have it without being given it, so a removed item of an operator runs `anti-dupe-actions` too.
-* `messaging-type` is `NONE` when it is missing from `config.yml`, as in the shipped file: it was `AUTO` in the code, so removing the key turned database messaging on.
-* The shipped dialogs use MiniMessage instead of `&` codes, and `confirmation-dialog.yml` the `confirmation.yes` / `confirmation.no` sections (`text`, `tooltip`, `width`, `actions`). Existing files are not changed, and the old layout still loads.
-* A delayed `withdraw` or `take_item` that fails stops the actions after it again: with a `delay`, the rest of the list ran at once whatever happened, so a reward could be given without the payment. Now the actions after such an action wait for it and run only if it succeeded; each of them still runs at its own delay, so the timing of a list does not change. If the player left in the meantime, the rest does not run. API: `Action#canStop()`, `Action.runAll(actions, context, filter, onError)` (see `MIGRATION.md`).
-* Shipped files: `default-items.yml` gives its item a `material` (it rendered as stone) and uses MiniMessage; a `default_values.yml` comment names `playtime_level`, the real key.
-* The Bedrock example `modal-form.yml` no longer prints `%content%` in its messages. The placeholder itself still works in a modal form.
-* A Bedrock dropdown option's `id` is its answer: `%<key>%` is the chosen option's id when the options have one (`%<key>.id%` too), and `%<key>.index%` keeps its index. Before, the id was read and dropped. Options without `id` still answer with their index. API: `BedrockSimpleOption(String, boolean, String)`, `BedrockSimpleOption#id()`, `BedrockInputButton#choiceIds()`.
-* The Bedrock examples `dynamic-bedrock-example.yml` and `dynamic-simple-bedrock-example.yml` are copied to `plugins/zMenu/bedrock/`: they were in the jar but never written out.
-* The example `playtimes.yml` menu gives `remove_one_level` on each button, and its `playtime_reward` pattern defaults `page` to 1, instead of relying on the `remove_one_` modifier and on an unreplaced `%page%`. A new install only.
-* A pattern button written with the short `pattern.file` / `pattern.plugin` keys has its button types checked before the menu loads, like `file-name` / `plugin-name`.
-* A colour written as a list of numbers between 0 and 255 (`[255, 128, 0]`) works: every entry was multiplied by 255, so it gave no colour. Lists of numbers between 0 and 1 work as before.
-* `open-link.action` works: `OPEN_URL` (default), `RUN_COMMAND`, `SUGGEST_COMMAND` or `COPY_TO_CLIPBOARD` is done with the value of `link`. It was read, but the click always opened a URL. Any other value is a warning, and the link opens as `OPEN_URL`: an invalid one made the button fail to load.
-* `inventory-replacement.mode` ignores case (`cumulus`): a lower-case mode threw and the menu failed to load.
-* `clear-inventory-type` accepts `-` for `_` (`packet-event`): it fell back to the default mode, said only with debug on.
-* The item keys `center-name` and `center-lore` work: they were read but never applied. Each centered line gets the spaces that put it in the middle of the widest line of the item's name and lore, measured in the client's default font (other fonts and resource packs make it approximate). Refreshed names and lore (`update: true`) stay centered.
-* A hook that fails while it starts is no longer called at the later startup phases (it is still shut down): a half-started hook could register features that then failed. The anvil menu no longer throws when the NMS packet listener is not running; it opens without live renaming.
-* `main-menu` is `basic_inventory` by default, a menu zMenu ships: the default `example` did not exist, so the main menu button, `/zm openMainMenu` and the swap-hand key opened nothing. A warning is printed after the menus load when `main-menu` names no menu. An existing `config.yml` keeps its value.
-* Updating a 1.1.x `config.yml` keeps its Discord anti-dupe alert: `enable-anti-dupe-discord-notification`, `anti-dupe-discord-webhook-url` and `anti-dupe-message` are written as a `discord` action in `anti-dupe-actions` (when it is empty) before the update removes them. They were deleted, and the alert stopped without a warning.
-* On Minecraft 26.3 and later, the item component `swing-animation` (renamed `attack-animation` by Minecraft) is read again as `attack-animation`, with a warning: it was listed but ignored.
-
 # 1.2.0.0
 
 zMenu 1.2.0.0 is a major update: dialogs you can draw yourself, a settings editor in game, new storage types, faster menus and more than a hundred fixes.
@@ -56,6 +31,12 @@ Your menus, player data and `config.yml` keep working.
 * **Choose what happens when a menu item is found outside a menu** with `anti-dupe-actions`: a Discord alert, a command, a message...
 * **Recover lost items.** `/zm inventory` shows and gives back the items zMenu kept for a player.
 * **Same file name in different folders.** With `enable-inventory-paths`, menus are named by their path, such as `admin/shop`.
+* **Menus players cannot close by accident.** With `prevent-close: true`, a menu comes back when the player presses Escape (#87). Its buttons still close it.
+* **Centered titles.** `center-name: true` puts the title of a menu in the middle, animated titles included (#116).
+* **Tidy item texts.** `lore-wrap` cuts the lore lines that are too long, between two words (#117). `center-name` and `center-lore` center the name and lore of an item.
+* **Check a stored value** with the new `data` requirement, without a placeholder, and switch it between `true` and `false` with `action: TOGGLE` (#103).
+* **Position placeholders.** `%zmenu_player_x%`, `%zmenu_player_y%`, `%zmenu_player_z%`, `%zmenu_player_world%`, `%zmenu_player_chunk_x%` and `%zmenu_player_chunk_z%` (#175).
+* **PhoenixPack support.** Use its items with `phoenixpack:<item id>`, and its glyphs in every text.
 
 ## Improvements
 
@@ -65,6 +46,13 @@ Your menus, player data and `config.yml` keep working.
 * Placeholders work in many more options of dialogs and Bedrock forms.
 * Player data accepts decimal numbers.
 * A mistake in a file is now reported in the console with the file and the reason, and a broken menu keeps its previous version on `/zm reload`.
+* The console also names the menus that could not load because of a typo or a missing plugin, and the item flags that do not exist (#157).
+* The DeluxeMenus converter also converts `[meta]` actions and `has meta` requirements. The values already saved by DeluxeMenus are not copied.
+* The default `main-menu` is now a menu that exists. Set it to `""` if your server has no main menu.
+* If you used the Discord anti-dupe alert of 1.1, it is moved to `anti-dupe-actions` for you.
+* Operators no longer skip `anti-dupe-actions`, unless you give them `zmenu.antidupe.bypass`.
+* An option of a Bedrock dropdown can have an `id`, which is then the answer you read.
+* The example menus, dialogs and Bedrock forms are corrected, and the dialogs use MiniMessage. Your existing files are not changed.
 * `config.yml` is easier to read, and zMenu no longer overwrites what you edit by hand.
 
 ## Fixes
@@ -72,19 +60,38 @@ Your menus, player data and `config.yml` keep working.
 * Items are no longer lost or duplicated in menus that empty the player's inventory, after a crash, a death, a disconnection or a switch of menu.
 * Items placed in an `item_drag` button are no longer lost or duplicated.
 * A menu no longer fails to open when the amount of an item is 0 (#283).
+* A menu no longer fails to open when an item uses a block that has no item, such as `WATER` or `NETHER_PORTAL` (#198). Stone is shown instead.
 * The `back` and `home` buttons no longer send a player to the menu of someone else, and `back` returns to the right page.
+* The main menu button opens the main menu directly, without opening another menu first.
 * Cached items no longer show the name or values of another player.
 * `take-item` no longer gives the reward when the player does not have enough items.
+* A `withdraw` or `take_item` with a `delay` no longer lets the reward through when the payment fails.
 * A requirement that cannot be loaded now refuses the player instead of letting everyone through.
 * Text typed by a player is shown as written: its colours and placeholders are no longer read.
 * Player data is no longer lost when the database fails for a moment.
 * Animations played once and first world visits are remembered after a restart.
-* Several errors on Folia, with PacketEvents and with Geyser are fixed.
+* The attributes of swords, tools and armor can be hidden on 1.21.4 too (#157).
+* Italic text in a name or a lore no longer makes the whole line italic (#108).
+* A `true` or `false` given to a pattern now works, for example with `splash` (#94).
+* Images of dialogs are no longer cut in half when another resource pack changes how texts are drawn. If it still happens, change `width-marker-alpha` in `config.yml`.
+* A drawn dialog no longer stays on its `fallback` text until the player reconnects, when a resource pack failed once and a new one was then sent and loaded.
+* A drawn dialog no longer stays on its `fallback` text after `/nexo reload`, or after a change of server, behind a Velocity proxy with NexoProxy.
+* zMenu no longer asks Nexo to rebuild its resource pack while Nexo builds it at startup.
+* With the obfuscation of Nexo, `/zm reload` no longer says that the dialog files changed, or rebuilds the pack with `auto-rebuild`, when nothing changed.
+* The `action` of `open-link` works: it can run a command, suggest one or copy a text.
+* Colours written as `[255, 128, 0]` work.
+* `inventory-replacement.mode` can be written in lower case, and `clear-inventory-type` with `-`.
+* The old name `swing-animation` still works on Minecraft 26.3.
+* A `data` action keeps its `scope` when its menu is saved to a file.
+* Servers no longer exchange messages through the database when `messaging-type` is missing from `config.yml`.
+* A plugin integration that fails to start no longer causes other errors, and anvil menus still open without live renaming.
+* Several errors on Folia (#92), with PacketEvents and with Geyser are fixed.
 
 ## For Developers
 
 * The API was reorganized: packages moved, main classes renamed, and everything deprecated was removed.
 * Start with `MIGRATION.md`. The OpenRewrite recipe in `rewrite.yml` does most of the renaming for you.
+* `fr.maxlego08.menu:zmenu-processor`, needed to register your `@Auto*` classes, is now published with `zmenu-api`.
 * Every changed method is listed here: https://docs.groupez.dev/zmenu/changelog/v1-2-0-0-api
 
 # 1.1.2.1

@@ -25,4 +25,12 @@ public enum ActionPlayerDataType {
      */
     SUBTRACT,
 
+    /**
+     * Sets the variable to {@code false} when it is {@code true}, and to {@code true} when it is {@code false} or
+     * missing. Any other value is left as it is.
+     *
+     * @since 1.2.0.0
+     */
+    TOGGLE,
+
 }

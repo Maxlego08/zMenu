@@ -61,6 +61,10 @@ public class CommandMenuOpenMainMenu extends SubCommand<ZMenuPlugin> {
         }
 
         String mainMenu = Configuration.mainMenu;
+        if (mainMenu.isBlank()) {
+            MessageUtils.message(commandDispatch.getSender(), Message.INVENTORY_OPEN_ERROR_NO_MAIN_MENU);
+            return CommandResultType.SUCCESS;
+        }
 
         Optional<Menu> optional = inventoryManager.findInventory(mainMenu);
 

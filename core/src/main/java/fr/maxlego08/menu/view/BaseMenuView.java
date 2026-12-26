@@ -64,6 +64,7 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
     private final AtomicReference<ViewState> state = new AtomicReference<>(ViewState.OPENING);
     private volatile boolean frozen = false;
     private volatile boolean leaving;
+    private final ClosePrevention closePrevention = new ClosePrevention();
 
     @Override
     public @NotNull ViewState state() {
@@ -167,6 +168,48 @@ public abstract class BaseMenuView extends ZUtils implements MenuView {
      */
     protected boolean isLeaving() {
         return this.leaving;
+    }
+
+    /**
+     * @return true when the menu of this view does not let its player close it, see {@code prevent-close}
+     */
+    protected boolean isPreventClose() {
+        return false;
+    }
+
+    /**
+     * Lets the player close this view from now on, whatever {@code prevent-close} says: something decided to close it.
+     */
+    protected void allowClose() {
+        this.closePrevention.allowClose();
+    }
+
+    /**
+     * The player closed the window of this view themselves.
+     *
+     * @return true when the view must be shown to them again
+     */
+    boolean refusesClose(@NotNull Player player) {
+        return this.isPreventClose() && !player.hasPermission(MenuViewListener.BYPASS_PREVENT_CLOSE_PERMISSION) && this.closePrevention.onPlayerClose(System.currentTimeMillis());
+    }
+
+    /**
+     * Opens the window of this view again, after its player closed it: the same items, page and data, without any open
+     * or close action. Its buttons in the player inventory, removed when the window closed, are shown again.
+     *
+     * @return false when the window stays closed: the view was told to close meanwhile, or another plugin cancelled the
+     * opening
+     */
+    boolean showAgain(@NotNull Player player) {
+        if (this.closePrevention.isCloseAllowed()) return false;
+        this.leaving = false;
+        player.openInventory(this.inventory);
+        if (ShownMenus.of(player) != this) {
+            this.leaving = true;
+            return false;
+        }
+        this.showPlayerInventoryItemsAgain();
+        return true;
     }
 
     /**

@@ -46,6 +46,12 @@ public final class VersionedYamlFile {
 
     public static final String VERSION_ROUTE = "config-version";
 
+    /**
+     * The sections of {@code config.yml} whose keys are written by the admin: an update keeps them.
+     */
+    public static final Set<String> CONFIG_FREE_ROUTES = Set.of("migration-database-configuration", "database-configuration.properties",
+            "anti-dupe-actions", "dialog-canvas.resource-pack.texture-paths");
+
     private VersionedYamlFile() {
     }
 

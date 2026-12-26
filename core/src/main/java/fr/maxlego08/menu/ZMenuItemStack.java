@@ -17,6 +17,7 @@ import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.api.text.TextService;
 import fr.maxlego08.menu.api.text.font.FontImage;
+import fr.maxlego08.menu.common.utils.LoreWrapping;
 import fr.maxlego08.menu.common.utils.TooltipCentering;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.common.utils.cache.OfflinePlayerCache;
@@ -24,6 +25,7 @@ import fr.maxlego08.menu.common.utils.itemstack.MenuItemStackFromItemStack;
 import fr.maxlego08.menu.itemstack.ZBuildContext;
 import fr.maxlego08.menu.itemstack.ZMenuItemBuilder;
 import fr.maxlego08.menu.meta.AttributeUtil;
+import fr.maxlego08.menu.meta.HiddenAttributes;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
@@ -54,6 +56,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     private final String path;
     private final List<ItemComponent> itemComponents = new ArrayList<>();
     private @Nullable TextTemplate material;
+    private @Nullable Material reportedMaterial;
     private @Nullable TextTemplate targetPlayer;
     private @Nullable TextTemplate amount;
     private AmountType amountType = AmountType.SET;
@@ -80,6 +83,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     private LeatherArmor leatherArmor;
     private boolean centerName;
     private boolean centerLore;
+    private int loreWrap;
     private LoreType loreType = LoreType.REPLACE;
     private int maxStackSize;
     private int maxDamage;
@@ -142,6 +146,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         copy.leatherArmor = this.leatherArmor;
         copy.centerName = this.centerName;
         copy.centerLore = this.centerLore;
+        copy.loreWrap = this.loreWrap;
         copy.loreType = this.loreType;
         copy.maxStackSize = this.maxStackSize;
         copy.maxDamage = this.maxDamage;
@@ -258,6 +263,8 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
             }
         }
         performanceDebug.end();
+
+        if (this.hidesAttributes()) HiddenAttributes.apply(itemStack);
 
         performanceDebug.start("build.setStackSize");
         if (this.amountType == AmountType.ADD) {
@@ -397,10 +404,24 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
     }
 
     private ItemStack createDefaultItemStack(Player player, Material material, int amount, Placeholders placeholders) {
+        if (material != null && !material.isLegacy() && !material.isItem()) {
+            this.reportNotAnItem(material);
+            material = null;
+        }
         if (material == null) {
             material = Material.STONE;
         }
         return this.data != null && !source(this.data).isEmpty() ? new ItemStack(material, amount, Byte.parseByte(this.dataText(this.data, placeholders, player))) : new ItemStack(material);
+    }
+
+    /**
+     * Says once per material that a block without an item form (a nether portal, water, fire...) cannot be shown.
+     */
+    private void reportNotAnItem(@NotNull Material material) {
+        if (material == this.reportedMaterial) return;
+        this.reportedMaterial = material;
+        Logger.info("The material " + material + " at " + this.path + "material in " + this.filePath + " is a block without an item form, stone is shown instead",
+                Logger.LogType.ERROR);
     }
 
     private ItemStack applySpecialItemStack(Player player, OfflinePlayer offlinePlayer, Placeholders placeholders, int amount, ItemStack itemStack) {
@@ -493,6 +514,16 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         }
     }
 
+    /**
+     * @return true if the item asks to hide its attributes and has some: {@code clear-default-attributes} leaves none
+     */
+    private boolean hidesAttributes() {
+        if (this.clearDefaultAttributes && this.attributes.isEmpty()) return false;
+        return this.flags.contains(ItemFlag.HIDE_ATTRIBUTES)
+                || Boolean.TRUE.equals(this.hideAdditionalTooltip)
+                || Boolean.FALSE.equals(this.attributeShowInTooltip);
+    }
+
     private void applyVersionSpecificMeta(ItemStack itemStack, ItemMeta itemMeta, Player player, Placeholders placeholders) {
         this.buildNewItemStackAPI(itemStack, itemMeta, player, placeholders);
         this.buildTrimAPI(itemStack, itemMeta, player, placeholders);
@@ -543,7 +574,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
             }
             TemplateList lore = this.getLoreTemplate(locale);
             if (!lore.isEmpty()) {
-                metaUpdater.updateLoreComponents(itemMeta, lore.render(placeholders.values(), player), this.loreType);
+                metaUpdater.updateLoreComponents(itemMeta, LoreWrapping.wrap(lore.render(placeholders.values(), player), this.loreWrap), this.loreType);
             }
             return;
         }
@@ -581,7 +612,8 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         }
 
         if (!itemLore.isEmpty()) {
-            this.inventoryManager.getPlugin().getMetaUpdater().updateLore(itemMeta, itemLore, this.loreType);
+            MetaUpdater metaUpdater = this.inventoryManager.getPlugin().getMetaUpdater();
+            metaUpdater.updateLoreComponents(itemMeta, LoreWrapping.wrap(metaUpdater.formatLore(itemLore), this.loreWrap), this.loreType);
         }
     }
 
@@ -840,7 +872,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     public void setLoreTemplate(@NotNull TemplateList lore) {
         this.invalidateCache();
-        this.lore = lore.style(template -> TextService.itemLineStyle(template.source()));
+        this.lore = lore.defaultStyle(TextService.itemLineStyle(""));
     }
 
     /**
@@ -868,7 +900,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
 
     public void setDisplayNameTemplate(@Nullable Template displayName) {
         this.invalidateCache();
-        this.displayName = displayName == null ? null : displayName.style(TextService.itemLineStyle(displayName.source()));
+        this.displayName = displayName == null ? null : displayName.defaultStyle(TextService.itemLineStyle(displayName.source()));
     }
 
     /**
@@ -1248,6 +1280,16 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         this.centerName = centerName;
     }
 
+    @Override
+    public int getLoreWrap() {
+        return this.loreWrap;
+    }
+
+    public void setLoreWrap(int loreWrap) {
+        this.invalidateCache();
+        this.loreWrap = Math.max(0, loreWrap);
+    }
+
     public LoreType getLoreType() {
         return this.loreType;
     }
@@ -1336,6 +1378,7 @@ public class ZMenuItemStack extends ZUtils implements MenuItem {
         if (this.loreType != LoreType.REPLACE) section.set("lore-type", this.loreType.name());
         if (this.centerName) section.set("center-name", true);
         if (this.centerLore) section.set("center-lore", true);
+        if (this.loreWrap > 0) section.set("lore-wrap", this.loreWrap);
         this.serializeTranslations(section);
 
         if (this.isGlowing) section.set("glow", true);

@@ -16,6 +16,11 @@ import java.io.IOException;
  */
 public final class TextureMetrics {
 
+    /**
+     * The highest alpha the client does not draw: its text shader discards a pixel under 0.1 (25.5).
+     */
+    public static final int MAX_MARKER_ALPHA = 25;
+
     private TextureMetrics() {
     }
 
@@ -66,16 +71,18 @@ public final class TextureMetrics {
     }
 
     /**
-     * Makes the client measure an image by its full width, by giving its top-right pixel the smallest
-     * alpha that is not fully transparent when it is fully transparent. The client does not draw a pixel
-     * that faint.
+     * Makes the client measure a cell by its full width, by making its top-right pixel barely visible when it is
+     * fully transparent. The alpha is not the smallest one by default: text shaders of resource packs that move
+     * interfaces read the alpha of a glyph's corner, and move or remove that corner when it is 1, 2 or 3, which cut a
+     * panel along its diagonal.
      *
      * @param image The image, changed in place.
+     * @param x     The rightmost column of the cell.
+     * @param y     The top row of the cell.
+     * @param alpha The alpha of the pixel, 1 to {@link #MAX_MARKER_ALPHA}.
      */
-    public static void markFullWidth(@NotNull BufferedImage image) {
-        int x = image.getWidth() - 1;
-        int argb = image.getRGB(x, 0);
-        if ((argb >>> 24) == 0) image.setRGB(x, 0, 0x01000000);
+    public static void markFullWidth(@NotNull BufferedImage image, int x, int y, int alpha) {
+        if ((image.getRGB(x, y) >>> 24) == 0) image.setRGB(x, y, alpha << 24);
     }
 
     /**
