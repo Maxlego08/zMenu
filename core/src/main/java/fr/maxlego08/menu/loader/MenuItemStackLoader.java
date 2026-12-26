@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.loader;
 
+import com.google.common.primitives.Ints;
 import fr.maxlego08.menu.ZMenuItemStack;
 import fr.maxlego08.menu.api.config.Loader;
 import fr.maxlego08.menu.api.config.load.LoadContext;
@@ -19,6 +20,7 @@ import fr.maxlego08.menu.api.item.component.ItemComponentService;
 import fr.maxlego08.menu.api.item.meta.*;
 import fr.maxlego08.menu.api.menu.MenuService;
 import fr.maxlego08.menu.api.text.LoreType;
+import fr.maxlego08.menu.common.utils.LoreWrapping;
 import fr.maxlego08.menu.common.utils.ZUtils;
 import fr.maxlego08.menu.loader.components.LegacyComponentKeys;
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -101,6 +103,7 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
         menuItemStack.setDisplayName(configuration.getString(path + "name", configuration.getString(path + "display_name", configuration.getString(path + "display-name", null))));
         menuItemStack.setCenterName(configuration.getBoolean(path + "center-name", false));
         menuItemStack.setCenterLore(configuration.getBoolean(path + "center-lore", false));
+        this.loadLoreWrap(menuItemStack, configuration, path, file);
         String loreTypeString = configuration.getString(path + "lore-type", LoreType.REPLACE.name()).toUpperCase(Locale.ROOT);
         try {
             menuItemStack.setLoreType(LoreType.valueOf(loreTypeString));
@@ -118,8 +121,12 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
         List<ItemFlag> flags = new ArrayList<>(flagStrings.size());
         for (String flagName : flagStrings) {
             ItemFlag flag = this.getFlag(flagName);
-            if (flag != null)
+            if (flag != null) {
                 flags.add(flag);
+            } else {
+                Logger.info("Item flag " + flagName + " is not valid at " + path + "flags in " + file.getAbsolutePath()
+                        + ", expected one of " + Arrays.toString(ItemFlag.values()), Logger.LogType.ERROR);
+            }
         }
         menuItemStack.setFlags(flags);
 
@@ -503,6 +510,18 @@ public class MenuItemStackLoader extends ZUtils implements Loader<MenuItem> {
      */
     private Boolean getOrNull(Object o) {
         return o instanceof Boolean ? (Boolean) o : null;
+    }
+
+    private void loadLoreWrap(ZMenuItemStack menuItemStack, YamlConfiguration configuration, String path, File file) {
+        Object value = configuration.get(path + "lore-wrap");
+        if (value == null) return;
+        Integer width = value instanceof Number number ? Integer.valueOf(number.intValue()) : Ints.tryParse(value.toString().trim());
+        if (width == null || width != 0 && width < LoreWrapping.MIN_WIDTH) {
+            Logger.info("lore-wrap: " + value + " is not valid at " + path + "lore-wrap in " + file.getAbsolutePath() + ", expected a width in pixels, "
+                    + LoreWrapping.MIN_WIDTH + " or more (0 to not wrap the lore)", Logger.LogType.ERROR);
+            return;
+        }
+        menuItemStack.setLoreWrap(width);
     }
 
     /**

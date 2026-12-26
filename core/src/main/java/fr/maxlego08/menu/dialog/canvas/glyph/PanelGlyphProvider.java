@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,11 +33,17 @@ public final class PanelGlyphProvider implements GlyphProvider {
     private static final Pattern REFERENCE = Pattern.compile("([a-z0-9_./-]+)@(\\d+)x(\\d+)@(\\d+)");
 
     private final Path folder;
+    private final IntSupplier markerAlpha;
     private final Map<String, Optional<ResolvedGlyph>> panels = new ConcurrentHashMap<>();
     private final Map<Key, BufferedImage> slices = new ConcurrentHashMap<>();
 
-    public PanelGlyphProvider(@NotNull Path resourcePackFolder) {
+    /**
+     * @param resourcePackFolder The {@code resource-pack} folder.
+     * @param markerAlpha        The alpha of the pixel marking the width of a tile, read again after a reload.
+     */
+    public PanelGlyphProvider(@NotNull Path resourcePackFolder, @NotNull IntSupplier markerAlpha) {
         this.folder = resourcePackFolder.resolve("textures");
+        this.markerAlpha = markerAlpha;
     }
 
     /**
@@ -78,7 +85,7 @@ public final class PanelGlyphProvider implements GlyphProvider {
         BufferedImage panel = nineSlice(source, width, height, border);
 
         Key key = Key.key(ZMenuKeys.NAMESPACE, "font/canvas/panel/" + texture + "_" + width + "x" + height + "_b" + border + ".png");
-        TileSheet.Result tiles = TileSheet.tile(panel, key);
+        TileSheet.Result tiles = TileSheet.tile(panel, key, this.markerAlpha.getAsInt());
         this.slices.put(key, tiles.image());
         return Optional.of(new ResolvedGlyph("panel:" + path, tiles.cells(), false));
     }

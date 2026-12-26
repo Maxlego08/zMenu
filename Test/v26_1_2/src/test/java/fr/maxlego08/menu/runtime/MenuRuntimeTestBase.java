@@ -45,7 +45,7 @@ public abstract class MenuRuntimeTestBase {
 
     @BeforeAll
     public static void boot() {
-        server = MockBukkit.mock();
+        server = MockBukkit.mock(new MenuServerMock());
         plugin = MockBukkit.load(ZMenuPlugin.class, true);
         Configuration.apply(plugin.getZMenuSettings().snapshot().with(ZMenuSettings.COOLDOWN_CLICK, false));
     }

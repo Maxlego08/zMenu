@@ -25,8 +25,6 @@ import fr.maxlego08.menu.registry.CoreRegistries;
 import fr.maxlego08.menu.session.ZMenuSession;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -137,8 +135,7 @@ public final class MenuOpener {
     }
 
     private static boolean isShowing(Player player, MenuView view) {
-        Inventory top = player.getOpenInventory().getTopInventory();
-        return top != null && top.getHolder() == view;
+        return ShownMenus.of(player) == view;
     }
 
     /**
@@ -157,13 +154,12 @@ public final class MenuOpener {
         if (!player.isOnline()) return;
 
         ClearedInventoryService clearedInventories = this.plugin.getClearedInventoryService();
-        Inventory top = player.getOpenInventory().getTopInventory();
-        InventoryHolder holder = top == null ? null : top.getHolder();
-        if (holder instanceof MenuView shown && !shown.isClosed() && shown.getMenuInventory() instanceof ContainerMenu shownMenu && shownMenu.clearInventory()) {
+        MenuView current = ShownMenus.of(player);
+        if (current != null && !current.isClosed() && current.getMenuInventory() instanceof ContainerMenu shownMenu && shownMenu.clearInventory()) {
             clearedInventories.enter(player, shownMenu.getClearInventoryMode());
         } else {
             clearedInventories.leave(player, LeaveReason.OPEN_FAILED);
         }
-        if (holder instanceof BaseMenuView shown && !shown.isClosed()) shown.showPlayerInventoryItemsAgain();
+        if (current instanceof BaseMenuView shown && !shown.isClosed()) shown.showPlayerInventoryItemsAgain();
     }
 }

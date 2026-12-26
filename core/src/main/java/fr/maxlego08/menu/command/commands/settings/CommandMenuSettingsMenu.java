@@ -16,6 +16,7 @@ import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
 import fr.maxlego08.menu.settings.MenuSettingsSupport;
+import fr.maxlego08.menu.view.ShownMenus;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
 import fr.robie.paperdispatch.command.SubCommand;
@@ -107,6 +108,7 @@ public class CommandMenuSettingsMenu extends SubCommand<ZMenuPlugin> {
 
     private static @Nullable Menu openMenu(CommandSender sender) {
         if (!(sender instanceof Player player)) return null;
-        return player.getOpenInventory().getTopInventory().getHolder() instanceof MenuView view ? view.getMenuInventory() : null;
+        MenuView view = ShownMenus.of(player);
+        return view == null ? null : view.getMenuInventory();
     }
 }

@@ -13,10 +13,10 @@ import fr.maxlego08.menu.api.registry.Registries;
 import fr.maxlego08.menu.api.registry.reload.ReloadContext;
 import fr.maxlego08.menu.api.registry.reload.ReloadReport;
 import fr.maxlego08.menu.registry.ZRegistryManager;
+import fr.maxlego08.menu.view.ShownMenus;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import net.kyori.adventure.key.Key;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -156,7 +156,6 @@ public class ZAnimationManager implements AnimationManager {
      */
     @Nullable
     private MenuView getOpenEngine(@NotNull Player player) {
-        InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder();
-        return holder instanceof MenuView engine ? engine : null;
+        return ShownMenus.of(player);
     }
 }

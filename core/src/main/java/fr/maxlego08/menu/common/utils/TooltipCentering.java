@@ -83,8 +83,7 @@ public final class TooltipCentering {
                 : PlainTextComponentSerializer.plainText().serialize(component.children(List.of()));
         int width = 0;
         for (int index = 0; index < text.length(); index++) {
-            DefaultFontInfo info = DefaultFontInfo.getDefaultFontInfo(text.charAt(index));
-            width += (bold ? info.getBoldLength() : info.getLength()) + 1;
+            width += DefaultFontInfo.advance(text.charAt(index), bold);
         }
         for (Component child : component.children()) {
             width += width(child, bold);

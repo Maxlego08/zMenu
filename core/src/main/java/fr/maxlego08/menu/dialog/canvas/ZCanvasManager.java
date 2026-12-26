@@ -68,6 +68,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
 /**
@@ -81,7 +82,6 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     private static final MinecraftVersion GEOMETRIC_CLICKS = MinecraftVersion.parse("1.21.11");
     private static final MinecraftVersion ITEM_TRANSFORMATIONS = MinecraftVersion.parse("26.1");
     private static final long STALE_PACK_STATUS_MILLIS = Duration.ofMinutes(5).toMillis();
-    private static final UUID UNKNOWN_PACK = new UUID(0L, 0L);
     private static final Object DIALOG_NAME = new Object();
 
     private final MenuPlugin plugin;
@@ -91,7 +91,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
     private final TextFonts textFonts;
     private final CanvasPackGenerator generator;
     private final Object generationLock = new Object();
-    private final Map<UUID, PackStatus> packStatus = new ConcurrentHashMap<>();
+    private final PackAnswers packAnswers = new PackAnswers();
     private final ZCanvasStateService stateService = new ZCanvasStateService();
     private final Set<String> reportedMissing = ConcurrentHashMap.newKeySet();
     private final Map<String, Optional<ResolvedGlyph>> glyphs = new ConcurrentHashMap<>();
@@ -131,14 +131,15 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
         WritableRegistry<GlyphProvider> glyphProviderWritableRegistry = registries.writable(Registries.GLYPH_PROVIDER);
 
-        glyphProviderWritableRegistry.register(this.plugin, new ZMenuGlyphProvider(this.resourcePackFolder));
+        IntSupplier markerAlpha = () -> this.settings.widthMarkerAlpha();
+        glyphProviderWritableRegistry.register(this.plugin, new ZMenuGlyphProvider(this.resourcePackFolder, markerAlpha));
         glyphProviderWritableRegistry.register(this.plugin, new MinecraftGlyphProvider(this.vanillaAssets));
         glyphProviderWritableRegistry.register(this.plugin, new MinecraftItemGlyphProvider(this.vanillaAssets,
                 () -> this.settings.itemIcons() == CanvasSettings.ItemIcons.MODEL));
         glyphProviderWritableRegistry.register(this.plugin, new MaterialGlyphProvider(key -> this.registries().registry(Registries.MATERIAL_LOADER).get(key),
                 this::resolveGlyph));
-        glyphProviderWritableRegistry.register(this.plugin, new PanelGlyphProvider(this.resourcePackFolder));
-        glyphProviderWritableRegistry.register(this.plugin, new ProgressGlyphProvider(this.resourcePackFolder));
+        glyphProviderWritableRegistry.register(this.plugin, new PanelGlyphProvider(this.resourcePackFolder, markerAlpha));
+        glyphProviderWritableRegistry.register(this.plugin, new ProgressGlyphProvider(this.resourcePackFolder, markerAlpha));
 
         WritableRegistry<CanvasPackTarget> canvasPackTargetWritableRegistry = registries.writable(Registries.CANVAS_PACK_TARGET);
 
@@ -345,7 +346,7 @@ public final class ZCanvasManager implements CanvasManager, Listener {
                         vanillaGlyph.set(true);
                     }
                     return this.resolveGlyph(reference);
-                }, this::providerFor);
+                }, this::providerFor, this.settings.widthMarkerAlpha());
                 CanvasChecker checker = new CanvasChecker(request, this.textFonts::get, this::formatForCheck);
                 this.canvasBodies().forEach((dialog, bodies) -> bodies.forEach(body -> checker.check(dialog, body)));
                 this.reportProblems(this.withoutPendingVanilla(checker.problems()));
@@ -794,29 +795,22 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     @Override
     public void reportResourcePack(@NotNull UUID player, @Nullable UUID pack, boolean loaded) {
-        UUID packId = pack == null ? UNKNOWN_PACK : pack;
-        this.packStatus.compute(player, (uuid, current) -> {
-            Map<UUID, Boolean> packs = new HashMap<>(current == null ? Map.of() : current.packs());
-            packs.put(packId, loaded);
-            return new PackStatus(Map.copyOf(packs), System.currentTimeMillis());
-        });
+        this.packAnswers.report(player, pack, loaded);
+    }
+
+    @Override
+    public void declineResourcePack(@NotNull UUID player, @Nullable UUID pack, boolean required) {
+        this.packAnswers.decline(player, pack, required);
+    }
+
+    @Override
+    public void forgetResourcePack(@NotNull UUID player, @Nullable UUID pack) {
+        this.packAnswers.forget(player, pack);
     }
 
     @Override
     public @NotNull Optional<Boolean> getResourcePackStatus(@NotNull UUID player) {
-        PackStatus status = this.packStatus.get(player);
-        if (status == null) return Optional.empty();
-        if (this.sentByZMenu) return Optional.ofNullable(status.packs().get(StandaloneCanvasPackTarget.PACK_ID));
-        return Optional.of(!status.packs().containsValue(false));
-    }
-
-    /**
-     * What a player's client last answered to each resource pack.
-     *
-     * @param packs      By pack id, true if the pack loaded, false if it was declined or failed.
-     * @param reportedAt When the last answer was reported, to forget players who left during the configuration phase.
-     */
-    private record PackStatus(@NotNull Map<UUID, Boolean> packs, long reportedAt) {
+        return this.sentByZMenu ? this.packAnswers.status(player, StandaloneCanvasPackTarget.PACK_ID) : this.packAnswers.status(player);
     }
 
     @Override
@@ -865,7 +859,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
         }
         switch (event.getStatus()) {
             case SUCCESSFULLY_LOADED -> this.reportResourcePack(event.getPlayer().getUniqueId(), event.getID(), true);
-            case DECLINED, FAILED_DOWNLOAD, INVALID_URL, FAILED_RELOAD, DISCARDED -> this.reportResourcePack(event.getPlayer().getUniqueId(), event.getID(), false);
+            case DECLINED -> this.declineResourcePack(event.getPlayer().getUniqueId(), event.getID(), false);
+            case FAILED_DOWNLOAD, INVALID_URL, FAILED_RELOAD, DISCARDED -> this.reportResourcePack(event.getPlayer().getUniqueId(), event.getID(), false);
             default -> {
             }
         }
@@ -873,9 +868,8 @@ public final class ZCanvasManager implements CanvasManager, Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        this.packStatus.remove(event.getPlayer().getUniqueId());
+        this.packAnswers.remove(event.getPlayer().getUniqueId());
         this.stateService.clear(event.getPlayer().getUniqueId());
-        long now = System.currentTimeMillis();
-        this.packStatus.entrySet().removeIf(entry -> now - entry.getValue().reportedAt() > STALE_PACK_STATUS_MILLIS && Bukkit.getPlayer(entry.getKey()) == null);
+        this.packAnswers.prune(STALE_PACK_STATUS_MILLIS, player -> Bukkit.getPlayer(player) != null);
     }
 }

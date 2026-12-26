@@ -8,6 +8,7 @@ import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.common.enums.Permission;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.command.NonSpaceStringArgumentType;
+import fr.maxlego08.menu.settings.ZSettingsService;
 import fr.robie.paperdispatch.command.CommandDispatch;
 import fr.robie.paperdispatch.command.CommandResultType;
 import fr.robie.paperdispatch.command.SubCommand;
@@ -82,21 +83,9 @@ public class CommandMenuSettings extends SubCommand<ZMenuPlugin> {
      * @return whether the editor opened
      */
     public static boolean open(@NotNull ZMenuPlugin plugin, @NotNull CommandSender sender, @NotNull Player player, @NotNull Settings settings, @Nullable String categoryId) {
-        if (plugin.getSettingsEditor() == null) {
-            MessageUtils.message(sender, Message.SETTINGS_COMMAND_NO_DIALOGS);
-            return false;
-        }
-        if (!plugin.getClientVersionManager().supportsDialogs(player)) {
-            MessageUtils.message(sender, Message.SETTINGS_COMMAND_CLIENT_NO_DIALOGS, new Placeholders().withRaw("player", player.getName()).withRaw("file", settings.plugin().getName() + "/" + settings.schema().file()));
-            return false;
-        }
         SettingCategory category = categoryId == null ? null
                 : settings.schema().categories().stream().filter(candidate -> candidate.id().equalsIgnoreCase(categoryId)).findFirst().orElse(null);
-        if (!plugin.getSettingsEditor().open(player, settings, category)) {
-            MessageUtils.message(sender, Message.SETTINGS_COMMAND_NOT_ALLOWED, new Placeholders().withRaw("player", player.getName()).withRaw("permission", plugin.getSettingsService().permission(settings)));
-            return false;
-        }
-        return true;
+        return ((ZSettingsService) plugin.getSettingsService()).openEditor(player, settings, category, sender);
     }
 
     @Override

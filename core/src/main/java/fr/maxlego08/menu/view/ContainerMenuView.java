@@ -6,6 +6,7 @@ import fr.maxlego08.menu.api.MenuPlugin;
 import fr.maxlego08.menu.api.animation.slot.Animation;
 import fr.maxlego08.menu.api.animation.slot.AnimationPlayback;
 import fr.maxlego08.menu.api.animation.slot.AnimationSlots;
+import fr.maxlego08.menu.api.animation.title.PlayerTitleAnimation;
 import fr.maxlego08.menu.api.animation.title.TitleAnimation;
 import fr.maxlego08.menu.api.button.Button;
 import fr.maxlego08.menu.api.configuration.Configuration;
@@ -26,6 +27,7 @@ import fr.maxlego08.menu.api.menu.type.ContainerMenu;
 import fr.maxlego08.menu.api.menu.type.FillItem;
 import fr.maxlego08.menu.api.menu.view.*;
 import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.common.utils.TitleCentering;
 import fr.maxlego08.menu.zcore.logger.Logger;
 import fr.maxlego08.menu.zcore.utils.PerformanceDebug;
 import fr.robie.minimessageflow.Template;
@@ -191,7 +193,8 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
         this.perfDebug.start("openInventory.resolveInventoryName");
         Template inventoryName = this.inventory.getNameTemplate(MenuContext.of(this, player, null, placeholders, MenuTrigger.OPEN));
-        Component title = inventoryName.render(placeholders.values(), this.getTargetPlayer());
+        Component renderedTitle = inventoryName.render(placeholders.values(), this.getTargetPlayer());
+        Component title = this.centersTitle() ? TitleCentering.center(renderedTitle) : renderedTitle;
         this.perfDebug.end();
 
         this.perfDebug.start("openInventory.fillItems");
@@ -269,6 +272,21 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
     }
 
     @Override
+    protected boolean isPreventClose() {
+        return this.inventory != null && this.inventory.isPreventClose();
+    }
+
+    private boolean centersTitle() {
+        return this.inventory != null && this.inventory.isCenterName() && TitleCentering.supports(this.inventory.getType());
+    }
+
+    @Override
+    public void setPlayerTitleAnimation(@Nullable PlayerTitleAnimation playerTitleAnimation) {
+        if (playerTitleAnimation != null && this.centersTitle()) playerTitleAnimation.setFrameTransformer(TitleCentering::center);
+        super.setPlayerTitleAnimation(playerTitleAnimation);
+    }
+
+    @Override
     public @Nullable TitleAnimation getTitleAnimation() {
         return this.inventory == null ? null : this.inventory.getTitleAnimation();
     }
@@ -332,6 +350,7 @@ public class ContainerMenuView extends BaseMenuView implements MenuView {
 
     @Override
     public void closeWithAnimation(@NotNull Runnable whenDone) {
+        this.allowClose();
         this.slotAnimator.closeWithAnimation(whenDone);
     }
 

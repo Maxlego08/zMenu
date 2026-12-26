@@ -703,6 +703,10 @@ A placeholder that throws no longer fails the text: it is left as written and th
   (`SettingMessages.message(key, …)` for the built-in texts, `SettingMessage.of("text")` for your own), and server owners
   translate your labels, descriptions and messages in zMenu's `lang/<language>/settings-texts.yml`; read texts through
   `SettingsService#texts()` when you show them yourself.
+
+  To open the editor from your own command, call `SettingsService#openEditor(player, settings, category)` (since 1.2.0.1;
+  a null category opens the home page). The player needs `SettingsService#permission(settings)`, not `zmenu.settings`, and
+  is told why when the editor cannot open.
 - **Why**: annotations only take constants (no validator, no computed choices, no translated label), work on static
   fields by reflection, in no guaranteed order, and need the load and save code written again by hand.
 
@@ -1275,6 +1279,10 @@ implementation):
 - `DialogService#name(dialog)`, `#handlers(plugin)`, `#register(plugin, name, supplier)` and
   `#registerDefault(plugin, name, supplier)`
 - `CanvasManager#condition(raw)`: reads a condition written like `visible` (`CanvasCondition`).
+- `CanvasManager#declineResourcePack(player, pack, required)`: reports a declined pack, which behind a proxy may be a pack
+  the client still has.
+- `CanvasManager#forgetResourcePack(player, pack)`: forgets the answer of a client for a pack the server removed (every
+  pack when it is null). zMenu calls it itself for each removal sent to a player.
 
 Widgets have a base in the API, `api.dialog.canvas.widget`: `CanvasWidget`, `AbstractCanvasWidget`,
 `AbstractPagedCanvasWidget`, `CanvasWidgetSettings`, `CanvasWidgetPart` and `PageNavigation`, with `CanvasSections`

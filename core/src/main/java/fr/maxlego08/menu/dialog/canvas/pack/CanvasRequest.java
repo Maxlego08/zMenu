@@ -26,15 +26,22 @@ public final class CanvasRequest implements CanvasVariants {
 
     private final Function<String, Optional<ResolvedGlyph>> resolver;
     private final Function<String, Optional<GlyphProvider>> providers;
+    private final HitboxGlyphs hitboxes;
     private final Set<GlyphVariant> glyphs = new LinkedHashSet<>();
     private final Set<String> texts = new LinkedHashSet<>();
     private final Set<RealItemModels.RealItem> realItems = new LinkedHashSet<>();
     private final Map<Key, GlyphProvider> textureOwners = new HashMap<>();
     private final Map<String, Optional<ResolvedGlyph>> resolved = new HashMap<>();
 
-    public CanvasRequest(@NotNull Function<String, Optional<ResolvedGlyph>> resolver, @NotNull Function<String, Optional<GlyphProvider>> providers) {
+    /**
+     * @param resolver    Resolves a glyph reference.
+     * @param providers   Gives the provider of a glyph reference.
+     * @param markerAlpha The alpha of the pixel marking the width of a click area.
+     */
+    public CanvasRequest(@NotNull Function<String, Optional<ResolvedGlyph>> resolver, @NotNull Function<String, Optional<GlyphProvider>> providers, int markerAlpha) {
         this.resolver = resolver;
         this.providers = providers;
+        this.hitboxes = new HitboxGlyphs(markerAlpha);
     }
 
     @Override
@@ -64,7 +71,7 @@ public final class CanvasRequest implements CanvasVariants {
         if (width < 1 || height < 1) return;
         for (GlyphCell cell : HitboxGlyphs.cells(width, height)) {
             this.glyphs.add(new GlyphVariant(cell, y));
-            this.textureOwners.putIfAbsent(cell.texture(), HitboxGlyphs.INSTANCE);
+            this.textureOwners.putIfAbsent(cell.texture(), this.hitboxes);
         }
     }
 

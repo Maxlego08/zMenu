@@ -293,6 +293,12 @@ public final class ZMenuItemBuilder implements MenuItemBuilder {
     }
 
     @Override
+    public @NotNull MenuItemBuilder loreWrap(int width) {
+        this.item().setLoreWrap(width);
+        return this;
+    }
+
+    @Override
     public @NotNull MenuItemBuilder loreType(LoreType loreType) {
         this.item().setLoreType(loreType);
         return this;

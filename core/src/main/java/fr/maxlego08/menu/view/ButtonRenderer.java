@@ -15,6 +15,7 @@ import fr.maxlego08.menu.api.requirement.Requirement;
 import fr.maxlego08.menu.api.scheduler.MenuTask;
 import fr.maxlego08.menu.api.text.MetaUpdater;
 import fr.maxlego08.menu.api.text.Placeholders;
+import fr.maxlego08.menu.common.utils.LoreWrapping;
 import fr.maxlego08.menu.common.utils.TooltipCentering;
 
 import fr.maxlego08.menu.zcore.logger.Logger;
@@ -322,7 +323,9 @@ final class ButtonRenderer extends ZUtils {
         if (refreshLore) {
             List<String> lore = button.buildLore(targetPlayer);
             if (!lore.isEmpty()) {
-                this.view.plugin.getMetaUpdater().updateLore(itemMeta, this.papi(lore, targetPlayer, false), button.getItemStack().getLoreType());
+                MetaUpdater metaUpdater = this.view.plugin.getMetaUpdater();
+                metaUpdater.updateLoreComponents(itemMeta, LoreWrapping.wrap(metaUpdater.formatLore(this.papi(lore, targetPlayer, false)), button.getItemStack().getLoreWrap()),
+                        button.getItemStack().getLoreType());
             }
         }
 
@@ -375,7 +378,7 @@ final class ButtonRenderer extends ZUtils {
             metaUpdater.updateDisplayName(itemMeta, name);
         }
         if (lore != null) {
-            metaUpdater.updateLoreComponents(itemMeta, lore, menuItemStack.getLoreType());
+            metaUpdater.updateLoreComponents(itemMeta, LoreWrapping.wrap(lore, menuItemStack.getLoreWrap()), menuItemStack.getLoreType());
         }
         TooltipCentering.apply(itemMeta, menuItemStack.isCenterName(), menuItemStack.isCenterLore());
         itemStack.setItemMeta(itemMeta);

@@ -1,5 +1,6 @@
 package fr.maxlego08.menu.dialog.canvas.text;
 
+import fr.maxlego08.menu.common.utils.TextWrapping;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.TextComponent.Builder;
@@ -92,110 +93,13 @@ public final class TextMeasurer {
      */
     public static @NotNull List<Component> wrap(@NotNull Component text, @NotNull CanvasTextFont font, double maxWidth, boolean words, int maxLines,
                                                 boolean ellipsis) {
-        List<List<StyledChar>> lines = new ArrayList<>();
-        List<StyledChar> current = new ArrayList<>();
-        double width = 0;
-        int lastSpace = -1;
-        boolean wrapped = false;
-
-        for (StyledChar character : characters(text)) {
-            if (character.codepoint() == '\n') {
-                lines.add(current);
-                current = new ArrayList<>();
-                width = 0;
-                lastSpace = -1;
-                wrapped = false;
-                continue;
-            }
-            if (character.codepoint() == ' ' && current.isEmpty() && wrapped) continue;
-
-            double advance = advance(character, font);
-            if (width + advance > maxWidth && !current.isEmpty()) {
-                if (character.codepoint() == ' ') {
-                    lines.add(current);
-                    current = new ArrayList<>();
-                    width = 0;
-                    lastSpace = -1;
-                    wrapped = true;
-                    continue;
-                }
-                if (words && lastSpace >= 0) {
-                    List<StyledChar> rest = new ArrayList<>(current.subList(lastSpace + 1, current.size()));
-                    lines.add(new ArrayList<>(current.subList(0, lastSpace)));
-                    current = rest;
-                    width = advance(current, font);
-                } else {
-                    lines.add(current);
-                    current = new ArrayList<>();
-                    width = 0;
-                }
-                lastSpace = -1;
-                wrapped = true;
-                if (width + advance > maxWidth && !current.isEmpty()) {
-                    lines.add(current);
-                    current = new ArrayList<>();
-                    width = 0;
-                }
-            }
-            current.add(character);
-            width += advance;
-            if (character.codepoint() == ' ') lastSpace = current.size() - 1;
-        }
-        lines.add(current);
-
-        List<Component> result = new ArrayList<>();
-        for (List<StyledChar> line : lines) result.add(component(trimEnd(line)));
+        List<Component> result = TextWrapping.wrap(TextWrapping.pieces(text, false), piece -> measure(Character.toString(piece.codepoint()), piece.style(), font), maxWidth, words);
         if (result.size() > maxLines) {
             List<Component> kept = new ArrayList<>(result.subList(0, Math.max(1, maxLines)));
             if (ellipsis) kept.set(kept.size() - 1, withEllipsis(kept.getLast(), font, maxWidth));
             return kept;
         }
         return result;
-    }
-
-    private static @NotNull List<StyledChar> characters(@NotNull Component text) {
-        List<StyledChar> characters = new ArrayList<>();
-        for (Leaf leaf : leaves(text)) {
-            String content = leaf.text();
-            for (int index = 0; index < content.length(); ) {
-                int codepoint = content.codePointAt(index);
-                characters.add(new StyledChar(codepoint, leaf.style()));
-                index += Character.charCount(codepoint);
-            }
-        }
-        return characters;
-    }
-
-    private static double advance(@NotNull StyledChar character, @NotNull CanvasTextFont font) {
-        return measure(Character.toString(character.codepoint()), character.style(), font);
-    }
-
-    private static double advance(@NotNull List<StyledChar> characters, @NotNull CanvasTextFont font) {
-        double width = 0;
-        for (StyledChar character : characters) width += advance(character, font);
-        return width;
-    }
-
-    private static @NotNull List<StyledChar> trimEnd(@NotNull List<StyledChar> line) {
-        int end = line.size();
-        while (end > 0 && line.get(end - 1).codepoint() == ' ') end--;
-        return line.subList(0, end);
-    }
-
-    private static @NotNull Component component(@NotNull List<StyledChar> line) {
-        Builder builder = Component.text();
-        StringBuilder run = new StringBuilder();
-        Style style = null;
-        for (StyledChar character : line) {
-            if (style != null && !style.equals(character.style())) {
-                builder.append(Component.text(run.toString(), style));
-                run.setLength(0);
-            }
-            style = character.style();
-            run.appendCodePoint(character.codepoint());
-        }
-        if (style != null && !run.isEmpty()) builder.append(Component.text(run.toString(), style));
-        return builder.build();
     }
 
     private static @NotNull Component cut(@NotNull List<Leaf> leaves, @NotNull CanvasTextFont font, double maxWidth) {
@@ -240,8 +144,5 @@ public final class TextMeasurer {
     }
 
     private record Leaf(@NotNull String text, @NotNull Style style) {
-    }
-
-    private record StyledChar(int codepoint, @NotNull Style style) {
     }
 }

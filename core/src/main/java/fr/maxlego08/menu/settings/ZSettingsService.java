@@ -10,14 +10,17 @@ import fr.maxlego08.menu.api.settings.SettingCategory;
 import fr.maxlego08.menu.api.settings.Settings;
 import fr.maxlego08.menu.api.settings.SettingsSchema;
 import fr.maxlego08.menu.api.settings.SettingsService;
+import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.common.utils.Message;
 import fr.maxlego08.menu.common.utils.MessageUtils;
 import fr.maxlego08.menu.save.LanguageFiles;
+import fr.maxlego08.menu.settings.editor.SettingsEditor;
 import net.kyori.adventure.key.Key;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -43,6 +46,7 @@ public final class ZSettingsService implements SettingsService {
     private final SettingsRuntime runtime;
     private final ZSettingsTexts texts;
     private volatile boolean sensitiveInGame;
+    private volatile SettingsEditor editor;
 
     public ZSettingsService(@NotNull MenuPlugin menuPlugin, @NotNull RegistryManager registries) {
         this(menuPlugin, registries, new ZSettingsTexts(code -> languageFile(menuPlugin, code), menuPlugin.getLogger(),
@@ -86,6 +90,13 @@ public final class ZSettingsService implements SettingsService {
      */
     public void setSensitiveInGame(boolean allowed) {
         this.sensitiveInGame = allowed;
+    }
+
+    /**
+     * @param editor the in-game editor, or null on a server without dialogs
+     */
+    public void setEditor(@Nullable SettingsEditor editor) {
+        this.editor = editor;
     }
 
     @Override
@@ -164,6 +175,32 @@ public final class ZSettingsService implements SettingsService {
             return false;
         }
         return !setting.isSensitive() || (this.sensitiveInGame && sender.hasPermission(this.permission(settings) + ".sensitive"));
+    }
+
+    @Override
+    public boolean openEditor(@NotNull Player player, @NotNull Settings settings, @Nullable SettingCategory category) {
+        return this.openEditor(player, settings, category, player);
+    }
+
+    /**
+     * @param sender who is told why the editor cannot open
+     * @see #openEditor(Player, Settings, SettingCategory)
+     */
+    public boolean openEditor(@NotNull Player player, @NotNull Settings settings, @Nullable SettingCategory category, @NotNull CommandSender sender) {
+        SettingsEditor current = this.editor;
+        if (current == null) {
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_NO_DIALOGS);
+            return false;
+        }
+        if (!this.menuPlugin.getClientVersionManager().supportsDialogs(player)) {
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_CLIENT_NO_DIALOGS, new Placeholders().withRaw("player", player.getName()).withRaw("file", settings.plugin().getName() + "/" + settings.schema().file()));
+            return false;
+        }
+        if (!current.open(player, settings, category)) {
+            MessageUtils.message(sender, Message.SETTINGS_COMMAND_NOT_ALLOWED, new Placeholders().withRaw("player", player.getName()).withRaw("permission", this.permission(settings)));
+            return false;
+        }
+        return true;
     }
 
     @Override

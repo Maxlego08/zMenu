@@ -2,6 +2,7 @@ package fr.maxlego08.menu.api.settings;
 
 import net.kyori.adventure.key.Key;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -94,6 +95,21 @@ public interface SettingsService {
      * @return whether the sender may change it
      */
     boolean canEdit(@NotNull CommandSender sender, @NotNull Settings settings, @NotNull Setting<?> setting);
+
+    /**
+     * Opens the settings editor, the dialog of {@code /zm settings}, for a player. When it cannot open (the server or
+     * the client has no dialogs, or the player may see none of these settings) the player is told why.
+     * <p>
+     * Only {@link #permission(Settings)} or the permission of a category is checked, not the permission of the
+     * {@code /zm settings} command: a plugin can open the editor from its own command. Call it on the thread of the
+     * player.
+     *
+     * @param player   the player
+     * @param settings the settings to edit
+     * @param category the category to open, or null for the home page
+     * @return whether the editor opened
+     */
+    boolean openEditor(@NotNull Player player, @NotNull Settings settings, @Nullable SettingCategory category);
 
     /**
      * Returns whether sensitive settings can be changed in game.

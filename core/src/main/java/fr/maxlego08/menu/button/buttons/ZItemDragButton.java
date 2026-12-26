@@ -12,6 +12,7 @@ import fr.maxlego08.menu.api.scheduler.MenuScheduler;
 import fr.maxlego08.menu.api.text.Placeholders;
 import fr.maxlego08.menu.rules.ZRuleContext;
 import fr.maxlego08.menu.view.BaseMenuView;
+import fr.maxlego08.menu.view.ShownMenus;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -265,8 +266,7 @@ public class ZItemDragButton extends ItemDragButton {
         this.scheduler.runAtEntityLater(player, w -> {
 
             try {
-                Inventory topInventory = player.getOpenInventory().getTopInventory();
-                if (topInventory.getHolder() instanceof MenuView && topInventory.getHolder().equals(inventoryEngine)) {
+                if (inventoryEngine.equals(ShownMenus.of(player))) {
                     inventoryEngine.displayFinalButton(this, placeholders, slot);
                 }
             } finally {

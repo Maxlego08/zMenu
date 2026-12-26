@@ -164,7 +164,6 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     private final ZClearedInventoryService clearedInventoryService;
     private final ZSettingsService settingsService;
     private Settings zMenuSettings;
-    private SettingsEditor settingsEditor;
     private MenuTask hotReloadTimer;
     private boolean warnedHotReloadWithoutPlus;
     private final DupeAlertService dupeAlertService;
@@ -237,7 +236,7 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
     public void onLoad() {
         try {
             VersionedYamlFile.open(this.configFile, () -> this.getResource("config.yml"), this.getLogger(),
-                    Set.of("migration-database-configuration", "database-configuration.properties", "anti-dupe-actions"), false, Map.of("1", DupeAlertService::migrateLegacyKeys));
+                    VersionedYamlFile.CONFIG_FREE_ROUTES, false, Map.of("1", DupeAlertService::migrateLegacyKeys));
         } catch (Exception exception) {
             this.getLogger().log(Level.SEVERE, "Unable to update config.yml", exception);
         }
@@ -365,9 +364,9 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
                                 Permission.ZMENU_RELOAD.getPermission(), player -> player.performCommand("zmenu reload"));
                         editor.setMenuOverrides(setting -> MenuSettingsSupport.countOverrides(this.inventoryManager.getInventories(), setting));
                         this.addListener(new SettingsEditorListener(editor));
-                        this.settingsEditor = editor;
+                        this.settingsService.setEditor(editor);
                     });
-                    if (!editorLoaded) this.settingsEditor = null;
+                    if (!editorLoaded) this.settingsService.setEditor(null);
                     boolean canvasLoaded = this.safeHook("Dialog canvases", () -> {
                         ZCanvasManager zCanvasManager = new ZCanvasManager(this, ((ZDialogManager) this.dialogManager).getClicks());
                         this.canvasManager = zCanvasManager;
@@ -597,13 +596,6 @@ public class ZMenuPlugin extends ZPlugin implements fr.maxlego08.menu.api.MenuPl
         if (Configuration.enableHotReload && this.hotReloadTimer == null) {
             this.hotReloadTimer = this.scheduler.runTimer(this.inventoryHotReload::update, 2, 2, TimeUnit.SECONDS);
         }
-    }
-
-    /**
-     * @return the in-game settings editor, or null on a server without dialogs
-     */
-    public SettingsEditor getSettingsEditor() {
-        return this.settingsEditor;
     }
 
     /**
